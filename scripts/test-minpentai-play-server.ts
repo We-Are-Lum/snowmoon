@@ -40,6 +40,7 @@ import { SOLO_V1_ENGINE } from '../src/lib/minpentai/versions/solo-v1';
 import { BASE } from '../src/lib/minpentai/versions/schema';
 import { board } from '../src/lib/minpentai/play-game/board';
 import { freshProgress, recordResult } from '../src/lib/minpentai/play-server/ladder';
+import { expectRefusal, settleAfterRefusal } from './lib/pglite-refusal';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const failures: string[] = [];
@@ -411,6 +412,7 @@ function both(m: LiveMatch, from: number, to: number) { for (let t = from; t <= 
       if (e instanceof Refused && e.status === status && (!re || re.test(e.message))) passed++;
       else failures.push(`${label}: got ${e instanceof Refused ? `${e.status} ${e.message}` : String(e)}`);
     }
+    await settleAfterRefusal(sql);
   };
   try {
     const T0 = Date.UTC(2026, 9, 9, 12);
@@ -545,6 +547,7 @@ function both(m: LiveMatch, from: number, to: number) { for (let t = from; t <= 
         if (e instanceof Refused && e.status === status && (retry === undefined || got === retry)) passed++;
         else failures.push(`${label}: got ${e instanceof Refused ? `${e.status} ${e.message} retryAfterMs=${got}` : String(e)}`);
       }
+      await settleAfterRefusal(sql);
     };
     const D0 = Date.UTC(2026, 9, 12, 10, 0, 0);
     for (let i = 0; i < LIM.perMinute; i++) await S.limitRequest(sql, 100, 'other', D0 + 1000 + i);
@@ -586,8 +589,9 @@ function both(m: LiveMatch, from: number, to: number) { for (let t = from; t <= 
     await S.limitRequest(sql, 103, 'other', P0 + 5000);
     check(`limits: request ${LIM.sitewidePerDay} of the day across everyone is fine`, true);
     await limitIs(`limits: request ${LIM.sitewidePerDay + 1} across everyone is 503`, S.limitRequest(sql, 104, 'other', P0 + 6000), 503);
-    try { await S.limitRequest(sql, 105, 'other', P0 + 7000); } catch (e) {
-      check('limits: the sitewide refusal names practice and free play', (e as Error).message === "Play has reached today's limit. Practice and free play still work.");
+    {
+      const { error: e } = await expectRefusal(sql, () => S.limitRequest(sql, 105, 'other', P0 + 7000));
+      check('limits: the sitewide refusal names practice and free play', (e as Error | null)?.message === "Play has reached today's limit. Practice and free play still work.");
     }
     await S.limitRequest(sql, 104, 'other', Date.UTC(2026, 9, 13, 1));
     check('limits: the next UTC day is open again', true);

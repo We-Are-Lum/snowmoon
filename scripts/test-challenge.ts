@@ -35,6 +35,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 import postgres from 'postgres';
+import { settleAfterRefusal } from './lib/pglite-refusal';
 import { execFileSync } from 'node:child_process';
 import { ADMINS, CHALLENGE, IMAGES } from '../src/lib/config';
 import { LANDING_WORDING as LW } from '../src/lib/challenge/landing-wording';
@@ -805,6 +806,7 @@ async function reconnect() {
   await sql.end();
   sql = connect();
   S = sql as unknown as Sql;
+  await settleAfterRefusal(sql);
 }
 const DS = await import('../src/lib/images/designs');
 type Sql = Parameters<typeof DS.listDesigns>[0];

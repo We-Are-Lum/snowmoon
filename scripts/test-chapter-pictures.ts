@@ -23,6 +23,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 import postgres from 'postgres';
+import { expectRefusal } from './lib/pglite-refusal';
 import sharp from 'sharp';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -119,19 +120,9 @@ for (const r of routes) {
   const res = await handler(new Request('http://localhost/x', { method: mod.POST ? 'POST' : 'GET', body: mod.POST ? '{}' : undefined }), { params: Promise.resolve({ id: '0' }) });
   check(`A. ${r} signed out: 401`, res.status === 401, String(res.status));
 }
-let threw = false;
-try {
-  await saveVersion(S, STRANGER, { jobId: JOB, chapter: 1, model: 'm', maker: 'x', open: true, look: null, note: 'n', prompt: 'p', recipe: {} as never, sha256: 'a'.repeat(64), width: 1024, height: 576, jpeg: REF, costUsd: 0 });
-} catch {
-  threw = true;
-}
+let threw = (await expectRefusal(sql, () => saveVersion(S, STRANGER, { jobId: JOB, chapter: 1, model: 'm', maker: 'x', open: true, look: null, note: 'n', prompt: 'p', recipe: {} as never, sha256: 'a'.repeat(64), width: 1024, height: 576, jpeg: REF, costUsd: 0 }))).refused;
 check('A. a non-admin can\'t write a version, whatever the caller checked', threw);
-threw = false;
-try {
-  await saveDecision(S, STRANGER, { jobId: JOB, chapter: 1, versionId: null, action: 'restore', publicUrl: null, byHandle: null });
-} catch {
-  threw = true;
-}
+threw = (await expectRefusal(sql, () => saveDecision(S, STRANGER, { jobId: JOB, chapter: 1, versionId: null, action: 'restore', publicUrl: null, byHandle: null }))).refused;
 check('A. a non-admin can\'t write a decision', threw);
 check('A. nothing was written by the non-admin', (await sql`select count(*)::int n from studio.chapter_picture_decisions`)[0].n === 0);
 const draftRoute = readFileSync(path.join(ROOT, 'src/app/api/you/illustrations/draft/[id]/route.ts'), 'utf8');
@@ -242,19 +233,9 @@ check('U. the other draft can be kept instead', r.status === 200 && (await readR
 const hist = await pictureHistory(S);
 check('U. nothing is deleted: both versions and every decision stay', hist.versions.get(JOB)?.length === 2 && hist.decisions.get(JOB)?.length === 4);
 check('U. the replaced version stays linkable: its public recipe still answers', (await publicRecipe(S, v2))?.history.length === 4);
-let refused = false;
-try {
-  await sql`delete from studio.chapter_picture_versions`;
-} catch {
-  refused = true;
-}
+let refused = (await expectRefusal(sql, () => sql`delete from studio.chapter_picture_versions`)).refused;
 check('U. the site\'s database role can\'t delete a version', refused);
-refused = false;
-try {
-  await sql`update studio.chapter_picture_decisions set version_id = null`;
-} catch {
-  refused = true;
-}
+refused = (await expectRefusal(sql, () => sql`update studio.chapter_picture_decisions set version_id = null`)).refused;
 check('U. ... or change a decision in place', refused);
 
 // C. The admins' cap.
