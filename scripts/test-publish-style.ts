@@ -27,6 +27,7 @@ import { tmpdir } from 'node:os';
 import { PGlite } from '@electric-sql/pglite';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 import postgres from 'postgres';
+import { expectRefusal } from './lib/pglite-refusal';
 import sharp from 'sharp';
 import { COMIC_BOOK, COMIC_3D_MIX, MOOD, OFFERED_STYLES } from '../src/lib/challenge/base-style';
 import { IMAGES } from '../src/lib/config';
@@ -62,7 +63,7 @@ const count = async () => Number(((await db.query<{ n: number }>('select count(*
 // P1c's own query (scripts/check-principles.ts), for one element.
 const p1cFor = async (elementId: string) => p1cProblems((await sql<P1cRow[]>`select v.id::text as id, v.recipe_id, e.element_type, v.body, e.id::text as element_id, v.version_no, en.kind from studio.element_versions v join studio.elements e on e.id = v.element_id left join studio.entities en on en.id = e.entity_id where e.status = 'published' and e.id = ${elementId}`) as P1cRow[]);
 const canon = (v: unknown): string => JSON.stringify(v, (_k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
-const refusedOf = async (f: () => Promise<unknown>) => { try { await f(); return null; } catch (e) { return e instanceof StyleRefused ? e.message : `threw ${(e as Error).message}`; } };
+const refusedOf = async (f: () => Promise<unknown>) => { const { refused, error: e } = await expectRefusal(sql, f); return !refused ? null : e instanceof StyleRefused ? e.message : `threw ${(e as Error).message}`; };
 
 // S1
 {

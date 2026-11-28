@@ -27,6 +27,7 @@ import os from 'node:os';
 import { PGlite } from '@electric-sql/pglite';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 import { startStub } from './lib/elevenlabs-stub';
+import { expectRefusal, settlingRoutes } from './lib/pglite-refusal';
 import { voiceProof, VOICE_PLANTS, VOICE_ROUTE_PLANTS } from './lib/voice-proof';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -88,7 +89,8 @@ const { voiceConsentWording } = await import('../src/lib/voice/consent');
 const { db } = await import('../src/lib/db');
 const sql = db()!;
 
-const route = async (p: string) => (await import(path.join(ROOT, 'src/app/api/voice', p, 'route.ts'))) as Record<string, (r: Request, c?: unknown) => Promise<Response>>;
+// Every route's refusal settles the test's connection (scripts/lib/pglite-refusal.ts).
+const route = async (p: string) => settlingRoutes(sql, (await import(path.join(ROOT, 'src/app/api/voice', p, 'route.ts'))) as Record<string, (r: Request, c?: unknown) => Promise<Response>>);
 const status = await route('status');
 const consent = await route('consent');
 const convert = await route('convert');
@@ -408,12 +410,7 @@ check('V. the kept draft plays the converted speech for its person', converted.l
   const { verifyTicket } = await import('../src/lib/voice/ticket');
   const parsed = readConvertTicket({ verify: (x: string) => verifyTicket<never>(x), now: () => Date.now() }, ticket, NATE);
   const n0 = (await sql`select count(*)::int n from studio.voice_drafts`)[0].n;
-  let refused = false;
-  try {
-    await keepPerformance(sql, NATE, { ticket: parsed, audio: new Uint8Array(take), check: null });
-  } catch {
-    refused = true;
-  }
+  const { refused } = await expectRefusal(sql, () => keepPerformance(sql, NATE, { ticket: parsed, audio: new Uint8Array(take), check: null }));
   check('V. keeping refuses the raw take\'s bytes, and stores nothing', refused && (await sql`select count(*)::int n from studio.voice_drafts`)[0].n === n0);
 }
 const sts = stub.calls.slice(before).filter((c) => c.path.startsWith('/v1/speech-to-speech/'));
@@ -807,7 +804,7 @@ check('D. the status lists the draft for its person only', st.drafts.some((x) =>
       const { moderationDeps } = await import('../src/lib/voice/publish-deps');
       const deps = moderationDeps();
       const reportRoute = await route('publications/[id]/report');
-      const modQueue = (await import(path.join(ROOT, 'src/app/api/moderate/route.ts'))) as { GET: (r: Request) => Promise<Response> };
+      const modQueue = settlingRoutes(sql, (await import(path.join(ROOT, 'src/app/api/moderate/route.ts'))) as { GET: (r: Request) => Promise<Response> });
       const rep = (fid: number | null, body: unknown) => reportRoute.POST(as(fid, { method: 'POST', body: JSON.stringify(body) }), { params: Promise.resolve({ id: pub.id }) });
       const mine = async (fid: number) => (await (await reportRoute.GET(as(fid, {}), { params: Promise.resolve({ id: pub.id }) })).json()) as { mine: boolean; hiddenReason?: string | null };
       const publicN = () => storeFiles().filter((f) => f.startsWith(`public/storyboards/${pub.id}/`)).length;

@@ -8,6 +8,7 @@ import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import type postgres from 'postgres';
+import { expectRefusal, settlingRoutes } from './pglite-refusal';
 
 type RouteMod = Record<string, (r: Request, c?: unknown) => Promise<Response>>;
 const sha = (b: Uint8Array) => createHash('sha256').update(b).digest('hex');
@@ -160,13 +161,10 @@ export async function takesSection(o: {
     const d7 = await draft(NATE, 'ephelion-c13-b64');
     const t7 = String(((await (await enter(NATE, d7, { source: 'set', id: 'garance-remix' })).json()) as { id: string }).id);
     await report.POST(as(NATE, { method: 'POST', body: JSON.stringify({ reason: 'spam' }) }), { params: Promise.resolve({ id: t6 }) });
-    let refused = false;
-    try {
-      await hideReachesTakes(sql, setPic.element, NATE, 'author', moderationDeps());
-    } catch {
-      refused = true;
-    }
-    check('TH. someone who didn\'t make the picture can\'t hide its takes as its maker', refused && (await pubOf(t7)).hidden_at === null);
+    // The refusal is a Postgres error on the one shared PGlite session; expectRefusal settles the connection after it
+    // (scripts/lib/pglite-refusal.ts; before #262 the check read an empty answer here, 2026-11-28).
+    const { refused } = await expectRefusal(sql, () => hideReachesTakes(sql, setPic.element, NATE, 'author', moderationDeps()));
+    check('TH. someone who didn\'t make the picture can\'t hide its takes as its maker', refused && (await pubOf(t7))?.hidden_at === null);
     const t7files = (await pubOf(t7)).files as { key: string }[];
     await hideReachesTakes(sql, setPic.element, GARANCE, 'author', moderationDeps());
     check('TH. the maker\'s own hide hides every take that copied the picture, another person\'s too, files to the private bucket',
@@ -242,7 +240,7 @@ export async function takesSection(o: {
   check('TK. Privacy §3 lists the free picture kept on the device, until it is entered or removed', legal.includes('the picture of your own scene for the Ephelion challenge, with its signed record, until you enter it or remove it'));
   check('TK. the entry step says "Kept on this device only until you enter it." under the picture, and can remove it (picture and record)', W.keptHere === 'Kept on this device only until you enter it.' && /W\.keptHere/.test(entry) && /const removeScene = async/.test(entry) && /removeTake\(fid, SCENE_SLOT\)[\s\S]{0,120}localStorage\.removeItem\(ticketKey\(fid\)\)/.test(entry.slice(entry.indexOf('const removeScene'))));
   // The admins' reset (Nate, 2026-11-27): admins only, on the server; the person can make one again; logged.
-  const reset = await import(path.join(ROOT, 'src/app/api/voice/free-scene-reset/route.ts'));
+  const reset = settlingRoutes(sql, await import(path.join(ROOT, 'src/app/api/voice/free-scene-reset/route.ts')));
   const resetAs = (fid: number | null, person: unknown) => reset.POST(as(fid, { method: 'POST', body: JSON.stringify({ person }) }));
   r = await resetAs(STRANGER, String(NATE));
   check('TK. reset: someone who isn\'t an admin gets a 404, and nothing is reset', r.status === 404 && (await row(NATE))?.made_at != null);

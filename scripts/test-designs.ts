@@ -23,6 +23,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 import postgres from 'postgres';
+import { expectRefusal } from './lib/pglite-refusal';
 import { IMAGES, imagesDailySpendCapUsd } from '../src/lib/config';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -97,12 +98,8 @@ const body = (title: string, text: string, n = 1) => ({ title, text, samples: [p
 
 const a = await D.makeDesign(S, { fid: 100, mode: 'create', kind: 'style', styleName: 'Kalimar paper', body: body('Kalimar paper', 'Flat paper-cut layers, muted greens, no outlines') });
 check('a new style is published', (await D.designByVersion(S, a.versionId))?.title === 'Kalimar paper');
-let refused = '';
-try {
-  await D.makeDesign(S, { fid: 101, mode: 'create', kind: 'style', styleName: 'KALIMAR PAPER', body: body('KALIMAR PAPER', 'x') });
-} catch (e) {
-  refused = e instanceof D.MakeRefused ? String(e.status) : 'other';
-}
+const statusOf = (r: { refused: boolean; error: unknown }) => (!r.refused ? '' : r.error instanceof D.MakeRefused ? String(r.error.status) : 'other');
+let refused = statusOf(await expectRefusal(sql, () => D.makeDesign(S, { fid: 101, mode: 'create', kind: 'style', styleName: 'KALIMAR PAPER', body: body('KALIMAR PAPER', 'x') })));
 check('a style name is taken in any case', refused === '409', refused);
 const fork = await D.makeDesign(S, { fid: 200, mode: 'fork', kind: 'style', fromVersionId: a.versionId, body: body('Kalimar paper, night', 'Flat paper-cut layers, deep blue and silver, no outlines', 3) });
 const fp = await D.designByVersion(S, fork.versionId);
@@ -110,19 +107,9 @@ check('a fork is a new design on the same style', fp?.entityId === (await D.desi
 check('a fork carries "remixed from" its source version', fp?.remixedFrom?.hidden === false && fp.remixedFrom.versionId === a.versionId, JSON.stringify(fp?.remixedFrom));
 const [link] = await sql`select kind from studio.links where from_version_id = ${fork.versionId} and to_version_id = ${a.versionId}`;
 check('the credit is a remixed_from link', link?.kind === 'remixed_from');
-let changed = true;
-try {
-  await sql`delete from studio.links where from_version_id = ${fork.versionId}`;
-} catch {
-  changed = false;
-}
+const changed = !(await expectRefusal(sql, () => sql`delete from studio.links where from_version_id = ${fork.versionId}`)).refused;
 check('the credit can\'t be removed (links are append-only)', !changed);
-refused = '';
-try {
-  await D.makeDesign(S, { fid: 999, mode: 'version', kind: 'style', fromVersionId: a.versionId, body: body('x', 'y') });
-} catch (e) {
-  refused = e instanceof D.MakeRefused ? String(e.status) : 'other';
-}
+refused = statusOf(await expectRefusal(sql, () => D.makeDesign(S, { fid: 999, mode: 'version', kind: 'style', fromVersionId: a.versionId, body: body('x', 'y') })));
 check('only the maker adds a version', refused === '403', refused);
 const a2 = await D.makeDesign(S, { fid: 100, mode: 'version', kind: 'style', fromVersionId: a.versionId, body: body('Kalimar paper', 'Flat paper-cut layers, muted greens, warmer evening light, no outlines', 5) });
 const p2 = await D.designByVersion(S, a2.versionId);
@@ -313,11 +300,9 @@ check('the moderator route can\'t publish or order', !/status\s*=\s*'published'|
 // Decision 12: a style may not take a book character's name.
 check('a style named like a book character is refused', D.characterNameClash('zei leimin')?.slug === 'zei' && D.characterNameClash('GLADIAS')?.slug === 'gladias' && D.characterNameClash('Lektor')?.slug === 'lektor');
 check('other names are fine', D.characterNameClash('Kalimar paper') === null && D.characterNameClash('General') === null);
-refused = '';
-try {
-  await D.makeDesign(S, { fid: 500, mode: 'create', kind: 'style', styleName: 'Zei', body: body('Zei', 'x') });
-} catch (e) {
-  refused = e instanceof D.MakeRefused ? `${e.status} ${e.message}` : 'other';
+{
+  const r = await expectRefusal(sql, () => D.makeDesign(S, { fid: 500, mode: 'create', kind: 'style', styleName: 'Zei', body: body('Zei', 'x') }));
+  refused = !r.refused ? '' : r.error instanceof D.MakeRefused ? `${r.error.status} ${r.error.message}` : 'other';
 }
 check('making it is refused with the draft message', refused === `409 ${IMAGE_WORDING.designs.form.characterName}`, refused);
 // Decision 1: a design's name goes through the checks too (here: blocked names, and the spend caps, with no paid call).
