@@ -24,6 +24,7 @@ import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { readdirSync, readFileSync } from 'node:fs';
+import { expectRefusal } from './lib/pglite-refusal';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const failures: string[] = [];
@@ -191,12 +192,8 @@ const off = await surfaces();
 check('T. take it off: gone from every surface', SURFACES.every((k) => off[k] === null), JSON.stringify(SURFACES.map((k) => off[k])));
 check('T. ... a saved card naming it is drawn with no picture (the card stays)', (await getCard(saved.versionId))?.quote.image === null);
 check('T. ... References count it no more', off.refAutobusTotal === before.refAutobusTotal + 1 && off.refGladiasTotal === before.refGladiasTotal);
-let refused = false;
-try {
-  await saveCard(4243, made.spec, made.quote);
-} catch (e) {
-  refused = e instanceof CardError && e.status === 400;
-}
+const cardTry = await expectRefusal(sql, () => saveCard(4243, made.spec, made.quote));
+const refused = cardTry.refused && cardTry.error instanceof CardError && cardTry.error.status === 400;
 check('T. ... and a new card can\'t be saved with it', refused);
 await saveDecision(S, GARANCE, { jobId: ADDED, chapter: 1, versionId: v1, action: 'restore', publicUrl: urlOf(1), byHandle: 'garance' });
 const again = await surfaces();
