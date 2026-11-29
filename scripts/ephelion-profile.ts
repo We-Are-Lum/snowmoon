@@ -36,6 +36,10 @@ const SUIT = 'a tailored black suit: a single-breasted black jacket, a crisp whi
 const SWEATER = 'a comfortable but well-made soft grey wool crewneck sweater over a white collared shirt, dark charcoal trousers and brown leather shoes';
 const COAT = 'a long ice-blue coat with a high standing collar, silver-grey trim along the front edges and cuffs and a small silver four-petal pin on the collar, over a pale grey buttoned waistcoat and white shirt, dark trousers and black shoes';
 const NO_WORDS = 'No words, letters, numbers or logos anywhere in the picture.';
+// For the ready pictures (owner, 2026-11-29): the poster's own drawing, and less purple than the current set.
+const STYLE_G = 'Same illustrated style as the reference poster: clean line art, soft painterly shading.';
+const PALETTE = 'A muted, natural colour palette of warm neutrals, soft blues and lamp-lit ambers; no purple, violet or magenta tints in the light or the shadows.';
+const SWEATER_G = 'a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt';
 
 type Ref = 'poster' | string; // 'poster', or the id of an earlier picture in this run
 interface Shot { id: string; group: 'profile' | 'scene'; ref: Ref; aspect: '2:3' | '3:2'; prompt: string }
@@ -63,6 +67,16 @@ export const SHOTS: Shot[] = [
   { id: 'speech-wide', group: 'scene', ref: 'coat-front', aspect: '3:2', prompt: `Draw ${HIM}, in the same ice-blue coat. ${KEEP} Wide shot from behind a large crowd: he stands on a raised stone platform in a city square under a pale winter sky, one hand raised as he speaks; the crowd fills the foreground, seen from behind, ordinary people in winter clothes. No flags or banners with symbols. ${NO_WORDS} ${STYLE}` },
   { id: 'speech-medium', group: 'scene', ref: 'coat-front', aspect: '3:2', prompt: `Draw ${HIM}, in the same ice-blue coat. ${KEEP} Medium shot from a low angle, waist up, as he speaks from a raised platform, one hand raised mid-speech, an earnest, commanding expression; behind him a pale winter sky, and the backs of heads of the crowd softly blurred along the bottom of the frame. ${NO_WORDS} ${STYLE}` },
   { id: 'speech-close', group: 'scene', ref: 'coat-front', aspect: '3:2', prompt: `Draw ${HIM}, in the same ice-blue coat. ${KEEP} Close-up of his face as he speaks to a crowd, mouth open mid-word, eyes intent, cold daylight, the high collar of his coat framing his jaw, a soft blur of the crowd behind. ${NO_WORDS} ${STYLE}` },
+
+  // The ready pictures for the Ephelion challenge (owner, 2026-11-29): two scenes straight from @garance's poster, his
+  // look of Lord Ephelion; Garance's own podium and crowd pictures cover the third. "A little less purple than the
+  // current set": a muted, natural palette. This edition's inventions (Invented, Draft until the owner publishes).
+  { id: 'g-study-wide', group: 'scene', ref: 'poster', aspect: '3:2', prompt: `Draw ${HIM}. ${KEEP} Wide shot of his private study in the evening: tall bookshelves, a wooden desk, a deep armchair, a window onto a snowy night, warm lamp light. He sits in the armchair in ${SWEATER_G}, sipping tea from a porcelain cup, relaxed and thoughtful. ${PALETTE} ${NO_WORDS} ${STYLE_G}` },
+  { id: 'g-study-medium', group: 'scene', ref: 'poster', aspect: '3:2', prompt: `Draw ${HIM}. ${KEEP} Medium shot, waist up, in his book-lined study in warm lamp light, wearing ${SWEATER_G}: he holds a porcelain teacup and saucer and lifts the cup to sip, eyes half-closed, at ease. ${PALETTE} ${NO_WORDS} ${STYLE_G}` },
+  { id: 'g-study-close', group: 'scene', ref: 'poster', aspect: '3:2', prompt: `Draw ${HIM}. ${KEEP} Close-up of his face and hands as he sips tea from a porcelain cup, steam rising past his glasses, the collar of ${SWEATER_G} at the bottom of the frame, warm lamp light, softly blurred bookshelves behind. ${PALETTE} ${NO_WORDS} ${STYLE_G}` },
+  { id: 'g-commercial-wide', group: 'scene', ref: 'poster', aspect: '3:2', prompt: `Draw ${HIM}, in ${SUIT}. ${KEEP} Wide shot of a television commercial being filmed in a studio: he stands on a clean, softly lit set with a pale backdrop, facing a large studio camera; light stands, softboxes and a boom microphone at the edges of the frame, a small crew watching from the shadows. ${PALETTE} ${NO_WORDS} ${STYLE_G}` },
+  { id: 'g-commercial-medium', group: 'scene', ref: 'poster', aspect: '3:2', prompt: `Draw ${HIM}, in ${SUIT}. ${KEEP} Medium shot, waist up, as seen through the studio camera on a television commercial set: soft key light, a pale clean backdrop, he looks straight into the lens with a confident, welcoming smile, one hand open toward the viewer. ${PALETTE} ${NO_WORDS} ${STYLE_G}` },
+  { id: 'g-commercial-close', group: 'scene', ref: 'poster', aspect: '3:2', prompt: `Draw ${HIM}, in ${SUIT}. ${KEEP} Close-up of his face on a television commercial set, looking straight into the camera lens with calm assurance, polished studio lighting with a soft rim light, a pale blurred backdrop. ${PALETTE} ${NO_WORDS} ${STYLE_G}` },
 ];
 
 function arg(name: string): string | undefined {
