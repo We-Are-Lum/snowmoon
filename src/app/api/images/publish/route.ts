@@ -8,7 +8,7 @@ import { db } from '~/lib/db';
 import { IMAGES, WORK_ID } from '~/lib/config';
 import { isClosed } from '~/lib/images/recipe-lines';
 import { hasConsented } from '~/lib/consent';
-import { publishesLeft } from '~/lib/images/limits';
+import { publishesLeft, publishesPerDayFor } from '~/lib/images/limits';
 import { putPublic, storageReady } from '~/lib/images/store';
 import { readTicket, recipeAssist } from '~/lib/images/ticket';
 import { bylineName } from '~/lib/names';
@@ -64,7 +64,7 @@ export async function POST(request: Request) {
     const c = await checkBackstory(sql, request, bs.backstory.text);
     if (!c.ok) return NextResponse.json({ error: c.error, reason: 'backstory' }, { status: c.status });
   }
-  if ((await publishesLeft(sql, fid)) <= 0) return no(`You can publish ${IMAGES.publishesPerDay} images a day. More tomorrow (00:00 UTC).`, 429);
+  if ((await publishesLeft(sql, fid)) <= 0) return no(`You can publish ${publishesPerDayFor(fid)} images a day. More tomorrow (00:00 UTC).`, 429);
   const [dup] = await sql`select 1 from studio.element_versions where asset_sha256 = ${t.sha256} limit 1`;
   if (dup) return no('This image is already published', 409);
   // Links must point at published work: 'uses' at design versions, 'remixed_from' at images.
