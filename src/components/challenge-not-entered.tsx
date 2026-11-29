@@ -19,7 +19,7 @@ export function ChallengeNotEntered({ all, w }: { all: NotEnteredCard[]; w: NotE
         {w.draft && <span className="as-draft ch-draft">{w.draft}</span>}
       </h2>
       <p className="dz-muted ch-not-entered-line">{w.line}</p>
-      <ul className="ch-cards ch-entries-list ch-pics ch-not-entered-list" role="list">
+      <ul className="ch-cards ch-pics ch-not-entered-list" role="list">
         {all.map((r) => (
           <RemixCardView key={r.versionId} r={r} w={w.cards[r.character] ?? { name: r.character, untitled: r.character, alt: '' }}>
             <ChallengeEnterIt maker={r.byFid} href={r.enterHref} label={w.enterIt} />

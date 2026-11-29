@@ -1500,6 +1500,12 @@ CHALLENGE.postsPerPersonPerDay = keepLimit;
       check('NE "Enter it": the maker lookup is asked again for each signed-in session, so a switched account never reuses the last one\'s answer (Vercel review, 2026-11-28)', keyed(ei));
       proof('NE a lookup cached once per page load is caught', !keyed(ei.replace('if (personAsk?.token !== token)', 'if (!personAsk)')));
     }
+    {
+      const ne = read('src/components/challenge-not-entered.tsx');
+      const apart = (src: string) => /className="ch-cards ch-pics ch-not-entered-list"/.test(src) && !/ch-entries-list/.test(src);
+      check('NE the section\'s list has its own class, never .ch-entries-list, so nothing meant for the entries reaches it (check:ui, 2026-11-28)', apart(ne) && /\.ch-entries-page \.ch-not-entered-list \{ grid-template-columns: repeat\(4/.test(read('src/styles/designs.css')));
+      proof('NE a section list that also carries .ch-entries-list is caught', !apart(ne.replace('ch-cards ch-pics ch-not-entered-list', 'ch-cards ch-entries-list ch-pics ch-not-entered-list')));
+    }
     proof('NE an "Enter it" shown to anyone signed in is caught', ((v: { fid: number | null }) => v.fid !== null)({ fid: 501 }) !== EI.enterItShown({ fid: 501, person: null }, 500));
     check('NE "Enter it" leads to the picture\'s Submit section, which has that anchor', EI.enterItHref(unsubmitted.versionId) === `/challenge/p/${unsubmitted.versionId}#submit` && /<section id="submit" className="sf-submit"/.test(read('src/components/challenge-picture.tsx')));
     const CWN = (await import('../src/lib/challenge/wording')).CHALLENGE_WORDING;
