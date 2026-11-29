@@ -42,11 +42,13 @@ const NO_WORDS = 'No words, letters, numbers or logos anywhere in the picture.';
 const STYLE_G = 'Same illustrated style as the reference poster: clean line art, soft painterly shading.';
 const PALETTE = 'A muted, natural colour palette of warm neutrals, soft blues and lamp-lit ambers; no purple, violet or magenta tints in the light or the shadows.';
 // The owner's look (2026-11-29: "Use deb30fee, moustache, black suit, less purple").
-const HIM_W = 'the same man as in the reference picture: a distinguished man in his fifties with warm tan skin, dark hair neatly combed back and greying at the temples, round gold-rimmed glasses, a neat grey moustache, a lined, kindly face with sharp, intelligent eyes';
+const HIM_W = 'the same man as in the reference picture: a distinguished man in his fifties with warm tan skin, dark hair neatly combed back and greying at the temples, round gold-rimmed glasses, a neat grey moustache with light stubble, a lined, kindly face with sharp, intelligent eyes';
 const KEEP_W = 'Keep his face, glasses, moustache, hair, age and build exactly as in the reference.';
 const STYLE_W = 'Same raw, scratchy ink graphic-novel style as the reference: textured hatching and bold line work.';
 const SUIT_W = 'a tailored black three-piece suit: a black jacket and waistcoat, a crisp white shirt, a plain dark tie and a small lilac flower on the lapel';
 const PALETTE_W = 'A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows.';
+// Owner, 2026-11-29: "invented emblems only, no real-world maps or globes".
+const NO_MAPS = 'No globes, maps, atlases or charts anywhere, and no flags or emblems.';
 const SWEATER_G = 'a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt';
 
 type Ref = 'poster' | 'welcoming' | string; // 'poster', or the id of an earlier picture in this run
@@ -93,6 +95,11 @@ export const SHOTS: Shot[] = [
   { id: 'w-commercial-wide', group: 'scene', ref: 'welcoming', aspect: '3:2', prompt: `Draw ${HIM_W}, in ${SUIT_W}. ${KEEP_W} Wide shot of a television commercial being filmed in a studio: he stands on a clean, softly lit set with a pale backdrop, facing a large studio camera; light stands, softboxes and a boom microphone at the edges of the frame, a small crew watching from the shadows. ${PALETTE_W} ${NO_WORDS} ${STYLE_W}` },
   { id: 'w-commercial-medium', group: 'scene', ref: 'welcoming', aspect: '3:2', prompt: `Draw ${HIM_W}, in ${SUIT_W}. ${KEEP_W} Medium shot, waist up, as seen through the studio camera on a television commercial set: soft key light, a pale clean backdrop, he looks straight into the lens with a confident, welcoming smile, one hand open toward the viewer. ${PALETTE_W} ${NO_WORDS} ${STYLE_W}` },
   { id: 'w-commercial-close', group: 'scene', ref: 'welcoming', aspect: '3:2', prompt: `Draw ${HIM_W}, in ${SUIT_W}. ${KEEP_W} Close-up of his face on a television commercial set, looking straight into the camera lens with calm assurance, polished studio lighting with a soft warm rim light, a pale blurred backdrop. ${PALETTE_W} ${NO_WORDS} ${STYLE_W}` },
+
+  // The study again (owner, 2026-11-29): the first w- study shots had a desk globe and framed maps.
+  { id: 'w2-study-wide', group: 'scene', ref: 'welcoming', aspect: '3:2', prompt: `Draw ${HIM_W}. ${KEEP_W} Wide shot of his private study in the evening: tall bookshelves, a wooden desk, a deep armchair, a window onto a snowy night, warm lamp light, framed ink drawings of mountains on the wall. He sits in the armchair in ${SWEATER_G}, sipping tea from a porcelain cup, relaxed and thoughtful. ${NO_MAPS} ${PALETTE_W} ${NO_WORDS} ${STYLE_W}` },
+  { id: 'w2-study-medium', group: 'scene', ref: 'welcoming', aspect: '3:2', prompt: `Draw ${HIM_W}. ${KEEP_W} Medium shot, waist up, in his book-lined study in warm lamp light, wearing ${SWEATER_G}: he holds a porcelain teacup and saucer and lifts the cup to sip, eyes half-closed, at ease. ${NO_MAPS} ${PALETTE_W} ${NO_WORDS} ${STYLE_W}` },
+  { id: 'w2-study-close', group: 'scene', ref: 'welcoming', aspect: '3:2', prompt: `Draw ${HIM_W}. ${KEEP_W} Close-up of his face and hands as he sips tea from a porcelain cup, steam rising past his glasses, the collar of ${SWEATER_G} at the bottom of the frame, warm lamp light, softly blurred bookshelves behind. ${NO_MAPS} ${PALETTE_W} ${NO_WORDS} ${STYLE_W}` },
 ];
 
 function arg(name: string): string | undefined {
