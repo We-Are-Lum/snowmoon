@@ -26,6 +26,8 @@ import { CLOSED_IMAGE_MODELS, closedImage } from './lib/batch-model';
 const MODEL = 'gpt-image-2.5-sunburst' as const;
 const CAP_USD = 2;
 const WORST_USD = CLOSED_IMAGE_MODELS[MODEL].worstUsd;
+// The owner's chosen look (2026-11-29): his published Midjourney sheet "Lord Ephelion, welcoming" (deb30fee), its front.
+const WELCOMING = { url: 'https://pictures.snowmoon.party/images/readers/8d73529d2602118177ae368ce43783df.jpg', page: 'https://snowmoon.party/references/designs/deb30fee-5adc-4df8-9c0e-f8db12b50467', by: '@naaate' };
 const POSTER = { url: 'https://pictures.snowmoon.party/images/readers/13c311ffca167d12a348cf4bc4ee7516.jpg', page: 'https://snowmoon.party/challenge/p/70762e34-5d10-4c73-96cd-dba19ef956c6', by: '@garance' };
 
 const STYLE = 'Same illustrated animated-series style as the reference: clean line art, soft cel shading, muted natural colours.';
@@ -39,9 +41,15 @@ const NO_WORDS = 'No words, letters, numbers or logos anywhere in the picture.';
 // For the ready pictures (owner, 2026-11-29): the poster's own drawing, and less purple than the current set.
 const STYLE_G = 'Same illustrated style as the reference poster: clean line art, soft painterly shading.';
 const PALETTE = 'A muted, natural colour palette of warm neutrals, soft blues and lamp-lit ambers; no purple, violet or magenta tints in the light or the shadows.';
+// The owner's look (2026-11-29: "Use deb30fee, moustache, black suit, less purple").
+const HIM_W = 'the same man as in the reference picture: a distinguished man in his fifties with warm tan skin, dark hair neatly combed back and greying at the temples, round gold-rimmed glasses, a neat grey moustache, a lined, kindly face with sharp, intelligent eyes';
+const KEEP_W = 'Keep his face, glasses, moustache, hair, age and build exactly as in the reference.';
+const STYLE_W = 'Same raw, scratchy ink graphic-novel style as the reference: textured hatching and bold line work.';
+const SUIT_W = 'a tailored black three-piece suit: a black jacket and waistcoat, a crisp white shirt, a plain dark tie and a small lilac flower on the lapel';
+const PALETTE_W = 'A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows.';
 const SWEATER_G = 'a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt';
 
-type Ref = 'poster' | string; // 'poster', or the id of an earlier picture in this run
+type Ref = 'poster' | 'welcoming' | string; // 'poster', or the id of an earlier picture in this run
 interface Shot { id: string; group: 'profile' | 'scene'; ref: Ref; aspect: '2:3' | '3:2'; prompt: string }
 
 export const SHOTS: Shot[] = [
@@ -77,6 +85,14 @@ export const SHOTS: Shot[] = [
   { id: 'g-commercial-wide', group: 'scene', ref: 'poster', aspect: '3:2', prompt: `Draw ${HIM}, in ${SUIT}. ${KEEP} Wide shot of a television commercial being filmed in a studio: he stands on a clean, softly lit set with a pale backdrop, facing a large studio camera; light stands, softboxes and a boom microphone at the edges of the frame, a small crew watching from the shadows. ${PALETTE} ${NO_WORDS} ${STYLE_G}` },
   { id: 'g-commercial-medium', group: 'scene', ref: 'poster', aspect: '3:2', prompt: `Draw ${HIM}, in ${SUIT}. ${KEEP} Medium shot, waist up, as seen through the studio camera on a television commercial set: soft key light, a pale clean backdrop, he looks straight into the lens with a confident, welcoming smile, one hand open toward the viewer. ${PALETTE} ${NO_WORDS} ${STYLE_G}` },
   { id: 'g-commercial-close', group: 'scene', ref: 'poster', aspect: '3:2', prompt: `Draw ${HIM}, in ${SUIT}. ${KEEP} Close-up of his face on a television commercial set, looking straight into the camera lens with calm assurance, polished studio lighting with a soft rim light, a pale blurred backdrop. ${PALETTE} ${NO_WORDS} ${STYLE_G}` },
+
+  // The ready pictures again, in the owner's chosen look (2026-11-29): from his "Lord Ephelion, welcoming" (deb30fee).
+  { id: 'w-study-wide', group: 'scene', ref: 'welcoming', aspect: '3:2', prompt: `Draw ${HIM_W}. ${KEEP_W} Wide shot of his private study in the evening: tall bookshelves, a wooden desk, a deep armchair, a window onto a snowy night, warm lamp light. He sits in the armchair in ${SWEATER_G}, sipping tea from a porcelain cup, relaxed and thoughtful. ${PALETTE_W} ${NO_WORDS} ${STYLE_W}` },
+  { id: 'w-study-medium', group: 'scene', ref: 'welcoming', aspect: '3:2', prompt: `Draw ${HIM_W}. ${KEEP_W} Medium shot, waist up, in his book-lined study in warm lamp light, wearing ${SWEATER_G}: he holds a porcelain teacup and saucer and lifts the cup to sip, eyes half-closed, at ease. ${PALETTE_W} ${NO_WORDS} ${STYLE_W}` },
+  { id: 'w-study-close', group: 'scene', ref: 'welcoming', aspect: '3:2', prompt: `Draw ${HIM_W}. ${KEEP_W} Close-up of his face and hands as he sips tea from a porcelain cup, steam rising past his glasses, the collar of ${SWEATER_G} at the bottom of the frame, warm lamp light, softly blurred bookshelves behind. ${PALETTE_W} ${NO_WORDS} ${STYLE_W}` },
+  { id: 'w-commercial-wide', group: 'scene', ref: 'welcoming', aspect: '3:2', prompt: `Draw ${HIM_W}, in ${SUIT_W}. ${KEEP_W} Wide shot of a television commercial being filmed in a studio: he stands on a clean, softly lit set with a pale backdrop, facing a large studio camera; light stands, softboxes and a boom microphone at the edges of the frame, a small crew watching from the shadows. ${PALETTE_W} ${NO_WORDS} ${STYLE_W}` },
+  { id: 'w-commercial-medium', group: 'scene', ref: 'welcoming', aspect: '3:2', prompt: `Draw ${HIM_W}, in ${SUIT_W}. ${KEEP_W} Medium shot, waist up, as seen through the studio camera on a television commercial set: soft key light, a pale clean backdrop, he looks straight into the lens with a confident, welcoming smile, one hand open toward the viewer. ${PALETTE_W} ${NO_WORDS} ${STYLE_W}` },
+  { id: 'w-commercial-close', group: 'scene', ref: 'welcoming', aspect: '3:2', prompt: `Draw ${HIM_W}, in ${SUIT_W}. ${KEEP_W} Close-up of his face on a television commercial set, looking straight into the camera lens with calm assurance, polished studio lighting with a soft warm rim light, a pale blurred backdrop. ${PALETTE_W} ${NO_WORDS} ${STYLE_W}` },
 ];
 
 function arg(name: string): string | undefined {
@@ -91,10 +107,11 @@ function readLedger(path: string): LedgerRow[] {
 }
 
 async function refBytes(ref: Ref, out: string, ledger: LedgerRow[]): Promise<{ bytes: Buffer; contentType: string; from: string }> {
-  if (ref === 'poster') {
-    const res = await fetch(POSTER.url);
-    if (!res.ok) throw new Error(`poster ${res.status}`);
-    return { bytes: Buffer.from(await res.arrayBuffer()), contentType: 'image/jpeg', from: POSTER.page };
+  if (ref === 'poster' || ref === 'welcoming') {
+    const src = ref === 'poster' ? POSTER : WELCOMING;
+    const res = await fetch(src.url);
+    if (!res.ok) throw new Error(`${ref} ${res.status}`);
+    return { bytes: Buffer.from(await res.arrayBuffer()), contentType: 'image/jpeg', from: src.page };
   }
   // The latest kept picture of that id (a redo replaces it by being the newer row).
   const row = [...ledger].reverse().find((r) => r.id === ref);
