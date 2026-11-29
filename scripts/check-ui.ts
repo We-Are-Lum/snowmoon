@@ -2723,6 +2723,9 @@ async function checkChallengeLanding() {
       await data.addEntries();
       const { CHALLENGE_WORDING: CWX } = await import('../src/lib/challenge/wording');
       const exampleFx = FX.entries.find((x) => x.example)!;
+      // The entries list only: "Published, not entered yet" (2026-11-27) is a second list with the same card classes.
+      const ENTRIES = '.ch-entries-list:not(.ch-not-entered-list)';
+      const { entriesOpen } = await import('../src/lib/challenge/rules');
       for (const [w, h, touch, scheme, cols] of [
         [390, 844, true, 'light', 2],
         [1440, 900, false, 'dark', 4],
@@ -2731,20 +2734,36 @@ async function checkChallengeLanding() {
         const page = await newPage({ viewport: { width: w, height: h }, colorScheme: scheme, hasTouch: touch });
         try {
           await page.goto(`${LOCAL}/challenge/entries`, { waitUntil: 'load' });
-          await page.waitForSelector('.ch-entries-list .ch-card', { timeout: 30000 });
+          await page.waitForSelector(`${ENTRIES} .ch-card`, { timeout: 30000 });
           await checkFloors(page, `/challenge/entries ${tag}`, scheme);
           if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) fail(`/challenge/entries ${tag}: scrolls sideways`);
-          const cards = await page.locator('.ch-entries-list .ch-card').evaluateAll((els) => els.map((e) => `${e.getAttribute('data-version')}:${e.getAttribute('data-example') ?? ''}`));
+          // Both lists render while entries are open: the entries, and under them "Published, not entered yet" with the
+          // fixtures' published pictures that aren't entries; no picture on both. Closed, the second list isn't shown.
+          const lists = await page.evaluate((sel) => {
+            const ids = (root: Element | null) => (root ? Array.from(root.querySelectorAll('.ch-card')).map((e) => e.getAttribute('data-version')) : []);
+            const entries = document.querySelectorAll(sel);
+            const later = document.querySelectorAll('section.ch-not-entered[data-slot="not-entered"] ul.ch-not-entered-list');
+            const after = entries.length === 1 && later.length === 1 ? !!(entries[0].compareDocumentPosition(later[0]) & Node.DOCUMENT_POSITION_FOLLOWING) : false;
+            return { entries: entries.length, later: later.length, entryIds: ids(entries[0] ?? null), laterIds: ids(later[0] ?? null), after };
+          }, ENTRIES);
+          if (lists.entries !== 1 || !lists.entryIds.length) fail(`/challenge/entries ${tag}: the entries list doesn't render (${lists.entries} lists, ${lists.entryIds.length} cards)`);
+          if (entriesOpen()) {
+            if (lists.later !== 1 || !lists.laterIds.length) fail(`/challenge/entries ${tag}: "Published, not entered yet" doesn't render with the published pictures that aren't entries (${lists.later} lists, ${lists.laterIds.length} cards)`);
+            else if (!lists.after) fail(`/challenge/entries ${tag}: "Published, not entered yet" isn't under the entries list`);
+            const both = lists.laterIds.filter((id) => lists.entryIds.includes(id));
+            if (both.length) fail(`/challenge/entries ${tag}: a picture is on both lists (${both.join()})`);
+          } else if (lists.later) fail(`/challenge/entries ${tag}: "Published, not entered yet" shows while entries are closed`);
+          const cards = await page.locator(`${ENTRIES} .ch-card`).evaluateAll((els) => els.map((e) => `${e.getAttribute('data-version')}:${e.getAttribute('data-example') ?? ''}`));
           const want = FX.entries.map((x) => `${x.versionId}:${x.example ? 'admin' : ''}`);
           if (cards.join() !== want.join()) fail(`/challenge/entries ${tag}: the entries and the admin example aren't listed newest first, the example marked (${cards.join()})`);
           const ex = page.locator(`.ch-card[data-version="${exampleFx.versionId}"] .ch-example`);
           const exName = ((await ex.locator('button.info-label[data-label="admin-example"]').textContent().catch(() => '')) ?? '').replace(/\s+/g, ' ');
           if (((await ex.locator('.ch-badge').textContent().catch(() => '')) ?? '').trim() !== CWX.exampleLabel || !exName.includes(CWX.exampleLabel) || !exName.includes(CWX.exampleInfo)) fail(`/challenge/entries ${tag}: the admin example isn't labelled "${CWX.exampleLabel}" with its ⓘ ("${CWX.exampleInfo}")`);
-          if ((await page.locator('.ch-entries-list .ch-example').count()) !== 1) fail(`/challenge/entries ${tag}: an entry is marked as an admin example`);
-          const shown = await page.locator('.ch-entries-list').evaluate((l) => getComputedStyle(l).gridTemplateColumns.split(' ').filter(Boolean).length);
+          if ((await page.locator(`${ENTRIES} .ch-example`).count()) !== 1) fail(`/challenge/entries ${tag}: an entry is marked as an admin example`);
+          const shown = await page.locator(ENTRIES).evaluate((l) => getComputedStyle(l).gridTemplateColumns.split(' ').filter(Boolean).length);
           if (shown !== cols) fail(`/challenge/entries ${tag}: ${shown} across, not ${cols}${w >= 1024 ? ' (the desktop grid)' : ' (the phone layout, unchanged)'}`);
           if (w >= 1024) {
-            const tops = await page.locator('.ch-entries-list .ch-card').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+            const tops = await page.locator(`${ENTRIES} .ch-card`).evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
             if (new Set(tops).size !== 1) fail(`/challenge/entries ${tag}: the three tiles aren't side by side in one row (tops ${tops.join()})`);
           }
           if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `challenge-entries-${w}x${h}-${scheme}.png`), fullPage: true });
