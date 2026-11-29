@@ -246,6 +246,9 @@ a.dz-fork:hover { text-decoration: none; }
 @media (min-width: 1024px) {
   .page.ch-entries-page { max-width: 1280px; padding: 40px 56px 64px; }
   .ch-entries-page .ch-entries-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 20px; }
+  /* "Published, not entered yet" lays out like the entries, under its own class, so anything that means the entries
+     (.ch-entries-list: its order, its count, check:ui's newest-first check) never reaches these pictures (2026-11-28). */
+  .ch-entries-page .ch-not-entered-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 20px; }
   .ch-entries-page .ch-card-img { border-radius: var(--radius); }
 }
 .ch-standing p { margin: 0; }
