@@ -98,3 +98,19 @@
 .eph-card-foot .eph-more { margin-right: auto; }
 /* An admin's "Make the AI reading" (#253) wraps inside the card instead of running past it. */
 .eph-row-text .eph-btn { white-space: normal; text-align: left; height: auto; padding: 8px 12px; }
+
+/* A speech card opens with its words (Garance, via Nate 2026-11-29): the first four lines, "Read the whole speech" to
+   open the rest; the AI reading is a small link under them. */
+.eph-words { margin: 10px 0 0; color: var(--body); font-size: var(--text-read); line-height: var(--lh-read); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+.eph-words p { margin: 0; display: inline; }
+.eph-words p + p::before { content: ' '; }
+.eph-words-open { display: block; -webkit-line-clamp: unset; line-clamp: none; overflow: visible; }
+.eph-words-open p { display: block; margin: 0 0 10px; }
+.eph-words-open p + p::before { content: none; }
+.eph-read { padding: 6px 0 0; }
+.eph-words-source { margin: 2px 0 0; }
+.eph-hear { padding: 8px 0 10px; border-bottom: 1px solid var(--rule); margin: 0; }
+.eph-hear-link { display: inline-flex; align-items: center; gap: 6px; padding: 4px 0; font-size: var(--text-label); }
+.eph-hear .eph-audio { display: block; }
+.eph-hear-voice { margin-top: 2px; }
+.eph-hear .eph-btn { white-space: normal; text-align: left; max-width: 100%; min-height: 40px; padding: 6px 12px; }

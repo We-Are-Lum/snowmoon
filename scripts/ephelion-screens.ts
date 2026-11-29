@@ -100,8 +100,29 @@ try {
     // The first card's AI reading plays (the drafts route serves a shared reading). Learn more shut first.
     await page.locator('.eph-link').first().click();
     await page.waitForTimeout(300);
-    const play = page.locator('.eph-card .eph-play:not(.eph-play-empty)').first();
-    if (await play.count()) { await play.click(); await page.locator('.eph-card audio').first().waitFor({ timeout: 15_000 }).then(() => console.log(w, 'reading plays: audio element shown'), () => console.log(w, 'reading did NOT load')); }
+    // The cards open with the words (Garance, 2026-11-29): the first lines, then "Read the whole speech"; the AI reading
+    // is the small link under them.
+    const card = page.locator('.eph-card').first();
+    const words = await page.locator('.eph-card').evaluateAll((els) => els.map((e) => ({ lines: Math.round((e.querySelector('.eph-words') as HTMLElement).getBoundingClientRect().height / parseFloat(getComputedStyle(e.querySelector('.eph-words')!).lineHeight)), more: !!e.querySelector('.eph-read'), hear: e.querySelector('.eph-hear-link')?.textContent ?? e.querySelector('.eph-hear')?.textContent ?? null })));
+    console.log(w, 'cards', JSON.stringify(words));
+    await card.scrollIntoViewIfNeeded();
+    await card.screenshot({ path: name('05-card') });
+    shots.push(name('05-card'));
+    if (await card.locator('.eph-read').count()) {
+      await card.locator('.eph-read').click();
+      await page.waitForTimeout(300);
+      await card.screenshot({ path: name('06-card-whole-speech') });
+      shots.push(name('06-card-whole-speech'));
+      await card.locator('.eph-read').click();
+    }
+    const hear = card.locator('.eph-hear-link');
+    if (await hear.count()) {
+      await hear.click();
+      await card.locator('audio').waitFor({ timeout: 15_000 }).then(() => console.log(w, 'reading plays: audio element shown'), () => console.log(w, 'reading did NOT load'));
+      await page.waitForTimeout(300);
+      await card.screenshot({ path: name('07-card-hearing') });
+      shots.push(name('07-card-hearing'));
+    }
     // Desktop with the assistant panel closed: the page gets the room for two panes.
     const close = page.locator('button[aria-label="Close the assistant"]');
     if (w === 1440 && (await close.count())) {

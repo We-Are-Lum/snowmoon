@@ -15,10 +15,15 @@ export const EPHELION_LANDING = {
   under: (bookMinutes: number) =>
     `Pick one of his speeches and one of his voices, then perform it: as written, improvised, or with your own edits. Up to 2 minutes (${bookMinutes} for the book's speech). Your voice becomes his.`,
   speechesTitle: 'Listen to his speeches',
-  speechesNote: 'Each speech in an AI reading, and the latest take by a person.',
+  speechesNote: 'Each speech’s words, an AI reading, and the latest take by a person.',
   invented: 'Invented',
   book: 'Book',
   aiReading: 'AI reading',
+  // The card opens with the words (Garance, via Nate 2026-11-29). DRAFT.
+  readWhole: 'Read the whole speech',
+  readLess: 'Show less',
+  fromBook: (block: string) => `From the book, ${block}`,
+  hearReading: 'Hear an AI reading',
   noPerson: (voice: string) => `${voice} · no person performing`,
   readingSoon: 'AI reading coming soon',
   // An admin's button on a card with no reading (Nate, 2026-11-26). DRAFT.
