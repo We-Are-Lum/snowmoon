@@ -1,7 +1,8 @@
 import 'server-only';
 import type postgres from 'postgres';
-import { ADMINS, CHALLENGE, CHAPTER_PICTURES, CLOSED_IMAGES, IMAGES, VOICE, closedChoiceOn, imagesDailySpendCapUsd } from '../config';
+import { CHALLENGE, CHAPTER_PICTURES, CLOSED_IMAGES, IMAGES, VOICE, closedChoiceOn, imagesDailySpendCapUsd } from '../config';
 import { CLOSED_MODEL_IDS } from './sheet-models';
+import { publishesPerDayFor } from './publish-limits';
 import { balanceUsd, debit, priceUsd } from '../wallet/credits';
 import { paysFor } from './price';
 import { countsRemixes, isWalletNumber, remixesLeft, remixRefusal, type RemixRefusal } from './remixes';
@@ -132,14 +133,9 @@ export async function closedCapReached(sql: Sql, reserveUsd: number): Promise<bo
 /** A closed picture also stops once the day's whole free spend (open and closed, prompt checks included) would leave the open model less than its floor. */
 const closedTotalCapUsd = (now: Date = new Date()) => imagesDailySpendCapUsd(now) - CLOSED_IMAGES.openFloorUsd;
 
-/** Images this person may publish per UTC day: IMAGES.publishesPerDayInvited for admins and invited makers. */
-export function publishesPerDayFor(fid: number): number {
-  return ADMINS.includes(fid) || IMAGES.invited.includes(fid) ? IMAGES.publishesPerDayInvited : IMAGES.publishesPerDay;
-}
-/** Styles and sheets this person may publish per UTC day, the same way. */
-export function designPublishesPerDayFor(fid: number): number {
-  return ADMINS.includes(fid) || IMAGES.invited.includes(fid) ? IMAGES.designs.publishesPerDayInvited : IMAGES.designs.publishesPerDay;
-}
+// The per-person publishing limits live in ./publish-limits (no ordering there, so the admin list they read stays
+// apart from this file's queries; check:principles P5b). Re-exported for the routes that import them from here.
+export { designPublishesPerDayFor, publishesPerDayFor } from './publish-limits';
 
 export async function publishesLeft(sql: Sql, fid: number): Promise<number> {
   const [r] = await sql`select count(*)::int as n from studio.elements
