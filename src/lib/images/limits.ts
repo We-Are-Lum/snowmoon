@@ -1,6 +1,6 @@
 import 'server-only';
 import type postgres from 'postgres';
-import { CHALLENGE, CHAPTER_PICTURES, CLOSED_IMAGES, IMAGES, VOICE, closedChoiceOn, imagesDailySpendCapUsd } from '../config';
+import { ADMINS, CHALLENGE, CHAPTER_PICTURES, CLOSED_IMAGES, IMAGES, VOICE, closedChoiceOn, imagesDailySpendCapUsd } from '../config';
 import { CLOSED_MODEL_IDS } from './sheet-models';
 import { balanceUsd, debit, priceUsd } from '../wallet/credits';
 import { paysFor } from './price';
@@ -132,10 +132,19 @@ export async function closedCapReached(sql: Sql, reserveUsd: number): Promise<bo
 /** A closed picture also stops once the day's whole free spend (open and closed, prompt checks included) would leave the open model less than its floor. */
 const closedTotalCapUsd = (now: Date = new Date()) => imagesDailySpendCapUsd(now) - CLOSED_IMAGES.openFloorUsd;
 
+/** Images this person may publish per UTC day: IMAGES.publishesPerDayInvited for admins and invited makers. */
+export function publishesPerDayFor(fid: number): number {
+  return ADMINS.includes(fid) || IMAGES.invited.includes(fid) ? IMAGES.publishesPerDayInvited : IMAGES.publishesPerDay;
+}
+/** Styles and sheets this person may publish per UTC day, the same way. */
+export function designPublishesPerDayFor(fid: number): number {
+  return ADMINS.includes(fid) || IMAGES.invited.includes(fid) ? IMAGES.designs.publishesPerDayInvited : IMAGES.designs.publishesPerDay;
+}
+
 export async function publishesLeft(sql: Sql, fid: number): Promise<number> {
   const [r] = await sql`select count(*)::int as n from studio.elements
     where element_type = 'image' and created_by_fid = ${fid} and created_at >= date_trunc('day', now() at time zone 'utc') at time zone 'utc'`;
-  return Math.max(0, IMAGES.publishesPerDay - (r?.n ?? 0));
+  return Math.max(0, publishesPerDayFor(fid) - (r?.n ?? 0));
 }
 
 /** Which model a Generate uses, and its worst case: the text-to-image model unless given (step 4: the edit model). */

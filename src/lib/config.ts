@@ -950,7 +950,13 @@ export const IMAGES = {
    * perDayFor above; the spend cap for everyone still applies.
    */
   admin: { maxBlocks: 400 },
-  publishesPerDay: 3,
+  /**
+   * Images a person may publish per UTC day (owner, 2026-11-29, before entries close: from 3 to 10 for everyone, 30 for
+   * admins and invited makers). Publishing costs nothing; the spend caps are separate and unchanged. Read through
+   * publishesPerDayFor(fid) (src/lib/images/limits.ts).
+   */
+  publishesPerDay: 10,
+  publishesPerDayInvited: 30,
   /**
    * Across everyone, per UTC day (decision 10), kept apart from the assistant's. Outside the remix challenge (switch off, or after the close);
    * from the owner's flip to the close, CHALLENGE.dailySpendCapUsd. Read through imagesDailySpendCapUsd(), never directly.
@@ -1034,8 +1040,12 @@ export const IMAGES = {
     /** A style needs at least this many sample pictures, made with its text (Design 4b). */
     samplesMin: 2,
     samplesMax: 4,
-    /** A sheet needs its front view; side and back are optional. */
-    publishesPerDay: 3,
+    /**
+     * Styles and sheets (new ones and new versions) a person may publish per UTC day (owner, 2026-11-29: 10 for
+     * everyone, 30 for admins and invited makers). Read through designPublishesPerDayFor(fid).
+     */
+    publishesPerDay: 10,
+    publishesPerDayInvited: 30,
     /**
      * Free remixes (owner, 2026-11-04): for an account that passes the check (not an admin, not invited), a sheet's
      * views count as remixes, not pictures. A remix is one sheet's three views, started by its first view; each remix
