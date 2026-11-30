@@ -49,6 +49,9 @@ const SUIT_W = 'a tailored black three-piece suit: a black jacket and waistcoat,
 const PALETTE_W = 'A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows.';
 // Owner, 2026-11-29: "invented emblems only, no real-world maps or globes".
 const NO_MAPS = 'No globes, maps, atlases or charts anywhere, and no flags or emblems.';
+// His broadcast and formal wear (owner, 2026-11-29): a clean, light solarpunk look, never a modern business suit.
+const SUIT_SP = 'a light solarpunk formal suit: a long ivory high-collared coat of natural linen and raw silk with soft curved lines and small warm gold details, over an ivory shirt with no tie, a small lilac flower at the collar';
+const SET_SP = 'a bright staged set of curved pale architecture, soft daylight, hanging greenery and potted plants, light and airy';
 const SWEATER_G = 'a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt';
 
 type Ref = 'poster' | 'welcoming' | string; // 'poster', or the id of an earlier picture in this run
@@ -100,6 +103,11 @@ export const SHOTS: Shot[] = [
   { id: 'w2-study-wide', group: 'scene', ref: 'welcoming', aspect: '3:2', prompt: `Draw ${HIM_W}. ${KEEP_W} Wide shot of his private study in the evening: tall bookshelves, a wooden desk, a deep armchair, a window onto a snowy night, warm lamp light, framed ink drawings of mountains on the wall. He sits in the armchair in ${SWEATER_G}, sipping tea from a porcelain cup, relaxed and thoughtful. ${NO_MAPS} ${PALETTE_W} ${NO_WORDS} ${STYLE_W}` },
   { id: 'w2-study-medium', group: 'scene', ref: 'welcoming', aspect: '3:2', prompt: `Draw ${HIM_W}. ${KEEP_W} Medium shot, waist up, in his book-lined study in warm lamp light, wearing ${SWEATER_G}: he holds a porcelain teacup and saucer and lifts the cup to sip, eyes half-closed, at ease. ${NO_MAPS} ${PALETTE_W} ${NO_WORDS} ${STYLE_W}` },
   { id: 'w2-study-close', group: 'scene', ref: 'welcoming', aspect: '3:2', prompt: `Draw ${HIM_W}. ${KEEP_W} Close-up of his face and hands as he sips tea from a porcelain cup, steam rising past his glasses, the collar of ${SWEATER_G} at the bottom of the frame, warm lamp light, softly blurred bookshelves behind. ${NO_MAPS} ${PALETTE_W} ${NO_WORDS} ${STYLE_W}` },
+
+  // The TV commercial again (owner, 2026-11-29): what the camera sees, in his light solarpunk suit, and one shot off script.
+  { id: 's-onair-medium', group: 'scene', ref: 'welcoming', aspect: '3:2', prompt: `Draw ${HIM_W}, in ${SUIT_SP}. ${KEEP_W} Medium shot, waist up: the polished broadcast frame of a television commercial, exactly what the camera sees. He addresses the lens with a confident, welcoming smile, one hand open toward the viewer, on ${SET_SP}. No crew, cameras, lights, microphones or screens anywhere in the picture. ${NO_MAPS} ${PALETTE_W} ${NO_WORDS} ${STYLE_W}` },
+  { id: 's-onair-close', group: 'scene', ref: 'welcoming', aspect: '3:2', prompt: `Draw ${HIM_W}, in ${SUIT_SP}. ${KEEP_W} Close-up of his face and shoulders: the polished broadcast frame of a television commercial, exactly what the camera sees. He speaks to the lens with calm assurance, ${SET_SP} softly blurred behind him. No crew, cameras, lights, microphones or screens anywhere in the picture. ${NO_MAPS} ${PALETTE_W} ${NO_WORDS} ${STYLE_W}` },
+  { id: 's-offscript', group: 'scene', ref: 'welcoming', aspect: '3:2', prompt: `Draw ${HIM_W}, in ${SUIT_SP}. ${KEEP_W} Medium shot, "off script": he has stepped off the bright set toward the camera, candid and warm, a relaxed half-smile as if speaking off the record, one hand loosely raised. Behind him the studio shows: softbox lights on stands, a large broadcast camera, cables on the floor, and the edge of ${SET_SP}. ${NO_MAPS} ${PALETTE_W} ${NO_WORDS} ${STYLE_W}` },
 ];
 
 function arg(name: string): string | undefined {
