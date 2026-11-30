@@ -28,6 +28,14 @@ const CAP_USD = 2;
 const WORST_USD = CLOSED_IMAGE_MODELS[MODEL].worstUsd;
 // The owner's chosen look (2026-11-29): his published Midjourney sheet "Lord Ephelion, welcoming" (deb30fee), its front.
 const WELCOMING = { url: 'https://pictures.snowmoon.party/images/readers/8d73529d2602118177ae368ce43783df.jpg', page: 'https://snowmoon.party/references/designs/deb30fee-5adc-4df8-9c0e-f8db12b50467', by: '@naaate' };
+// @garance's four podium and crowd pictures (shared by the owner, 2026-11-29; Garance agreed to clean-shaven versions,
+// 2026-11-30). Each is the reference for its own remake, credited to him in the recipe; not yet published on the site.
+const GARANCE: Record<string, { path: string; what: string }> = {
+  'garance-hall': { path: '/Users/nathan/.claude/uploads/b065ecb5-ae9b-5616-b62f-ffe127e10e19/0a42b96b-image.jpg', what: "@garance's picture of Lord Ephelion welcoming in a grand hall (Ephelion.jpeg), used with his agreement" },
+  'garance-podium-pyramid': { path: '/Users/nathan/.claude/uploads/b065ecb5-ae9b-5616-b62f-ffe127e10e19/c4b474b5-image.jpg', what: "@garance's picture of Lord Ephelion at the podium, the mountain city behind (Ephelion_4.jpeg), used with his agreement" },
+  'garance-podium-black': { path: '/Users/nathan/.claude/uploads/b065ecb5-ae9b-5616-b62f-ffe127e10e19/6117cd39-image.jpg', what: "@garance's picture of Lord Ephelion at the podium in a black suit (ephelion_3.jpeg), used with his agreement" },
+  'garance-podium-close': { path: '/Users/nathan/.claude/uploads/b065ecb5-ae9b-5616-b62f-ffe127e10e19/6c04d5c0-image.jpg', what: "@garance's picture of Lord Ephelion speaking at the podium, closer (ephelion_2.jpeg), used with his agreement" },
+};
 const POSTER = { url: 'https://pictures.snowmoon.party/images/readers/13c311ffca167d12a348cf4bc4ee7516.jpg', page: 'https://snowmoon.party/challenge/p/70762e34-5d10-4c73-96cd-dba19ef956c6', by: '@garance' };
 
 const STYLE = 'Same illustrated animated-series style as the reference: clean line art, soft cel shading, muted natural colours.';
@@ -63,6 +71,10 @@ const MOUSTACHE = { trimmed: 'He wears a neatly trimmed grey moustache.', none: 
 const FACE_Y = 'a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes';
 const KEEP_Y = 'Keep his face shape, eyes, glasses and build as in the reference, but make him a few years younger, and leave out its moustache, its stubble and its loose strands of hair.';
 const CLEAN = `${'He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera.'} He has no moustache and no beard: his upper lip and chin are clean-shaven.`;
+// Garance's compositions, in the on-camera look (owner, 2026-11-30).
+const REDRAW = 'Redraw this picture by @garance, keeping its composition, setting, framing, pose, gesture and crowd exactly as they are, in the same illustrated style, with only these changes.';
+const CALM = 'Tone the purple down: banners, drapes and fabrics in deep navy, slate blue and ivory with gold details, only a touch of lilac in the flowers; no purple or magenta light.';
+const EMBLEM = 'Any emblem is invented: a simple gold mark of a rising line within a circle, never a globe, a map or a flag of the real world.';
 const SWEATER_G = 'a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt';
 
 type Ref = 'poster' | 'welcoming' | string; // 'poster', or the id of an earlier picture in this run
@@ -130,6 +142,12 @@ export const SHOTS: Shot[] = [
   { id: 'y-onair-medium', group: 'scene', ref: 'welcoming', aspect: '3:2', prompt: `Draw the same man as in the reference picture: ${FACE_Y}, in ${SUIT_SP}. ${KEEP_Y} ${CLEAN} Medium shot, waist up: the polished broadcast frame of a television commercial, exactly what the camera sees. He addresses the lens with a confident, welcoming smile, one hand open toward the viewer, on ${SET_SP}. No crew, cameras, lights, microphones or screens anywhere in the picture. ${NO_MAPS} ${PALETTE_W} ${NO_WORDS} ${STYLE_W}` },
   { id: 'y-onair-close', group: 'scene', ref: 'welcoming', aspect: '3:2', prompt: `Draw the same man as in the reference picture: ${FACE_Y}, in ${SUIT_SP}. ${KEEP_Y} ${CLEAN} Close-up of his face and shoulders: the polished broadcast frame of a television commercial, exactly what the camera sees. He speaks to the lens with calm assurance, ${SET_SP} softly blurred behind him. No crew, cameras, lights, microphones or screens anywhere in the picture. ${NO_MAPS} ${PALETTE_W} ${NO_WORDS} ${STYLE_W}` },
   { id: 'y-offscript', group: 'scene', ref: 'welcoming', aspect: '3:2', prompt: `Draw the same man as in the reference picture: ${FACE_Y}, in ${SUIT_SP}. ${KEEP_Y} ${CLEAN} Medium shot, "off script": he has stepped off the bright set toward the camera, candid and warm, a relaxed half-smile as if speaking off the record, one hand loosely raised. Behind him the studio shows: softbox lights on stands, a large broadcast camera, cables on the floor, and the edge of ${SET_SP}. ${NO_MAPS} ${PALETTE_W} ${NO_WORDS} ${STYLE_W}` },
+
+  // @garance's podium and crowd pictures, clean-shaven in the on-camera look (owner, 2026-11-30), each from his own picture.
+  { id: 'gc-hall', group: 'scene', ref: 'garance-hall', aspect: '3:2', prompt: `${REDRAW} The man at the centre is ${FACE_Y}. ${CLEAN} He wears his official dress: a long navy coat with a high standing collar and gold trim, a small lilac flower at the collar, over a white waistcoat and shirt, with no purple panels. ${CALM} ${EMBLEM} ${NO_WORDS}` },
+  { id: 'gc-podium-pyramid', group: 'scene', ref: 'garance-podium-pyramid', aspect: '3:2', prompt: `${REDRAW} The man at the centre is ${FACE_Y}. ${CLEAN} His suit is deep navy, over an ivory waistcoat, a white shirt and a navy tie, with a small lilac flower on the lapel. ${CALM} ${EMBLEM} ${NO_WORDS}` },
+  { id: 'gc-podium-black', group: 'scene', ref: 'garance-podium-black', aspect: '3:2', prompt: `${REDRAW} The man at the centre is ${FACE_Y}. ${CLEAN} He keeps his black three-piece suit, white shirt and dark tie, with a small lilac flower on the lapel. The round emblem on the banners, the flag and the lectern becomes the invented gold mark. ${CALM} ${EMBLEM} ${NO_WORDS}` },
+  { id: 'gc-podium-close', group: 'scene', ref: 'garance-podium-close', aspect: '3:2', prompt: `${REDRAW} The man at the centre is ${FACE_Y}. ${CLEAN} His suit is deep navy, over an ivory waistcoat, a white shirt and a navy tie, with a small lilac flower on the lapel. ${CALM} ${EMBLEM} ${NO_WORDS}` },
 ];
 
 function arg(name: string): string | undefined {
@@ -144,6 +162,9 @@ function readLedger(path: string): LedgerRow[] {
 }
 
 async function refBytes(ref: Ref, out: string, ledger: LedgerRow[]): Promise<{ bytes: Buffer; contentType: string; from: string }> {
+  if (GARANCE[ref]) {
+    return { bytes: readFileSync(GARANCE[ref].path), contentType: 'image/jpeg', from: GARANCE[ref].what };
+  }
   if (ref === 'poster' || ref === 'welcoming') {
     const src = ref === 'poster' ? POSTER : WELCOMING;
     const res = await fetch(src.url);
