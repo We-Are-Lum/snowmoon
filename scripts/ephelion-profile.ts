@@ -79,6 +79,9 @@ const EMBLEM = 'Any emblem is invented: a simple gold mark of a rising line with
 // Arctic Empire's invented snowflake emblem; no armillary sphere.
 const TWO = 'Two pictures are given. The first, by @garance, gives the composition: keep its setting, framing, pose, gesture and crowd exactly as they are, in its illustrated style. The second gives only the man\'s face: his face shape, eyes and round gold-rimmed glasses, made a few years younger, without its moustache, stubble or loose strands of hair.';
 const SNOW = 'Any emblem is invented: a stylised six-pointed snowflake inside a gold circle, the Arctic Empire\'s mark; never a globe, a map, a flag of the real world, or a chart.';
+// The emblem (owner, 2026-12-01: "bottom left logo from the old images is my favorite … the snowflake is too cheesy"):
+// @garance's own mark from his closer podium picture, kept as he drew it.
+const MARK = 'Every emblem is @garance\'s mark from the first picture, drawn as he drew it: three tall, narrow gold spires like shards of ice, the middle one longest, rising through a flat elliptical gold ring, all inside a thin gold circle. Never a snowflake, a globe, a map, a flag of the real world, or a chart.';
 const SWEATER_G = 'a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt';
 
 type Ref = 'poster' | 'welcoming' | string; // 'poster', or the id of an earlier picture in this run
@@ -159,6 +162,12 @@ export const SHOTS: Shot[] = [
   { id: 'gd-podium-pyramid', group: 'scene', ref: 'garance-podium-pyramid', face: 'welcoming', aspect: '3:2', prompt: `${TWO} The man at the centre is ${FACE_Y}. ${CLEAN} His suit is deep navy, over an ivory waistcoat, a white shirt and a navy tie, with a small lilac flower on the lapel. The banners and the lectern carry the snowflake emblem. ${CALM} ${SNOW} ${NO_WORDS}` },
   { id: 'gd-podium-black', group: 'scene', ref: 'garance-podium-black', face: 'welcoming', aspect: '3:2', prompt: `${TWO} The man at the centre is ${FACE_Y}. ${CLEAN} He keeps his black three-piece suit, white shirt and dark tie, with a small lilac flower on the lapel. The banners, the flag and the lectern carry the snowflake emblem in place of the globe. ${CALM} ${SNOW} ${NO_WORDS}` },
   { id: 'gd-podium-close', group: 'scene', ref: 'garance-podium-close', face: 'welcoming', aspect: '3:2', prompt: `${TWO} The man at the centre is ${FACE_Y}. ${CLEAN} His suit is deep navy, over an ivory waistcoat, a white shirt and a navy tie, with a small lilac flower on the lapel. The banners and the lectern carry the snowflake emblem. Leave out the gold armillary sphere at the right edge: a tall potted plant stands there instead. ${CALM} ${SNOW} ${NO_WORDS}` },
+
+  // @garance's four once more (owner, 2026-12-01): his own emblem in place of the snowflake.
+  { id: 'ge-hall', group: 'scene', ref: 'garance-hall', face: 'welcoming', aspect: '3:2', prompt: `${TWO} The man at the centre is ${FACE_Y}. ${CLEAN} He wears his official dress: a long navy coat with a high standing collar and gold trim, a small lilac flower at the collar, over a white waistcoat and shirt, with no purple panels. Every banner carries the emblem. ${CALM} ${MARK} ${NO_WORDS}` },
+  { id: 'ge-podium-pyramid', group: 'scene', ref: 'garance-podium-pyramid', face: 'welcoming', aspect: '3:2', prompt: `${TWO} The man at the centre is ${FACE_Y}. ${CLEAN} His suit is deep navy, over an ivory waistcoat, a white shirt and a navy tie, with a small lilac flower on the lapel. The banners and the lectern carry the emblem. ${CALM} ${MARK} ${NO_WORDS}` },
+  { id: 'ge-podium-black', group: 'scene', ref: 'garance-podium-black', face: 'welcoming', aspect: '3:2', prompt: `${TWO} The man at the centre is ${FACE_Y}. ${CLEAN} He keeps his black three-piece suit, white shirt and dark tie, with a small lilac flower on the lapel. The banners, the flag and the lectern carry the emblem in place of the globe. ${CALM} ${MARK} ${NO_WORDS}` },
+  { id: 'ge-podium-close', group: 'scene', ref: 'garance-podium-close', face: 'welcoming', aspect: '3:2', prompt: `${TWO} The man at the centre is ${FACE_Y}. ${CLEAN} His suit is deep navy, over an ivory waistcoat, a white shirt and a navy tie, with a small lilac flower on the lapel. The banners and the lectern carry the emblem, as in the first picture. Leave out the gold armillary sphere at the right edge: a tall potted plant stands there instead. ${CALM} ${MARK} ${NO_WORDS}` },
 ];
 
 /**
