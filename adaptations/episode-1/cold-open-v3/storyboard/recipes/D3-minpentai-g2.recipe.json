@@ -1,0 +1,122 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-01T08:02:15.657Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "D3-minpentai",
+ "frame": null,
+ "stage": "design",
+ "take": "g2",
+ "prompt": "A design sheet for one object, on a plain flat light-grey background, drawn three times at the same scale. First, closed: a flat portable case of an unfamiliar future design, about the size of a closed laptop, with rounded corners and a softly glowing seam around its edge. Second, unfolding: like a two-player guessing game in a carrying case, its lid splits along the middle and both halves swing up to stand upright back to back in the centre, a low wall of two screens facing away from each other, one toward each player, so that neither player can see the other's screen; each player's half of the case lies flat in front of his own screen. Third, in play, seen from the side: over each half, in front of its screen, floats that player's own small glowing 3D holographic battlefield, a square of strange terrain with tiny gliders streaking on light trails, walls of light cubes and slim towers, cyan pieces on one side of the wall and amber on the other; drifting clouds and darkness hide the far parts of each player's land. The screens show only abstract glowing shapes. No people, no hands. Detailed science fiction comic art: precise fine uniform linework, cel-shaded flat color, crisp silhouettes, clear readable faces and hands. A far-future, otherworldly place, not the Earth we know: strange, unfamiliar architecture and materials, sweeping organic and crystalline shapes mixed with advanced technology, unfamiliar plants, no recognisable landmarks, vehicles or brands; even ordinary things (chairs, desks, doors, lamps, benches, watches) have unfamiliar future designs. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character. Draw it as a finished comic design sheet: inked outlines, painted flat colour, glowing lights.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-11-30, from the owner's script and beats sheet; shot descriptions are invented staging.",
+ "references": [],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-01T08:01:29.420Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8R9Z0DC9ACKQWF93G6MN2M1",
+ "response_meta": {
+  "created": 1796112130,
+  "usage": {
+   "total_tokens": 1753,
+   "input_tokens": 381,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 381,
+    "image_tokens": 0
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 0,
+      "textTokens": 381,
+      "created": 1796112130,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796112089573,
+         "endTime": 1796112130316,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.043065",
+    "marketCost": "0.043065",
+    "surchargeCost": "0",
+    "gatewayCost": "0.043065",
+    "inferenceCost": "0.043065",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.043065",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8R9Z0DC9ACKQWF93G6MN2M1"
+   }
+  }
+ },
+ "cost_usd": 0.043065,
+ "output": {
+  "file": "images-out/ep1-cold-open-v3/raw/D3-minpentai-g2.png",
+  "sha256": "f158334f0d37c28d9399d42796e6f074a73a80712fa2d758c64f3e5203c64951",
+  "bytes": 1961370
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": "The portable Minpentai box: screens back to back, a hologram over each half (owner, 2026-11-30). Cyan and amber, gliders, walls and towers as in Fifteen Days' hall. Used by F05 to F08.",
+ "ms": 46285
+}

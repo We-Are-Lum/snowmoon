@@ -34,14 +34,32 @@ What differs from v2, and why:
 - **Fin has no card and no Midjourney version.** D0-fin draws a three-view card from the invented starting point in
   `content/snowmoon/designs/characters/fin.json`, in the drawing style of the Midjourney Zei so the two boys match.
 
+## Nate's notes on round 1 (2026-11-30), and what changed
+
+- "Fin, ok. Maybe sandy brown hair?": D0-fin g2 is g1 with only the hair changed. This pass only; `fin.json` is not changed.
+- "In general I wan things a bit more future other worldly": the shared style line now asks for a far-future,
+  otherworldly place where everyday things (desks, doors, benches, watches) have unfamiliar designs too.
+- The drone ("More arctic … bomber jets with flat surfaces and angles. Snowflake … icicle missile"): two options, g2 a
+  faceted six-armed snowflake with icicle missiles under its arms, and g3 a flat, angular bomber-like wing with icicle
+  missiles in a snowflake cluster.
+- The guard ("see their eyes. Or have googles. More rebel look. But trying to be nondesicript"): two options, g2 eyes
+  over a face wrap under a hood, g3 smoky goggles; both in plain, patched clothes with no markings.
+- Minpentai ("unfold with screens facing away from each other. Like battleship game"): the two screens stand back to
+  back in the middle, one facing each player, with a hologram over each player's half.
+- The empty classroom ("More Erie … low angles close to walls and desks. Sense of perspective. More closeups too"):
+  P-A is eerier and otherworldly, shot low and close to the wall. Frame 01 is now its own low-angle frame along the
+  desks, no longer the plate itself. Three close-ups were added to round 2 (01b, a dusty desk top; 10, now low against
+  the wall; 10b, the poster's pig in the dark), and P-B is redrawn to match. The poster's animals are now named ordinary
+  animals (the book's pig and hamster, c2-b38), because g1's looked like invented creatures.
+
 ## Rounds
 
-1. **Round 1** (9 pictures): Fin's card, one design frame each for the drone, the guard's mask, the Minpentai box and
-   hologram, and the privacy foil; the two room plates (P-A dark, floor -2, which is also frame 01; P-B lit, floor -1,
-   drawn from P-A so the layout matches); and frames 09 and 15, which need only Zei.
-2. **Nate picks.** Each pick goes in `picks.json` as `{"picks": {"D1-drone": "g1", ...}}`. A frame that uses a design or
+1. **Round 1** (10 jobs): Fin's card, one design frame each for the drone, the guard, the Minpentai box and holograms,
+   and the privacy foil; the two room plates (P-A dark, floor -2; P-B lit, floor -1, drawn from P-A so the layout
+   matches); frame 01 (from P-A); and frames 09 and 15, which need only Zei. Takes g2 and g3 answer Nate's notes.
+2. **Nate picks.** Each pick goes in `picks.json` as `{"picks": {"D1-drone": "g2", ...}}`. A frame that uses a design or
    plate is refused until that pick is there.
-3. **Round 2** (23 frames).
+3. **Round 2** (25 frames, with the three added close-ups).
 
 ```sh
 npx tsx --env-file-if-exists=.env.local adaptations/episode-1/cold-open-v3/storyboard/make.ts --round=1        # dry run

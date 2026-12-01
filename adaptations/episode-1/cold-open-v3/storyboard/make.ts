@@ -36,9 +36,13 @@ const ROUND = arg('round');
 const IDS = arg('ids')?.split(',');
 if (!ROUND && !IDS) { console.log('Usage: --round=1|2 or --ids=a,b [--tag=g1] [--go]. Nothing done.'); process.exit(2); }
 
-type Ref = { file?: string; job?: string; what: string; provisional?: boolean };
-type Job = { id: string; frame: number | null; stage: string; round: number; crop: string | null; refs: Ref[]; prompt: string; lettering?: string | null; book?: string[]; notes?: string | null; assist: string };
-const plan = JSON.parse(readFileSync(path.join(HERE, 'plan.json'), 'utf8')) as { jobs: Job[] };
+type Ref = { file?: string; job?: string; take?: string; what: string; provisional?: boolean };
+type Job = { id: string; frame: number | null; stage: string; round: number; crop: string | null; refs: Ref[]; prompt: string; lettering?: string | null; book?: string[]; notes?: string | null; assist: string;
+  /** A take with its own prompt or references (owner's notes of 2026-11-30: two options of one design, or an edit of an earlier take). */
+  takes?: Record<string, { prompt?: string; refs?: Ref[] }> };
+const plan0 = JSON.parse(readFileSync(path.join(HERE, 'plan.json'), 'utf8')) as { jobs: Job[] };
+// This run's take: its own prompt and references where the plan gives them for this tag.
+const plan = { jobs: plan0.jobs.map((j) => { const t = j.takes?.[TAG]; return t ? { ...j, prompt: t.prompt ?? j.prompt, refs: t.refs ?? j.refs } : j; }) };
 const picksFile = path.join(HERE, 'picks.json');
 const picks: Record<string, string> = existsSync(picksFile) ? JSON.parse(readFileSync(picksFile, 'utf8')).picks ?? {} : {};
 const ledgerFile = path.join(HERE, 'ledger.json');
@@ -61,8 +65,10 @@ function resolve(j: Job): { files: string[]; wait: string | null } {
   for (const r of j.refs) {
     if (r.file) { files.push(path.join(ROOT, r.file)); continue; }
     const dep = byId.get(r.job!)!;
-    const tag = picks[dep.id] ?? (r.provisional ? latestTag(dep.id) : null);
-    if (!tag) return { files, wait: `waits for ${r.provisional ? 'a take of' : "the owner's pick of"} ${dep.id}` };
+    // A named take; else the owner's pick; else, if provisional, the take this run is making (wait for it) or the newest.
+    const making = r.provisional && inRun.has(dep.id);
+    const tag = r.take ?? picks[dep.id] ?? (r.provisional ? (making ? (existsSync(rawPath(dep.id, TAG)) ? TAG : null) : latestTag(dep.id)) : null);
+    if (!tag) return { files, wait: making ? `waits for ${dep.id} take ${TAG}, made in this run` : `waits for ${r.provisional ? 'a take of' : "the owner's pick of"} ${dep.id}` };
     const f = madePath(dep, tag);
     if (!existsSync(f)) return { files, wait: `${dep.id} take ${tag} is not on this machine (${path.relative(ROOT, f)})` };
     files.push(f);
@@ -73,13 +79,14 @@ function resolve(j: Job): { files: string[]; wait: string | null } {
 const jobs = plan.jobs.filter((j) => (IDS ? IDS.includes(j.id) : String(j.round) === ROUND));
 const missing = IDS?.filter((i) => !byId.has(i)) ?? [];
 if (missing.length) { console.log('No such job:', missing.join(', '), '. Nothing done.'); process.exit(2); }
+const toMake = jobs.filter((j) => !existsSync(rawPath(j.id, TAG)));
+const inRun = new Set(toMake.map((j) => j.id));
 console.log(`${GO ? 'SENDING' : 'DRY RUN (nothing sent; add --go to send)'} · ${jobs.length} jobs · take ${TAG} · ledger $${ledger.spent_usd.toFixed(4)} of $${ledger.cap_usd}`);
 for (const j of jobs) {
   const r = resolve(j);
   const already = existsSync(rawPath(j.id, TAG));
   console.log(`  ${j.id.padEnd(13)} ${j.stage.padEnd(6)} refs ${j.refs.length} · ${already ? 'made already' : r.wait ? r.wait.toUpperCase() : 'ready'} · ${j.prompt.length} chars`);
 }
-const toMake = jobs.filter((j) => !existsSync(rawPath(j.id, TAG)));
 console.log(`  to make: ${toMake.length} · expected about $${(toMake.length * EXPECTED_USD).toFixed(2)}, at most $${(toMake.length * WORST_USD).toFixed(2)} (reserve $${WORST_USD} a call)`);
 if (!GO) process.exit(0);
 if (!process.env.AI_GATEWAY_API_KEY) { console.log('No AI_GATEWAY_API_KEY in the environment. Nothing sent.'); process.exit(2); }

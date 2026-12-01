@@ -27,19 +27,22 @@ S = json.loads((HERE / 'style.json').read_text())
 # in it and a winter parka. There is no Midjourney Fin (owner, same message), so D0-fin draws one in this picture's style.
 ZEI_CARD = 'adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png'
 FIN_DESC = json.loads((HERE.parents[3] / 'content/snowmoon/designs/characters/fin.json').read_text())['descriptor']
+# Owner, 2026-11-30, on D0-fin g1: "Fin, ok. Maybe sandy brown hair?" This pass only; fin.json is not changed.
+assert 'a shaggy mop of copper-red hair' in FIN_DESC
+FIN_DESC = FIN_DESC.replace('a shaggy mop of copper-red hair', 'a shaggy mop of sandy brown hair')
 
 # Short descriptions used in prompts, as Fifteen Days v2 named people by their look, never by name. Zei's is the
 # Midjourney recipe's own text; the trousers (not in his picture) are from content/snowmoon/designs/characters/zei.json.
 ZEI = 'the slim young man with spiky black hair with one blue streak and dark brown eyes, in an orange cropped zip jacket over a black top, with wide grey trousers'
 ZEI_SENT = 'Picture {n} is {who}: copy only that person\'s face, hair, skin and clothes, never the picture\'s pose, background or light.'
-FIN = 'the stocky, shorter young man with a shaggy mop of copper-red hair and freckles, in a cherry-red hooded poncho-shell with glowing yellow seams, with a rounded backpack'
+FIN = 'the stocky, shorter young man with a shaggy mop of sandy brown hair and freckles, in a cherry-red hooded poncho-shell with glowing yellow seams, with a rounded backpack'
 Z = 'the slim young man'
 F = 'the stocky young man'
 
 DESIGN_SENT = {
     'D1-drone': 'Picture {n} is the design of the drone: copy its shape, proportions, colours and details exactly, never the sheet\'s layout, background or number of views; the drone appears exactly once.',
-    'D2-mask': 'Picture {n} is the design of the masked security guard: copy his uniform, mask and watch exactly, never the sheet\'s layout, background or number of views; he appears exactly once.',
-    'D3-minpentai': 'Picture {n} is the design of the two-sided game box and its hologram: copy the box, its two lids and the hologram\'s look exactly, never the sheet\'s layout, background or number of views; the box appears exactly once.',
+    'D2-mask': 'Picture {n} is the design of the guard: copy his face covering, eyes, clothes and watch exactly, never the sheet\'s layout, background or number of views; he appears exactly once.',
+    'D3-minpentai': 'Picture {n} is the design of the two-player game case and its holograms: copy the case, its two screens standing back to back, and the holograms\' look exactly, never the sheet\'s layout, background or number of views; the case appears exactly once.',
     'D4-foil': 'Picture {n} is the design of the foil: copy its surface, sheen, seams and its band of blank printed rectangles exactly; the rectangles stay empty.',
 }
 PLATE_SENT = 'Picture {n} shows how the place looks: take its layout, colours, materials and light; it has nobody in it.'
@@ -86,6 +89,12 @@ def ref_of(r: str) -> dict:
     return {'job': r, 'what': f'{r}, the owner\'s pick'}
 
 
+DRONE_SHEET = 'A design sheet for one aircraft, on a plain flat light-grey background: the same unmanned Arctic drone drawn three times at the same scale, a view from above, a side view, and a three-quarter view from the front and below, evenly lit. It is built for very high altitude and great speed.'
+DRONE_TAIL = 'No cockpit, no windows. Its design is strange and otherworldly, not any real aircraft. No markings, no insignia, no flags. No people. ' + S['style'] + ' ' + S['no_text'] + ' Draw it as a finished comic design sheet: inked outlines, painted flat colour.'
+GUARD_SHEET = 'A design sheet for one character, on a plain flat light-grey background: the same man drawn three times from the waist up, a front view, a three-quarter view and a profile, in a neutral pose, evenly lit. He is a security guard who looks like a rebel trying to pass unnoticed: nondescript on purpose.'
+GUARD_CLOTHES = 'Layered, practical, worn clothes in muted greys, dull olive and faded charcoal: a short utility jacket of an unfamiliar future cut over a hooded top, a plain cross-body strap, fingerless gloves, a small watch of an unfamiliar design on his left wrist; patched and mismatched, nothing that marks him out: no badges, no insignia, no logos, no bright colours, no patterns.'
+GUARD_TAIL = S['style'] + ' ' + S['no_text'] + ' Draw it as a finished comic design sheet: inked outlines, painted flat colour.'
+
 jobs = []
 
 # ---- Round 1: Fin's card, the four designs, the two plates ----------------------------------------------------------
@@ -98,40 +107,65 @@ jobs.append({
         'Picture 1 shows the drawing style of this story: draw him in exactly that style, with its raw, scratchy ink line, textured hatching, bold shapes and colour treatment, at the same level of finish. Picture 1 is a different person: copy only its drawing style, never his face, hair, skin, clothes, pose, background or light. Every view is the same person.',
         'No text, no lettering, no writing, no logos, no numbers.',
     ]),
+    # Owner on g1, 2026-11-30: "Fin, ok. Maybe sandy brown hair?" g2 is g1 with only the hair changed.
+    'takes': {'g2': {
+        'refs': [{'job': 'D0-fin', 'take': 'g1', 'what': 'Fin\'s card, take g1 (the owner\'s "Fin, ok")'}],
+        'prompt': ' '.join([
+            'Picture 1 is this character\'s reference sheet. Redraw it exactly: the same three views, layout, poses, face, freckles, expression, clothes, backpack, shoes, background and drawing style, with its raw, scratchy ink line and textured hatching.',
+            'Change one thing only: his hair is sandy brown, a light, warm, sun-bleached brown, in the same shaggy mop as before.',
+            'No text, no lettering, no writing, no logos, no numbers.',
+        ]),
+    }},
     'book': ['c2-b2 (Fin is Zei\'s friend)', 'c4-b27 (his backpack)'],
-    'notes': 'There is no Fin card and no Midjourney Fin (owner, 2026-11-30). His look is the invented starting point in content/snowmoon/designs/characters/fin.json ("The book does not describe his appearance"), drawn in the style of the Midjourney Zei so the two boys match. Not cropped: a card.',
+    'notes': 'There is no Fin card and no Midjourney Fin (owner, 2026-11-30). His look is the invented starting point in content/snowmoon/designs/characters/fin.json ("The book does not describe his appearance"), drawn in the style of the Midjourney Zei so the two boys match; sandy brown hair from take g2 (owner). Not cropped: a card.',
 })
 jobs.append({
     'id': 'D1-drone', 'frame': None, 'stage': 'design', 'round': 1, 'crop': None, 'refs': [],
+    # Owner on g1, 2026-11-30: "Drone should have cool weird design. More arctic. Maybe like the bomber jets with flat
+    # surfaces and angles. Snowflake. But doesn't have to have a pilot. So can be more weird shaped. And icicle missile
+    # snowflake?" Two answers to pick from: g2 (this prompt) the snowflake, g3 (takes) the angular bomber.
     'prompt': ' '.join([
-        'A design sheet for one aircraft, on a plain flat light-grey background: the same unmanned drone drawn three times at the same scale, a side view, a view from above, and a three-quarter view from the front and below, evenly lit.',
-        'It is sleek and windowless, built for very high altitude and great speed: a long, narrow blended body with swept wings, two electric turbines in smooth ducted housings with a faint cold blue glow at their intakes, matte pale grey-white skin with darker grey panel lines, no cockpit and no windows.',
-        'Its design is unfamiliar, not any real aircraft. No markings, no insignia, no flags. No people.',
-        S['style'], S['no_text'], 'Draw it as a finished comic design sheet: inked outlines, painted flat colour.',
+        DRONE_SHEET,
+        'It has no pilot, so its shape is strange: seen from above it is a giant six-pointed snowflake. Six long, flat, angular arms radiate from a faceted central hub, each arm built of flat planes and sharp angles, like a faceted stealth aircraft, with smaller angular side-branches like a snowflake\'s.',
+        'Its skin is matte white and pale ice-blue, frosted and crystalline, with thin frost along every edge. Electric turbines sit flush in the hub, glowing cold blue. Under each arm hangs a long, slender missile shaped like an icicle, translucent pale blue, tapering to a sharp point.',
+        DRONE_TAIL,
     ]),
+    'takes': {'g3': {'prompt': ' '.join([
+        DRONE_SHEET,
+        'It has no pilot, so its shape can be strange: a wide, low flying wing like a heavy bomber, built entirely of large flat faceted planes and sharp angles, its outline jagged like broken ice, with a six-pointed snowflake pattern cut into its upper surface.',
+        'Its skin is matte ice-white and pale blue-grey, frosted, with crystalline edges. Electric turbines sit in angular intakes, glowing cold blue. Underneath, a weapons bay holds a cluster of icicle-shaped missiles, translucent pale blue, arranged in a six-pointed snowflake.',
+        DRONE_TAIL,
+    ])}},
     'book': [], 'notes': 'The Arctic drone. Used by F03, F04, F11, F19. The Arctics are never shown.',
 })
 jobs.append({
     'id': 'D2-mask', 'frame': None, 'stage': 'design', 'round': 1, 'crop': None, 'refs': [],
+    # Owner on g1, 2026-11-30: "Guards see their eyes. Or have googles. More rebel look. But trying to be nondesicript."
+    # Two answers to pick from: g2 (this prompt) eyes showing over a face wrap, g3 (takes) goggles.
     'prompt': ' '.join([
-        'A design sheet for one character, on a plain flat light-grey background: the same security guard drawn three times from the waist up, a front view, a three-quarter view and a profile, in a neutral pose, evenly lit.',
-        'He wears a plain dark grey security uniform with a high collar and a small watch on his left wrist, and a smooth full-face mask in matte charcoal grey that covers his whole head and face, with two narrow horizontal eye slits and nothing else: no mouth, no nose, no other openings; nothing of him shows but a glint of eyes in the slits\' shadow.',
-        'No badges, no insignia, no logos.',
-        S['style'], S['no_text'], 'Draw it as a finished comic design sheet: inked outlines, painted flat colour.',
+        GUARD_SHEET,
+        'His face is covered from the nose down by a wrapped, faded grey scarf, and a plain charcoal hood is pulled low over his brow, so only his eyes show: sharp, dark, watchful.',
+        GUARD_CLOTHES, GUARD_TAIL,
     ]),
-    'book': [], 'notes': 'The guard\'s mask. Used by F12, F13.',
+    'takes': {'g3': {'prompt': ' '.join([
+        GUARD_SHEET,
+        'He wears a close-fitting dark cap and smoky wraparound goggles with thin dull-metal frames over his eyes, his eyes faintly visible through the tinted lenses, and a matte grey cloth face covering over his nose and mouth.',
+        GUARD_CLOTHES, GUARD_TAIL,
+    ])}},
+    'book': [], 'notes': 'The guard (the script: "A security-guard-like figure, masked"). Used by F12, F13.',
 })
 jobs.append({
     'id': 'D3-minpentai', 'frame': None, 'stage': 'design', 'round': 1, 'crop': None, 'refs': [],
     'prompt': ' '.join([
         'A design sheet for one object, on a plain flat light-grey background, drawn three times at the same scale.',
-        'First, closed: a flat portable box with rounded corners, about the size of a closed laptop, matte warm grey with a softly glowing seam around its edge.',
-        'Second, open: it opens both ways, like a laptop with two lids, one hinged on each long edge, each lid tilted up toward a different side, so that two players would sit facing each other across it, each looking at his own lid; the lids show only abstract glowing shapes.',
-        'Third, open and in play, seen from the side: above the box floats a glowing 3D holographic battlefield, a small square of terrain with hills, tiny glowing units, walls and towers in two colours, cyan for one side and amber for the other, and drifting clouds and darkness hiding the far half of the land.',
+        # Owner on g1, 2026-11-30: "Minpentai should unfold with screens facing away from each other. Like battleship game."
+        'First, closed: a flat portable case of an unfamiliar future design, about the size of a closed laptop, with rounded corners and a softly glowing seam around its edge.',
+        'Second, unfolding: like a two-player guessing game in a carrying case, its lid splits along the middle and both halves swing up to stand upright back to back in the centre, a low wall of two screens facing away from each other, one toward each player, so that neither player can see the other\'s screen; each player\'s half of the case lies flat in front of his own screen.',
+        'Third, in play, seen from the side: over each half, in front of its screen, floats that player\'s own small glowing 3D holographic battlefield, a square of strange terrain with tiny gliders streaking on light trails, walls of light cubes and slim towers, cyan pieces on one side of the wall and amber on the other; drifting clouds and darkness hide the far parts of each player\'s land. The screens show only abstract glowing shapes.',
         'No people, no hands.',
         S['style'], S['no_text'], 'Draw it as a finished comic design sheet: inked outlines, painted flat colour, glowing lights.',
     ]),
-    'book': [], 'notes': 'The portable Minpentai box and its hologram. Cyan and amber as in Fifteen Days\' hall. Used by F05 to F08.',
+    'book': [], 'notes': 'The portable Minpentai box: screens back to back, a hologram over each half (owner, 2026-11-30). Cyan and amber, gliders, walls and towers as in Fifteen Days\' hall. Used by F05 to F08.',
 })
 jobs.append({
     'id': 'D4-foil', 'frame': None, 'stage': 'design', 'round': 1, 'crop': None, 'refs': [],
@@ -146,33 +180,42 @@ jobs.append({
     'notes': 'The privacy foil. The blank rectangles are where "PRIVACY FOIL" (the script\'s words) is lettered in code on F02. Used by F02, F23.',
 })
 
-POSTER = 'a big, colourful poster: cute cartoon animals playing with electronic gadgets and chemistry lab equipment, with a backdrop of green trees and blue skies, the animals talking in empty speech bubbles'
-ROOM = 'five rows of plain chairs with small fold-down writing tablets and an aisle down the middle, a low concrete ceiling with a ceiling-mounted projector and flat light panels, bare concrete side walls, and a closed door at the back of the right-hand wall with a narrow window'
+# Owner on P-A g1, 2026-11-30: "More Erie empty classroom. Shot from Lowe angles close to walls and desks. Sense of
+# perspective. More closeups too". The poster's animals are named ordinary animals (the book's pig and hamster, c2-b38,
+# and others): g1's came out as invented creatures too close to a monster-collecting look.
+POSTER = 'a big, colourful poster: cute cartoon animals playing with electronic gadgets and chemistry lab equipment, with a backdrop of green trees and blue skies (a round pink pig with a calculator, a hamster holding a vial of green liquid, a rabbit with a little robot, an owl with a magnifying glass), drawn simply, round and friendly, ordinary animals and not creatures or monsters, talking in empty speech bubbles'
+ROOM = 'rows of sleek desks of an unfamiliar future design, each joined to its seat, moulded from a pale grey composite with softly rounded, organic edges, in rows with an aisle down the middle; a low ceiling of ribbed, curving stone-grey panels with dark recessed light strips and a ceiling-mounted projector; side walls of smooth poured stone with shallow curving ribs; a closed door in the right-hand wall near the back, with a narrow vertical window'
+EERIE = 'Eerie, abandoned stillness: no sound, nothing moving, the room waiting. The lights are off. The only light is a faint cold blue-grey glow through the door\'s narrow window and a thin, dim emergency strip along the floor, throwing long shadows across the desks; a little dust hangs in the air.'
 jobs.append({
-    'id': 'P-A', 'frame': 1, 'stage': 'plate', 'round': 1, 'crop': '16:9', 'refs': [],
+    'id': 'P-A', 'frame': None, 'stage': 'plate', 'round': 1, 'crop': '16:9', 'refs': [],
     'prompt': ' '.join([
         S['open'],
-        'Wide shot (WS) from the back of the room at sitting height, looking toward the front wall. An empty basement classroom two floors underground, with the lights off, silent and still: ' + ROOM + '.',
+        'Wide shot (WS), low, at the height of the desk tops, from the back left corner, the camera close beside the left wall so that the wall runs away into the room along the left edge of the frame, with strong perspective: an empty basement classroom two floors underground: ' + ROOM + '.',
         'On the front wall, ' + POSTER + '. At the poster\'s edges, shimmering metallic foil shows on the wall behind it.',
-        'The only light is a faint cold grey light from the door\'s narrow window: deep soft shadows, the poster\'s colours muted in the dark. No people anywhere.',
+        EERIE, 'No people anywhere.',
         S['style'], S['signs'], S['no_text_poster'], S['close'], S['tail'],
     ]),
-    'book': ['c2-b38 (the poster\'s look: the book\'s words for the classroom wall pictures)'],
-    'notes': 'The dark room (floor -2). Frame 01 is this plate. Reused by F02, F10, F23, and by P-B for the shared layout. The poster\'s place (the empty room, not the class) is the owner\'s script; its look is the book\'s (c2-b38).',
+    'book': ['c2-b38 (the poster\'s look: the book\'s words for the classroom wall pictures, and its pig and hamster)'],
+    'notes': 'The dark room (floor -2), the plate: reused by F01, F01b, F02, F10, F10b, F23, and by P-B for the shared layout. The poster\'s place (the empty room, not the class) is the owner\'s script; its look is the book\'s (c2-b38). Take g1 was a level wide shot; g2 is low and close to the wall (owner).',
 })
 jobs.append({
     'id': 'P-B', 'frame': None, 'stage': 'plate', 'round': 1, 'crop': '16:9',
     'refs': [{'job': 'P-A', 'what': 'the dark room, for the shared layout', 'provisional': True}],
     'prompt': ' '.join([
         S['open'],
-        'Picture 1 is the room on the floor below. This is a different room with the same layout: keep Picture 1\'s camera, framing, chairs, aisle, ceiling, projector, side walls and door exactly where they are there.',
-        'What is different here: the lights are on, flat warm-white light from the ceiling panels; there is no poster and no foil showing: the front wall is plain pale grey; the projector is on, its beam crossing the room to a pale screen on the front wall, which shows a simple abstract diagram of small dots with short arrows and nothing else; a plain lectern stands at the front left.',
+        'Picture 1 is the room on the floor below. This is a different room with the same layout: keep Picture 1\'s camera, framing, desks, aisle, ceiling, projector, walls and door exactly where they are there.',
+        'What is different here: the lights are on, a cool, even white light from the ceiling strips; there is no poster and no foil showing: the front wall is plain and pale; the projector is on, its beam crossing the room to a pale screen on the front wall, which shows a simple abstract diagram of small dots with short arrows and nothing else; a lectern of an unfamiliar design stands at the front.',
         'No people anywhere.',
         S['style'], S['signs'], S['no_text'], S['close'], S['tail'],
     ]),
     'book': ['c2-b35, c2-b37 (the class meets in the opposite room on floor -1)'],
-    'notes': 'The lit room (floor -1), empty. Made from P-A\'s first take in round 1 (provisional), so the layout matches; if the owner replaces P-A, P-B is redrawn. Reused by F20 to F26.',
+    'notes': 'The lit room (floor -1), empty. Made from P-A\'s newest take (provisional), so the layout matches; if the owner replaces P-A, P-B is redrawn. Reused by F20 to F26.',
 })
+# Frame 01, no longer the plate itself (owner: low angles, close to the desks, a sense of perspective).
+jobs.append(frame('F01', 1, 1,
+    'Low-angle shot (LA) from the floor of the aisle, the camera just above the floor beside the first desk\'s base, looking along the aisle between the rows of empty desks toward the front wall: the nearest desks loom huge and dark in the foreground and the rows shrink away with strong perspective to the poster, small and colourful, on the far wall. The same room as Picture 1: keep its desks, ceiling, walls, door and poster as they are there. ' + EERIE + ' No people anywhere.',
+    ['P-A'], '', poster=True))
+jobs[-1]['refs'][0]['provisional'] = True
 
 # ---- Round 1: the two Zei-only frames that need no design and no plate ---------------------------------------------
 jobs.append(frame('F09', 9, 1,
@@ -195,7 +238,7 @@ jobs.append(frame('F04', 4, 2,
     'Close shot (CS), in the air beside it: the drone, flying very fast, fills most of the frame, seen three-quarter from the front and below; its electric turbines glow faint blue at the intakes; motion blur on the streaked cloud behind it. No people.',
     ['D1-drone'], 'Cold grey sky.'))
 jobs.append(frame('F05', 5, 2,
-    'Wide shot (WS) in a park in Pafogai Du. Two young men of about eighteen, best friends, sit astride a long park bench facing each other, hunched over the open two-sided game box set between them on the bench; above it floats its glowing holographic battlefield, clouds and darkness hiding the land ahead. ' + Z[0].upper() + Z[1:] + ' (on the left) stares at the board, locked in, fingers moving; ' + F + ' (on the right) glances up at him. Any other people in the park are small and far away.',
+    'Wide shot (WS) in a park in Pafogai Du. Two young men of about eighteen, best friends, sit astride a long park bench facing each other, hunched over the open game case set between them on the bench: its two screens stand back to back in the middle like a low wall, each facing its own player, so neither can see the other\'s; over each player\'s half floats his own small glowing holographic battlefield, clouds and darkness hiding the land ahead. ' + Z[0].upper() + Z[1:] + ' (on the left) stares at the board, locked in, fingers moving; ' + F + ' (on the right) glances up at him. Any other people in the park are small and far away.',
     ['zei', 'fin', 'D3-minpentai'], 'Warm late-morning sunlight through the trees, dappled light on the grass.', people=2))
 jobs.append(frame('F06', 6, 2,
     'Close-up (CU) of ' + Z + ', locked in: eyes down on the board below the frame, barely blinking, intense focus, his mouth closed.',
@@ -206,19 +249,27 @@ jobs.append(frame('F07', 7, 2,
     notes='The rotor drone must look nothing like the Arctic drone, so D1-drone is not sent here.',
     book=['c2-b10 (a friendly security drone overhead)']))
 jobs.append(frame('F08', 8, 2,
-    'Insert, close on the open game box from above at a slant: in the hologram above it, one side\'s small glowing units have swung into a line, closing in for the kill on the other\'s; a hand in a cherry-red sleeve with glowing yellow seams is pushing a lid down to close the box, the hologram flickering out. Only that one hand and sleeve of a person show.',
+    'Insert, close on the open game case from above at a slant, its two screens standing back to back: in the hologram on one side, one player\'s small glowing pieces have swung into a line, closing in for the kill; a hand in a cherry-red sleeve with glowing yellow seams is pushing the screens down to fold the case shut, the holograms flickering out. Only that one hand and sleeve of a person show.',
     ['fin', 'D3-minpentai'], 'Sunlight on the box.', faces=False))
+jobs.append(frame('F01b', 1, 2,
+    'Close-up (CU), low, across the top of an empty desk: its pale, rounded surface fills the near foreground, a thin film of dust on it; beyond it, out of focus, the rows of empty desks fall away into the dark and the poster\'s colours glow faintly on the far wall. The same room as Picture 1. No people anywhere.',
+    ['P-A'], 'Eerie stillness; faint cold blue-grey light grazing the desk top.', poster=True,
+    notes='Added (owner, 2026-11-30: "More closeups too"). Between frames 01 and 02.'))
 jobs.append(frame('F10', 10, 2,
-    'Wide shot from the back right corner of the room, by the door, at standing height: the same dark, empty classroom, seen from another place; the rows of chairs run away diagonally; the poster is small on the far wall. Silent and still. Keep every chair, wall, the ceiling, the door and the poster exactly as they are in Picture 1: only the camera moves. No people.',
-    ['P-A'], 'Faint cold grey light from the door\'s narrow window.', poster=True))
+    'Low shot, the camera pressed close against the right-hand wall near the door, the wall running away beside the camera into the dark: the rows of empty desks recede at a steep angle; the poster is small at the far end. Shorter, still. Keep every desk, wall, the ceiling, the door and the poster exactly as they are in Picture 1: only the camera moves. No people.',
+    ['P-A'], 'Eerie stillness; faint cold blue-grey light from the door\'s narrow window.', poster=True))
+jobs.append(frame('F10b', 10, 2,
+    'Close-up (CU) of the poster in the dark: one of its cheerful cartoon animals, the round pink pig with its calculator, and an empty speech bubble fill the frame, its bright colours dulled and cold in the gloom, its smile eerie in the empty room. The same poster as in Picture 1. No people anywhere.',
+    ['P-A'], 'Only a faint cold blue-grey light on it.', poster=True,
+    notes='Added (owner, 2026-11-30: "More closeups too"). After frame 10.'))
 jobs.append(frame('F11', 11, 2,
     'High wide shot: the drone, small, crossing from sea to land: grey water meeting a pale shore below, then green hills and fields. No people, no town close up.',
     ['D1-drone'], 'Cold, clear daylight.'))
 jobs.append(frame('F12', 12, 2,
-    'Medium shot (MS) in a bare concrete corridor in a university basement, a closed door or two along the wall: the masked security guard stands still, facing the camera; only the narrow eye slits of the mask show anything of him.',
+    'Medium shot (MS) in a bare corridor of smooth poured stone in a university basement, a closed door or two along the wall: the guard stands still, facing the camera, his face covered as in his design, only his watchful eyes showing.',
     ['D2-mask'], 'Cool fluorescent light from strips in the ceiling.', people=1, faces=False))
 jobs.append(frame('F13', 13, 2,
-    'Close shot (CS) on the masked security guard in the concrete corridor: he raises his left wrist close to the mask to read a small watch whose screen glows softly, blank; the mask\'s eye slits are turned down toward it.',
+    'Close shot (CS) on the guard in the stone corridor: he raises his left wrist to read a small watch whose screen glows softly, blank; his eyes, above the face covering, are turned down toward it.',
     ['D2-mask'], 'Cool fluorescent light.', people=1, faces=False,
     lettering='None yet: the script gives the guard\'s watch no words. Lettered only if the owner writes them.'))
 jobs.append(frame('F14', 14, 2,
