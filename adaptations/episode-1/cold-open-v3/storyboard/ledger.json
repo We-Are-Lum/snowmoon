@@ -1,0 +1,70 @@
+{
+ "about": "DRAFT. Episode 1 cold open, draft 3, storyboard pass 1: every model call and its reported cost (coding agent, 2026-11-30).",
+ "cap_usd": 5,
+ "spent_usd": 0.420054,
+ "calls": [
+  {
+   "id": "D1-drone-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.04236,
+   "at": "2026-12-01T07:40:50.645Z",
+   "request_id": "gen_01M8R8R6S7HRTMW5551QYRK34F"
+  },
+  {
+   "id": "D2-mask-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.042345,
+   "at": "2026-12-01T07:40:54.430Z",
+   "request_id": "gen_01M8R8R6S92PDBVA1E7249Z8X2"
+  },
+  {
+   "id": "D0-fin-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.050727,
+   "at": "2026-12-01T07:41:08.436Z",
+   "request_id": "gen_01M8R8R6Z4BJHB6VZEJFHY45WF"
+  },
+  {
+   "id": "D3-minpentai-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.042625,
+   "at": "2026-12-01T07:42:01.501Z",
+   "request_id": "gen_01M8R8SR35ZF3K2AB2KABHA6WF"
+  },
+  {
+   "id": "P-A-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.043185,
+   "at": "2026-12-01T07:42:02.501Z",
+   "request_id": "gen_01M8R8SR5D81PA9VN9BNZ44BHM"
+  },
+  {
+   "id": "D4-foil-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.042395,
+   "at": "2026-12-01T07:42:02.716Z",
+   "request_id": "gen_01M8R8SR5TZ6CZEQF30BD3QV8M"
+  },
+  {
+   "id": "F15-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.051642,
+   "at": "2026-12-01T07:42:48.727Z",
+   "request_id": "gen_01M8R8VE10B2NFDFJRTAWYZ2YZ"
+  },
+  {
+   "id": "F09-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.051497,
+   "at": "2026-12-01T07:42:58.096Z",
+   "request_id": "gen_01M8R8VDPFTA2RHQG8ASWQFNKK"
+  },
+  {
+   "id": "P-B-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.053278,
+   "at": "2026-12-01T07:43:39.892Z",
+   "request_id": "gen_01M8R8X5AJJ4FFYPM6W4S7MNEV"
+  }
+ ]
+}

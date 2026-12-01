@@ -11,7 +11,13 @@ and book facts are cited by block.
 
 Fifteen Days v2's model and style. Every picture is made by **GPT Image 2.5 Sunburst (OpenAI), a closed model**, through
 the shared route `scripts/lib/batch-model.ts`: the Vercel AI Gateway, OpenAI pinned, no prompt training, and the
-gateway's endpoint list read before every call. Zei's card is Fifteen Days' (`adaptations/fifteen-days/preprod/sent/cards/zei.png`).
+gateway's endpoint list read before every call.
+
+**Zei's base is Midjourney** (Nate, 2026-11-30: "Choose some of the cooler midjourney generated versions of the characters
+as base images"). It is "Zei at the railing", Nate's Midjourney v7 picture of 2026-11-27 (Midjourney is a closed model;
+its recipe was self-reported; published here as version 69026c8f), copied unchanged to `sent/zei-at-the-railing.png`
+(sha256 bdafd4f0…). It was chosen over his other Midjourney Zei, "Zei with Mu in the snow", which has Mu in it and a winter
+parka. Fifteen Days' Zei card is not used.
 
 What differs from v2, and why:
 
@@ -25,8 +31,8 @@ What differs from v2, and why:
   One reference is sent exactly as before.
 - **Size.** The shared route asks for 1536 × 1024. `make.ts` crops frames and plates to the middle 1536 × 864 (16:9).
   Designs are kept whole.
-- **Fin has no card.** Fin isn't in Fifteen Days. D0-fin draws one from the invented starting point in
-  `content/snowmoon/designs/characters/fin.json`, in the layout of Zei's card.
+- **Fin has no card and no Midjourney version.** D0-fin draws a three-view card from the invented starting point in
+  `content/snowmoon/designs/characters/fin.json`, in the drawing style of the Midjourney Zei so the two boys match.
 
 ## Rounds
 

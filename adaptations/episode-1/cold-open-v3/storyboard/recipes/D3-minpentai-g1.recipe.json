@@ -1,0 +1,122 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-01T07:42:01.501Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "D3-minpentai",
+ "frame": null,
+ "stage": "design",
+ "take": "g1",
+ "prompt": "A design sheet for one object, on a plain flat light-grey background, drawn three times at the same scale. First, closed: a flat portable box with rounded corners, about the size of a closed laptop, matte warm grey with a softly glowing seam around its edge. Second, open: it opens both ways, like a laptop with two lids, one hinged on each long edge, each lid tilted up toward a different side, so that two players would sit facing each other across it, each looking at his own lid; the lids show only abstract glowing shapes. Third, open and in play, seen from the side: above the box floats a glowing 3D holographic battlefield, a small square of terrain with hills, tiny glowing units, walls and towers in two colours, cyan for one side and amber for the other, and drifting clouds and darkness hiding the far half of the land. No people, no hands. Detailed science fiction comic art: precise fine uniform linework, cel-shaded flat color, crisp silhouettes, clear readable faces and hands. Another time and place, not the Earth we know: unfamiliar architecture, no recognisable landmarks, vehicles or brands. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character. Draw it as a finished comic design sheet: inked outlines, painted flat colour, glowing lights.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-11-30, from the owner's script and beats sheet; shot descriptions are invented staging.",
+ "references": [],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-01T07:41:08.480Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8R8SR35ZF3K2AB2KABHA6WF",
+ "response_meta": {
+  "created": 1796110910,
+  "usage": {
+   "total_tokens": 1665,
+   "input_tokens": 293,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 293,
+    "image_tokens": 0
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 0,
+      "textTokens": 293,
+      "created": 1796110910,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796110868622,
+         "endTime": 1796110910738,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.042625",
+    "marketCost": "0.042625",
+    "surchargeCost": "0",
+    "gatewayCost": "0.042625",
+    "inferenceCost": "0.042625",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.042625",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8R8SR35ZF3K2AB2KABHA6WF"
+   }
+  }
+ },
+ "cost_usd": 0.042625,
+ "output": {
+  "file": "images-out/ep1-cold-open-v3/raw/D3-minpentai-g1.png",
+  "sha256": "6b11a2de002502e13da303f31648879fee20bbb7f84f94ea5faf5385b2713201",
+  "bytes": 1866409
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": "The portable Minpentai box and its hologram. Cyan and amber as in Fifteen Days' hall. Used by F05 to F08.",
+ "ms": 53063
+}

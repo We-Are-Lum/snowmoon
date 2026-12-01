@@ -20,11 +20,18 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 S = json.loads((HERE / 'style.json').read_text())
 
-ZEI_CARD = 'adaptations/fifteen-days/preprod/sent/cards/zei.png'
+# Zei's base (owner, 2026-11-30: "Choose some of the cooler midjourney generated versions of the characters as base
+# images"): "Zei at the railing", the owner's Midjourney v7 picture of 2026-11-27 (a closed model; recipe self-reported in
+# /Users/nathan/starting-points-2026-11-27/01-zei.json; published as version 69026c8f-5843-45b1-84a2-763d68a4bf15), copied
+# unchanged (sha256 bdafd4f0…). Chosen over his other Midjourney Zei, "Zei with Mu in the snow" (70c0a8c3…), which has Mu
+# in it and a winter parka. There is no Midjourney Fin (owner, same message), so D0-fin draws one in this picture's style.
+ZEI_CARD = 'adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png'
 FIN_DESC = json.loads((HERE.parents[3] / 'content/snowmoon/designs/characters/fin.json').read_text())['descriptor']
 
-# Short descriptions used in prompts, as Fifteen Days v2 named people by their look, never by name.
-ZEI = 'the slim young man with spiky jet-black hair with one electric-blue streak, in a cropped orange shell jacket over a black high-neck bodysuit with thin glowing cyan seams and wide grey trousers'
+# Short descriptions used in prompts, as Fifteen Days v2 named people by their look, never by name. Zei's is the
+# Midjourney recipe's own text; the trousers (not in his picture) are from content/snowmoon/designs/characters/zei.json.
+ZEI = 'the slim young man with spiky black hair with one blue streak and dark brown eyes, in an orange cropped zip jacket over a black top, with wide grey trousers'
+ZEI_SENT = 'Picture {n} is {who}: copy only that person\'s face, hair, skin and clothes, never the picture\'s pose, background or light.'
 FIN = 'the stocky, shorter young man with a shaggy mop of copper-red hair and freckles, in a cherry-red hooded poncho-shell with glowing yellow seams, with a rounded backpack'
 Z = 'the slim young man'
 F = 'the stocky young man'
@@ -40,7 +47,8 @@ PLATE_SAME_CAMERA = 'Picture {n} is this room from this exact camera: keep its f
 
 
 def person(n: int, ref: str) -> str:
-    return S['person_ref'].format(n=n, who=ZEI if ref == 'zei' else FIN)
+    # Zei's base is a picture, not a sheet; Fin's (D0-fin) is a sheet, sent with v2's own sentence.
+    return ZEI_SENT.format(n=n, who=ZEI) if ref == 'zei' else S['person_ref'].format(n=n, who=FIN)
 
 
 def frame(fid, frame_no, round_no, shot, refs, light, *, people=0, poster=False, street=False, faces=True,
@@ -72,7 +80,7 @@ def frame(fid, frame_no, round_no, shot, refs, light, *, people=0, poster=False,
 
 def ref_of(r: str) -> dict:
     if r == 'zei':
-        return {'file': ZEI_CARD, 'what': "Zei's card (Fifteen Days, 2026-10-18)"}
+        return {'file': ZEI_CARD, 'what': "Zei at the railing (the owner's Midjourney picture, 2026-11-27; version 69026c8f)"}
     if r == 'fin':
         return {'job': 'D0-fin', 'what': "Fin's card (this pass's design D0-fin, the owner's pick)"}
     return {'job': r, 'what': f'{r}, the owner\'s pick'}
@@ -83,15 +91,15 @@ jobs = []
 # ---- Round 1: Fin's card, the four designs, the two plates ----------------------------------------------------------
 jobs.append({
     'id': 'D0-fin', 'frame': None, 'stage': 'design', 'round': 1, 'crop': None,
-    'refs': [{'file': ZEI_CARD, 'what': "Zei's card, for its layout and drawing only"}],
+    'refs': [{'file': ZEI_CARD, 'what': "Zei at the railing (the owner's Midjourney picture), for its drawing style only"}],
     'prompt': ' '.join([
-        'A character reference sheet in exactly the layout and drawing style of Picture 1: on the left, on a flat mid-grey background, six head views (above: a profile, a three-quarter view and a profile the other way; below: three front views, with a small closed-mouth smile, a frown, and surprise); on the right, on a flat off-white background, two full-body views, front and back, in a neutral standing pose, the face drawn in full.',
-        'The same comic linework and flat cel shading as Picture 1, but a different person: ' + FIN_DESC + '.',
-        'Picture 1 is a different character\'s sheet: copy only its layout, line and colour treatment, never his face, hair, skin or clothes. Every view is the same person.',
+        'A character reference sheet for one person, on a plain flat warm-grey background: the same young man drawn three times at the same scale, side by side: a full-body front view, a full-body three-quarter view, and a head-and-shoulders close-up with a friendly closed-mouth smile; neutral standing poses, even light, the face drawn in full in every view.',
+        'He is ' + FIN_DESC + '.',
+        'Picture 1 shows the drawing style of this story: draw him in exactly that style, with its raw, scratchy ink line, textured hatching, bold shapes and colour treatment, at the same level of finish. Picture 1 is a different person: copy only its drawing style, never his face, hair, skin, clothes, pose, background or light. Every view is the same person.',
         'No text, no lettering, no writing, no logos, no numbers.',
     ]),
     'book': ['c2-b2 (Fin is Zei\'s friend)', 'c4-b27 (his backpack)'],
-    'notes': 'Fin has no card: he is not in Fifteen Days. His look is the invented starting point in content/snowmoon/designs/characters/fin.json ("The book does not describe his appearance"). Not cropped: a card.',
+    'notes': 'There is no Fin card and no Midjourney Fin (owner, 2026-11-30). His look is the invented starting point in content/snowmoon/designs/characters/fin.json ("The book does not describe his appearance"), drawn in the style of the Midjourney Zei so the two boys match. Not cropped: a card.',
 })
 jobs.append({
     'id': 'D1-drone', 'frame': None, 'stage': 'design', 'round': 1, 'crop': None, 'refs': [],
@@ -221,7 +229,7 @@ jobs.append(frame('F16', 16, 2,
     'Medium two-shot on the shop street, walking: ' + F + ' looks at ' + Z + ' with a teasing question on his face; ' + Z + ' looks away, not answering, his mouth closed.',
     ['zei', 'fin'], 'Daylight; glowing shopfronts and trees soft behind them.', people=2, street=True))
 jobs.append(frame('F17', 17, 2,
-    'Insert: two wrists side by side, raised: on the left, the slim young man\'s wrist (a black cuff with thin glowing cyan seams under an orange sleeve), on the right, the stocky young man\'s wrist (a cherry-red sleeve with glowing yellow seams); each wears a small watch whose screen lights up at the same moment, blank and glowing. Only the two hands and sleeves show.',
+    'Insert: two wrists side by side, raised: on the left, the slim young man\'s wrist (a black cuff under an orange jacket sleeve), on the right, the stocky young man\'s wrist (a cherry-red sleeve with glowing yellow seams); each wears a small watch whose screen lights up at the same moment, blank and glowing. Only the two hands and sleeves show.',
     ['zei', 'fin'], 'Daylight; the street soft behind.', faces=False, street=True,
     lettering='"ROOM CHANGE. ROOM NUMBER DECRYPTING..." (the script\'s words) on both watch screens, in code.'))
 jobs.append(frame('F18', 18, 2,

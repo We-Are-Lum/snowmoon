@@ -1,0 +1,131 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-01T07:41:08.437Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "D0-fin",
+ "frame": null,
+ "stage": "design",
+ "take": "g1",
+ "prompt": "A character reference sheet for one person, on a plain flat warm-grey background: the same young man drawn three times at the same scale, side by side: a full-body front view, a full-body three-quarter view, and a head-and-shoulders close-up with a friendly closed-mouth smile; neutral standing poses, even light, the face drawn in full in every view. He is a young man of about eighteen, stocky and shorter than average, pale freckled skin, a shaggy mop of copper-red hair and a wide friendly face, wearing a cherry-red hooded poncho-shell with a curved hem and glowing yellow seams, a white seamless crew-neck undersuit, tan segmented cargo trousers gathered at the ankles, chunky yellow glowing-soled sneakers and a well-worn rounded modular backpack. Picture 1 shows the drawing style of this story: draw him in exactly that style, with its raw, scratchy ink line, textured hatching, bold shapes and colour treatment, at the same level of finish. Picture 1 is a different person: copy only its drawing style, never his face, hair, skin, clothes, pose, background or light. Every view is the same person. No text, no lettering, no writing, no logos, no numbers.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-11-30, from the owner's script and beats sheet; shot descriptions are invented staging.",
+ "references": [
+  {
+   "file": "adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
+   "sha256": "bdafd4f02ae5d3ed6b4d00a47dc71d08a82c338435fab1baf2225d68340300f0",
+   "what": "Zei at the railing (the owner's Midjourney picture), for its drawing style only"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-01T07:40:17.814Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8R8R6Z4BJHB6VZEJFHY45WF",
+ "response_meta": {
+  "created": 1796110863,
+  "usage": {
+   "total_tokens": 2671,
+   "input_tokens": 1299,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 275,
+    "image_tokens": 1024
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 1024,
+      "textTokens": 275,
+      "created": 1796110863,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796110818585,
+         "endTime": 1796110863476,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.050727",
+    "marketCost": "0.050727",
+    "surchargeCost": "0",
+    "gatewayCost": "0.050727",
+    "inferenceCost": "0.050727",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.050727",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8R8R6Z4BJHB6VZEJFHY45WF"
+   }
+  }
+ },
+ "cost_usd": 0.050727,
+ "output": {
+  "file": "images-out/ep1-cold-open-v3/raw/D0-fin-g1.png",
+  "sha256": "33ebda73466809b8295ced05fa03187248ded18897291eafe8f375a260620411",
+  "bytes": 2671937
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [
+  "c2-b2 (Fin is Zei's friend)",
+  "c4-b27 (his backpack)"
+ ],
+ "notes": "There is no Fin card and no Midjourney Fin (owner, 2026-11-30). His look is the invented starting point in content/snowmoon/designs/characters/fin.json (\"The book does not describe his appearance\"), drawn in the style of the Midjourney Zei so the two boys match. Not cropped: a card.",
+ "ms": 51386
+}
