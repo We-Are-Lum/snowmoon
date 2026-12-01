@@ -1,0 +1,4 @@
+{
+  "about": "DRAFT. The owner's picks for storyboard pass 1: job id -> take tag (e.g. \"D1-drone\": \"g1\"). make.ts refuses any frame whose design or plate isn't picked here. Empty until Nate picks.",
+  "picks": {}
+}
