@@ -21,7 +21,7 @@
 import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { CLOSED_IMAGE_MODELS, closedImage } from './lib/batch-model';
+import { CLOSED_IMAGE_MODELS, assertGatewayOptions, closedImage, closedImageRequest, retentionCheck } from './lib/batch-model';
 
 const MODEL = 'gpt-image-2.5-sunburst' as const;
 const CAP_USD = 2;
@@ -75,10 +75,15 @@ const CLEAN = `${'He is perfectly groomed: a close, clean shave with no stubble 
 const REDRAW = 'Redraw this picture by @garance, keeping its composition, setting, framing, pose, gesture and crowd exactly as they are, in the same illustrated style, with only these changes.';
 const CALM = 'Tone the purple down: banners, drapes and fabrics in deep navy, slate blue and ivory with gold details, only a touch of lilac in the flowers; no purple or magenta light.';
 const EMBLEM = 'Any emblem is invented: a simple gold mark of a rising line within a circle, never a globe, a map or a flag of the real world.';
+// The redo (owner, 2026-11-30): two references, his picture for the composition and deb30fee for the face; the
+// Arctic Empire's invented snowflake emblem; no armillary sphere.
+const TWO = 'Two pictures are given. The first, by @garance, gives the composition: keep its setting, framing, pose, gesture and crowd exactly as they are, in its illustrated style. The second gives only the man\'s face: his face shape, eyes and round gold-rimmed glasses, made a few years younger, without its moustache, stubble or loose strands of hair.';
+const SNOW = 'Any emblem is invented: a stylised six-pointed snowflake inside a gold circle, the Arctic Empire\'s mark; never a globe, a map, a flag of the real world, or a chart.';
 const SWEATER_G = 'a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt';
 
 type Ref = 'poster' | 'welcoming' | string; // 'poster', or the id of an earlier picture in this run
-interface Shot { id: string; group: 'profile' | 'scene'; ref: Ref; aspect: '2:3' | '3:2'; prompt: string }
+// face: a second reference, for the face only (owner, 2026-11-30: two references, each recorded with what it was used for).
+interface Shot { id: string; group: 'profile' | 'scene'; ref: Ref; face?: Ref; aspect: '2:3' | '3:2'; prompt: string }
 
 export const SHOTS: Shot[] = [
   // Profile: the master front comes from the poster; everything after it from the master front.
@@ -148,13 +153,38 @@ export const SHOTS: Shot[] = [
   { id: 'gc-podium-pyramid', group: 'scene', ref: 'garance-podium-pyramid', aspect: '3:2', prompt: `${REDRAW} The man at the centre is ${FACE_Y}. ${CLEAN} His suit is deep navy, over an ivory waistcoat, a white shirt and a navy tie, with a small lilac flower on the lapel. ${CALM} ${EMBLEM} ${NO_WORDS}` },
   { id: 'gc-podium-black', group: 'scene', ref: 'garance-podium-black', aspect: '3:2', prompt: `${REDRAW} The man at the centre is ${FACE_Y}. ${CLEAN} He keeps his black three-piece suit, white shirt and dark tie, with a small lilac flower on the lapel. The round emblem on the banners, the flag and the lectern becomes the invented gold mark. ${CALM} ${EMBLEM} ${NO_WORDS}` },
   { id: 'gc-podium-close', group: 'scene', ref: 'garance-podium-close', aspect: '3:2', prompt: `${REDRAW} The man at the centre is ${FACE_Y}. ${CLEAN} His suit is deep navy, over an ivory waistcoat, a white shirt and a navy tie, with a small lilac flower on the lapel. ${CALM} ${EMBLEM} ${NO_WORDS}` },
+
+  // @garance's four again (owner, 2026-11-30), each from two references: his picture, then deb30fee for the face.
+  { id: 'gd-hall', group: 'scene', ref: 'garance-hall', face: 'welcoming', aspect: '3:2', prompt: `${TWO} The man at the centre is ${FACE_Y}. ${CLEAN} He wears his official dress: a long navy coat with a high standing collar and gold trim, a small lilac flower at the collar, over a white waistcoat and shirt, with no purple panels. Every banner carries the snowflake emblem. ${CALM} ${SNOW} ${NO_WORDS}` },
+  { id: 'gd-podium-pyramid', group: 'scene', ref: 'garance-podium-pyramid', face: 'welcoming', aspect: '3:2', prompt: `${TWO} The man at the centre is ${FACE_Y}. ${CLEAN} His suit is deep navy, over an ivory waistcoat, a white shirt and a navy tie, with a small lilac flower on the lapel. The banners and the lectern carry the snowflake emblem. ${CALM} ${SNOW} ${NO_WORDS}` },
+  { id: 'gd-podium-black', group: 'scene', ref: 'garance-podium-black', face: 'welcoming', aspect: '3:2', prompt: `${TWO} The man at the centre is ${FACE_Y}. ${CLEAN} He keeps his black three-piece suit, white shirt and dark tie, with a small lilac flower on the lapel. The banners, the flag and the lectern carry the snowflake emblem in place of the globe. ${CALM} ${SNOW} ${NO_WORDS}` },
+  { id: 'gd-podium-close', group: 'scene', ref: 'garance-podium-close', face: 'welcoming', aspect: '3:2', prompt: `${TWO} The man at the centre is ${FACE_Y}. ${CLEAN} His suit is deep navy, over an ivory waistcoat, a white shirt and a navy tie, with a small lilac flower on the lapel. The banners and the lectern carry the snowflake emblem. Leave out the gold armillary sphere at the right edge: a tall potted plant stands there instead. ${CALM} ${SNOW} ${NO_WORDS}` },
 ];
+
+/**
+ * One picture from two references, through the gateway as closedImage does (the endpoint list read first; the gateway
+ * options asserted on the body): GPT Image's edits take several pictures, in order.
+ */
+async function closedImageTwo(prompt: string, first: { bytes: Buffer; contentType: string }, second: { bytes: Buffer; contentType: string }, aspect: string) {
+  const key = process.env.AI_GATEWAY_API_KEY;
+  if (!key) throw new Error('no AI_GATEWAY_API_KEY');
+  const { refusal, retention } = await retentionCheck(MODEL);
+  if (refusal || !retention) throw new Error(refusal ?? 'no retention recorded; not calling');
+  const req = closedImageRequest(MODEL, prompt, first, aspect);
+  (req.body as { images: { image_url: string }[] }).images.push({ image_url: `data:${second.contentType};base64,${second.bytes.toString('base64')}` });
+  assertGatewayOptions(MODEL, req.body);
+  const res = await fetch(req.url, { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify(req.body) });
+  const body = (await res.json().catch(() => ({}))) as any;
+  if (!res.ok || !body.data?.[0]?.b64_json) throw new Error(`${MODEL} ${res.status} ${JSON.stringify(body).slice(0, 300)}`);
+  return { bytes: Buffer.from(body.data[0].b64_json, 'base64'), requestId: body.providerMetadata?.gateway?.generationId ?? null,
+    costUsd: Number(body.providerMetadata?.gateway?.cost ?? WORST_USD), settings: { ...req.settings, images_in: 2, retention } as Record<string, unknown> };
+}
 
 function arg(name: string): string | undefined {
   return process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 }
 
-interface LedgerRow { id: string; at: string; costUsd: number; requestId: string | null; sha256: string; file: string; ref: { from: string; sha256: string }; prompt: string; model: string; settings: Record<string, unknown> }
+interface LedgerRow { id: string; at: string; costUsd: number; requestId: string | null; sha256: string; file: string; ref: { from: string; sha256: string }; refs?: { from: string; sha256: string; used_for: string }[]; prompt: string; model: string; settings: Record<string, unknown> }
 
 function readLedger(path: string): LedgerRow[] {
   if (!existsSync(path)) return [];
@@ -196,13 +226,19 @@ async function main() {
   for (const s of shots) {
     if (spent() + WORST_USD > CAP_USD) { console.log(`stop: ${s.id} would pass the $${CAP_USD} cap`); break; }
     const ref = await refBytes(s.ref, out, readLedger(ledgerPath));
-    const made = await closedImage(MODEL, s.prompt, ref, { aspect: s.aspect });
+    const face = s.face ? await refBytes(s.face, out, readLedger(ledgerPath)) : null;
+    const made = face ? await closedImageTwo(s.prompt, ref, face, s.aspect) : await closedImage(MODEL, s.prompt, ref, { aspect: s.aspect });
     const sha = createHash('sha256').update(made.bytes).digest('hex');
     const n = readLedger(ledgerPath).filter((r) => r.id === s.id).length + 1;
     const file = `${s.id}${n > 1 ? `-${n}` : ''}.png`;
     writeFileSync(join(out, file), made.bytes);
     const row: LedgerRow = { id: s.id, at: new Date().toISOString(), costUsd: made.costUsd, requestId: made.requestId, sha256: sha, file,
-      ref: { from: ref.from, sha256: createHash('sha256').update(ref.bytes).digest('hex') }, prompt: s.prompt,
+      ref: { from: ref.from, sha256: createHash('sha256').update(ref.bytes).digest('hex') },
+      ...(face ? { refs: [
+        { from: ref.from, sha256: createHash('sha256').update(ref.bytes).digest('hex'), used_for: 'the composition: setting, framing, pose, gesture and crowd, and the illustrated style' },
+        { from: face.from, sha256: createHash('sha256').update(face.bytes).digest('hex'), used_for: 'the face only: its shape, eyes and glasses' },
+      ] } : {}),
+      prompt: s.prompt,
       model: 'GPT Image 2.5 Sunburst, a closed model by OpenAI', settings: made.settings };
     appendFileSync(ledgerPath, JSON.stringify(row) + '\n');
     console.log(`${file}  $${made.costUsd.toFixed(4)}  (total $${spent().toFixed(3)})`);
