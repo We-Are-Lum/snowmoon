@@ -14,7 +14,7 @@ import { chromium } from 'playwright-core';
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const ROOT = path.resolve(HERE, '../../../..');
 const OUT = path.join(ROOT, 'images-out/ep1-cold-open-v3');
-type Box = { x: number; y: number; w: number; h: number; rotate?: number; text: string; font: 'serif' | 'mono'; size: number; weight?: number; color: string; spacing?: string; opacity?: number; shadow?: string; align?: 'left' | 'center' };
+type Box = { x: number; y: number; w: number; h: number; rotate?: number; /** \n breaks a line; the words are the script's, in order */ text: string; lineHeight?: number; font: 'serif' | 'mono'; size: number; weight?: number; color: string; spacing?: string; opacity?: number; shadow?: string; align?: 'left' | 'center' };
 type Entry = { base: string | null; boxes: Box[]; words_from: string };
 const spec = JSON.parse(readFileSync(path.join(HERE, 'lettering.json'), 'utf8')) as { entries: Record<string, Entry> };
 const only = process.argv.slice(2);
@@ -35,10 +35,17 @@ for (const [id, e] of Object.entries(spec.entries)) {
 @font-face{font-family:DMMono;src:url(${fontUrl('DMMono-Medium-latin.woff2')}) format('woff2');font-weight:500}
 html,body{margin:0;width:1536px;height:864px;overflow:hidden;background:#000}
 .bg{position:absolute;inset:0;width:1536px;height:864px;object-fit:cover}
-.b{position:absolute;display:flex;align-items:center;white-space:nowrap;overflow:hidden;line-height:1}
-</style>${base ? `<img class="bg" src="file://${base}">` : ''}${e.boxes.map((b) => `<div class="b" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;justify-content:${b.align === 'left' ? 'flex-start' : 'center'};transform:rotate(${b.rotate ?? 0}deg);font-family:${b.font === 'serif' ? 'Crimson' : 'DMMono'};font-size:${b.size}px;font-weight:${b.weight ?? 500};color:${b.color};letter-spacing:${b.spacing ?? 'normal'};opacity:${b.opacity ?? 1};text-shadow:${b.shadow ?? 'none'}">${esc(b.text)}</div>`).join('')}`;
-  await page.setContent(html, { waitUntil: 'load' });
+.b{position:absolute;display:flex;align-items:center;white-space:nowrap;overflow:hidden;line-height:1;text-align:center}
+</style>${base ? `<img class="bg" src="file://${base}">` : ''}${e.boxes.map((b) => `<div class="b" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;justify-content:${b.align === 'left' ? 'flex-start' : 'center'};transform:rotate(${b.rotate ?? 0}deg);font-family:${b.font === 'serif' ? 'Crimson' : 'DMMono'};font-size:${b.size}px;font-weight:${b.weight ?? 500};color:${b.color};letter-spacing:${b.spacing ?? 'normal'};opacity:${b.opacity ?? 1};text-shadow:${b.shadow ?? 'none'};line-height:${b.lineHeight ?? 1}">${esc(b.text).replace(/\n/g, '<br>')}</div>`).join('')}`;
+  // A page from a file, so that it may load the picture and the fonts by file:// (a page set from memory may not).
+  const htmlFile = path.join(OUT, 'lettered', `.${id}.html`);
+  writeFileSync(htmlFile, html);
+  await page.goto('file://' + htmlFile, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
+  const loaded = await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family));
+  const want = [...new Set(e.boxes.map((b) => (b.font === 'serif' ? 'Crimson' : 'DMMono')))];
+  if (!want.every((f) => loaded.includes(f))) throw new Error(`${id}: font not loaded (${want.join(', ')}; loaded: ${loaded.join(', ') || 'none'})`);
+  if (base && !(await page.evaluate(() => (document.querySelector('img.bg') as HTMLImageElement).naturalWidth > 0))) throw new Error(`${id}: picture not loaded`);
   const buf = await page.screenshot({ type: 'png' });
   const out = path.join(OUT, 'lettered', `${id}.png`);
   writeFileSync(out, buf);

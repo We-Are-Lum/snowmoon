@@ -603,6 +603,26 @@
    "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-11-30, from the owner's script and beats sheet; shot descriptions are invented staging."
   },
   {
+   "id": "F17b",
+   "frame": 17,
+   "stage": "frame",
+   "round": 2,
+   "crop": "16:9",
+   "refs": [
+    {
+     "job": "F17",
+     "take": "g1",
+     "what": "frame 17, take g1, for the watch's design"
+    }
+   ],
+   "prompt": "A hand-drawn science fiction comic book panel, ink linework and flat cel-shaded colour, not a 3D render, not a photograph. Insert, extreme close-up, seen straight on: the face of the slim young man's watch from Picture 1 (the dark one with amber edges, on the wrist with the black cuff under the orange sleeve) fills most of the frame. Its octagonal screen is dark, glossy glass, switched on but blank: only a faint amber glow along its inner edge and a soft reflection of the sky, nothing else on it. A little of the wrist and the orange sleeve at the edges; the street far behind, soft and out of focus. Daylight. Picture 1 shows the two watches lighting up; this is a close-up of the one on the left. Detailed science fiction comic art: precise fine uniform linework, cel-shaded flat color, crisp silhouettes, clear readable faces and hands. A far-future, otherworldly place, not the Earth we know: strange, unfamiliar architecture and materials, sweeping organic and crystalline shapes mixed with advanced technology, unfamiliar plants, no recognisable landmarks, vehicles or brands; even ordinary things (chairs, desks, doors, lamps, benches, watches) have unfamiliar future designs. Shop fronts and walls carry no lettered signs at all: at most a plain glowing panel with one single large simple pictogram (a cup, a leaf, a bowl) and nothing else. Screens show only abstract shapes. No letters, words, digits or numbers anywhere. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character. Draw it as a finished comic panel: inked outlines, painted flat colour. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame, away from the top and bottom edges.",
+   "lettering": "\"ROOM CHANGE. ROOM NUMBER DECRYPTING...\" (the script's words, line 103), set large and glowing on the dark screen, in code.",
+   "book": [],
+   "notes": null,
+   "draft": true,
+   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-11-30, from the owner's script and beats sheet; shot descriptions are invented staging."
+  },
+  {
    "id": "F18",
    "frame": 18,
    "stage": "frame",

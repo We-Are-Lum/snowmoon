@@ -331,6 +331,15 @@ jobs.append(frame('F17', 17, 2,
     'Insert: two wrists side by side, raised: on the left, the slim young man\'s wrist (a black cuff under an orange jacket sleeve), on the right, the stocky young man\'s wrist (a cherry-red sleeve with glowing yellow seams); each wears a small watch whose screen lights up at the same moment, blank and glowing. Only the two hands and sleeves show.',
     ['zei', 'fin'], 'Daylight; the street soft behind.', faces=False, street=True,
     lettering='"ROOM CHANGE. ROOM NUMBER DECRYPTING..." (the script\'s words) on both watch screens, in code.'))
+# Owner, 2026-12-01, on F17 lettered: "Watch text is bad" (the script's words, nine pixels high on a small amber face).
+# F17 keeps the two wrists lighting up, with no words; F17b is the script's INSERT - THEIR WATCHES: one face, close, with a
+# dark glass screen that the words are set on in code, large and glowing.
+jobs.append(frame('F17b', 17, 2,
+    'Insert, extreme close-up, seen straight on: the face of the slim young man\'s watch from Picture 1 (the dark one with amber edges, on the wrist with the black cuff under the orange sleeve) fills most of the frame. Its octagonal screen is dark, glossy glass, switched on but blank: only a faint amber glow along its inner edge and a soft reflection of the sky, nothing else on it. A little of the wrist and the orange sleeve at the edges; the street far behind, soft and out of focus.',
+    [], 'Daylight.', faces=False, street=True,
+    lettering='"ROOM CHANGE. ROOM NUMBER DECRYPTING..." (the script\'s words, line 103), set large and glowing on the dark screen, in code.'))
+jobs[-1]['refs'] = [{'job': 'F17', 'take': 'g1', 'what': 'frame 17, take g1, for the watch\'s design'}]
+jobs[-1]['prompt'] = jobs[-1]['prompt'].replace('Detailed science fiction comic art', 'Picture 1 shows the two watches lighting up; this is a close-up of the one on the left. Detailed science fiction comic art', 1)
 jobs.append(frame('F18', 18, 2,
     'Wide shot from behind: ' + Z + ' and ' + F + ' sprint away down the street toward a large, plain university building at its end, the backpack bouncing.',
     ['zei', 'fin'], 'Late-morning daylight.', people=2, street=True))

@@ -5,7 +5,96 @@
       "base": null,
       "words_from": "the script's last line: \"> SNOWMOON <\" (a centred card after CUT TO BLACK)",
       "boxes": [
-        { "x": 0, "y": 362, "w": 1536, "h": 140, "text": "SNOWMOON", "font": "serif", "size": 128, "weight": 600, "color": "#f2efe8", "spacing": "0.18em" }
+        {
+          "x": 0,
+          "y": 362,
+          "w": 1536,
+          "h": 140,
+          "text": "SNOWMOON",
+          "font": "serif",
+          "size": 128,
+          "weight": 600,
+          "color": "#f2efe8",
+          "spacing": "0.18em"
+        }
+      ]
+    },
+    "F02": {
+      "base": "frames/F02-g1.png",
+      "words_from": "the script, CLOSE ON the corner of the poster: \"the words PRIVACY FOIL printed in repeat\" (line 18); one repeat in each blank rectangle the foil design left for them",
+      "boxes": [
+        {
+          "x": 975,
+          "y": 171,
+          "w": 50,
+          "h": 31,
+          "text": "PRIVACY\nFOIL",
+          "font": "mono",
+          "size": 10,
+          "color": "#2b2f33",
+          "opacity": 0.72,
+          "lineHeight": 1.15,
+          "spacing": "0.04em"
+        },
+        {
+          "x": 1043,
+          "y": 171,
+          "w": 64,
+          "h": 31,
+          "text": "PRIVACY\nFOIL",
+          "font": "mono",
+          "size": 12,
+          "color": "#2b2f33",
+          "opacity": 0.72,
+          "lineHeight": 1.15,
+          "spacing": "0.04em"
+        },
+        {
+          "x": 1124,
+          "y": 172,
+          "w": 40,
+          "h": 31,
+          "text": "PRIVACY\nFOIL",
+          "font": "mono",
+          "size": 10,
+          "color": "#2b2f33",
+          "opacity": 0.72,
+          "lineHeight": 1.15,
+          "spacing": "0.04em",
+          "align": "left"
+        }
+      ]
+    },
+    "F17b": {
+      "base": "frames/F17b-g1.png",
+      "words_from": "the script, INSERT - THEIR WATCHES: \"The watch faces read: ROOM CHANGE. ROOM NUMBER DECRYPTING...\" (line 103), set as the screen's own glowing words, in two sizes (owner, 2026-12-01: \"Watch text is bad\", on the small version in F17)",
+      "boxes": [
+        {
+          "x": 600,
+          "y": 284,
+          "w": 306,
+          "h": 56,
+          "text": "ROOM CHANGE.",
+          "font": "mono",
+          "size": 40,
+          "weight": 500,
+          "color": "#ffd98a",
+          "shadow": "0 0 6px rgba(255,190,80,0.95), 0 0 18px rgba(255,170,60,0.6)"
+        },
+        {
+          "x": 600,
+          "y": 354,
+          "w": 306,
+          "h": 80,
+          "text": "ROOM NUMBER\nDECRYPTING...",
+          "font": "mono",
+          "size": 24,
+          "weight": 500,
+          "color": "#ffd98a",
+          "opacity": 0.85,
+          "lineHeight": 1.4,
+          "shadow": "0 0 6px rgba(255,190,80,0.95), 0 0 18px rgba(255,170,60,0.6)"
+        }
       ]
     }
   }

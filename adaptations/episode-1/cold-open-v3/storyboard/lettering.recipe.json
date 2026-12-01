@@ -2,7 +2,7 @@
  "F27": {
   "draft": true,
   "made": "in code (no model): Playwright headless Chromium, the site's fonts",
-  "date": "2026-12-01T19:58:09.686Z",
+  "date": "2026-12-01T22:47:06.384Z",
   "base": "black",
   "boxes": [
    {
@@ -21,7 +21,147 @@
   "words_from": "the script's last line: \"> SNOWMOON <\" (a centred card after CUT TO BLACK)",
   "output": {
    "file": "images-out/ep1-cold-open-v3/lettered/F27.png",
-   "sha256": "0e3f3c852984ce3e243bc99edf3bdaac84807c40c05eb0ea7631fe8c84e9dbb7"
+   "sha256": "9c963e70ae55ab184537431d8a9b82049d2bab9aa15a14b5556637af7cdc90a1"
+  }
+ },
+ "F02": {
+  "draft": true,
+  "made": "in code (no model): Playwright headless Chromium, the site's fonts",
+  "date": "2026-12-01T22:47:06.803Z",
+  "base": {
+   "file": "images-out/ep1-cold-open-v3/frames/F02-g1.png",
+   "sha256": "653afa08b3fe74d2a8ebd0cd46f4b217b7b6f10f8faf797ebe4a1a018733936e"
+  },
+  "boxes": [
+   {
+    "x": 975,
+    "y": 171,
+    "w": 50,
+    "h": 31,
+    "text": "PRIVACY\nFOIL",
+    "font": "mono",
+    "size": 10,
+    "color": "#2b2f33",
+    "opacity": 0.72,
+    "lineHeight": 1.15,
+    "spacing": "0.04em"
+   },
+   {
+    "x": 1043,
+    "y": 171,
+    "w": 64,
+    "h": 31,
+    "text": "PRIVACY\nFOIL",
+    "font": "mono",
+    "size": 12,
+    "color": "#2b2f33",
+    "opacity": 0.72,
+    "lineHeight": 1.15,
+    "spacing": "0.04em"
+   },
+   {
+    "x": 1124,
+    "y": 172,
+    "w": 40,
+    "h": 31,
+    "text": "PRIVACY\nFOIL",
+    "font": "mono",
+    "size": 10,
+    "color": "#2b2f33",
+    "opacity": 0.72,
+    "lineHeight": 1.15,
+    "spacing": "0.04em",
+    "align": "left"
+   }
+  ],
+  "words_from": "the script, CLOSE ON the corner of the poster: \"the words PRIVACY FOIL printed in repeat\" (line 18); one repeat in each blank rectangle the foil design left for them",
+  "output": {
+   "file": "images-out/ep1-cold-open-v3/lettered/F02.png",
+   "sha256": "2ed52955cdb285f028f776d362a3d4efddb5f6909e068761c98601e7a82403e8"
+  }
+ },
+ "F17": {
+  "draft": true,
+  "made": "in code (no model): Playwright headless Chromium, the site's fonts",
+  "date": "2026-12-01T22:47:31.583Z",
+  "base": {
+   "file": "images-out/ep1-cold-open-v3/frames/F17-g1.png",
+   "sha256": "f49beb50dbef98b3b979eb1f5af4386c26f9868dd7ebd50046904d13404e7a66"
+  },
+  "boxes": [
+   {
+    "x": 540,
+    "y": 352,
+    "w": 75,
+    "h": 70,
+    "rotate": 5,
+    "text": "ROOM CHANGE.\nROOM NUMBER\nDECRYPTING...",
+    "font": "mono",
+    "size": 9,
+    "weight": 500,
+    "color": "#3a2400",
+    "lineHeight": 1.3
+   },
+   {
+    "x": 1078,
+    "y": 398,
+    "w": 74,
+    "h": 68,
+    "rotate": -3,
+    "text": "ROOM CHANGE.\nROOM NUMBER\nDECRYPTING...",
+    "font": "mono",
+    "size": 8.5,
+    "weight": 500,
+    "color": "#3a2400",
+    "lineHeight": 1.3
+   }
+  ],
+  "words_from": "the script, INSERT - THEIR WATCHES: \"The watch faces read: ROOM CHANGE. ROOM NUMBER DECRYPTING...\" (line 103), on both watch faces, broken into three lines",
+  "output": {
+   "file": "images-out/ep1-cold-open-v3/lettered/F17.png",
+   "sha256": "5a70b07effcf9b23305722726aff0063e5783fa00de9603fc95a6144b9606497"
+  }
+ },
+ "F17b": {
+  "draft": true,
+  "made": "in code (no model): Playwright headless Chromium, the site's fonts",
+  "date": "2026-12-01T22:58:02.108Z",
+  "base": {
+   "file": "images-out/ep1-cold-open-v3/frames/F17b-g1.png",
+   "sha256": "2029b7968f06e7080dd67f4f79abc2d5816b6313dc5eb25fcb155d3fb8fe9f7a"
+  },
+  "boxes": [
+   {
+    "x": 600,
+    "y": 284,
+    "w": 306,
+    "h": 56,
+    "text": "ROOM CHANGE.",
+    "font": "mono",
+    "size": 40,
+    "weight": 500,
+    "color": "#ffd98a",
+    "shadow": "0 0 6px rgba(255,190,80,0.95), 0 0 18px rgba(255,170,60,0.6)"
+   },
+   {
+    "x": 600,
+    "y": 354,
+    "w": 306,
+    "h": 80,
+    "text": "ROOM NUMBER\nDECRYPTING...",
+    "font": "mono",
+    "size": 24,
+    "weight": 500,
+    "color": "#ffd98a",
+    "opacity": 0.85,
+    "lineHeight": 1.4,
+    "shadow": "0 0 6px rgba(255,190,80,0.95), 0 0 18px rgba(255,170,60,0.6)"
+   }
+  ],
+  "words_from": "the script, INSERT - THEIR WATCHES: \"The watch faces read: ROOM CHANGE. ROOM NUMBER DECRYPTING...\" (line 103), set as the screen's own glowing words, in two sizes (owner, 2026-12-01: \"Watch text is bad\", on the small version in F17)",
+  "output": {
+   "file": "images-out/ep1-cold-open-v3/lettered/F17b.png",
+   "sha256": "7a2350cf2f6f33b4376fedced1214c8e1727e8ebdddaca777f89bc50367b8e22"
   }
  }
 }

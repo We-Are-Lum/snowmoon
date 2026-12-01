@@ -69,10 +69,19 @@ npx tsx --env-file-if-exists=.env.local adaptations/episode-1/cold-open-v3/story
 Pictures go to `images-out/ep1-cold-open-v3/` (gitignored). Each one's recipe is committed in `recipes/` and labelled
 DRAFT and "closed model". Every call's reported cost is in `ledger.json`, capped at $5.
 
+## The slideshow
+
+`slideshow.json` puts the frames in script order, 30 slides including the added close-ups (01b, 10b) and the
+watch insert (17b). For each slide it names the script lines it covers by line number. `build-slideshow.ts
+<script.fountain>` builds a one-slide-at-a-time review page with those lines word for word, so the script is not
+copied into the repository.
+
 ## Lettering, made in code, never drawn by the model
 
 - F02: "PRIVACY FOIL" (the script's words), in repeat in the foil's blank rectangles.
-- F17: "ROOM CHANGE. ROOM NUMBER DECRYPTING..." (the script's words) on both watches.
+- F17b: "ROOM CHANGE. ROOM NUMBER DECRYPTING..." (the script's words), large and glowing on the watch screen of the
+  added close-up insert. On F17's small watch faces the words were unreadable (Nate: "Watch text is bad"), so F17 now
+  shows only the two watches lighting up.
 - F13: the script gives the guard's watch no words, so it stays blank unless Nate writes some.
 - F20 (optional): "-1" on the room plate.
 - F27: the title card.
