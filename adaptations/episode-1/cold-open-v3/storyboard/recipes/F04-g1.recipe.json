@@ -1,0 +1,132 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-01T19:59:18.846Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "F04",
+ "frame": 4,
+ "stage": "frame",
+ "take": "g1",
+ "prompt": "A hand-drawn science fiction comic book panel, ink linework and flat cel-shaded colour, not a 3D render, not a photograph. Close shot (CS), in the air beside it: the drone, flying very fast, fills most of the frame, seen three-quarter from the front and below; its electric turbines glow faint blue at the intakes; motion blur on the streaked cloud behind it. No people. Cold grey sky. Picture 1 is the design of the drone: copy its shape, proportions, colours and details exactly, never the sheet's layout, background or number of views; the drone appears exactly once. Detailed science fiction comic art: precise fine uniform linework, cel-shaded flat color, crisp silhouettes, clear readable faces and hands. A far-future, otherworldly place, not the Earth we know: strange, unfamiliar architecture and materials, sweeping organic and crystalline shapes mixed with advanced technology, unfamiliar plants, no recognisable landmarks, vehicles or brands; even ordinary things (chairs, desks, doors, lamps, benches, watches) have unfamiliar future designs. No signs, no panels with pictograms, no icons, no symbols anywhere: walls are bare. Screens show only what the shot describes, or are blank and softly glowing. No letters, words, digits or numbers anywhere. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character. Draw it as a finished comic panel: inked outlines, painted flat colour. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame, away from the top and bottom edges.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-11-30, from the owner's script and beats sheet; shot descriptions are invented staging.",
+ "references": [
+  {
+   "file": "images-out/ep1-cold-open-v3/raw/D1-drone-g4.png",
+   "sha256": "cb0229849dc14a98bcce998cdbc66ad9053214f0be008701d7046a32ff6268b7",
+   "what": "D1-drone, the owner's pick"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-01T19:58:28.960Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8SK0BM4K2PT7RTHQKK60N5A",
+ "response_meta": {
+  "created": 1796155157,
+  "usage": {
+   "total_tokens": 3268,
+   "input_tokens": 1896,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 360,
+    "image_tokens": 1536
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 1536,
+      "textTokens": 360,
+      "created": 1796155157,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796155125460,
+         "endTime": 1796155157618,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.055248",
+    "marketCost": "0.055248",
+    "surchargeCost": "0",
+    "gatewayCost": "0.055248",
+    "inferenceCost": "0.055248",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.055248",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8SK0BM4K2PT7RTHQKK60N5A"
+   }
+  }
+ },
+ "cost_usd": 0.055248,
+ "output": {
+  "file": "images-out/ep1-cold-open-v3/raw/F04-g1.png",
+  "sha256": "97fa09e7a95ad6157843cdcaed0698bd5f2414d33a178e3bde214bb219e9ae5e",
+  "bytes": 2481564
+ },
+ "frame_file": {
+  "file": "images-out/ep1-cold-open-v3/frames/F04-g1.png",
+  "sha256": "197ca6acac0defd92bb1a49701b3f579c7ba8704d1e4e3c5638805c1b8d29c2b",
+  "crop": "middle 1536x864 of 1536x1024 (top 80)"
+ },
+ "lettering": null,
+ "book": [],
+ "notes": null,
+ "ms": 50594
+}

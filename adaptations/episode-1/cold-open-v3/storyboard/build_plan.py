@@ -34,7 +34,7 @@ FIN_DESC = FIN_DESC.replace('a shaggy mop of copper-red hair', 'a shaggy mop of 
 # Short descriptions used in prompts, as Fifteen Days v2 named people by their look, never by name. Zei's is the
 # Midjourney recipe's own text; the trousers (not in his picture) are from content/snowmoon/designs/characters/zei.json.
 ZEI = 'the slim young man with spiky black hair with one blue streak and dark brown eyes, in an orange cropped zip jacket over a black top, with wide grey trousers'
-ZEI_SENT = 'Picture {n} is {who}: copy only that person\'s face, hair, skin and clothes, never the picture\'s pose, background or light.'
+ZEI_SENT = 'Picture {n} is {who}: copy only that person\'s face, hair, skin and clothes, never the picture\'s pose, head tilt, grin, background or light. His head is held upright and level, not tilted to the side, and his expression is only what this shot describes.'
 FIN = 'the stocky, shorter young man with a shaggy mop of sandy brown hair and freckles, in a cherry-red hooded poncho-shell with glowing yellow seams, with a rounded backpack'
 Z = 'the slim young man'
 F = 'the stocky young man'
@@ -190,7 +190,14 @@ jobs.append({
         'Third, from the side, as an onlooker standing beside the table sees it: the tall, sharp barrier in the middle and both battlefields, one on each side of it, both visible.',
         'The screens show only abstract glowing shapes. No people, no hands.',
         S['style'], S['no_text'], 'Draw it as a finished comic design sheet: inked outlines, painted flat colour, glowing lights.',
-    ])}},
+    ])},
+        # Owner on g3, 2026-12-01: "the minpentai holographic tech obscures the view of the opponents board, even if you look
+        # over the barrier from your side." g4 is g3 with the opponent's side scrambled from a player's seat.
+        'g4': {'refs': [{'job': 'D3-minpentai', 'take': 'g3', 'what': 'the game case, take g3'}], 'prompt': ' '.join([
+            'Picture 1 is this game case\'s design sheet. Redraw it exactly: the same three views, layout, case, barrier, colours, holograms and setting.',
+            'Change one thing: the hologram technology hides each player\'s battlefield from his opponent. In the second view, from one player\'s seat, his own battlefield in front of him stays bright, clear and fully three-dimensional; above and beyond the barrier, where his opponent\'s battlefield is, there is only a shimmering, unreadable haze of scrambled light, like frosted glass full of static, so that nothing of it can be made out, even looking over the top of the barrier. In the third view, from the side, the onlooker still sees both battlefields clearly.',
+            S['no_text'], 'Draw it as a finished comic design sheet: inked outlines, painted flat colour, glowing lights.',
+        ])}},
     'book': [], 'notes': 'The portable Minpentai box: screens back to back, a hologram over each half (owner, 2026-11-30). Cyan and amber, gliders, walls and towers as in Fifteen Days\' hall. Used by F05 to F08.',
 })
 jobs.append({
@@ -279,7 +286,7 @@ jobs.append(frame('F04', 4, 2,
     'Close shot (CS), in the air beside it: the drone, flying very fast, fills most of the frame, seen three-quarter from the front and below; its electric turbines glow faint blue at the intakes; motion blur on the streaked cloud behind it. No people.',
     ['D1-drone'], 'Cold grey sky.'))
 jobs.append(frame('F05', 5, 2,
-    'Wide shot (WS) in a park in Pafogai Du. Two young men of about eighteen, best friends, sit astride a long park bench facing each other, hunched over the open game case set between them on the bench: its two screens stand back to back in the middle like a low wall, each facing its own player, so neither can see the other\'s; over each player\'s half floats his own small glowing holographic battlefield, clouds and darkness hiding the land ahead. ' + Z[0].upper() + Z[1:] + ' (on the left) stares at the board, locked in, fingers moving; ' + F + ' (on the right) glances up at him. Any other people in the park are small and far away.',
+    'Wide shot (WS) in a park in Pafogai Du. Two young men of about eighteen, best friends, sit astride a long park bench facing each other, hunched over the open game case set between them on the bench: its two screens stand back to back in the middle like a low wall, each facing its own player, so neither can see the other\'s; over each player\'s half floats his own small glowing holographic battlefield, clouds and darkness hiding the land ahead; from either player\'s side, the other\'s battlefield shows only as a shimmering haze of scrambled light. ' + Z[0].upper() + Z[1:] + ' (on the left) stares at the board, locked in, fingers moving; ' + F + ' (on the right) glances up at him. Any other people in the park are small and far away.',
     ['zei', 'fin', 'D3-minpentai'], 'Warm late-morning sunlight through the trees, dappled light on the grass.', people=2))
 jobs.append(frame('F06', 6, 2,
     'Close-up (CU) of ' + Z + ', locked in: eyes down on the board below the frame, barely blinking, intense focus, his mouth closed.',
@@ -307,10 +314,10 @@ jobs.append(frame('F11', 11, 2,
     'High wide shot: the drone, small, crossing from sea to land: grey water meeting a pale shore below, then green hills and fields. No people, no town close up.',
     ['D1-drone'], 'Cold, clear daylight.'))
 jobs.append(frame('F12', 12, 2,
-    'Medium shot (MS) in a bare corridor of smooth poured stone in a university basement, a closed door or two along the wall: the guard stands still, facing the camera, his face covered as in his design, only his watchful eyes showing.',
+    'Medium shot (MS) in a bare corridor of smooth poured stone in a university basement, a closed door or two along the wall: the guard stands still, facing the camera, hooded, goggled and his face covered as in his design, watchful.',
     ['D2-mask'], 'Cool fluorescent light from strips in the ceiling.', people=1, faces=False))
 jobs.append(frame('F13', 13, 2,
-    'Close shot (CS) on the guard in the stone corridor: he raises his left wrist to read a small watch whose screen glows softly, blank; his eyes, above the face covering, are turned down toward it.',
+    'Close shot (CS) on the guard in the stone corridor: he raises his left wrist to read a small watch whose screen glows softly, blank; his goggled eyes are turned down toward it.',
     ['D2-mask'], 'Cool fluorescent light.', people=1, faces=False,
     lettering='None yet: the script gives the guard\'s watch no words. Lettered only if the owner writes them.'))
 jobs.append(frame('F14', 14, 2,

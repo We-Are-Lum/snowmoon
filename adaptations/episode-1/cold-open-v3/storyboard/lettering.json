@@ -1,0 +1,12 @@
+{
+  "about": "DRAFT. Lettering for storyboard pass 1, set in code by letter.ts (the model draws no words). Only the script's words (Nate's draft 3, snowmoon-ep1-first-minute-v3.fountain), word for word; each entry says where. Box positions are read off each picture by the coding agent (Claude, Anthropic), 2026-12-01.",
+  "entries": {
+    "F27": {
+      "base": null,
+      "words_from": "the script's last line: \"> SNOWMOON <\" (a centred card after CUT TO BLACK)",
+      "boxes": [
+        { "x": 0, "y": 362, "w": 1536, "h": 140, "text": "SNOWMOON", "font": "serif", "size": 128, "weight": 600, "color": "#f2efe8", "spacing": "0.18em" }
+      ]
+    }
+  }
+}

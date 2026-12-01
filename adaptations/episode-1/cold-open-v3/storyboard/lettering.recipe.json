@@ -1,0 +1,27 @@
+{
+ "F27": {
+  "draft": true,
+  "made": "in code (no model): Playwright headless Chromium, the site's fonts",
+  "date": "2026-12-01T19:58:09.686Z",
+  "base": "black",
+  "boxes": [
+   {
+    "x": 0,
+    "y": 362,
+    "w": 1536,
+    "h": 140,
+    "text": "SNOWMOON",
+    "font": "serif",
+    "size": 128,
+    "weight": 600,
+    "color": "#f2efe8",
+    "spacing": "0.18em"
+   }
+  ],
+  "words_from": "the script's last line: \"> SNOWMOON <\" (a centred card after CUT TO BLACK)",
+  "output": {
+   "file": "images-out/ep1-cold-open-v3/lettered/F27.png",
+   "sha256": "0e3f3c852984ce3e243bc99edf3bdaac84807c40c05eb0ea7631fe8c84e9dbb7"
+  }
+ }
+}

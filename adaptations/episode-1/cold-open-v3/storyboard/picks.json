@@ -2,10 +2,20 @@
   "about": "DRAFT. The owner's picks for storyboard pass 1: job id -> take tag. make.ts refuses any frame whose design or plate isn't picked here.",
   "picks": {
     "D0-fin": "g2",
-    "P-A": "g2"
+    "P-A": "g2",
+    "D1-drone": "g4",
+    "D2-mask": "g4",
+    "D3-minpentai": "g4",
+    "D4-foil": "g1",
+    "P-B": "g4"
   },
   "why": {
     "D0-fin": "Owner, 2026-11-30, on g1: \"Fin, ok. Maybe sandy brown hair?\"; g2 is g1 with that change only.",
-    "P-A": "Owner, 2026-12-01, on g2: \"The classroom in the dark looks pretty cool. I like it. The vibe is right. Shadows, the glow.\""
+    "P-A": "Owner, 2026-12-01, on g2: \"The classroom in the dark looks pretty cool. I like it. The vibe is right. Shadows, the glow.\"",
+    "D1-drone": "Owner, 2026-12-01, on the redo-2 page: \"Everything else is really looking good.\"",
+    "D2-mask": "Owner, 2026-12-01, on the redo-2 page: \"Everything else is really looking good.\"",
+    "P-B": "Owner, 2026-12-01, on the redo-2 page: \"Everything else is really looking good.\"",
+    "D4-foil": "Owner, 2026-12-01, on the redo-2 page: \"Everything else is really looking good.\" (the foil unchanged since round 1)",
+    "D3-minpentai": "Owner, 2026-12-01, on g3: \"the minoentai holograohic tech obscures the view of the opponents board, even if you look over the barrier from your side\"; g4 is g3 with that change, made in this run and used as picked."
   }
 }
