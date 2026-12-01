@@ -19,8 +19,11 @@
  * --apply refuses the whole run: without --confirm-owner-go; if any id isn't in the ledger; if any file's sha256 isn't
  * its ledger row's; if any row's model isn't a closed model on config/models.json reached through the gateway path
  * (scripts/lib/batch-model.ts), or its settings lack the gateway options or the retention; if any row's reference isn't
- * the sheet's front (its page and its sha256); if the sheet isn't a published design of Lord Ephelion; without the
- * site's storage settings. Idempotent: a picture already published by 6786 with the same original PNG sha256 is skipped.
+ * the sheet's front (its page and its sha256) or, for a row from two references (`refs`), if none of them is; if the
+ * sheet isn't a published design of Lord Ephelion; without the
+ * site's storage settings. Only the sheet's reference gives a 'uses' link (owner, 2026-11-30: "only give a picture a
+ * 'uses' link to a sheet its generation actually used"); every reference is listed in params.references, in order, and
+ * @garance's pictures (not on the site) are credited in params.credits, never linked. Idempotent: a picture already published by 6786 with the same original PNG sha256 is skipped.
  * After publishing it runs the read-only check select studio.picture_is_of(v, 'Lord Ephelion') for each picture.
  * Options: --dir=<drafts folder> (default /Users/nathan/ephelion-profile-drafts) --design=<version id> --db=<url>
  * --storage-dir=<dir> (a stand-in for R2; local test database only) --set-role=studio_writer (tests) --name=<byline>.
@@ -42,8 +45,10 @@ export const DRAFTS_DIR = '/Users/nathan/ephelion-profile-drafts';
 export const HOST = 'Vercel AI Gateway';
 export const PROMPT_CHECK = 'not run: a fixed prompt written for the project by the coding agent';
 
-/** One ledger row (scripts/ephelion-profile.ts LedgerRow). */
-export interface LedgerRow { id: string; at: string; costUsd: number; requestId: string | null; sha256: string; file: string; ref: { from: string; sha256: string }; prompt: string; model: string; settings: Record<string, unknown> }
+/** A reference sent with a call: the ledger's words for it (a page URL, or a sentence crediting its maker), its sha256, and what it was used for. */
+export interface LedgerRef { from: string; sha256: string; used_for?: string }
+/** One ledger row (scripts/ephelion-profile.ts LedgerRow). A row from two references carries `refs`, in the order sent; otherwise `ref` alone. */
+export interface LedgerRow { id: string; at: string; costUsd: number; requestId: string | null; sha256: string; file: string; ref: { from: string; sha256: string }; refs?: LedgerRef[]; prompt: string; model: string; settings: Record<string, unknown> }
 
 const arg = (k: string) => {
   const a = process.argv.findLast((x) => x === `--${k}` || x.startsWith(`--${k}=`)); // the last one given wins
@@ -71,6 +76,14 @@ export function latestRows(ledger: string): Map<string, LedgerRow> {
   return out;
 }
 
+/** Every reference a row's call was sent, in order: `refs` when present, else `ref` alone. */
+export const rowRefs = (row: LedgerRow): LedgerRef[] => (Array.isArray(row.refs) && row.refs.length ? row.refs : row.ref ? [row.ref] : []);
+/** Is this reference the sheet's front: its page, and the sheet's front sha256 as the database holds it? */
+export const isSheetRef = (r: LedgerRef, design: { versionId: string; frontSha: string }) =>
+  String(r.from ?? '').endsWith(`/references/designs/${design.versionId}`) && String(r.sha256 ?? '').toLowerCase() === design.frontSha;
+/** Garance's pictures are not on the site: credited by name and sha256, never linked (owner, 2026-11-30). */
+const GARANCE_NOTE = 'his picture, used with his agreement; not published on the site, credited by its sha256';
+
 /** The recipe row's fields, as src/app/api/images/publish/route.ts writes them for an image. */
 export function readyRecipe(o: {
   row: LedgerRow; model: { id: string; slug: string; name: string; maker: string }; jpegSha: string; width: number; height: number;
@@ -78,6 +91,9 @@ export function readyRecipe(o: {
 }) {
   const { row, model, design } = o;
   const png = row.sha256.toLowerCase();
+  const refs = rowRefs(row);
+  const sheetWhat = `${design.byName ? `@${design.byName}'s` : 'the'} sheet '${design.title}', its front`;
+  const credits = refs.filter((r) => !isSheetRef(r, design) && /@garance\b/i.test(String(r.from))).map((r) => ({ who: '@garance', for: r.used_for ?? 'a reference picture', note: GARANCE_NOTE }));
   return {
     source: 'in_app' as const,
     provider: HOST,
@@ -94,13 +110,15 @@ export function readyRecipe(o: {
       checks: { prompt: PROMPT_CHECK, host_safety_checker: null },
       by_name: o.byName,
       by_name_source: null,
-      references: [{
-        sha256: design.frontSha,
-        what: `${design.byName ? `@${design.byName}'s` : 'the'} sheet '${design.title}', its front`,
-        version_id: design.versionId,
-      }],
+      // Every reference sent, in order. Only the sheet's front gets a version id (and, in the database, the 'uses' link).
+      references: refs.map((r) => isSheetRef(r, design)
+        ? { sha256: design.frontSha, what: sheetWhat, ...(r.used_for ? { used_for: r.used_for } : {}), version_id: design.versionId, from: r.from }
+        : { sha256: String(r.sha256).toLowerCase(), what: r.from, ...(r.used_for ? { used_for: r.used_for } : {}) }),
+      ...(credits.length ? { credits } : {}),
       made_with: {
-        line: `Made by the coding agent's batch script (scripts/ephelion-profile.ts) through the ${HOST}, at the owner's request, with ${model.name}, a closed model by ${model.maker}; published by the owner.`,
+        line: `Made by the coding agent's batch script (scripts/ephelion-profile.ts) through the ${HOST}, at the owner's request, with ${model.name}, a closed model by ${model.maker}${refs.length > 1
+          ? `, from ${refs.length} references: ${refs.map((r) => `${isSheetRef(r, design) ? sheetWhat : r.from}${r.used_for ? ` (for ${r.used_for})` : ''}`).join('; and ')}`
+          : ''}; published by the owner.`,
         script: 'scripts/ephelion-profile.ts (branch ephelion-profile)',
         through: HOST,
         asked_by: 'the owner',
@@ -193,8 +211,15 @@ async function main() {
     if (typeof row.prompt !== 'string' || !row.prompt.trim()) probs.push('prompt: missing');
     if (!/^\d{4}-\d\d-\d\dT/.test(String(row.at))) probs.push('at: not a date');
     if (!Number.isFinite(Number(row.costUsd))) probs.push('costUsd: not a number');
-    if (!String(row.ref?.from ?? '').endsWith(`/references/designs/${DESIGN}`)) probs.push(`reference: made from ${row.ref?.from ?? 'nothing'}, not the sheet ${DESIGN}`);
-    else if (design && String(row.ref?.sha256 ?? '').toLowerCase() !== design.frontSha) probs.push(`reference: its sha256 ${row.ref?.sha256} is not the sheet's front ${design.frontSha}`);
+    // The owner's rule (2026-11-30): a 'uses' link only to a sheet the generation actually used. One of the row's
+    // references must be the sheet's front (its page and its sha256); that one alone gives the link.
+    const refs = rowRefs(row);
+    const onPage = refs.filter((r) => String(r.from ?? '').endsWith(`/references/designs/${DESIGN}`));
+    if (!refs.length) probs.push('reference: the row names none');
+    else if (refs.some((r) => !/^[0-9a-f]{64}$/i.test(String(r.sha256 ?? '')) || typeof r.from !== 'string' || !r.from.trim())) probs.push('reference: each needs its words (from) and its sha256');
+    else if (!onPage.length) probs.push(`reference: made from ${refs.map((r) => r.from).join(' and ')}, not the sheet ${DESIGN}`);
+    else if (design && !onPage.some((r) => isSheetRef(r, design))) probs.push(`reference: its sha256 ${onPage.map((r) => r.sha256).join(', ')} is not the sheet's front ${design.frontSha}`);
+    if (row.refs && refs.length > 1 && Number((row.settings as { images_in?: unknown })?.images_in) !== refs.length) probs.push(`settings: images_in is not ${refs.length}, the number of references the row lists`);
     const png = String(row.sha256).toLowerCase();
     const skip = /^[0-9a-f]{64}$/.test(png) && !probs.some((p) => p.startsWith('sha256')) ? await already(png) : null;
     if (skip) { say(`  SKIP: already published by ${OWNER_FID}, version ${skip}`); skipped.push({ id, versionId: skip }); continue; }

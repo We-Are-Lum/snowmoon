@@ -207,6 +207,46 @@ check('a second --apply skips both by their original PNG sha256 and writes nothi
 const dryAgain = await add(good, [IDS]);
 check('a dry run after publishing says both are already published', dryAgain.status === 0 && /Would publish 0; 2 already published\./.test(dryAgain.out));
 
+// Two references (owner, 2026-11-30): @garance's picture for the composition, the sheet's front for the face. Only the
+// sheet gets a 'uses' link; Garance is credited by name and sha256, never linked.
+{
+  const gd = await pic(90, 110, 130);
+  const gdNone = await pic(91, 111, 131);
+  const GARANCE = { from: '@garance\'s picture of Lord Ephelion speaking at the podium, closer (ephelion_2.jpeg), used with his agreement', sha256: 'f'.repeat(64), used_for: 'the composition: setting, framing, pose, gesture and crowd, and the illustrated style' };
+  const FACE = { from: PAGE(WELCOMING_VERSION), sha256: FRONT, used_for: 'the face only: its shape, eyes and glasses' };
+  const two = { ...settings, images_in: 2 };
+  const gdRow = row('gd-podium-close', 'gd-podium-close.png', gd, { ref: { from: GARANCE.from, sha256: GARANCE.sha256 }, refs: [GARANCE, FACE], settings: two });
+  const noneRow = row('gd-neither', 'gd-neither.png', gdNone, { ref: { from: GARANCE.from, sha256: GARANCE.sha256 }, refs: [GARANCE, { from: 'https://snowmoon.party/challenge/p/70762e34-5d10-4c73-96cd-dba19ef956c6', sha256: 'c'.repeat(64), used_for: 'the face' }], settings: two });
+  const gdDir = folder('two-refs', [gdRow, noneRow], [['gd-podium-close.png', gd], ['gd-neither.png', gdNone]]);
+  const b0 = await counts();
+  const nr = await add(gdDir, ['--ids=gd-neither', ...APPLY]);
+  check('planted: a two-reference row where neither reference is the sheet is refused, nothing written', nr.status === 3 && /reference: made from @garance's picture .* and https:\/\/snowmoon\.party\/challenge\/p\/.*, not the sheet/.test(nr.out) && (await counts()) === b0, nr.out.slice(-600));
+  const files0 = stored().length;
+  const ga = await add(gdDir, ['--ids=gd-podium-close', ...APPLY]);
+  const a0 = JSON.parse(b0), a1 = JSON.parse(await counts());
+  check('a two-reference row publishes one picture: one element, version, recipe and exactly one link more; no anchor', ga.status === 0 && /gd-podium-close: published/.test(ga.out) && a1.elements === a0.elements + 1 && a1.versions === a0.versions + 1 && a1.recipes === a0.recipes + 1 && a1.links === a0.links + 1 && a1.anchors === a0.anchors && stored().length === files0 + 1, `${ga.out.slice(-800)} ${JSON.stringify(a1)}`);
+  const [p] = await q((s) => s`select v.id::text as id, r.params, coalesce((select json_agg(json_build_object('to', l.to_version_id::text, 'kind', l.kind)) from studio.links l where l.from_version_id = v.id), '[]'::json) as links
+    from studio.element_versions v join studio.recipes r on r.id = v.recipe_id where r.params->'original'->>'sha256' = ${sha(gd)}`);
+  const goodTwo = (x: typeof p) => {
+    const refs = x?.params?.references ?? [];
+    return !!x && x.links.length === 1 && x.links[0].kind === 'uses' && x.links[0].to === WELCOMING_VERSION
+      && refs.length === 2 && refs[0].sha256 === GARANCE.sha256 && refs[0].what === GARANCE.from && refs[0].used_for === GARANCE.used_for && !('version_id' in refs[0])
+      && refs[1].sha256 === FRONT && refs[1].used_for === FACE.used_for && refs[1].version_id === WELCOMING_VERSION && /sheet 'Lord Ephelion, welcoming', its front/.test(refs[1].what)
+      && x.params.credits?.length === 1 && x.params.credits[0].who === '@garance' && x.params.credits[0].for === GARANCE.used_for && /used with his agreement; not published on the site, credited by its sha256/.test(x.params.credits[0].note)
+      && /from 2 references: @garance's picture .*\(for the composition.*; and @naaate's sheet 'Lord Ephelion, welcoming', its front \(for the face only/.test(x.params.made_with?.line)
+      && !('challenge' in x.params) && !('anchor' in x.params);
+  };
+  check('the two-reference picture: one uses link (to the sheet), both references in order (Garance\'s by his words and sha256, no version id), Garance credited, made_with names both', goodTwo(p), JSON.stringify(p).slice(0, 1500));
+  check('planted: the check fails a copy that links the second reference too', !!p && !goodTwo({ ...p, links: [...p.links, { to: '00000000-0000-4000-8000-00000000000f', kind: 'uses' }] }));
+  check('planted: the check fails a copy without Garance\'s credit, or with his reference given a version id', !!p && !goodTwo({ ...p, params: { ...p.params, credits: [] } }) && !goodTwo({ ...p, params: { ...p.params, references: [{ ...p.params.references[0], version_id: WELCOMING_VERSION }, p.params.references[1]] } }));
+  check('picture_is_of(v, \'Lord Ephelion\') is true for the two-reference picture, and apply printed it', !!p && (await of(p.id)) === true && ga.out.includes(`${p.id}  gd-podium-close  picture_is_of: true`));
+  const fresh = await pic(92, 112, 132);
+  const noImages = folder('two-refs-images-in', [row('gd-images-in', 'gd-images-in.png', fresh, { ref: gdRow.ref, refs: [GARANCE, FACE], settings })], [['gd-images-in.png', fresh]]);
+  const b1 = await counts();
+  const ni = await add(noImages, ['--ids=gd-images-in', ...APPLY]);
+  check('planted: a two-reference row whose settings don\'t say images_in: 2 is refused, nothing written', ni.status === 3 && /images_in is not 2/.test(ni.out) && !/sha256: the file's/.test(ni.out) && (await counts()) === b1, ni.out.slice(-500));
+}
+
 await server.stop();
 await db.close();
 rmSync(tmp, { recursive: true, force: true });
