@@ -1,5 +1,5 @@
 {
-  "about": "DRAFT. The Episode 1 cold open storyboard as a slideshow, in script order (coding agent, Claude by Anthropic, 2026-12-01). Each slide names its picture and the lines of Nate's draft 3 script it covers, by line number in snowmoon-ep1-first-minute-v3.fountain (30 November 2026); build-slideshow.ts takes the words from that file word for word, so the script itself is not copied here. Notes in [[ ]] are left out. 01b and 10b are close-ups added on Nate's note (\"More closeups too\") and cover no line of their own.",
+  "about": "DRAFT. The Episode 1 cold open storyboard as a slideshow, in script order (coding agent, Claude by Anthropic, 2026-12-01). Each slide names its picture and the lines of Nate's draft 3 script it covers, by line number in snowmoon-ep1-first-minute-v3.fountain (30 November 2026); build-slideshow.ts takes the words from that file word for word, so the script itself is not copied here. Notes in [[ ]] are left out. 01b and 10b are close-ups added on Nate's note (\"More closeups too\") and cover no line of their own. Round 2 (Nate, 2026-12-01): 01b and 04 out of the sequence (listed after the title card, not deleted); the first two drone shots swap pictures (11's first, 03's second); alternates kept beside new versions.",
   "script": "snowmoon-ep1-first-minute-v3.fountain (draft 3, 30 November 2026)",
   "slides": [
     {
@@ -7,13 +7,7 @@
       "image": "frames/F01-g2.png",
       "lines": [
         12,
-        14
-      ]
-    },
-    {
-      "id": "F01b",
-      "image": "frames/F01b-g1.png",
-      "lines": [
+        14,
         16
       ]
     },
@@ -26,19 +20,14 @@
     },
     {
       "id": "F03",
-      "image": "frames/F03-g1.png",
+      "image": "frames/F11-g1.png",
       "lines": [
         20,
-        22
-      ]
-    },
-    {
-      "id": "F04",
-      "image": "frames/F04-g1.png",
-      "lines": [
+        22,
         24,
         26
-      ]
+      ],
+      "note": "First drone shot: the picture made as frame 11, now the drone leaving the Arctic coast (Nate, 2026-12-01). Frame 04's lines are here too. The script's heading still says OPEN OCEAN."
     },
     {
       "id": "F05",
@@ -104,11 +93,12 @@
     },
     {
       "id": "F11",
-      "image": "frames/F11-g1.png",
+      "image": "frames/F03-g1.png",
       "lines": [
         64,
         66
-      ]
+      ],
+      "note": "Second drone shot: the picture made as frame 03, over open ocean (Nate, 2026-12-01). The script's heading still says COASTLINE."
     },
     {
       "id": "F12",
@@ -259,6 +249,22 @@
         158,
         160
       ]
+    }
+  ],
+  "out_of_sequence": [
+    {
+      "id": "F01b",
+      "image": "frames/F01b-g1.png",
+      "lines": [
+        16
+      ],
+      "why": "Out of the sequence (Nate, 2026-12-01): \"Take frame 01b (the desk) out of the sequence. It goes 01, then 02.\""
+    },
+    {
+      "id": "F04",
+      "image": "frames/F04-g1.png",
+      "lines": [],
+      "why": "Out of the sequence (Nate, 2026-12-01): \"Take frame 04 (the one with the spires) out\"; the Arctic Empire stays off screen. Its lines moved to the first drone shot."
     }
   ]
 }

@@ -374,6 +374,97 @@ jobs.append(frame('F26', 26, 2,
     ['fin', 'P-B'], 'Dust lit by the projector\'s beam; the wrecked classroom around him.', people=1, faces=False,
     book=['c2-b107 (Fin, uninjured, finds him)']))
 
+
+# ---- Round 2 of notes (Nate, 2026-12-01: "Storyboard pass, round 2: notes from Nate") --------------------------------
+# "Nothing gets deleted. Where I ask for a change, make a new version and keep the old one as an alternate." Each change
+# below is a new take of the same job; the old takes stay, and the slideshow shows both.
+BY = {j['id']: j for j in jobs}
+
+
+def alt(fid, take, frame_job, refs_take=None, extra_ref=None, extra_sentence=None, insert_before='Detailed science fiction comic art'):
+    """Attach frame_job's prompt and references as take `take` of job fid. refs_take pins plate references to a take."""
+    refs = frame_job['refs']
+    if refs_take:
+        refs = [({**r, 'take': refs_take[r['job']]} if r.get('job') in refs_take else r) for r in refs]
+    prompt = frame_job['prompt']
+    if extra_ref:
+        refs = refs + [extra_ref]
+        prompt = prompt.replace(insert_before, extra_sentence + ' ' + insert_before, 1)
+    BY[fid].setdefault('takes', {})[take] = {'prompt': prompt, 'refs': refs, 'why': frame_job.get('notes')}
+
+
+# The game board rule: "The boys sit on opposite sides of the board, facing each other. From Fin's side, looking at Zei's
+# face: you see only orange. Over Zei's shoulder: you see only blue. Side-on profile of both boys: you see both colours."
+# "Make the bench and table clear in the redos." "Remove the floating islands from the sky in every park frame."
+TABLE = ('a park table of an unfamiliar future design, its top one smooth slab on a sculpted base, with a long bench on each side of it; '
+         + Z + ' and ' + F + ' sit on opposite benches, facing each other across the table, and the open game case lies flat on the table between them, its two screens standing back to back in the middle like a low wall. '
+         + Z[0].upper() + Z[1:] + '\'s battlefield is blue and floats over his half; ' + F + '\'s is orange and floats over his.')
+SKY = 'The sky is open and clear: no floating islands, no floating rocks, nothing in the air but clouds.'
+PARK_LIGHT = 'Warm late-morning sunlight through the trees, dappled light on the grass.'
+alt('F05', 'g2', frame('F05', 5, 2,
+    'Wide shot (WS), side-on, both young men in profile, in a park in Pafogai Du: ' + TABLE + ' From this side both battlefields show, blue on one half and orange on the other. ' + Z[0].upper() + Z[1:] + ' stares at his board, locked in, fingers moving; ' + F + ' glances up at him. The table, the benches and how the two sit are clearly visible. Any other people in the park are small and far away. ' + SKY,
+    ['zei', 'fin', 'D3-minpentai'], PARK_LIGHT, people=2, notes='Nate: "looks good, but I can\'t tell how they\'re sitting or what the board is resting on"; no floating islands.'))
+alt('F06', 'g2', frame('F06', 6, 2,
+    'Close-up (CU) from ' + F + '\'s side of the park table, past his orange battlefield floating in the near foreground and across the low wall of the two back-to-back screens, onto the face of ' + Z + ', who sits opposite, facing the camera: locked in, eyes down on his own board below the frame, barely blinking, intense, his mouth closed. From this side only orange shows: his own blue battlefield, behind the screens, is hidden, nothing of it but a faint shimmering haze; his face is lit blue from below by its glow. ' + SKY,
+    ['zei', 'D3-minpentai'], 'Sunlight and trees soft behind him.', people=1,
+    notes='Nate: "Zei is looking at the board from the side. Redo it from one of the two correct angles": here, from Fin\'s side, only orange.'))
+alt('F07', 'g2', frame('F07', 7, 2,
+    'Low-angle wide shot from the grass at the end of the park table, side-on, looking up past the two young men, who sit on opposite benches facing each other across the table, bent over the glowing game case between them (from this side both battlefields show, blue and orange), toward a bright, open sky. Low over the park passes the small retro hover drone. Neither young man looks up. ' + SKY,
+    ['zei', 'fin', 'D3-minpentai'], 'Sunny sky, warm daylight.', people=2,
+    notes='Nate: "Put them on opposite sides. Keep the little retro hover drone exactly as it is; I like it."'),
+    extra_ref={'job': 'F07', 'take': 'g1', 'what': 'frame 07, take g1, for its hover drone only'},
+    extra_sentence='Picture 4 is this moment drawn before: copy only its small retro hover drone, exactly as it is there (its boxy yellow-and-white body, its four propellers on short arms, its little cargo pod), and nothing else from it: not the people\'s places, not the bench, not the sky.')
+alt('F08', 'g2', frame('F08', 8, 2,
+    'Insert, close on the open game case on the park table, from ' + Z + '\'s side at a slant: in his blue battlefield on the near half, his small glowing pieces have swung into a line, closing in for the kill. Beyond the screens, a hand in a cherry-red sleeve with glowing yellow seams folds the far half shut: that half\'s screen swings down on its own hinge and lies flat over its own half of the case, like closing one cover of a book. Each half of the case folds down separately and cleanly on its own hinge; nothing bends, squashes or crumples. Only that one hand and sleeve of a person show.',
+    ['fin', 'D3-minpentai'], 'Sunlight on the case.', faces=False,
+    notes='Nate: "the closing looks like he\'s squashing plastic. Each side of the case should fold down on its own."'))
+
+# The drone's new order: 11's picture first, 03's second, and a new third shot in place of 19.
+alt('F19', 'g2', frame('F19', 19, 2,
+    'Extreme wide shot (EWS), very high: far, far below, a new coastline, grey sea meeting land, and just inland the first faint signs of a settlement: a few thin roads, small fields and a tiny cluster of low buildings, all tiny and far off. Very small in the frame, high above, the drone is just coming over the land. It still feels far away from any city. No spires, no towers. No people visible.',
+    ['D1-drone'], 'Thin high cloud, cold daylight.',
+    notes='Nate: "No drone over the city; that one is too low … the drone very high, a new coastline far below, just coming over land, the first signs of a settlement. It should still feel far off."'))
+
+# The classrooms: "I expect a classroom shot to look towards the front, where the teacher stands. The screen belongs at
+# the front and the door at the back." A new dark-room plate (P-A g3) with that layout, from P-A g2 for its look; the
+# empty-room alternates of 01 and 10 from it; the lit room (P-B g5) from it; alternates of 22 and 24 in that lit room.
+BY['P-A'].setdefault('takes', {})['g3'] = {
+    'refs': [{'job': 'P-A', 'take': 'g2', 'what': 'the dark room, take g2 (Nate: "The vibe is right"), for its look'}],
+    'prompt': ' '.join([
+        S['open'],
+        'Picture 1 is this room as drawn before: keep its look exactly, the materials, the curving stone ribs, the moulded desks, the dark, the cold blue-grey glow and the eerie stillness. Change how the room is laid out and where the camera stands:',
+        'Wide shot (WS), low, at the height of the desk tops, from the back of the room close beside the side wall, looking toward the FRONT of the room, where a teacher would stand: the rows of empty desks all face the front.',
+        'At the front: a large dark projection screen, switched off, in the middle of the front wall; a lectern of an unfamiliar design beside it; and ' + POSTER + ', on the front wall beside the screen, shimmering metallic foil showing at its edges.',
+        'There is no door at the front: the room\'s only door is in the back wall, behind the camera, out of the shot.',
+        EERIE, 'No people anywhere.',
+        S['style'], S['signs'], S['no_text_poster'], S['close'], S['tail'],
+    ]),
+    'why': 'Nate: "The screen belongs at the front and the door at the back"; this is the plate the "towards the front" alternates are drawn from.',
+}
+# F01 g3 uses F01's own prompt with P-A's take made in the same run (g3); F10 g2 pins P-A g3.
+alt('F01', 'g3', BY['F01'], refs_take={'P-A': 'g3'})
+BY['F01']['takes']['g3']['prompt'] = BY['F01']['takes']['g3']['prompt'].replace(
+    'shrink away with strong perspective to the poster, small and colourful, on the far wall. The same room as Picture 1: keep its desks, ceiling, walls, door and poster as they are there.',
+    'shrink away with strong perspective to the front of the room: the dark screen, the lectern and the poster, small and colourful, on the front wall. The same room as Picture 1: keep its desks, ceiling, walls, screen, lectern and poster as they are there.')
+BY['F01']['takes']['g3']['refs'] = [{'job': 'P-A', 'take': 'g3', 'what': 'the dark room, take g3 (looking toward the front)'}]
+alt('F10', 'g2', BY['F10'], refs_take={'P-A': 'g3'})
+BY['F10']['takes']['g2']['prompt'] = BY['F10']['takes']['g2']['prompt'].replace(
+    'the camera pressed close against the right-hand wall near the door, the wall running away beside the camera into the dark: the rows of empty desks recede at a steep angle; the poster is small at the far end.',
+    'the camera pressed close against the side wall near the back of the room, the wall running away beside the camera into the dark toward the front: the rows of empty desks recede at a steep angle toward the dark screen and the poster, small at the far end, at the front of the room.')
+BY['P-B'].setdefault('takes', {})['g5'] = {
+    'refs': [{'job': 'P-A', 'take': 'g3', 'what': 'the dark room, take g3 (looking toward the front), for the shared layout'}],
+    'prompt': BY['P-B']['takes']['g3']['prompt'].replace(
+        'There is no poster and no foil: the front wall is plain.',
+        'There is no poster and no foil: the front wall is plain apart from the screen. The screen and the lectern are at the front of the room, where the camera looks; the door is in the back wall, behind the camera, out of the shot.'),
+    'why': 'The lit room in the new layout (screen at the front, door at the back), with g3\'s texture and light.',
+}
+alt('F22', 'g2', frame('F22', 22, 2,
+    'Close-up (CU) from the front of the lit classroom, looking toward the back: ' + Z + ' sits in the back row, leaning back in his chair with a self-satisfied look, a small closed-mouth smile; behind him, the plain back wall of the room, blank; a few other students sit in the rows in front of him, nearer the camera, seen from behind or turned slightly, soft and out of focus.',
+    ['zei', 'P-B'], 'Warm, uneven classroom light.', people=1,
+    notes='Nate: "the pose is good, but his back is to the front of the room … an alternate with him at the back of the class, a blank wall behind him, and maybe other students in front of him."'),
+    refs_take={'P-B': 'g5'})
+alt('F24', 'g2', BY['F24'], refs_take={'P-B': 'g5'})
+
 for j in jobs:
     j['draft'] = True
     j['assist'] = 'Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-11-30, from the owner\'s script and beats sheet; shot descriptions are invented staging.'

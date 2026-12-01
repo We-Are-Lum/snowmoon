@@ -154,6 +154,19 @@
     "c2-b38 (the poster's look: the book's words for the classroom wall pictures, and its pig and hamster)"
    ],
    "notes": "The dark room (floor -2), the plate: reused by F01, F01b, F02, F10, F10b, F23, and by P-B for the shared layout. The poster's place (the empty room, not the class) is the owner's script; its look is the book's (c2-b38). Take g1 was a level wide shot; g2 is low and close to the wall (owner).",
+   "takes": {
+    "g3": {
+     "refs": [
+      {
+       "job": "P-A",
+       "take": "g2",
+       "what": "the dark room, take g2 (Nate: \"The vibe is right\"), for its look"
+      }
+     ],
+     "prompt": "A hand-drawn science fiction comic book panel, ink linework and flat cel-shaded colour, not a 3D render, not a photograph. Picture 1 is this room as drawn before: keep its look exactly, the materials, the curving stone ribs, the moulded desks, the dark, the cold blue-grey glow and the eerie stillness. Change how the room is laid out and where the camera stands: Wide shot (WS), low, at the height of the desk tops, from the back of the room close beside the side wall, looking toward the FRONT of the room, where a teacher would stand: the rows of empty desks all face the front. At the front: a large dark projection screen, switched off, in the middle of the front wall; a lectern of an unfamiliar design beside it; and a big, colourful poster: cute cartoon animals playing with electronic gadgets and chemistry lab equipment, with a backdrop of green trees and blue skies (a round pink pig with a calculator, a hamster holding a vial of green liquid, a rabbit with a little robot, an owl with a magnifying glass), drawn simply, round and friendly, ordinary animals and not creatures or monsters, talking in empty speech bubbles, on the front wall beside the screen, shimmering metallic foil showing at its edges. There is no door at the front: the room's only door is in the back wall, behind the camera, out of the shot. Eerie, abandoned stillness: no sound, nothing moving, the room waiting. The lights are off. The only light is a faint cold blue-grey glow through the door's narrow window and a thin, dim emergency strip along the floor, throwing long shadows across the desks; a little dust hangs in the air. No people anywhere. Detailed science fiction comic art: precise fine uniform linework, cel-shaded flat color, crisp silhouettes, clear readable faces and hands. A far-future, otherworldly place, not the Earth we know: strange, unfamiliar architecture and materials, sweeping organic and crystalline shapes mixed with advanced technology, unfamiliar plants, no recognisable landmarks, vehicles or brands; even ordinary things (chairs, desks, doors, lamps, benches, watches) have unfamiliar future designs. No signs, no panels with pictograms, no icons, no symbols anywhere: walls are bare. Screens show only what the shot describes, or are blank and softly glowing. No letters, words, digits or numbers anywhere. No text, no lettering, no writing, no logos, no numbers. The only cartoon animals are the ones on the poster this shot describes, simple and original, made up for this picture: nothing that resembles a known character. Draw it as a finished comic panel: inked outlines, painted flat colour. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame, away from the top and bottom edges.",
+     "why": "Nate: \"The screen belongs at the front and the door at the back\"; this is the plate the \"towards the front\" alternates are drawn from."
+    }
+   },
    "draft": true,
    "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-11-30, from the owner's script and beats sheet; shot descriptions are invented staging."
   },
@@ -187,6 +200,17 @@
       }
      ],
      "prompt": "Picture 1 is this room. Redraw it exactly: the same camera, framing, desks, walls, ceiling, door, screen, light, haze, texture and drawing. Change one thing only: the projector hanging from the ceiling is turned around to face the front wall, its lens pointing at the screen, away from the camera, so that we see its back and side; a faint beam of light in the haze runs from its lens forward to the screen. No people anywhere. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame, away from the top and bottom edges."
+    },
+    "g5": {
+     "refs": [
+      {
+       "job": "P-A",
+       "take": "g3",
+       "what": "the dark room, take g3 (looking toward the front), for the shared layout"
+      }
+     ],
+     "prompt": "A hand-drawn science fiction comic book panel, ink linework and flat cel-shaded colour, not a 3D render, not a photograph. Picture 1 is the room on the floor below. This is a different room with the same layout: keep Picture 1's camera, framing, desks, aisle, ceiling, walls and door exactly where they are there, and keep all of its texture: the grain, cracks and curving ribs of the stone, the worn desk surfaces, the ink hatching, and the depth of its shadows. What is different here: the lights are on, but the light is not flat or clean: a warm, uneven light from the ceiling strips, with soft pools of light and real shadows under the desks and along the walls, and a little haze in the air. There is no poster and no foil: the front wall is plain apart from the screen. The screen and the lectern are at the front of the room, where the camera looks; the door is in the back wall, behind the camera, out of the shot. The projector hangs from the ceiling facing the front wall; its beam, visible in the haze, travels forward, away from the camera, from the projector to a pale screen on the front wall, which shows a simple abstract diagram of small dots with short arrows and nothing else. A lectern of an unfamiliar design stands at the front. No people anywhere. Detailed science fiction comic art: precise fine uniform linework, cel-shaded flat color, crisp silhouettes, clear readable faces and hands. A far-future, otherworldly place, not the Earth we know: strange, unfamiliar architecture and materials, sweeping organic and crystalline shapes mixed with advanced technology, unfamiliar plants, no recognisable landmarks, vehicles or brands; even ordinary things (chairs, desks, doors, lamps, benches, watches) have unfamiliar future designs. No signs, no panels with pictograms, no icons, no symbols anywhere: walls are bare. Screens show only what the shot describes, or are blank and softly glowing. No letters, words, digits or numbers anywhere. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character. Draw it as a finished comic panel: inked outlines, painted flat colour. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame, away from the top and bottom edges.",
+     "why": "The lit room in the new layout (screen at the front, door at the back), with g3's texture and light."
     }
    },
    "notes": "The lit room (floor -1), empty. Made from P-A's newest take (provisional), so the layout matches; if the owner replaces P-A, P-B is redrawn. Reused by F20 to F26.",
@@ -210,6 +234,19 @@
    "lettering": null,
    "book": [],
    "notes": null,
+   "takes": {
+    "g3": {
+     "prompt": "A hand-drawn science fiction comic book panel, ink linework and flat cel-shaded colour, not a 3D render, not a photograph. Low-angle shot (LA) from the floor of the aisle, the camera just above the floor beside the first desk's base, looking along the aisle between the rows of empty desks toward the front wall: the nearest desks loom huge and dark in the foreground and the rows shrink away with strong perspective to the front of the room: the dark screen, the lectern and the poster, small and colourful, on the front wall. The same room as Picture 1: keep its desks, ceiling, walls, screen, lectern and poster as they are there. Eerie, abandoned stillness: no sound, nothing moving, the room waiting. The lights are off. The only light is a faint cold blue-grey glow through the door's narrow window and a thin, dim emergency strip along the floor, throwing long shadows across the desks; a little dust hangs in the air. No people anywhere. Picture 1 shows how the place looks: take its layout, colours, materials and light; it has nobody in it. Detailed science fiction comic art: precise fine uniform linework, cel-shaded flat color, crisp silhouettes, clear readable faces and hands. A far-future, otherworldly place, not the Earth we know: strange, unfamiliar architecture and materials, sweeping organic and crystalline shapes mixed with advanced technology, unfamiliar plants, no recognisable landmarks, vehicles or brands; even ordinary things (chairs, desks, doors, lamps, benches, watches) have unfamiliar future designs. No signs, no panels with pictograms, no icons, no symbols anywhere: walls are bare. Screens show only what the shot describes, or are blank and softly glowing. No letters, words, digits or numbers anywhere. No text, no lettering, no writing, no logos, no numbers. The only cartoon animals are the ones on the poster this shot describes, simple and original, made up for this picture: nothing that resembles a known character. Draw it as a finished comic panel: inked outlines, painted flat colour. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame, away from the top and bottom edges.",
+     "refs": [
+      {
+       "job": "P-A",
+       "take": "g3",
+       "what": "the dark room, take g3 (looking toward the front)"
+      }
+     ],
+     "why": null
+    }
+   },
    "draft": true,
    "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-11-30, from the owner's script and beats sheet; shot descriptions are invented staging."
   },
@@ -338,6 +375,26 @@
    "lettering": null,
    "book": [],
    "notes": null,
+   "takes": {
+    "g2": {
+     "prompt": "A hand-drawn science fiction comic book panel, ink linework and flat cel-shaded colour, not a 3D render, not a photograph. Wide shot (WS), side-on, both young men in profile, in a park in Pafogai Du: a park table of an unfamiliar future design, its top one smooth slab on a sculpted base, with a long bench on each side of it; the slim young man and the stocky young man sit on opposite benches, facing each other across the table, and the open game case lies flat on the table between them, its two screens standing back to back in the middle like a low wall. The slim young man's battlefield is blue and floats over his half; the stocky young man's is orange and floats over his. From this side both battlefields show, blue on one half and orange on the other. The slim young man stares at his board, locked in, fingers moving; the stocky young man glances up at him. The table, the benches and how the two sit are clearly visible. Any other people in the park are small and far away. The sky is open and clear: no floating islands, no floating rocks, nothing in the air but clouds. Warm late-morning sunlight through the trees, dappled light on the grass. Faces stay soft and natural: smiles and laughs are closed-mouthed, never open-mouthed grins, no teeth showing. Picture 1 is the slim young man with spiky black hair with one blue streak and dark brown eyes, in an orange cropped zip jacket over a black top, with wide grey trousers: copy only that person's face, hair, skin and clothes, never the picture's pose, head tilt, grin, background or light. His head is held upright and level, not tilted to the side, and his expression is only what this shot describes. Picture 2 is the stocky, shorter young man with a shaggy mop of sandy brown hair and freckles, in a cherry-red hooded poncho-shell with glowing yellow seams, with a rounded backpack: copy only that person's face, hair, skin and clothes, never the sheet's layout, poses or grey background. Picture 3 is the design of the two-player game case and its holograms: copy the case, its two screens standing back to back, and the holograms' look exactly, never the sheet's layout, background or number of views; the case appears exactly once. Exactly two main people, each appearing once. Every other person is an ordinary background figure in plain, muted everyday clothes with ordinary hair: no orange jackets, no cherry-red ponchos, nobody who looks like the main people. Everyone stands on the ground or sits on a chair at their real size: nobody floats, nobody sits or stands on a table. Detailed science fiction comic art: precise fine uniform linework, cel-shaded flat color, crisp silhouettes, clear readable faces and hands. A far-future, otherworldly place, not the Earth we know: strange, unfamiliar architecture and materials, sweeping organic and crystalline shapes mixed with advanced technology, unfamiliar plants, no recognisable landmarks, vehicles or brands; even ordinary things (chairs, desks, doors, lamps, benches, watches) have unfamiliar future designs. No signs, no panels with pictograms, no icons, no symbols anywhere: walls are bare. Screens show only what the shot describes, or are blank and softly glowing. No letters, words, digits or numbers anywhere. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character. Draw it as a finished comic panel: inked outlines, painted flat colour. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame, away from the top and bottom edges.",
+     "refs": [
+      {
+       "file": "adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
+       "what": "Zei at the railing (the owner's Midjourney picture, 2026-11-27; version 69026c8f)"
+      },
+      {
+       "job": "D0-fin",
+       "what": "Fin's card (this pass's design D0-fin, the owner's pick)"
+      },
+      {
+       "job": "D3-minpentai",
+       "what": "D3-minpentai, the owner's pick"
+      }
+     ],
+     "why": "Nate: \"looks good, but I can't tell how they're sitting or what the board is resting on\"; no floating islands."
+    }
+   },
    "draft": true,
    "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-11-30, from the owner's script and beats sheet; shot descriptions are invented staging."
   },
@@ -361,6 +418,22 @@
    "lettering": null,
    "book": [],
    "notes": null,
+   "takes": {
+    "g2": {
+     "prompt": "A hand-drawn science fiction comic book panel, ink linework and flat cel-shaded colour, not a 3D render, not a photograph. Close-up (CU) from the stocky young man's side of the park table, past his orange battlefield floating in the near foreground and across the low wall of the two back-to-back screens, onto the face of the slim young man, who sits opposite, facing the camera: locked in, eyes down on his own board below the frame, barely blinking, intense, his mouth closed. From this side only orange shows: his own blue battlefield, behind the screens, is hidden, nothing of it but a faint shimmering haze; his face is lit blue from below by its glow. The sky is open and clear: no floating islands, no floating rocks, nothing in the air but clouds. Sunlight and trees soft behind him. Faces stay soft and natural: smiles and laughs are closed-mouthed, never open-mouthed grins, no teeth showing. Picture 1 is the slim young man with spiky black hair with one blue streak and dark brown eyes, in an orange cropped zip jacket over a black top, with wide grey trousers: copy only that person's face, hair, skin and clothes, never the picture's pose, head tilt, grin, background or light. His head is held upright and level, not tilted to the side, and his expression is only what this shot describes. Picture 2 is the design of the two-player game case and its holograms: copy the case, its two screens standing back to back, and the holograms' look exactly, never the sheet's layout, background or number of views; the case appears exactly once. Exactly one main person, appearing once. Every other person is an ordinary background figure in plain, muted everyday clothes with ordinary hair: no orange jackets, no cherry-red ponchos, nobody who looks like the main people. Everyone stands on the ground or sits on a chair at their real size: nobody floats, nobody sits or stands on a table. Detailed science fiction comic art: precise fine uniform linework, cel-shaded flat color, crisp silhouettes, clear readable faces and hands. A far-future, otherworldly place, not the Earth we know: strange, unfamiliar architecture and materials, sweeping organic and crystalline shapes mixed with advanced technology, unfamiliar plants, no recognisable landmarks, vehicles or brands; even ordinary things (chairs, desks, doors, lamps, benches, watches) have unfamiliar future designs. No signs, no panels with pictograms, no icons, no symbols anywhere: walls are bare. Screens show only what the shot describes, or are blank and softly glowing. No letters, words, digits or numbers anywhere. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character. Draw it as a finished comic panel: inked outlines, painted flat colour. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame, away from the top and bottom edges.",
+     "refs": [
+      {
+       "file": "adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
+       "what": "Zei at the railing (the owner's Midjourney picture, 2026-11-27; version 69026c8f)"
+      },
+      {
+       "job": "D3-minpentai",
+       "what": "D3-minpentai, the owner's pick"
+      }
+     ],
+     "why": "Nate: \"Zei is looking at the board from the side. Redo it from one of the two correct angles\": here, from Fin's side, only orange."
+    }
+   },
    "draft": true,
    "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-11-30, from the owner's script and beats sheet; shot descriptions are invented staging."
   },
@@ -390,6 +463,31 @@
     "c2-b10 (a friendly security drone overhead)"
    ],
    "notes": "The rotor drone must look nothing like the Arctic drone, so D1-drone is not sent here.",
+   "takes": {
+    "g2": {
+     "prompt": "A hand-drawn science fiction comic book panel, ink linework and flat cel-shaded colour, not a 3D render, not a photograph. Low-angle wide shot from the grass at the end of the park table, side-on, looking up past the two young men, who sit on opposite benches facing each other across the table, bent over the glowing game case between them (from this side both battlefields show, blue and orange), toward a bright, open sky. Low over the park passes the small retro hover drone. Neither young man looks up. The sky is open and clear: no floating islands, no floating rocks, nothing in the air but clouds. Sunny sky, warm daylight. Faces stay soft and natural: smiles and laughs are closed-mouthed, never open-mouthed grins, no teeth showing. Picture 1 is the slim young man with spiky black hair with one blue streak and dark brown eyes, in an orange cropped zip jacket over a black top, with wide grey trousers: copy only that person's face, hair, skin and clothes, never the picture's pose, head tilt, grin, background or light. His head is held upright and level, not tilted to the side, and his expression is only what this shot describes. Picture 2 is the stocky, shorter young man with a shaggy mop of sandy brown hair and freckles, in a cherry-red hooded poncho-shell with glowing yellow seams, with a rounded backpack: copy only that person's face, hair, skin and clothes, never the sheet's layout, poses or grey background. Picture 3 is the design of the two-player game case and its holograms: copy the case, its two screens standing back to back, and the holograms' look exactly, never the sheet's layout, background or number of views; the case appears exactly once. Exactly two main people, each appearing once. Every other person is an ordinary background figure in plain, muted everyday clothes with ordinary hair: no orange jackets, no cherry-red ponchos, nobody who looks like the main people. Everyone stands on the ground or sits on a chair at their real size: nobody floats, nobody sits or stands on a table. Picture 4 is this moment drawn before: copy only its small retro hover drone, exactly as it is there (its boxy yellow-and-white body, its four propellers on short arms, its little cargo pod), and nothing else from it: not the people's places, not the bench, not the sky. Detailed science fiction comic art: precise fine uniform linework, cel-shaded flat color, crisp silhouettes, clear readable faces and hands. A far-future, otherworldly place, not the Earth we know: strange, unfamiliar architecture and materials, sweeping organic and crystalline shapes mixed with advanced technology, unfamiliar plants, no recognisable landmarks, vehicles or brands; even ordinary things (chairs, desks, doors, lamps, benches, watches) have unfamiliar future designs. No signs, no panels with pictograms, no icons, no symbols anywhere: walls are bare. Screens show only what the shot describes, or are blank and softly glowing. No letters, words, digits or numbers anywhere. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character. Draw it as a finished comic panel: inked outlines, painted flat colour. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame, away from the top and bottom edges.",
+     "refs": [
+      {
+       "file": "adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
+       "what": "Zei at the railing (the owner's Midjourney picture, 2026-11-27; version 69026c8f)"
+      },
+      {
+       "job": "D0-fin",
+       "what": "Fin's card (this pass's design D0-fin, the owner's pick)"
+      },
+      {
+       "job": "D3-minpentai",
+       "what": "D3-minpentai, the owner's pick"
+      },
+      {
+       "job": "F07",
+       "take": "g1",
+       "what": "frame 07, take g1, for its hover drone only"
+      }
+     ],
+     "why": "Nate: \"Put them on opposite sides. Keep the little retro hover drone exactly as it is; I like it.\""
+    }
+   },
    "draft": true,
    "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-11-30, from the owner's script and beats sheet; shot descriptions are invented staging."
   },
@@ -413,6 +511,22 @@
    "lettering": null,
    "book": [],
    "notes": null,
+   "takes": {
+    "g2": {
+     "prompt": "A hand-drawn science fiction comic book panel, ink linework and flat cel-shaded colour, not a 3D render, not a photograph. Insert, close on the open game case on the park table, from the slim young man's side at a slant: in his blue battlefield on the near half, his small glowing pieces have swung into a line, closing in for the kill. Beyond the screens, a hand in a cherry-red sleeve with glowing yellow seams folds the far half shut: that half's screen swings down on its own hinge and lies flat over its own half of the case, like closing one cover of a book. Each half of the case folds down separately and cleanly on its own hinge; nothing bends, squashes or crumples. Only that one hand and sleeve of a person show. Sunlight on the case. Picture 1 is the stocky, shorter young man with a shaggy mop of sandy brown hair and freckles, in a cherry-red hooded poncho-shell with glowing yellow seams, with a rounded backpack: copy only that person's face, hair, skin and clothes, never the sheet's layout, poses or grey background. Picture 2 is the design of the two-player game case and its holograms: copy the case, its two screens standing back to back, and the holograms' look exactly, never the sheet's layout, background or number of views; the case appears exactly once. Detailed science fiction comic art: precise fine uniform linework, cel-shaded flat color, crisp silhouettes, clear readable faces and hands. A far-future, otherworldly place, not the Earth we know: strange, unfamiliar architecture and materials, sweeping organic and crystalline shapes mixed with advanced technology, unfamiliar plants, no recognisable landmarks, vehicles or brands; even ordinary things (chairs, desks, doors, lamps, benches, watches) have unfamiliar future designs. No signs, no panels with pictograms, no icons, no symbols anywhere: walls are bare. Screens show only what the shot describes, or are blank and softly glowing. No letters, words, digits or numbers anywhere. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character. Draw it as a finished comic panel: inked outlines, painted flat colour. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame, away from the top and bottom edges.",
+     "refs": [
+      {
+       "job": "D0-fin",
+       "what": "Fin's card (this pass's design D0-fin, the owner's pick)"
+      },
+      {
+       "job": "D3-minpentai",
+       "what": "D3-minpentai, the owner's pick"
+      }
+     ],
+     "why": "Nate: \"the closing looks like he's squashing plastic. Each side of the case should fold down on its own.\""
+    }
+   },
    "draft": true,
    "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-11-30, from the owner's script and beats sheet; shot descriptions are invented staging."
   },
@@ -451,6 +565,19 @@
    "lettering": null,
    "book": [],
    "notes": null,
+   "takes": {
+    "g2": {
+     "prompt": "A hand-drawn science fiction comic book panel, ink linework and flat cel-shaded colour, not a 3D render, not a photograph. Low shot, the camera pressed close against the side wall near the back of the room, the wall running away beside the camera into the dark toward the front: the rows of empty desks recede at a steep angle toward the dark screen and the poster, small at the far end, at the front of the room. Shorter, still. Keep every desk, wall, the ceiling, the door and the poster exactly as they are in Picture 1: only the camera moves. No people. Eerie stillness; faint cold blue-grey light from the door's narrow window. Picture 1 shows how the place looks: take its layout, colours, materials and light; it has nobody in it. Detailed science fiction comic art: precise fine uniform linework, cel-shaded flat color, crisp silhouettes, clear readable faces and hands. A far-future, otherworldly place, not the Earth we know: strange, unfamiliar architecture and materials, sweeping organic and crystalline shapes mixed with advanced technology, unfamiliar plants, no recognisable landmarks, vehicles or brands; even ordinary things (chairs, desks, doors, lamps, benches, watches) have unfamiliar future designs. No signs, no panels with pictograms, no icons, no symbols anywhere: walls are bare. Screens show only what the shot describes, or are blank and softly glowing. No letters, words, digits or numbers anywhere. No text, no lettering, no writing, no logos, no numbers. The only cartoon animals are the ones on the poster this shot describes, simple and original, made up for this picture: nothing that resembles a known character. Draw it as a finished comic panel: inked outlines, painted flat colour. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame, away from the top and bottom edges.",
+     "refs": [
+      {
+       "job": "P-A",
+       "what": "P-A, the owner's pick",
+       "take": "g3"
+      }
+     ],
+     "why": null
+    }
+   },
    "draft": true,
    "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-11-30, from the owner's script and beats sheet; shot descriptions are invented staging."
   },
@@ -661,6 +788,18 @@
    "lettering": null,
    "book": [],
    "notes": "Still open 3 in the script: keep or cut this shot.",
+   "takes": {
+    "g2": {
+     "prompt": "A hand-drawn science fiction comic book panel, ink linework and flat cel-shaded colour, not a 3D render, not a photograph. Extreme wide shot (EWS), very high: far, far below, a new coastline, grey sea meeting land, and just inland the first faint signs of a settlement: a few thin roads, small fields and a tiny cluster of low buildings, all tiny and far off. Very small in the frame, high above, the drone is just coming over the land. It still feels far away from any city. No spires, no towers. No people visible. Thin high cloud, cold daylight. Picture 1 is the design of the drone: copy its shape, proportions, colours and details exactly, never the sheet's layout, background or number of views; the drone appears exactly once. Detailed science fiction comic art: precise fine uniform linework, cel-shaded flat color, crisp silhouettes, clear readable faces and hands. A far-future, otherworldly place, not the Earth we know: strange, unfamiliar architecture and materials, sweeping organic and crystalline shapes mixed with advanced technology, unfamiliar plants, no recognisable landmarks, vehicles or brands; even ordinary things (chairs, desks, doors, lamps, benches, watches) have unfamiliar future designs. No signs, no panels with pictograms, no icons, no symbols anywhere: walls are bare. Screens show only what the shot describes, or are blank and softly glowing. No letters, words, digits or numbers anywhere. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character. Draw it as a finished comic panel: inked outlines, painted flat colour. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame, away from the top and bottom edges.",
+     "refs": [
+      {
+       "job": "D1-drone",
+       "what": "D1-drone, the owner's pick"
+      }
+     ],
+     "why": "Nate: \"No drone over the city; that one is too low … the drone very high, a new coastline far below, just coming over land, the first signs of a settlement. It should still feel far off.\""
+    }
+   },
    "draft": true,
    "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-11-30, from the owner's script and beats sheet; shot descriptions are invented staging."
   },
@@ -730,6 +869,23 @@
    "lettering": null,
    "book": [],
    "notes": null,
+   "takes": {
+    "g2": {
+     "prompt": "A hand-drawn science fiction comic book panel, ink linework and flat cel-shaded colour, not a 3D render, not a photograph. Close-up (CU) from the front of the lit classroom, looking toward the back: the slim young man sits in the back row, leaning back in his chair with a self-satisfied look, a small closed-mouth smile; behind him, the plain back wall of the room, blank; a few other students sit in the rows in front of him, nearer the camera, seen from behind or turned slightly, soft and out of focus. Warm, uneven classroom light. Faces stay soft and natural: smiles and laughs are closed-mouthed, never open-mouthed grins, no teeth showing. Picture 1 is the slim young man with spiky black hair with one blue streak and dark brown eyes, in an orange cropped zip jacket over a black top, with wide grey trousers: copy only that person's face, hair, skin and clothes, never the picture's pose, head tilt, grin, background or light. His head is held upright and level, not tilted to the side, and his expression is only what this shot describes. Picture 2 shows how the place looks: take its layout, colours, materials and light; it has nobody in it. Exactly one main person, appearing once. Every other person is an ordinary background figure in plain, muted everyday clothes with ordinary hair: no orange jackets, no cherry-red ponchos, nobody who looks like the main people. Everyone stands on the ground or sits on a chair at their real size: nobody floats, nobody sits or stands on a table. Detailed science fiction comic art: precise fine uniform linework, cel-shaded flat color, crisp silhouettes, clear readable faces and hands. A far-future, otherworldly place, not the Earth we know: strange, unfamiliar architecture and materials, sweeping organic and crystalline shapes mixed with advanced technology, unfamiliar plants, no recognisable landmarks, vehicles or brands; even ordinary things (chairs, desks, doors, lamps, benches, watches) have unfamiliar future designs. No signs, no panels with pictograms, no icons, no symbols anywhere: walls are bare. Screens show only what the shot describes, or are blank and softly glowing. No letters, words, digits or numbers anywhere. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character. Draw it as a finished comic panel: inked outlines, painted flat colour. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame, away from the top and bottom edges.",
+     "refs": [
+      {
+       "file": "adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
+       "what": "Zei at the railing (the owner's Midjourney picture, 2026-11-27; version 69026c8f)"
+      },
+      {
+       "job": "P-B",
+       "what": "P-B, the owner's pick",
+       "take": "g5"
+      }
+     ],
+     "why": "Nate: \"the pose is good, but his back is to the front of the room … an alternate with him at the back of the class, a blank wall behind him, and maybe other students in front of him.\""
+    }
+   },
    "draft": true,
    "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-11-30, from the owner's script and beats sheet; shot descriptions are invented staging."
   },
@@ -784,6 +940,27 @@
     "c2-b98, c2-b99"
    ],
    "notes": null,
+   "takes": {
+    "g2": {
+     "prompt": "A hand-drawn science fiction comic book panel, ink linework and flat cel-shaded colour, not a 3D render, not a photograph. Wide shot, the same camera as Picture 1: the lit classroom shakes; part of the side wall comes down in a burst of concrete and dust; dust pours from the ceiling; the students grip their desks and chairs, ducking; among them, in a row near the back, the slim young man and the stocky young man. The lights flicker; dust hangs in the projector beam. Picture 1 is this room from this exact camera: keep its framing, chairs, aisle, ceiling, projector, walls and door exactly where they are there; it has nobody in it. Picture 2 is the slim young man with spiky black hair with one blue streak and dark brown eyes, in an orange cropped zip jacket over a black top, with wide grey trousers: copy only that person's face, hair, skin and clothes, never the picture's pose, head tilt, grin, background or light. His head is held upright and level, not tilted to the side, and his expression is only what this shot describes. Picture 3 is the stocky, shorter young man with a shaggy mop of sandy brown hair and freckles, in a cherry-red hooded poncho-shell with glowing yellow seams, with a rounded backpack: copy only that person's face, hair, skin and clothes, never the sheet's layout, poses or grey background. Exactly two main people, each appearing once. Every other person is an ordinary background figure in plain, muted everyday clothes with ordinary hair: no orange jackets, no cherry-red ponchos, nobody who looks like the main people. Everyone stands on the ground or sits on a chair at their real size: nobody floats, nobody sits or stands on a table. Detailed science fiction comic art: precise fine uniform linework, cel-shaded flat color, crisp silhouettes, clear readable faces and hands. A far-future, otherworldly place, not the Earth we know: strange, unfamiliar architecture and materials, sweeping organic and crystalline shapes mixed with advanced technology, unfamiliar plants, no recognisable landmarks, vehicles or brands; even ordinary things (chairs, desks, doors, lamps, benches, watches) have unfamiliar future designs. No signs, no panels with pictograms, no icons, no symbols anywhere: walls are bare. Screens show only what the shot describes, or are blank and softly glowing. No letters, words, digits or numbers anywhere. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character. Draw it as a finished comic panel: inked outlines, painted flat colour. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame, away from the top and bottom edges.",
+     "refs": [
+      {
+       "job": "P-B",
+       "what": "P-B, the owner's pick",
+       "take": "g5"
+      },
+      {
+       "file": "adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
+       "what": "Zei at the railing (the owner's Midjourney picture, 2026-11-27; version 69026c8f)"
+      },
+      {
+       "job": "D0-fin",
+       "what": "Fin's card (this pass's design D0-fin, the owner's pick)"
+      }
+     ],
+     "why": null
+    }
+   },
    "draft": true,
    "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-11-30, from the owner's script and beats sheet; shot descriptions are invented staging."
   },
