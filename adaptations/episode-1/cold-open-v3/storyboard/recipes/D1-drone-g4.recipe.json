@@ -1,0 +1,128 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-01T19:18:54.504Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "D1-drone",
+ "frame": null,
+ "stage": "design",
+ "take": "g4",
+ "prompt": "Picture 1 is this drone's design sheet. Redraw it with the same three views, layout and scale, the same frosted ice-white and pale blue-grey skin, the same glowing cold-blue intakes, and the same open bay underneath holding its cluster of long icicle-shaped pods, translucent pale blue, arranged in a six-pointed snowflake, exactly as they are. Change only its upper surface and its outline: the top is smooth, clean and aerodynamic, one continuous sleek surface with no snowflake pattern, no cut-outs and no jagged pieces; its edges are clean, long, straight and sharp: a smooth, flat flying wing, built for great speed at very high altitude. No cockpit, no windows. Its design is strange and otherworldly, not any real aircraft. No markings, no insignia, no flags. No people. Detailed science fiction comic art: precise fine uniform linework, cel-shaded flat color, crisp silhouettes, clear readable faces and hands. A far-future, otherworldly place, not the Earth we know: strange, unfamiliar architecture and materials, sweeping organic and crystalline shapes mixed with advanced technology, unfamiliar plants, no recognisable landmarks, vehicles or brands; even ordinary things (chairs, desks, doors, lamps, benches, watches) have unfamiliar future designs. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character. Draw it as a finished comic design sheet: inked outlines, painted flat colour.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-11-30, from the owner's script and beats sheet; shot descriptions are invented staging.",
+ "references": [
+  {
+   "file": "images-out/ep1-cold-open-v3/raw/D1-drone-g3.png",
+   "sha256": "4fc77a017595ad17bd10f5d740832791029f4e4568e479c0bbe029fb49ad4d63",
+   "what": "the drone, take g3 (the owner's choice of the two)"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-01T19:18:01.636Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8SGP4VR5NGG0STJANGT23JD",
+ "response_meta": {
+  "created": 1796152733,
+  "usage": {
+   "total_tokens": 3238,
+   "input_tokens": 1866,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 330,
+    "image_tokens": 1536
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 1536,
+      "textTokens": 330,
+      "created": 1796152732,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796152693974,
+         "endTime": 1796152733319,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.055098",
+    "marketCost": "0.055098",
+    "surchargeCost": "0",
+    "gatewayCost": "0.055098",
+    "inferenceCost": "0.055098",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.055098",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8SGP4VR5NGG0STJANGT23JD"
+   }
+  }
+ },
+ "cost_usd": 0.055098,
+ "output": {
+  "file": "images-out/ep1-cold-open-v3/raw/D1-drone-g4.png",
+  "sha256": "cb0229849dc14a98bcce998cdbc66ad9053214f0be008701d7046a32ff6268b7",
+  "bytes": 2058241
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": "The Arctic drone. Used by F03, F04, F11, F19. The Arctics are never shown.",
+ "ms": 53103
+}

@@ -1,0 +1,137 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-01T19:16:33.531Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "F18",
+ "frame": 18,
+ "stage": "frame",
+ "take": "g1",
+ "prompt": "A hand-drawn science fiction comic book panel, ink linework and flat cel-shaded colour, not a 3D render, not a photograph. Wide shot from behind: the slim young man and the stocky young man sprint away down the street toward a large, plain university building at its end, the backpack bouncing. Late-morning daylight. Faces stay soft and natural: smiles and laughs are closed-mouthed, never open-mouthed grins, no teeth showing. Picture 1 is the slim young man with spiky black hair with one blue streak and dark brown eyes, in an orange cropped zip jacket over a black top, with wide grey trousers: copy only that person's face, hair, skin and clothes, never the picture's pose, background or light. Picture 2 is the stocky, shorter young man with a shaggy mop of sandy brown hair and freckles, in a cherry-red hooded poncho-shell with glowing yellow seams, with a rounded backpack: copy only that person's face, hair, skin and clothes, never the sheet's layout, poses or grey background. Exactly two main people, each appearing once. Every other person is an ordinary background figure in plain, muted everyday clothes with ordinary hair: no orange jackets, no cherry-red ponchos, nobody who looks like the main people. Everyone stands on the ground or sits on a chair at their real size: nobody floats, nobody sits or stands on a table. Detailed science fiction comic art: precise fine uniform linework, cel-shaded flat color, crisp silhouettes, clear readable faces and hands. A far-future, otherworldly place, not the Earth we know: strange, unfamiliar architecture and materials, sweeping organic and crystalline shapes mixed with advanced technology, unfamiliar plants, no recognisable landmarks, vehicles or brands; even ordinary things (chairs, desks, doors, lamps, benches, watches) have unfamiliar future designs. Shop fronts and walls carry no lettered signs at all: at most a plain glowing panel with one single large simple pictogram (a cup, a leaf, a bowl) and nothing else. Screens show only abstract shapes. No letters, words, digits or numbers anywhere. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character. Draw it as a finished comic panel: inked outlines, painted flat colour. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame, away from the top and bottom edges.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-11-30, from the owner's script and beats sheet; shot descriptions are invented staging.",
+ "references": [
+  {
+   "file": "adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
+   "sha256": "bdafd4f02ae5d3ed6b4d00a47dc71d08a82c338435fab1baf2225d68340300f0",
+   "what": "Zei at the railing (the owner's Midjourney picture, 2026-11-27; version 69026c8f)"
+  },
+  {
+   "file": "images-out/ep1-cold-open-v3/raw/D0-fin-g2.png",
+   "sha256": "319848346ea941537e226939d2eaf174adf1f11545a1b8e86d7f3c9f6acd295a",
+   "what": "Fin's card (this pass's design D0-fin, the owner's pick)"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-01T19:15:20.143Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8SGHHEMPDQCJF3RMSB22KY0",
+ "response_meta": {
+  "created": 1796152591,
+  "usage": {
+   "total_tokens": 4475,
+   "input_tokens": 3103,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 543,
+    "image_tokens": 2560
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 2560,
+      "textTokens": 543,
+      "created": 1796152591,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796152543085,
+         "endTime": 1796152591774,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.064355",
+    "marketCost": "0.064355",
+    "surchargeCost": "0",
+    "gatewayCost": "0.064355",
+    "inferenceCost": "0.064355",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.064355",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8SGHHEMPDQCJF3RMSB22KY0"
+   }
+  }
+ },
+ "cost_usd": 0.064355,
+ "output": {
+  "file": "images-out/ep1-cold-open-v3/raw/F18-g1.png",
+  "sha256": "ac36938a9179669b7f5c0c73dd4ca03bbf30bf8631030f88f60f0d3aed60b90c",
+  "bytes": 3192371
+ },
+ "frame_file": {
+  "file": "images-out/ep1-cold-open-v3/frames/F18-g1.png",
+  "sha256": "40495d5b2403ada5ab7b1b962613cb86cf6f5ee353327b1d80dc6f22193b29fa",
+  "crop": "middle 1536x864 of 1536x1024 (top 80)"
+ },
+ "lettering": null,
+ "book": [],
+ "notes": null,
+ "ms": 73412
+}

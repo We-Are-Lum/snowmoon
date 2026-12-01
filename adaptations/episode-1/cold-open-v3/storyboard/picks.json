@@ -1,4 +1,11 @@
 {
-  "about": "DRAFT. The owner's picks for storyboard pass 1: job id -> take tag (e.g. \"D1-drone\": \"g1\"). make.ts refuses any frame whose design or plate isn't picked here. Empty until Nate picks.",
-  "picks": {}
+  "about": "DRAFT. The owner's picks for storyboard pass 1: job id -> take tag. make.ts refuses any frame whose design or plate isn't picked here.",
+  "picks": {
+    "D0-fin": "g2",
+    "P-A": "g2"
+  },
+  "why": {
+    "D0-fin": "Owner, 2026-11-30, on g1: \"Fin, ok. Maybe sandy brown hair?\"; g2 is g1 with that change only.",
+    "P-A": "Owner, 2026-12-01, on g2: \"The classroom in the dark looks pretty cool. I like it. The vibe is right. Shadows, the glow.\""
+  }
 }

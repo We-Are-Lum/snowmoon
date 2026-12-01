@@ -135,7 +135,15 @@ jobs.append({
         'It has no pilot, so its shape can be strange: a wide, low flying wing like a heavy bomber, built entirely of large flat faceted planes and sharp angles, its outline jagged like broken ice, with a six-pointed snowflake pattern cut into its upper surface.',
         'Its skin is matte ice-white and pale blue-grey, frosted, with crystalline edges. Electric turbines sit in angular intakes, glowing cold blue. Underneath, a weapons bay holds a cluster of icicle-shaped missiles, translucent pale blue, arranged in a six-pointed snowflake.',
         DRONE_TAIL,
-    ])}},
+    ])},
+        # Owner on g2/g3, 2026-12-01: "The ship one feels better … the cargo bay opening … with the icicles underneath looks
+        # cool. The very clear snowflake design on the top I don't want. I just would prefer the clean, smooth edges on the
+        # top. It needs to be aerodynamic … the sort of B-2 bomber style is the best." g4 is g3 with a smooth, clean top.
+        'g4': {'refs': [{'job': 'D1-drone', 'take': 'g3', 'what': 'the drone, take g3 (the owner\'s choice of the two)'}], 'prompt': ' '.join([
+            'Picture 1 is this drone\'s design sheet. Redraw it with the same three views, layout and scale, the same frosted ice-white and pale blue-grey skin, the same glowing cold-blue intakes, and the same open bay underneath holding its cluster of long icicle-shaped pods, translucent pale blue, arranged in a six-pointed snowflake, exactly as they are.',
+            'Change only its upper surface and its outline: the top is smooth, clean and aerodynamic, one continuous sleek surface with no snowflake pattern, no cut-outs and no jagged pieces; its edges are clean, long, straight and sharp: a smooth, flat flying wing, built for great speed at very high altitude.',
+            DRONE_TAIL,
+        ])}},
     'book': [], 'notes': 'The Arctic drone. Used by F03, F04, F11, F19. The Arctics are never shown.',
 })
 jobs.append({
@@ -151,7 +159,16 @@ jobs.append({
         GUARD_SHEET,
         'He wears a close-fitting dark cap and smoky wraparound goggles with thin dull-metal frames over his eyes, his eyes faintly visible through the tinted lenses, and a matte grey cloth face covering over his nose and mouth.',
         GUARD_CLOTHES, GUARD_TAIL,
-    ])}},
+    ])},
+        # Owner on g2/g3, 2026-12-01: "The second one is better. The baseball cap isn't right … it could have a hood on
+        # instead … the sunglasses also look modern … The security guard really [needs] something that gives more of this
+        # other world." g4 is g3 with a hood, otherworldly goggles and less present-day clothes.
+        'g4': {'refs': [{'job': 'D2-mask', 'take': 'g3', 'what': 'the guard, take g3 (the owner\'s choice of the two)'}], 'prompt': ' '.join([
+            'Picture 1 is this guard\'s design sheet. Redraw it with the same three views, layout and pose, the same grey cloth covering over his nose and mouth, and the same layered, patched, nondescript look in muted greys, dull olive and faded charcoal.',
+            'Change: no cap: a soft, deep hood of an unfamiliar woven fabric is pulled up over his head. No sunglasses: instead, strange goggles of an otherworldly design, two round lenses of dark amber glass, faceted and layered, set in a curved frame of pale ceramic and dull bronze that fits close around his eyes, with small hinged extra lenses at the sides; his eyes are just visible through the lenses.',
+            'His clothes take on unfamiliar far-future cuts, seams and materials, still plain, worn and unmarked, so that he clearly belongs to another world while trying to pass unnoticed: no badges, no insignia, no logos, no bright colours, no patterns.',
+            GUARD_TAIL,
+        ])}},
     'book': [], 'notes': 'The guard (the script: "A security-guard-like figure, masked"). Used by F12, F13.',
 })
 jobs.append({
@@ -165,6 +182,15 @@ jobs.append({
         'No people, no hands.',
         S['style'], S['no_text'], 'Draw it as a finished comic design sheet: inked outlines, painted flat colour, glowing lights.',
     ]),
+    # Owner on g2, 2026-12-01: "It needs a sharper barrier between the two … to protect each other's view … if you look at
+    # your partners, you see nothing. On the side, observer can see both … I overall like the design as is."
+    'takes': {'g3': {'refs': [{'job': 'D3-minpentai', 'take': 'g2', 'what': 'the game case, take g2 (the owner: "I overall like the design as is")'}], 'prompt': ' '.join([
+        'Picture 1 is this two-player game case\'s design sheet. Keep the case itself, its colours, glowing seams, the screens standing back to back in the middle, and the two holographic battlefields (cyan on one side, amber on the other) as they are.',
+        'Redraw the sheet as three views at the same scale. First, closed, as in Picture 1. Second, from one player\'s seat, looking over his own half: the barrier in the middle is taller and sharper, the two back-to-back screens edged with a thin, opaque, sharp-edged fin that rises well above the holograms, so neither player can see past it; in front of him his own battlefield floats bright and fully three-dimensional, in rich detail; of his partner\'s side, nothing at all shows beyond the barrier.',
+        'Third, from the side, as an onlooker standing beside the table sees it: the tall, sharp barrier in the middle and both battlefields, one on each side of it, both visible.',
+        'The screens show only abstract glowing shapes. No people, no hands.',
+        S['style'], S['no_text'], 'Draw it as a finished comic design sheet: inked outlines, painted flat colour, glowing lights.',
+    ])}},
     'book': [], 'notes': 'The portable Minpentai box: screens back to back, a hologram over each half (owner, 2026-11-30). Cyan and amber, gliders, walls and towers as in Fifteen Days\' hall. Used by F05 to F08.',
 })
 jobs.append({
@@ -209,6 +235,21 @@ jobs.append({
         S['style'], S['signs'], S['no_text'], S['close'], S['tail'],
     ]),
     'book': ['c2-b35, c2-b37 (the class meets in the opposite room on floor -1)'],
+    # Owner on g2, 2026-12-01: "The projector is shining in the wrong direction … it looks too clear … It's losing the
+    # texture when the lights are on." g3 is drawn from P-A g2 again with both fixed.
+    'takes': {'g3': {'prompt': ' '.join([
+        S['open'],
+        'Picture 1 is the room on the floor below. This is a different room with the same layout: keep Picture 1\'s camera, framing, desks, aisle, ceiling, walls and door exactly where they are there, and keep all of its texture: the grain, cracks and curving ribs of the stone, the worn desk surfaces, the ink hatching, and the depth of its shadows.',
+        'What is different here: the lights are on, but the light is not flat or clean: a warm, uneven light from the ceiling strips, with soft pools of light and real shadows under the desks and along the walls, and a little haze in the air. There is no poster and no foil: the front wall is plain.',
+        'The projector hangs from the ceiling facing the front wall; its beam, visible in the haze, travels forward, away from the camera, from the projector to a pale screen on the front wall, which shows a simple abstract diagram of small dots with short arrows and nothing else. A lectern of an unfamiliar design stands at the front.',
+        'No people anywhere.',
+        S['style'], S['signs'], S['no_text'], S['close'], S['tail'],
+    ])},
+        'g4': {'refs': [{'job': 'P-B', 'take': 'g3', 'what': 'the lit room, take g3'}], 'prompt': ' '.join([
+            'Picture 1 is this room. Redraw it exactly: the same camera, framing, desks, walls, ceiling, door, screen, light, haze, texture and drawing.',
+            'Change one thing only: the projector hanging from the ceiling is turned around to face the front wall, its lens pointing at the screen, away from the camera, so that we see its back and side; a faint beam of light in the haze runs from its lens forward to the screen.',
+            'No people anywhere.', S['no_text'], S['tail'],
+        ])}},
     'notes': 'The lit room (floor -1), empty. Made from P-A\'s newest take (provisional), so the layout matches; if the owner replaces P-A, P-B is redrawn. Reused by F20 to F26.',
 })
 # Frame 01, no longer the plate itself (owner: low angles, close to the desks, a sense of perspective).
@@ -314,7 +355,7 @@ jobs.append(frame('F25', 25, 2,
     book=['c2-b100 (a fragment of stone hits his arm)']))
 jobs.append(frame('F26', 26, 2,
     'Close-up (CU), soft focus: ' + F + '\'s worried face emerging through thick dust, leaning down toward the camera, his mouth open mid-word, calling out.',
-    ['fin'], 'Dust lit by the projector\'s beam.', people=1, faces=False,
+    ['fin', 'P-B'], 'Dust lit by the projector\'s beam; the wrecked classroom around him.', people=1, faces=False,
     book=['c2-b107 (Fin, uninjured, finds him)']))
 
 for j in jobs:
