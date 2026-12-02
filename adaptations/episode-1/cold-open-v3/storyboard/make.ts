@@ -22,16 +22,19 @@ import sharp from 'sharp';
 import { CLOSED_IMAGE_MODELS, closedImage, type ClosedRef } from '../../../../scripts/lib/batch-model';
 
 const MODEL = 'gpt-image-2.5-sunburst' as const;
-const HERE = path.dirname(new URL(import.meta.url).pathname);
-const ROOT = path.resolve(HERE, '../../../..');
-const OUT = path.join(ROOT, 'images-out/ep1-cold-open-v3');
+const SELF = path.dirname(new URL(import.meta.url).pathname);
+const ROOT = path.resolve(SELF, '../../../..');
 const EXPECTED_USD = 0.055; // what a call is expected to cost (Fifteen Days v2: $0.019 to $0.054, mean $0.041; high quality here)
 const WORST_USD = CLOSED_IMAGE_MODELS[MODEL].worstUsd; // reserved before each call ($0.08)
-const CAP_USD = 5;
 
 const arg = (k: string) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : null; };
 const GO = process.argv.includes('--go');
 const TAG = arg('tag') || 'g1';
+// Another pass's folder (its plan.json, picks.json, ledger.json and recipes/), relative to the repository; this pass's by
+// default. A plan may name its own pictures folder (images_out) and a new ledger's cap (cap_usd).
+const PASS = arg('pass');
+const HERE = PASS ? path.resolve(ROOT, PASS) : SELF;
+if (!existsSync(path.join(HERE, 'plan.json'))) { console.log(`No plan.json in ${HERE}. Nothing done.`); process.exit(2); }
 const ROUND = arg('round');
 const IDS = arg('ids')?.split(',');
 if (!ROUND && !IDS) { console.log('Usage: --round=1|2 or --ids=a,b [--tag=g1] [--go]. Nothing done.'); process.exit(2); }
@@ -40,7 +43,9 @@ type Ref = { file?: string; job?: string; take?: string; what: string; provision
 type Job = { id: string; frame: number | null; stage: string; round: number; crop: string | null; refs: Ref[]; prompt: string; lettering?: string | null; book?: string[]; notes?: string | null; assist: string;
   /** A take with its own prompt or references (owner's notes of 2026-11-30: two options of one design, or an edit of an earlier take). */
   takes?: Record<string, { prompt?: string; refs?: Ref[] }> };
-const plan0 = JSON.parse(readFileSync(path.join(HERE, 'plan.json'), 'utf8')) as { jobs: Job[] };
+const plan0 = JSON.parse(readFileSync(path.join(HERE, 'plan.json'), 'utf8')) as { jobs: Job[]; images_out?: string; cap_usd?: number; about?: string };
+const OUT = path.join(ROOT, plan0.images_out ?? 'images-out/ep1-cold-open-v3');
+const CAP_USD = plan0.cap_usd ?? 5;
 // This run's take: its own prompt and references where the plan gives them for this tag.
 const plan = { jobs: plan0.jobs.map((j) => { const t = j.takes?.[TAG]; return t ? { ...j, prompt: t.prompt ?? j.prompt, refs: t.refs ?? j.refs } : j; }) };
 const picksFile = path.join(HERE, 'picks.json');
@@ -48,7 +53,7 @@ const picks: Record<string, string> = existsSync(picksFile) ? JSON.parse(readFil
 const ledgerFile = path.join(HERE, 'ledger.json');
 type Ledger = { about: string; cap_usd: number; spent_usd: number; calls: { id: string; endpoint: string; cost_usd: number; at: string; request_id: string | null }[] };
 const ledger: Ledger = existsSync(ledgerFile) ? JSON.parse(readFileSync(ledgerFile, 'utf8'))
-  : { about: 'DRAFT. Episode 1 cold open, draft 3, storyboard pass 1: every model call and its reported cost (coding agent, 2026-11-30).', cap_usd: CAP_USD, spent_usd: 0, calls: [] };
+  : { about: `DRAFT. Every model call of this pass (${path.relative(ROOT, HERE)}) and its reported cost (coding agent, ${new Date().toISOString().slice(0, 10)}).`, cap_usd: CAP_USD, spent_usd: 0, calls: [] };
 const saveLedger = () => { ledger.spent_usd = Number(ledger.calls.reduce((n, c) => n + c.cost_usd, 0).toFixed(6)); writeFileSync(ledgerFile, JSON.stringify(ledger, null, 1) + '\n'); };
 
 const rawPath = (id: string, tag: string) => path.join(OUT, 'raw', `${id}-${tag}.png`);
@@ -101,7 +106,7 @@ async function make(j: Job): Promise<'made' | 'waits' | 'failed' | 'cap'> {
   if (r.wait) { console.log(`${j.id}: ${r.wait}`); return 'waits'; }
   if (ledger.spent_usd + reserved + WORST_USD > ledger.cap_usd) { console.log(`${j.id}: SKIPPED, the $${ledger.cap_usd} cap`); return 'cap'; }
   reserved += WORST_USD; // held for calls in flight until their real cost is known
-  const refs: ClosedRef[] = r.files.map((f) => ({ bytes: readFileSync(f), contentType: 'image/png' }));
+  const refs: ClosedRef[] = r.files.map((f) => ({ bytes: readFileSync(f), contentType: /\.jpe?g$/i.test(f) ? 'image/jpeg' : 'image/png' }));
   const t0 = Date.now();
   try {
     const out = await closedImage(MODEL, j.prompt, refs.length ? refs : null, { aspect: '16:9' });

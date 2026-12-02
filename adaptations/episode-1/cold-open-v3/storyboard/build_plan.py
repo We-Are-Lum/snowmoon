@@ -465,6 +465,25 @@ alt('F22', 'g2', frame('F22', 22, 2,
     refs_take={'P-B': 'g5'})
 alt('F24', 'g2', BY['F24'], refs_take={'P-B': 'g5'})
 
+
+# Fixes after checking round 2's takes (coding agent, 2026-12-01): g2 of F06 put the barrier front to back with the
+# orange board on Zei's side; g2 of F07 sat both boys facing the camera; g2 of F10 put a door near the front. Same notes
+# from Nate, the layout spelled out.
+alt('F06', 'g3', frame('F06', 6, 2,
+    'Close-up (CU) from ' + F + '\'s seat at the park table, looking straight across the table at ' + Z + ', who sits opposite, facing the camera. The low wall of the game case\'s two back-to-back screens runs straight across the frame from left to right, between the camera and him. In the near foreground, on the camera\'s side of that wall, ' + F + '\'s orange battlefield floats, bright, its top edge low in the frame. Beyond the wall, ' + Z + '\'s head and shoulders rise above it: locked in, eyes down on his own board behind the wall, barely blinking, intense, his mouth closed. His own board cannot be seen from this side: only a faint blue shimmer rising above the wall, and blue light on his face from below. From this side only orange shows. ' + SKY,
+    ['zei', 'D3-minpentai'], 'Sunlight and trees soft behind him.', people=1,
+    notes='Nate: "Redo it from one of the two correct angles": from Fin\'s side, only orange. g3 spells out where the barrier runs.'))
+alt('F07', 'g3', frame('F07', 7, 2,
+    'Low-angle wide shot from the grass beside the long side of the park table, looking up. The table runs from left to right across the frame. ' + Z[0].upper() + Z[1:] + ' sits at the left end, turned to the right; ' + F + ' sits at the right end, turned to the left: they face each other across the table, both seen in profile, bent over the glowing game case between them, whose low wall of back-to-back screens stands between them; from this side both battlefields show, blue on the left, orange on the right. Above them, a bright, open sky. Low over the park passes the small retro hover drone. Neither young man looks up; neither looks at the camera. ' + SKY,
+    ['zei', 'fin', 'D3-minpentai'], 'Sunny sky, warm daylight.', people=2,
+    notes='Nate: "Put them on opposite sides. Keep the little retro hover drone exactly as it is." g3 spells out who sits where and which way each faces.'),
+    extra_ref={'job': 'F07', 'take': 'g1', 'what': 'frame 07, take g1, for its hover drone only'},
+    extra_sentence='Picture 4 is this moment drawn before: copy only its small retro hover drone, exactly as it is there (its boxy yellow-and-white body, its four propellers on short arms, its little cargo pod), and nothing else from it: not the people\'s places, not the bench, not the sky.')
+alt('F10', 'g3', BY['F10'], refs_take={'P-A': 'g3'})
+BY['F10']['takes']['g3']['prompt'] = BY['F10']['takes']['g2']['prompt'].replace(
+    'Keep every desk, wall, the ceiling, the door and the poster exactly as they are in Picture 1: only the camera moves.',
+    'Keep every desk, wall, the ceiling, the screen, the lectern and the poster exactly as they are in Picture 1: only the camera moves. There is no door anywhere in this shot: the side walls are plain stone all the way to the front; the room\'s only door is in the back wall, behind the camera.')
+
 for j in jobs:
     j['draft'] = True
     j['assist'] = 'Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-11-30, from the owner\'s script and beats sheet; shot descriptions are invented staging.'

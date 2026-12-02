@@ -1,0 +1,49 @@
+{
+ "about": "DRAFT. Every model call of this pass (adaptations/episode-1/after-cold-open/storyboard) and its reported cost (coding agent, 2026-12-02).",
+ "cap_usd": 4,
+ "spent_usd": 0.293955,
+ "calls": [
+  {
+   "id": "D7-vehicle-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.04262,
+   "at": "2026-12-02T00:01:32.265Z",
+   "request_id": "gen_01M8T0VFDJBS1C8BXNY3G195V0"
+  },
+  {
+   "id": "D6-medics-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.04285,
+   "at": "2026-12-02T00:01:48.951Z",
+   "request_id": "gen_01M8T0VFD6VERTCC4PQ7ZKTDA1"
+  },
+  {
+   "id": "D5-min-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.051357,
+   "at": "2026-12-02T00:01:49.307Z",
+   "request_id": "gen_01M8T0VFSNR3W0417EJHRQ2TNF"
+  },
+  {
+   "id": "D9-hall-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.043295,
+   "at": "2026-12-02T00:02:24.821Z",
+   "request_id": "gen_01M8T0XE3K44WQQ3J28XTW6GG5"
+  },
+  {
+   "id": "D8-bai-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.063651,
+   "at": "2026-12-02T00:02:43.732Z",
+   "request_id": "gen_01M8T0XEF5A2G6N6J093AYT11D"
+  },
+  {
+   "id": "D8-bai-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.050182,
+   "at": "2026-12-02T00:04:02.067Z",
+   "request_id": "gen_01M8T0ZRRQSGQ5K29R1A5WR93N"
+  }
+ ]
+}

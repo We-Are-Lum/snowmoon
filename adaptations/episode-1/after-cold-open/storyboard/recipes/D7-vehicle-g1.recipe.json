@@ -1,0 +1,122 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-02T00:01:32.270Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "D7-vehicle",
+ "frame": null,
+ "stage": "design",
+ "take": "g1",
+ "prompt": "A design sheet for one vehicle, on a plain flat light-grey background: the same emergency vehicle drawn three times at the same scale: from the side, from the back three-quarter with its rear ramp lowered, and from the front. It is an emergency vehicle unlike anything on our roads: long, low and smoothly rounded, like a polished river stone, riding on a ring of soft, wide, glowing rings instead of ordinary wheels; pale stone-grey with broad bands of bright teal, a strip of soft teal light along its roof; a wide rear ramp that folds down into a step, the inside a bright, clean treatment bay. No crosses, no symbols, no insignia, no lettering, no numbers. No people. Detailed science fiction comic art: precise fine uniform linework, cel-shaded flat color, crisp silhouettes, clear readable faces and hands. A far-future, otherworldly place, not the Earth we know: strange, unfamiliar architecture and materials, sweeping organic and crystalline shapes mixed with advanced technology, unfamiliar plants, no recognisable landmarks, vehicles or brands; even ordinary things (chairs, desks, doors, lamps, benches, watches) have unfamiliar future designs. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character. Draw it as a finished comic design sheet: inked outlines, painted flat colour.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-01, from Nate's beats sheet and direction; designs marked invented are this edition's.",
+ "references": [],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-02T00:00:45.368Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8T0VFDJBS1C8BXNY3G195V0",
+ "response_meta": {
+  "created": 1796169688,
+  "usage": {
+   "total_tokens": 1664,
+   "input_tokens": 292,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 292,
+    "image_tokens": 0
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 0,
+      "textTokens": 292,
+      "created": 1796169688,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796169645531,
+         "endTime": 1796169688785,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.04262",
+    "marketCost": "0.04262",
+    "surchargeCost": "0",
+    "gatewayCost": "0.04262",
+    "inferenceCost": "0.04262",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.04262",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8T0VFDJBS1C8BXNY3G195V0"
+   }
+  }
+ },
+ "cost_usd": 0.04262,
+ "output": {
+  "file": "images-out/ep1-after-cold-open/raw/D7-vehicle-g1.png",
+  "sha256": "6623edae36ac800f90b8b1ac3cb2dd34dbd7d000369c45e786b2e5d22be63845",
+  "bytes": 1911975
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": "Not in the book (Nate: \"Emergency vehicles … a design unlike anything on our roads\"). Its ramp is where the professor can stand in A07. Used by A04, A06, A07.",
+ "ms": 47361
+}

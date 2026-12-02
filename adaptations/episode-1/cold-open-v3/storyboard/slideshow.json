@@ -9,6 +9,13 @@
         12,
         14,
         16
+      ],
+      "label": "This version",
+      "alternates": [
+        {
+          "label": "Toward the front (new)",
+          "image": "frames/F01-g3.png"
+        }
       ]
     },
     {
@@ -31,37 +38,66 @@
     },
     {
       "id": "F05",
-      "image": "frames/F05-g1.png",
+      "image": "frames/F05-g2.png",
       "lines": [
         28,
         30,
         32,
         34
+      ],
+      "label": "New",
+      "alternates": [
+        {
+          "label": "Before",
+          "image": "frames/F05-g1.png"
+        }
       ]
     },
     {
       "id": "F06",
-      "image": "frames/F06-g1.png",
+      "image": "frames/F06-g3.png",
       "lines": [
         36,
         38,
         39,
         40
+      ],
+      "label": "New",
+      "alternates": [
+        {
+          "label": "First redo",
+          "image": "frames/F06-g2.png"
+        },
+        {
+          "label": "Before",
+          "image": "frames/F06-g1.png"
+        }
       ]
     },
     {
       "id": "F07",
-      "image": "frames/F07-g1.png",
+      "image": "frames/F07-g3.png",
       "lines": [
         42,
         44,
         46,
         47
+      ],
+      "label": "New",
+      "alternates": [
+        {
+          "label": "First redo",
+          "image": "frames/F07-g2.png"
+        },
+        {
+          "label": "Before",
+          "image": "frames/F07-g1.png"
+        }
       ]
     },
     {
       "id": "F08",
-      "image": "frames/F08-g1.png",
+      "image": "frames/F08-g2.png",
       "lines": [
         49,
         50,
@@ -69,6 +105,13 @@
         53,
         55,
         56
+      ],
+      "label": "New",
+      "alternates": [
+        {
+          "label": "Before",
+          "image": "frames/F08-g1.png"
+        }
       ]
     },
     {
@@ -84,6 +127,17 @@
       "lines": [
         60,
         62
+      ],
+      "label": "This version",
+      "alternates": [
+        {
+          "label": "Toward the front (new)",
+          "image": "frames/F10-g3.png"
+        },
+        {
+          "label": "Toward the front, first try (a door crept in)",
+          "image": "frames/F10-g2.png"
+        }
       ]
     },
     {
@@ -171,10 +225,17 @@
     },
     {
       "id": "F19",
-      "image": "frames/F19-g1.png",
+      "image": "frames/F19-g2.png",
       "lines": [
         109,
         111
+      ],
+      "label": "New",
+      "alternates": [
+        {
+          "label": "Before (over the city)",
+          "image": "frames/F19-g1.png"
+        }
       ]
     },
     {
@@ -208,6 +269,13 @@
       "lines": [
         138,
         140
+      ],
+      "label": "This version",
+      "alternates": [
+        {
+          "label": "Back row (new)",
+          "image": "frames/F22-g2.png"
+        }
       ]
     },
     {
@@ -225,6 +293,13 @@
         146,
         148,
         150
+      ],
+      "label": "This version",
+      "alternates": [
+        {
+          "label": "New room layout",
+          "image": "frames/F24-g2.png"
+        }
       ]
     },
     {
@@ -265,6 +340,68 @@
       "image": "frames/F04-g1.png",
       "lines": [],
       "why": "Out of the sequence (Nate, 2026-12-01): \"Take frame 04 (the one with the spires) out\"; the Arctic Empire stays off screen. Its lines moved to the first drone shot."
+    },
+    {
+      "id": "Plates",
+      "image": "frames/P-A-g3.png",
+      "label": "Dark room, toward the front (new)",
+      "lines": [],
+      "alternates": [
+        {
+          "label": "Lit room, toward the front (new)",
+          "image": "frames/P-B-g5.png"
+        },
+        {
+          "label": "Dark room (picked)",
+          "image": "frames/P-A-g2.png"
+        },
+        {
+          "label": "Lit room (picked)",
+          "image": "frames/P-B-g4.png"
+        }
+      ],
+      "why": "The room plates, for reference: the new layout (screen at the front, door at the back; Nate, 2026-12-01) beside the picked ones."
+    },
+    {
+      "id": "Design: Min",
+      "image": "../ep1-after-cold-open/raw/D5-min-g1.png",
+      "label": "g1",
+      "lines": [],
+      "why": "Next scenes, design D5: Min, Zei's mother. Invented (the book names her, never describes her): white, dark hair, related to Zei (Nate)."
+    },
+    {
+      "id": "Design: Bai",
+      "image": "../ep1-after-cold-open/raw/D8-bai-g2.png",
+      "label": "g2: your Midjourney Bai, a bit darker",
+      "lines": [],
+      "alternates": [
+        {
+          "label": "g1: between your two pictures",
+          "image": "../ep1-after-cold-open/raw/D8-bai-g1.png"
+        }
+      ],
+      "why": "Next scenes, design D8: Bai Jahen (Nate: \"Actually midjourney one is pretty good. Just a bit darker skin\")."
+    },
+    {
+      "id": "Design: the medics",
+      "image": "../ep1-after-cold-open/raw/D6-medics-g1.png",
+      "label": "g1",
+      "lines": [],
+      "why": "Next scenes, design D6: the emergency medics, masks and tools. Invented."
+    },
+    {
+      "id": "Design: their vehicle",
+      "image": "../ep1-after-cold-open/raw/D7-vehicle-g1.png",
+      "label": "g1",
+      "lines": [],
+      "why": "Next scenes, design D7: the emergency vehicle, its ramp down. Invented."
+    },
+    {
+      "id": "Design: the hall",
+      "image": "../ep1-after-cold-open/frames/D9-hall-g1.png",
+      "label": "g1",
+      "lines": [],
+      "why": "Next scenes, design D9: the quarterfinal hall inside the pyramid mountain (the book's size, crowd, dark and lit path, c4-b78 to b80; the holographic stage is this edition's). Some spectators came out non-human; the scene frames will keep the crowd human."
     }
   ]
 }

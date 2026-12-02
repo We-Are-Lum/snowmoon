@@ -1,0 +1,134 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-01T23:58:55.101Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "P-B",
+ "frame": null,
+ "stage": "plate",
+ "take": "g5",
+ "prompt": "A hand-drawn science fiction comic book panel, ink linework and flat cel-shaded colour, not a 3D render, not a photograph. Picture 1 is the room on the floor below. This is a different room with the same layout: keep Picture 1's camera, framing, desks, aisle, ceiling, walls and door exactly where they are there, and keep all of its texture: the grain, cracks and curving ribs of the stone, the worn desk surfaces, the ink hatching, and the depth of its shadows. What is different here: the lights are on, but the light is not flat or clean: a warm, uneven light from the ceiling strips, with soft pools of light and real shadows under the desks and along the walls, and a little haze in the air. There is no poster and no foil: the front wall is plain apart from the screen. The screen and the lectern are at the front of the room, where the camera looks; the door is in the back wall, behind the camera, out of the shot. The projector hangs from the ceiling facing the front wall; its beam, visible in the haze, travels forward, away from the camera, from the projector to a pale screen on the front wall, which shows a simple abstract diagram of small dots with short arrows and nothing else. A lectern of an unfamiliar design stands at the front. No people anywhere. Detailed science fiction comic art: precise fine uniform linework, cel-shaded flat color, crisp silhouettes, clear readable faces and hands. A far-future, otherworldly place, not the Earth we know: strange, unfamiliar architecture and materials, sweeping organic and crystalline shapes mixed with advanced technology, unfamiliar plants, no recognisable landmarks, vehicles or brands; even ordinary things (chairs, desks, doors, lamps, benches, watches) have unfamiliar future designs. No signs, no panels with pictograms, no icons, no symbols anywhere: walls are bare. Screens show only what the shot describes, or are blank and softly glowing. No letters, words, digits or numbers anywhere. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character. Draw it as a finished comic panel: inked outlines, painted flat colour. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame, away from the top and bottom edges.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-11-30, from the owner's script and beats sheet; shot descriptions are invented staging.",
+ "references": [
+  {
+   "file": "images-out/ep1-cold-open-v3/frames/P-A-g3.png",
+   "sha256": "a06522b3ce3ba3d3f515edf43198fdc3f38c4b248b7e7f0fb23a7219458b9f53",
+   "what": "the dark room, take g3 (looking toward the front), for the shared layout"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-01T23:58:21.178Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8T0Q3CQH231FAD2AMXZ8QNZ",
+ "response_meta": {
+  "created": 1796169530,
+  "usage": {
+   "total_tokens": 3187,
+   "input_tokens": 1815,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 519,
+    "image_tokens": 1296
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 1296,
+      "textTokens": 519,
+      "created": 1796169529,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796169502292,
+         "endTime": 1796169530073,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.054123",
+    "marketCost": "0.054123",
+    "surchargeCost": "0",
+    "gatewayCost": "0.054123",
+    "inferenceCost": "0.054123",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.054123",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8T0Q3CQH231FAD2AMXZ8QNZ"
+   }
+  }
+ },
+ "cost_usd": 0.054123,
+ "output": {
+  "file": "images-out/ep1-cold-open-v3/raw/P-B-g5.png",
+  "sha256": "7bdc197570798e9ddc3e2582c7cc04af832f7e6abf1d09bea7aa059ceae6d1f7",
+  "bytes": 2333782
+ },
+ "frame_file": {
+  "file": "images-out/ep1-cold-open-v3/frames/P-B-g5.png",
+  "sha256": "dc8ee9be348b01ce7af3aa15a82965361a8c022caf83354bfd6c6b8198f508ae",
+  "crop": "middle 1536x864 of 1536x1024 (top 80)"
+ },
+ "lettering": null,
+ "book": [
+  "c2-b35, c2-b37 (the class meets in the opposite room on floor -1)"
+ ],
+ "notes": "The lit room (floor -1), empty. Made from P-A's newest take (provisional), so the layout matches; if the owner replaces P-A, P-B is redrawn. Reused by F20 to F26.",
+ "ms": 34417
+}

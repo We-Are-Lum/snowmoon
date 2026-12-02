@@ -9,7 +9,8 @@ import path from 'node:path';
 import sharp from 'sharp';
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
-const OUT = path.resolve(HERE, '../../../../images-out/ep1-cold-open-v3');
+// Another pass's pictures with SHEET_IMAGES=images-out/<folder> (relative to the repository).
+const OUT = path.resolve(HERE, '../../../..', process.env.SHEET_IMAGES ?? 'images-out/ep1-cold-open-v3');
 const [out, title, ...items] = process.argv.slice(2);
 if (!out || !title || !items.length) { console.log('Usage: sheet.ts <out.jpg> <title> <id-tag>…'); process.exit(2); }
 

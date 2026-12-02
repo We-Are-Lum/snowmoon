@@ -1,0 +1,130 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-02T00:01:49.308Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "D5-min",
+ "frame": null,
+ "stage": "design",
+ "take": "g1",
+ "prompt": "A character reference sheet for one person, on a plain flat warm-grey background: the same woman drawn three times at the same scale, side by side: a full-body front view, a full-body three-quarter view, and a head-and-shoulders close-up with a warm, tired, guarded expression, her mouth closed; neutral standing poses, even light, the face drawn in full in every view. She is the young man's mother, a woman of about forty-five: white, with pale skin, dark, nearly black hair, practical and tied back, a few loose strands; she clearly looks related to him: his dark eyes, his strong brows, the shape of his face. Plain, practical, comfortable clothes of an unfamiliar far-future cut in muted warm colours, the clothes of someone who works hard; nothing flashy. Draw her in exactly the drawing style of Picture 1: its raw, scratchy ink line, textured hatching, bold shapes and colour treatment, at the same level of finish. Picture 1 is her son: copy only the family resemblance in his face and the drawing style, never his hair colour, skin, clothes, pose or background. Every view is the same woman. Detailed science fiction comic art: precise fine uniform linework, cel-shaded flat color, crisp silhouettes, clear readable faces and hands. A far-future, otherworldly place, not the Earth we know: strange, unfamiliar architecture and materials, sweeping organic and crystalline shapes mixed with advanced technology, unfamiliar plants, no recognisable landmarks, vehicles or brands; even ordinary things (chairs, desks, doors, lamps, benches, watches) have unfamiliar future designs. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character. Draw it as a finished comic design sheet: inked outlines, painted flat colour.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-01, from Nate's beats sheet and direction; designs marked invented are this edition's.",
+ "references": [
+  {
+   "file": "adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
+   "sha256": "bdafd4f02ae5d3ed6b4d00a47dc71d08a82c338435fab1baf2225d68340300f0",
+   "what": "Zei at the railing (Nate's Midjourney picture), for the family resemblance and the drawing style"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-02T00:00:45.356Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8T0VFSNR3W0417EJHRQ2TNF",
+ "response_meta": {
+  "created": 1796169694,
+  "usage": {
+   "total_tokens": 2797,
+   "input_tokens": 1425,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 401,
+    "image_tokens": 1024
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 1024,
+      "textTokens": 401,
+      "created": 1796169693,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796169646253,
+         "endTime": 1796169694136,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.051357",
+    "marketCost": "0.051357",
+    "surchargeCost": "0",
+    "gatewayCost": "0.051357",
+    "inferenceCost": "0.051357",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.051357",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8T0VFSNR3W0417EJHRQ2TNF"
+   }
+  }
+ },
+ "cost_usd": 0.051357,
+ "output": {
+  "file": "images-out/ep1-after-cold-open/raw/D5-min-g1.png",
+  "sha256": "ae1f684e89a9513857cbb2120cfefeee881c222392e303365ad4f69b31c30a6d",
+  "bytes": 2544139
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [
+  "c4-b73 (Zei wants the prize money to buy a compute box for his mom)"
+ ],
+ "notes": "Min, Zei's mother. The book names her and never describes her: her look is invented (Nate: white, dark hair, clearly related to Zei). Used by H02 to H04.",
+ "ms": 64428
+}
