@@ -622,6 +622,25 @@
    "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block."
   },
   {
+   "id": "F03",
+   "frame": 3,
+   "stage": "frame",
+   "round": 2,
+   "crop": "16:9",
+   "refs": [
+    {
+     "file": "images-out/ep1-cold-open-v3/raw/D1-drone-g4.png",
+     "what": "the Arctic drone's design (D1-drone take g4, the owner's pick)"
+    }
+   ],
+   "prompt": "A hand-drawn science fiction comic book panel, ink linework and flat cel-shaded colour, not a 3D render, not a photograph. Extreme wide shot (EWS), very high: an endless grey ocean far below under thin high cloud. Very small in the frame, high above the water, the Arctic drone flies fast toward the right of the frame; its thin white vapour trails stream out BEHIND it, to the left, the opposite way to its flight. Cold, flat daylight. Picture 1 is the drone's design: copy its shape exactly, never the sheet's layout. Every other person is an ordinary background figure of this world in practical, layered, mended clothes with real but faded colour (ochre, rust, faded teal, oxblood, olive, slate): unfamiliar cuts, patched elbows, odd hand-made accessories; never today's Earth fashion (no logo hoodies, no jeans or sneakers that look like ours); nobody wears an orange jacket or a cherry-red poncho or looks like the main people. Everyone stands on the ground or sits on a chair at their real size: nobody floats, nobody sits or stands on a table. Detailed science fiction comic art: precise fine uniform linework, cel-shaded flat color, crisp silhouettes, clear readable faces and hands. A lived-in far future, not the Earth we know: everything here has been built, patched and rebuilt over decades: weathered concrete and old brick, mismatched panels of different ages, exposed cables and conduit, hand-made neon beside worn factory-made fittings, dust, rust and water stains; trees and plants everywhere, vines and weeds climbing walls and through railings; cool, inventive technology that is old, scuffed and repaired. Ordinary things (chairs, desks, doors, lamps, benches, watches) have unfamiliar designs but look used. Never pristine: no clean white sculpted arches, no gleaming spires, no polished marble, nothing brand new. No signs with letters anywhere: shop fronts carry at most one plain glowing pictogram. Screens show only what the shot describes, or are blank and softly glowing. No letters, words, digits or numbers anywhere. No text, no lettering, no writing, no logos, no numbers. No cartoon animals except where this shot describes them, simple and original, nothing that resembles a known character. Draw it as a finished comic panel: inked outlines, painted flat colour. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame, away from the top and bottom edges.",
+   "lettering": null,
+   "book": [],
+   "notes": "Owner: the white streaks should trail backward, the way it flies from. (Shown as the second drone shot, as in pass 1.)",
+   "draft": true,
+   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block."
+  },
+  {
    "id": "F11",
    "frame": 11,
    "stage": "frame",

@@ -1,7 +1,7 @@
 {
  "about": "DRAFT. Every model call of this pass (adaptations/episode-1/design-pass-2) and its reported cost (coding agent, 2026-12-02).",
  "cap_usd": 10,
- "spent_usd": 8.066612,
+ "spent_usd": 8.178878,
  "calls": [
   {
    "id": "X2-du-entrance-g1",
@@ -898,6 +898,20 @@
    "cost_usd": 0.079294,
    "at": "2026-12-02T09:08:39.607Z",
    "request_id": "gen_01M8V04MMWVK2YV6G789XE0S77"
+  },
+  {
+   "id": "F03-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.056133,
+   "at": "2026-12-02T15:14:50.197Z",
+   "request_id": "gen_01M8VN3DNWH3KYPH5BZQFWZWG0"
+  },
+  {
+   "id": "F03-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.056133,
+   "at": "2026-12-02T15:15:29.146Z",
+   "request_id": "gen_01M8VN5827B051RXP7JEKSS1P9"
   }
  ]
 }
