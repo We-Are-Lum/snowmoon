@@ -1,0 +1,142 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-02T01:34:35.776Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "A04",
+ "frame": null,
+ "stage": "frame",
+ "take": "g1",
+ "prompt": "A hand-drawn science fiction comic book panel, ink linework and flat cel-shaded colour, not a 3D render, not a photograph. Wide establishing shot (WS) of the street in front of the university building: three of the medical vans pulled up at angles, their teal roof lights glowing, rear ramps down; medics hurrying out; dusty students on the steps and the pavement. Daylight; the teal glow of the vans' lights. Picture 1 is the design of the medical van: copy its shape, colours, glowing rings and ramp exactly, never the sheet's layout or background. Picture 2 shows the street earlier, with the university building at its end: copy only the building's look, nothing else from it. Picture 3 is the design of the emergency medics: copy their uniforms, masks and tools exactly, never the sheet's layout or background. Detailed science fiction comic art: precise fine uniform linework, cel-shaded flat color, crisp silhouettes, clear readable faces and hands. A far-future, otherworldly place, not the Earth we know: strange, unfamiliar architecture and materials, sweeping organic and crystalline shapes mixed with advanced technology, unfamiliar plants, no recognisable landmarks, vehicles or brands; even ordinary things (chairs, desks, doors, lamps, benches, watches) have unfamiliar future designs. Shop fronts and walls carry no lettered signs at all: at most a plain glowing panel with one single large simple pictogram (a cup, a leaf, a bowl) and nothing else. Screens show only abstract shapes. No letters, words, digits or numbers anywhere. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character. Draw it as a finished comic panel: inked outlines, painted flat colour. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame, away from the top and bottom edges.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-01, from Nate's beats sheet and direction; designs marked invented are this edition's.",
+ "references": [
+  {
+   "file": "images-out/ep1-after-cold-open/raw/D7-vehicle-g1.png",
+   "sha256": "6623edae36ac800f90b8b1ac3cb2dd34dbd7d000369c45e786b2e5d22be63845",
+   "what": "the medical van (D7-vehicle, Nate's pick)"
+  },
+  {
+   "file": "images-out/ep1-cold-open-v3/frames/F18-g1.png",
+   "sha256": "40495d5b2403ada5ab7b1b962613cb86cf6f5ee353327b1d80dc6f22193b29fa",
+   "what": "the cold open's frame 18, for the university building"
+  },
+  {
+   "file": "images-out/ep1-after-cold-open/raw/D6-medics-g1.png",
+   "sha256": "7d910c5c2a15606b7fc3010ce84d4ba0fa00eb0904f2684d5a79ac32041f09ff",
+   "what": "the medics (D6-medics, Nate's pick)"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-02T01:33:16.367Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8T64YS50A59AD5PJHJKEKXK",
+ "response_meta": {
+  "created": 1796175266,
+  "usage": {
+   "total_tokens": 6182,
+   "input_tokens": 4810,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 442,
+    "image_tokens": 4368
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 4368,
+      "textTokens": 442,
+      "created": 1796175265,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796175199520,
+         "endTime": 1796175266057,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.078314",
+    "marketCost": "0.078314",
+    "surchargeCost": "0",
+    "gatewayCost": "0.078314",
+    "inferenceCost": "0.078314",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.078314",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8T64YS50A59AD5PJHJKEKXK"
+   }
+  }
+ },
+ "cost_usd": 0.078314,
+ "output": {
+  "file": "images-out/ep1-after-cold-open/raw/A04-g1.png",
+  "sha256": "3b679cb033283c3d78335ae8c055780e4cc46cc88339576c63ce7fb1db68bdaf",
+  "bytes": 3423440
+ },
+ "frame_file": {
+  "file": "images-out/ep1-after-cold-open/frames/A04-g1.png",
+  "sha256": "a186cdc43ed7e69a459d49f53fa0fa120dfda7d6201611ac46ed230d342ca9de",
+  "crop": "middle 1536x864 of 1536x1024 (top 80)"
+ },
+ "lettering": null,
+ "book": [],
+ "notes": null,
+ "ms": 79595
+}

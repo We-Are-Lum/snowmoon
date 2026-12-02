@@ -21,7 +21,8 @@ const dest = outArg ?? path.join(OUT, 'slideshow');
 mkdirSync(dest, { recursive: true });
 const lines = readFileSync(scriptPath, 'utf8').split('\n');
 type Version = { label: string; image: string };
-type Slide = { id: string; image: string; label?: string; lines: number[]; note?: string; alternates?: Version[] };
+/** A slide from a scene with no script yet carries a heading and a caption (its frame line from the beats sheet) instead of lines. */
+type Slide = { id: string; image: string; label?: string; lines: number[]; note?: string; alternates?: Version[]; heading?: string; caption?: string; caption_from?: string; book?: string[] };
 const show = JSON.parse(readFileSync(path.join(HERE, 'slideshow.json'), 'utf8')) as { slides: Slide[]; out_of_sequence?: (Slide & { why: string })[] };
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
@@ -70,14 +71,15 @@ const slideHtml = built.map((b, i) => {
   const ps = parts(s.lines);
   const pos = b.out ? `out of the sequence` : `${i + 1} of ${inSeq}`;
   const vbtn = b.versions.length > 1 ? `<div class="v">${b.versions.map((v, k) => `<button data-src="${v.file}"${k ? '' : ' class="on"'}>${esc(v.label)}</button>`).join('')}</div>` : '';
+  const extra = (s.heading ? `<p class="heading">${esc(s.heading)}</p>` : '') + (s.caption ? `<p class="action">${esc(s.caption)}</p>${s.caption_from ? `<p class="note">${esc(s.caption_from)}</p>` : ''}` : '') + (s.book?.length ? `<p class="note">Book: ${esc(s.book.join('; '))}</p>` : '');
   return `<section class="s" data-i="${i}"${i ? ' hidden' : ''}>
 <div class="pic"><img src="${b.versions[0].file}" alt="${esc(s.id)}"></div>
-<div class="cap"><div class="n">${esc(s.id.replace(/^F/, 'Frame '))} · ${pos}</div>${vbtn}${b.out ? `<p class="note">${esc(b.out)}</p>` : ''}${s.note ? `<p class="note">${esc(s.note)}</p>` : ''}${ps.length ? ps.map((p) => `<p class="${p.kind}">${esc(p.text)}</p>`).join('') : '<p class="added">An added close-up (Nate: "More closeups too"); no line of its own.</p>'}</div>
+<div class="cap"><div class="n">${esc(s.id.replace(/^F/, 'Frame '))} · ${pos}</div>${vbtn}${b.out ? `<p class="note">${esc(b.out)}</p>` : ''}${s.note ? `<p class="note">${esc(s.note)}</p>` : ''}${extra}${ps.length ? ps.map((p) => `<p class="${p.kind}">${esc(p.text)}</p>`).join('') : extra || b.out ? '' : '<p class="added">An added close-up (Nate: "More closeups too"); no line of its own.</p>'}</div>
 </section>`;
 }).join('\n');
 
 const html = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Snowmoon, Episode 1: the cold open (storyboard, DRAFT)</title>
+<title>Snowmoon, Episode 1: storyboard (DRAFT)</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#111;color:#eee;font:16px/1.45 Georgia,serif}
 header{padding:8px 14px;font-size:13px;color:#aaa;border-bottom:1px solid #333}
@@ -104,8 +106,8 @@ nav button{flex:1;padding:12px;font:15px Georgia,serif;background:#222;color:#ee
   nav{position:static;flex:none}
 }
 </style>
-<header><b>Snowmoon, Episode 1: the cold open</b> · storyboard pass 1 · <span class="draft">DRAFT</span> · <details><summary>who made what</summary>
-Script: Nate (@naaate), draft 3, 30 November 2026; its lines appear beside each frame word for word, and Zei's answer to the Professor is the book's line (c2-b68). Pictures: GPT Image 2.5 Sunburst (OpenAI), a closed model; Zei from Nate's Midjourney picture "Zei at the railing"; prompts drafted by Claude (Anthropic), from Nate's direction. Lettering and the title card are set in code. Adapted from <i>Snowmoon</i> by Vitalik Buterin (GPL-3.0); an independent adaptation, not affiliated with the author.</details></header>
+<header><b>Snowmoon, Episode 1</b> · storyboard: the cold open and the scenes after it · <span class="draft">DRAFT</span> · <details><summary>who made what</summary>
+Script: Nate (@naaate), draft 3, 30 November 2026; its lines appear beside each cold open frame word for word, and Zei's answer to the Professor is the book's line (c2-b68). The scenes after the title have no script yet: each shows its frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December) and the book blocks it draws on. Pictures: GPT Image 2.5 Sunburst (OpenAI), a closed model; Zei from Nate's Midjourney picture "Zei at the railing"; prompts drafted by Claude (Anthropic), from Nate's direction. Lettering and the title card are set in code. Adapted from <i>Snowmoon</i> by Vitalik Buterin (GPL-3.0); an independent adaptation, not affiliated with the author.</details></header>
 ${slideHtml}
 <nav><button id="p">◀ Back</button><button id="x">Next ▶</button></nav>
 <script>

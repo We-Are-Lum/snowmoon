@@ -1,0 +1,140 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-02T01:40:44.223Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "Q12",
+ "frame": null,
+ "stage": "frame",
+ "take": "g1",
+ "prompt": "A hand-drawn science fiction comic book panel, ink linework and flat cel-shaded colour, not a 3D render, not a photograph. Two frames side by side, split down the middle: on the left, in the hologram, the chaotic shapes of light come together for one moment into a simple symbol, a PLACEHOLDER: a plain ring of six glowing dots around a seventh; on the right, close on the wiry young woman with dark brown skin, purple-and-magenta hair, long geometric earrings, sleeve tattoos and a green vest at her console, glasses on, her face lit by its glow, her lips parted in surprise. Hologram light. Picture 1 is the wiry young woman with dark brown skin, purple-and-magenta hair, long geometric earrings, sleeve tattoos and a green vest: copy only that person's face, hair, skin, tattoos and clothes, never the picture's pose, background or light. Picture 2 shows the quarterfinal hall: take its stone, tiers, crowd, consoles, lit paths, the holographic stage above and its dark, glowing light. Exactly one main person, appearing once. Every other person is an ordinary background figure in plain, muted everyday clothes with ordinary hair: no orange jackets, no cherry-red ponchos, nobody who looks like the main people. Everyone stands on the ground or sits on a chair at their real size: nobody floats, nobody sits or stands on a table. Detailed science fiction comic art: precise fine uniform linework, cel-shaded flat color, crisp silhouettes, clear readable faces and hands. A far-future, otherworldly place, not the Earth we know: strange, unfamiliar architecture and materials, sweeping organic and crystalline shapes mixed with advanced technology, unfamiliar plants, no recognisable landmarks, vehicles or brands; even ordinary things (chairs, desks, doors, lamps, benches, watches) have unfamiliar future designs. No signs, no panels with pictograms, no icons, no symbols anywhere: walls are bare. Screens show only what the shot describes, or are blank and softly glowing. No letters, words, digits or numbers anywhere. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character. Draw it as a finished comic panel: inked outlines, painted flat colour. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame, away from the top and bottom edges.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-01, from Nate's beats sheet and direction; designs marked invented are this edition's.",
+ "references": [
+  {
+   "file": "images-out/ep1-after-cold-open/raw/D8-bai-g2.png",
+   "sha256": "f8e0a62a3212aaa74302cdefcc2150c8a4a34c57ff3a624acb640a9ab318739b",
+   "what": "Bai: Nate's Midjourney Bai (D8-bai g2)"
+  },
+  {
+   "file": "images-out/ep1-after-cold-open/frames/D9-hall-g1.png",
+   "sha256": "e7f78ab95e57fad3410c7a6d7f3482db598c6bb83ed04368a53b41fbf20d9350",
+   "what": "the quarterfinal hall (D9-hall, Nate's pick)"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-02T01:39:42.991Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8T6GRG61JR1D9F47RMPD61E",
+ "response_meta": {
+  "created": 1796175638,
+  "usage": {
+   "total_tokens": 4741,
+   "input_tokens": 3369,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 537,
+    "image_tokens": 2832
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 2832,
+      "textTokens": 537,
+      "created": 1796175638,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796175586184,
+         "endTime": 1796175638937,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.066501",
+    "marketCost": "0.066501",
+    "surchargeCost": "0",
+    "gatewayCost": "0.066501",
+    "inferenceCost": "0.066501",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.066501",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8T6GRG61JR1D9F47RMPD61E"
+   }
+  }
+ },
+ "cost_usd": 0.066501,
+ "output": {
+  "file": "images-out/ep1-after-cold-open/raw/Q12-g1.png",
+  "sha256": "71cbd30321b065e613787b5e83626a2f1a67799ea85732c02effd679bb497616",
+  "bytes": 2734489
+ },
+ "frame_file": {
+  "file": "images-out/ep1-after-cold-open/frames/Q12-g1.png",
+  "sha256": "bddf7730a4041c1b16063141ff5e6cf41fb44c72663d63efab981dccbf07f185",
+  "crop": "middle 1536x864 of 1536x1024 (top 80)"
+ },
+ "lettering": null,
+ "book": [
+  "c4-b132 (for one turn the chaos forms a symbol)",
+  "c4-b133 (Bai's symbol)"
+ ],
+ "notes": "The symbol is a PLACEHOLDER (a ring of six dots around a seventh): Bai's symbol is not decided.",
+ "ms": 61285
+}

@@ -1,0 +1,145 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-02T01:33:06.059Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "A02",
+ "frame": null,
+ "stage": "frame",
+ "take": "g1",
+ "prompt": "A hand-drawn science fiction comic book panel, ink linework and flat cel-shaded colour, not a 3D render, not a photograph. Medium shot (MS) in the dusty, smoky classroom: the stocky young man, unhurt, grabs the slim young man with both arms and pulls him up off the floor toward a chair; the slim young man's left arm hangs limp at his side, his face stunned. His LEFT arm is the injured one. Smoky, dim light; dust everywhere. Picture 1 is the slim young man with spiky black hair with one blue streak and dark brown eyes, in an orange cropped zip jacket over a black top, with wide grey trousers: copy only that person's face, hair, skin and clothes, never the picture's pose, head tilt, grin, background or light. His head is held upright and level, not tilted to the side, and his expression is only what this shot describes. Picture 2 is the stocky, shorter young man with a shaggy mop of sandy brown hair and freckles, in a cherry-red hooded poncho-shell with glowing yellow seams, with a rounded backpack: copy only that person's face, hair, skin and clothes, never the sheet's layout, poses or grey background. Picture 3 shows how this classroom looks: take its layout, desks, walls, colours and light; it has nobody in it. Exactly two main people, each appearing once. Every other person is an ordinary background figure in plain, muted everyday clothes with ordinary hair: no orange jackets, no cherry-red ponchos, nobody who looks like the main people. Everyone stands on the ground or sits on a chair at their real size: nobody floats, nobody sits or stands on a table. Detailed science fiction comic art: precise fine uniform linework, cel-shaded flat color, crisp silhouettes, clear readable faces and hands. A far-future, otherworldly place, not the Earth we know: strange, unfamiliar architecture and materials, sweeping organic and crystalline shapes mixed with advanced technology, unfamiliar plants, no recognisable landmarks, vehicles or brands; even ordinary things (chairs, desks, doors, lamps, benches, watches) have unfamiliar future designs. No signs, no panels with pictograms, no icons, no symbols anywhere: walls are bare. Screens show only what the shot describes, or are blank and softly glowing. No letters, words, digits or numbers anywhere. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character. Draw it as a finished comic panel: inked outlines, painted flat colour. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame, away from the top and bottom edges.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-01, from Nate's beats sheet and direction; designs marked invented are this edition's.",
+ "references": [
+  {
+   "file": "adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
+   "sha256": "bdafd4f02ae5d3ed6b4d00a47dc71d08a82c338435fab1baf2225d68340300f0",
+   "what": "Zei at the railing (Nate's Midjourney picture)"
+  },
+  {
+   "file": "images-out/ep1-cold-open-v3/raw/D0-fin-g2.png",
+   "sha256": "319848346ea941537e226939d2eaf174adf1f11545a1b8e86d7f3c9f6acd295a",
+   "what": "Fin's card (the cold open's D0-fin g2, Nate's pick)"
+  },
+  {
+   "file": "images-out/ep1-cold-open-v3/frames/P-B-g4.png",
+   "sha256": "370cb2023eff74df34c13438b61f1d89216257c20c539ca9a68c9a6afae9d764",
+   "what": "the cold open's lit classroom (P-B g4, Nate's pick)"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-02T01:31:47.002Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8T63CNEEAWBF6J231MKRT51",
+ "response_meta": {
+  "created": 1796175180,
+  "usage": {
+   "total_tokens": 5833,
+   "input_tokens": 4461,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 605,
+    "image_tokens": 3856
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 3856,
+      "textTokens": 605,
+      "created": 1796175180,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796175148226,
+         "endTime": 1796175180518,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.075033",
+    "marketCost": "0.075033",
+    "surchargeCost": "0",
+    "gatewayCost": "0.075033",
+    "inferenceCost": "0.075033",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.075033",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8T63CNEEAWBF6J231MKRT51"
+   }
+  }
+ },
+ "cost_usd": 0.075033,
+ "output": {
+  "file": "images-out/ep1-after-cold-open/raw/A02-g1.png",
+  "sha256": "eeed9b63d9de12d4e242de0b6aeef8a9385424aae262bc98009026ffb0de6320",
+  "bytes": 2467055
+ },
+ "frame_file": {
+  "file": "images-out/ep1-after-cold-open/frames/A02-g1.png",
+  "sha256": "51d283c69db1c032355be07c5469b543a1f822531eb62897006f64934c278d16",
+  "crop": "middle 1536x864 of 1536x1024 (top 80)"
+ },
+ "lettering": null,
+ "book": [
+  "c2-b106 (his arm does not respond)",
+  "c2-b107 (Fin pulls him up off the ground and onto a chair, completely uninjured)"
+ ],
+ "notes": null,
+ "ms": 79303
+}

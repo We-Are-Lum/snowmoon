@@ -1,0 +1,134 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-02T01:37:32.707Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "Q03",
+ "frame": null,
+ "stage": "frame",
+ "take": "g1",
+ "prompt": "A hand-drawn science fiction comic book panel, ink linework and flat cel-shaded colour, not a 3D render, not a photograph. Extreme wide shot (EWS) of the quarterfinal hall from high in the tiers: more than a thousand people filling the seats, the dark floor far below with its four consoles on lit paths, and above them the huge holographic stage, a vast square field of fine glowing lines. Every person in the crowd is an ordinary human being, of many kinds, in plain clothes. Dark, with the glow of the stage and the paths. Picture 1 shows the quarterfinal hall: take its stone, tiers, crowd, consoles, lit paths, the holographic stage above and its dark, glowing light. Detailed science fiction comic art: precise fine uniform linework, cel-shaded flat color, crisp silhouettes, clear readable faces and hands. A far-future, otherworldly place, not the Earth we know: strange, unfamiliar architecture and materials, sweeping organic and crystalline shapes mixed with advanced technology, unfamiliar plants, no recognisable landmarks, vehicles or brands; even ordinary things (chairs, desks, doors, lamps, benches, watches) have unfamiliar future designs. No signs, no panels with pictograms, no icons, no symbols anywhere: walls are bare. Screens show only what the shot describes, or are blank and softly glowing. No letters, words, digits or numbers anywhere. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character. Draw it as a finished comic panel: inked outlines, painted flat colour. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame, away from the top and bottom edges.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-01, from Nate's beats sheet and direction; designs marked invented are this edition's.",
+ "references": [
+  {
+   "file": "images-out/ep1-after-cold-open/frames/D9-hall-g1.png",
+   "sha256": "e7f78ab95e57fad3410c7a6d7f3482db598c6bb83ed04368a53b41fbf20d9350",
+   "what": "the quarterfinal hall (D9-hall, Nate's pick)"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-02T01:36:49.248Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8T6BCSGFYV9WT6VKH381T4Z",
+ "response_meta": {
+  "created": 1796175441,
+  "usage": {
+   "total_tokens": 3051,
+   "input_tokens": 1679,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 383,
+    "image_tokens": 1296
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 1296,
+      "textTokens": 383,
+      "created": 1796175441,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796175410357,
+         "endTime": 1796175441316,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.053443",
+    "marketCost": "0.053443",
+    "surchargeCost": "0",
+    "gatewayCost": "0.053443",
+    "inferenceCost": "0.053443",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.053443",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8T6BCSGFYV9WT6VKH381T4Z"
+   }
+  }
+ },
+ "cost_usd": 0.053443,
+ "output": {
+  "file": "images-out/ep1-after-cold-open/raw/Q03-g1.png",
+  "sha256": "4a4757f33040d74883f6a9a81b9b3de7b06204436f9bdb660a2e4abc7f8dc5db",
+  "bytes": 3120070
+ },
+ "frame_file": {
+  "file": "images-out/ep1-after-cold-open/frames/Q03-g1.png",
+  "sha256": "213deae9c51abf27840ae4785f0e2a0f6fc232750a3274a509701c0b70e1a991",
+  "crop": "middle 1536x864 of 1536x1024 (top 80)"
+ },
+ "lettering": null,
+ "book": [
+  "c4-b78 (over a thousand people watching)"
+ ],
+ "notes": null,
+ "ms": 43515
+}

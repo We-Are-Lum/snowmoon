@@ -1,5 +1,5 @@
 {
-  "about": "DRAFT. The Episode 1 cold open storyboard as a slideshow, in script order (coding agent, Claude by Anthropic, 2026-12-01). Each slide names its picture and the lines of Nate's draft 3 script it covers, by line number in snowmoon-ep1-first-minute-v3.fountain (30 November 2026); build-slideshow.ts takes the words from that file word for word, so the script itself is not copied here. Notes in [[ ]] are left out. 01b and 10b are close-ups added on Nate's note (\"More closeups too\") and cover no line of their own. Round 2 (Nate, 2026-12-01): 01b and 04 out of the sequence (listed after the title card, not deleted); the first two drone shots swap pictures (11's first, 03's second); alternates kept beside new versions.",
+  "about": "DRAFT. The Episode 1 cold open storyboard as a slideshow, in script order (coding agent, Claude by Anthropic, 2026-12-01). Each slide names its picture and the lines of Nate's draft 3 script it covers, by line number in snowmoon-ep1-first-minute-v3.fountain (30 November 2026); build-slideshow.ts takes the words from that file word for word, so the script itself is not copied here. Notes in [[ ]] are left out. 01b and 10b are close-ups added on Nate's note (\"More closeups too\") and cover no line of their own. Round 2 (Nate, 2026-12-01): 01b and 04 out of the sequence (listed after the title card, not deleted); the first two drone shots swap pictures (11's first, 03's second); alternates kept beside new versions. Then the scenes after the cold open (A, H, Q) after the title card, and everything out of the sequence at the very end (Nate, 2026-12-01).",
   "script": "snowmoon-ep1-first-minute-v3.fountain (draft 3, 30 November 2026)",
   "slides": [
     {
@@ -324,6 +324,280 @@
         158,
         160
       ]
+    },
+    {
+      "id": "A01",
+      "image": "../ep1-after-cold-open/frames/A01-g2.png",
+      "lines": [],
+      "caption": "The lit classroom full of smoke; students tapping their wrists to silence their watch alarms",
+      "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+      "book": [
+        "c2-b108"
+      ],
+      "heading": "Scene A: after the wall",
+      "label": "Fixed",
+      "alternates": [
+        {
+          "label": "First try (some students came out non-human)",
+          "image": "../ep1-after-cold-open/frames/A01-g1.png"
+        }
+      ]
+    },
+    {
+      "id": "A02",
+      "image": "../ep1-after-cold-open/frames/A02-g1.png",
+      "lines": [],
+      "caption": "Fin hauling Zei up from the floor, Zei's left arm hanging",
+      "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+      "book": [
+        "c2-b106",
+        "c2-b107"
+      ]
+    },
+    {
+      "id": "A03",
+      "image": "../ep1-after-cold-open/frames/A03-g1.png",
+      "lines": [],
+      "caption": "Students coming out of the university building into daylight, dust on their clothes",
+      "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+      "book": []
+    },
+    {
+      "id": "A04",
+      "image": "../ep1-after-cold-open/frames/A04-g1.png",
+      "lines": [],
+      "caption": "Emergency vehicles pulled up outside: a design unlike anything on our roads",
+      "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+      "book": []
+    },
+    {
+      "id": "A05",
+      "image": "../ep1-after-cold-open/frames/A05-g1.png",
+      "lines": [],
+      "caption": "The medics at work, caring for people",
+      "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+      "book": []
+    },
+    {
+      "id": "A06",
+      "image": "../ep1-after-cold-open/frames/A06-g1.png",
+      "lines": [],
+      "caption": "A medic fitting a brace or wrap to Zei's left arm; Zei watching something off screen",
+      "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+      "book": []
+    },
+    {
+      "id": "A07",
+      "image": "../ep1-after-cold-open/frames/A07-g1.png",
+      "lines": [],
+      "caption": "The professor, scuffed and dusty, standing on a vehicle ramp, speaking to the students",
+      "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+      "book": [
+        "c2-b127"
+      ]
+    },
+    {
+      "id": "A08",
+      "image": "../ep1-after-cold-open/frames/A08-g3.png",
+      "lines": [],
+      "caption": "Zei listening, arm braced, Fin beside him; the first time his face is serious",
+      "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+      "book": [],
+      "label": "Fixed",
+      "alternates": [
+        {
+          "label": "Second try (Fin had a splint too)",
+          "image": "../ep1-after-cold-open/frames/A08-g2.png"
+        },
+        {
+          "label": "First try (splint on the wrong arm)",
+          "image": "../ep1-after-cold-open/frames/A08-g1.png"
+        }
+      ]
+    },
+    {
+      "id": "H01",
+      "image": "../ep1-after-cold-open/frames/H01-g1.png",
+      "lines": [],
+      "caption": "A small private home in Pafogai Du, evening light",
+      "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+      "book": [],
+      "heading": "Scene H: home"
+    },
+    {
+      "id": "H02",
+      "image": "../ep1-after-cold-open/frames/H02-g1.png",
+      "lines": [],
+      "caption": "Min, Zei's mother, unwrapping the bandage from his arm in their living room",
+      "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+      "book": []
+    },
+    {
+      "id": "H03",
+      "image": "../ep1-after-cold-open/frames/H03-g2.png",
+      "lines": [],
+      "caption": "Min's face as she looks at the arm",
+      "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+      "book": [],
+      "label": "Fixed",
+      "alternates": [
+        {
+          "label": "First try (not in the living room)",
+          "image": "../ep1-after-cold-open/frames/H03-g1.png"
+        }
+      ]
+    },
+    {
+      "id": "H04",
+      "image": "../ep1-after-cold-open/frames/H04-g2.png",
+      "lines": [],
+      "caption": "Zei opening and closing his fingers to show her it's fine; she isn't convinced",
+      "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+      "book": [
+        "c4-b51"
+      ],
+      "label": "Fixed",
+      "alternates": [
+        {
+          "label": "First try (not in the living room; wrong hand)",
+          "image": "../ep1-after-cold-open/frames/H04-g1.png"
+        }
+      ]
+    },
+    {
+      "id": "Q01",
+      "image": "../ep1-after-cold-open/frames/Q01-g1.png",
+      "lines": [],
+      "caption": "The mountain pyramid at the edge of the city",
+      "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+      "book": [
+        "c4-b48",
+        "c4-b49"
+      ],
+      "heading": "Scene Q: the quarterfinal"
+    },
+    {
+      "id": "Q02",
+      "image": "../ep1-after-cold-open/frames/Q02-g1.png",
+      "lines": [],
+      "caption": "An elevator pod with a tray; Zei setting his watch on it",
+      "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+      "book": [
+        "c4-b77"
+      ]
+    },
+    {
+      "id": "Q03",
+      "image": "../ep1-after-cold-open/frames/Q03-g1.png",
+      "lines": [],
+      "caption": "The hall: more than a thousand people, a huge hologram stage",
+      "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+      "book": [
+        "c4-b78"
+      ]
+    },
+    {
+      "id": "Q04",
+      "image": "../ep1-after-cold-open/frames/Q04-g1.png",
+      "lines": [],
+      "caption": "Zei flexing his left hand, the crowd cheering behind him",
+      "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+      "book": [
+        "c4-b51"
+      ]
+    },
+    {
+      "id": "Q05",
+      "image": "../ep1-after-cold-open/frames/Q05-g1.png",
+      "lines": [],
+      "caption": "Bai arriving: her first frame in the series",
+      "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+      "book": [
+        "c4-b70"
+      ],
+      "label": "Midjourney Bai",
+      "alternates": [
+        {
+          "label": "Between your two pictures",
+          "image": "../ep1-after-cold-open/frames/Q05-g2.png"
+        }
+      ]
+    },
+    {
+      "id": "Q06",
+      "image": "../ep1-after-cold-open/frames/Q06-g1.png",
+      "lines": [],
+      "caption": "Bai and Zei face to face before the match; she is enjoying it, he isn't",
+      "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+      "book": [
+        "c4-b72",
+        "c4-b73",
+        "c4-b74"
+      ]
+    },
+    {
+      "id": "Q07",
+      "image": "../ep1-after-cold-open/frames/Q07-g1.png",
+      "lines": [],
+      "caption": "The four players on stage, two teams of two; Zei and Bai side by side, not looking at each other",
+      "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+      "book": [
+        "c4-b80",
+        "c4-b90"
+      ]
+    },
+    {
+      "id": "Q08",
+      "image": "../ep1-after-cold-open/frames/Q08-g1.png",
+      "lines": [],
+      "caption": "Zei frozen as the teams are announced",
+      "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+      "book": [
+        "c4-b91"
+      ]
+    },
+    {
+      "id": "Q09",
+      "image": "../ep1-after-cold-open/frames/Q09-g1.png",
+      "lines": [],
+      "caption": "The players at their consoles, each staring at a plain grid",
+      "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+      "book": [
+        "c4-b82",
+        "c4-b93"
+      ]
+    },
+    {
+      "id": "Q10",
+      "image": "../ep1-after-cold-open/frames/Q10-g1.png",
+      "lines": [],
+      "caption": "What the audience sees: the battle in 3D above the hall",
+      "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+      "book": [
+        "c4-b84",
+        "c4-b95"
+      ]
+    },
+    {
+      "id": "Q11",
+      "image": "../ep1-after-cold-open/frames/Q11-g1.png",
+      "lines": [],
+      "caption": "A single ship crashing deep into enemy territory",
+      "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+      "book": [
+        "c4-b131"
+      ]
+    },
+    {
+      "id": "Q12",
+      "image": "../ep1-after-cold-open/frames/Q12-g1.png",
+      "lines": [],
+      "caption": "For one turn, the chaos forms Bai's symbol; her face lit by it",
+      "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+      "book": [
+        "c4-b132",
+        "c4-b133"
+      ]
     }
   ],
   "out_of_sequence": [
@@ -364,23 +638,29 @@
     },
     {
       "id": "Design: Min",
-      "image": "../ep1-after-cold-open/raw/D5-min-g1.png",
-      "label": "g1",
+      "image": "../ep1-after-cold-open/raw/D5-min-g2.png",
+      "label": "Older (new)",
       "lines": [],
-      "why": "Next scenes, design D5: Min, Zei's mother. Invented (the book names her, never describes her): white, dark hair, related to Zei (Nate)."
+      "why": "Next scenes, design D5: Min, Zei's mother. Invented (the book names her, never describes her). Nate: \"Mother looks too young\"; the older version is new.",
+      "alternates": [
+        {
+          "label": "First version",
+          "image": "../ep1-after-cold-open/raw/D5-min-g1.png"
+        }
+      ]
     },
     {
       "id": "Design: Bai",
       "image": "../ep1-after-cold-open/raw/D8-bai-g2.png",
-      "label": "g2: your Midjourney Bai, a bit darker",
+      "label": "Midjourney Bai",
       "lines": [],
       "alternates": [
         {
-          "label": "g1: between your two pictures",
+          "label": "Between your two pictures",
           "image": "../ep1-after-cold-open/raw/D8-bai-g1.png"
         }
       ],
-      "why": "Next scenes, design D8: Bai Jahen (Nate: \"Actually midjourney one is pretty good. Just a bit darker skin\")."
+      "why": "Next scenes, design D8: Bai Jahen, in both of the looks Nate likes (\"I like both of those and want to show both to people\")."
     },
     {
       "id": "Design: the medics",
