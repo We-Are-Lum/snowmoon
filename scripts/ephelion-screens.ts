@@ -32,6 +32,38 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const pg = new PGlite();
 await pg.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;`);
 for (const f of readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => /^(\d{4}|NEXT)_.*\.sql$/.test(f)).sort()) await pg.exec(readFileSync(path.join(ROOT, 'supabase/migrations', f), 'utf8'));
+// The ready pictures (Nate, 2026-12-02): every version id in take-pictures.ts, as published pictures of Lord Ephelion
+// here, their bytes the real published files (read once from the public picture host, served to the route from a
+// folder: VOICE_TEST_PICTURE_DIR), each linked 'uses' to a stand-in sheet of him whose front is the clean-shaven face.
+const PIC_DIR = mkdtempSync(path.join(os.tmpdir(), 'ephelion-screens-pics-'));
+{
+  const { createHash } = await import('node:crypto');
+  const { writeFileSync } = await import('node:fs');
+  const ids = [...readFileSync(path.join(ROOT, 'src/lib/voice/take-pictures.ts'), 'utf8').matchAll(/'([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})'/g)].map((m) => m[1]);
+  const FILES: Record<string, string> = {
+    '6e971900-b014-4a3b-9d3b-91a4609f4935': '3bd1688e62cf6433c763e84955e0d791', 'ede704e0-9d1e-44bc-b51b-fbb78740cae7': 'e88a11cd3b74084e39c9825c095c930c',
+    '4c6ef8cf-4322-4447-9edf-e8e557d0f33c': 'b2a641ab16acd023b13b6a575903ec86', '0c840caa-c9ae-488d-aebd-f8b31624e027': '9b6aedcafaf9fbc8cd3a24c2e2864c83',
+    '7e62ff23-f601-42a4-a3c6-fd0ccae18761': '6560767b1c5c3735558d80902b8b3425', '4fb6bf5d-ee5a-45d2-b3b3-aee6113e2a0f': '90b626857d6842fd72b7541d86d9d310',
+    'b403ac5f-9572-4bb7-abc0-136cf2e5735f': '9a62a37330b1b5ed3942d1a570d4a564', '2e1d067d-58bc-4858-9988-da0c9b407bd4': '486e1b761d9e06815727de0783766e7a',
+  };
+  const get = async (name: string) => {
+    const u = `https://pictures.snowmoon.party/images/readers/${name}.jpg`;
+    const b = Buffer.from(await (await fetch(u)).arrayBuffer());
+    writeFileSync(path.join(PIC_DIR, `${name}.jpg`), b);
+    return { url: u, sha256: createHash('sha256').update(b).digest('hex') };
+  };
+  await pg.exec(`insert into studio.works values ('snowmoon','Snowmoon','GPL-3.0','x') on conflict do nothing`);
+  const front = await get('7711f664ea3e06c07bdbec2d5b30f225');
+  const eph = (await pg.query<{ id: string }>(`insert into studio.entities (work_id, kind, name) values ('snowmoon', 'character', 'Lord Ephelion') returning id`)).rows[0].id;
+  const sheet = (await pg.query<{ id: string }>(`insert into studio.elements (work_id, element_type, created_by_fid, entity_id, status) values ('snowmoon', 'design', ${NATE}, $1, 'published') returning id`, [eph])).rows[0].id;
+  const sheetV = (await pg.query<{ id: string }>(`insert into studio.element_versions (element_id, version_no, body) values ($1, 1, $2) returning id`, [sheet, JSON.stringify({ title: 'Lord Ephelion, on camera', text: 'Lord Ephelion.', samples: [], views: { front }, by_name: 'naaate', by_name_source: 'farcaster' })])).rows[0].id;
+  for (const id of ids.filter((x) => FILES[x])) {
+    const f = await get(FILES[id]);
+    const e = (await pg.query<{ id: string }>(`insert into studio.elements (work_id, element_type, created_by_fid, status) values ('snowmoon', 'image', ${NATE}, 'published') returning id`)).rows[0].id;
+    await pg.query(`insert into studio.element_versions (id, element_id, version_no, body, asset_url, asset_sha256) values ($1, $2, 1, '{}', $3, $4)`, [id, e, f.url, f.sha256]);
+    await pg.query(`insert into studio.links (from_version_id, to_version_id, kind) values ($1, $2, 'uses')`, [id, sheetV]);
+  }
+}
 const pgServer = new PGLiteSocketServer({ db: pg, port: 54387, host: '127.0.0.1' });
 await pgServer.start();
 const stub = await startStub(54397, { bytesPerSecond: 16500 });
@@ -42,6 +74,7 @@ const env = {
   NODE_ENV: 'production',
   STUDIO_DATABASE_URL: 'postgres://studio_writer@127.0.0.1:54387/postgres',
   VOICE_TEST_ON: '1',
+  VOICE_TEST_PICTURE_DIR: PIC_DIR,
   // GPT Image for the free picture (a stand-in card here): a country OpenAI serves, as the local runs set it.
   CLOSED_MODELS_TEST_COUNTRY: 'FR',
   VOICE_TEST_FID: String(NATE),
@@ -237,7 +270,12 @@ try {
     await page.locator('.er-entry').scrollIntoViewIfNeeded();
     await shot('22-entry-choose', w === 390);
     await page.locator('.er-pic', { hasText: 'In his study' }).first().click();
+    await page.locator('[data-slot="framing"]').waitFor({ timeout: 10_000 }).catch(() => console.log(w, 'no framing row'));
     await shot('23-entry-chosen', w === 390);
+    // "How close?" (Nate, 2026-12-02): the wide study shot.
+    await page.locator('[data-slot="framing"] .er-pic', { hasText: 'Wide' }).first().click().catch(() => console.log(w, 'no Wide framing'));
+    await page.waitForTimeout(300);
+    await shot('23b-entry-framing-wide', w === 390);
     await page.getByRole('tab', { name: 'Describe your own' }).click();
     if (await page.locator('#er-scene').count()) {
       await page.locator('#er-scene').fill('A grey overcoat, on a windy rooftop at night');

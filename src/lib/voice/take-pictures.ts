@@ -7,7 +7,7 @@ import sharp from 'sharp';
  * file only:
  * - SET: the three ready-made scenes (Nate, 2026-12-02: the study in a sweater, the TV commercial, the speech to a
  *   crowd), each one published picture of the new, clean-shaven Lord Ephelion on the site by its version id (the
- *   database checks it is of him: studio.picture_is_of). Picked by Nate, 2026-12-02: y-study-*, y-onair-medium and -close, and
+ *   database checks it is of him: studio.picture_is_of). Picked by Nate, 2026-12-02, published by him the same day (each checked read-only: picture_is_of): y-study-*, y-onair-medium and -close, and
  *   ge-podium-* (the images session's drafts; the podium ones from @garance's pictures, with his agreement). An entry
  *   whose version id is null isn't published yet: it isn't offered, and `placeholder` stays on.
  * - SCENES: drawn placeholder cards ("Picture to come"), no model and no cost. Empty now the scenes are real pictures;
@@ -24,11 +24,11 @@ const scene = (id: string, title: string, by: string, shots: [Framing, string | 
   shots.map(([framing, versionId]) => ({ id: `${id}-${framing}`, scene: id, framing, versionId, title, by, placeholder: false }));
 const SET: readonly SetPicture[] = [
   // y-study-medium, y-study-wide, y-study-close
-  ...scene('study', 'In his study, in a nice sweater, sipping tea', '@naaate', [['medium', null], ['wide', null], ['close', null]]),
+  ...scene('study', 'In his study, in a nice sweater, sipping tea', '@naaate', [['medium', '6e971900-b014-4a3b-9d3b-91a4609f4935'], ['wide', 'ede704e0-9d1e-44bc-b51b-fbb78740cae7'], ['close', '4c6ef8cf-4322-4447-9edf-e8e557d0f33c']]),
   // y-onair-medium, y-onair-close
-  ...scene('commercial', 'In formal wear, on a TV commercial', '@naaate', [['medium', null], ['close', null]]),
+  ...scene('commercial', 'In formal wear, on a TV commercial', '@naaate', [['medium', '0c840caa-c9ae-488d-aebd-f8b31624e027'], ['close', '7e62ff23-f601-42a4-a3c6-fd0ccae18761']]),
   // ge-podium-close, ge-podium-pyramid (wide), ge-podium-black (medium): from @garance's pictures, with his agreement
-  ...scene('crowd', 'Giving a speech in front of a crowd', '@naaate, from @garance’s picture', [['close', null], ['wide', null], ['medium', null]]),
+  ...scene('crowd', 'Giving a speech in front of a crowd', '@naaate, from @garance’s picture', [['close', '4fb6bf5d-ee5a-45d2-b3b3-aee6113e2a0f'], ['wide', 'b403ac5f-9572-4bb7-abc0-136cf2e5735f'], ['medium', '2e1d067d-58bc-4858-9988-da0c9b407bd4']]),
 ];
 type Scene = { id: string; title: string; placeholder: boolean };
 const SCENES: readonly Scene[] = [];

@@ -30,7 +30,7 @@ export async function takesSection(o: {
   const report = await route('publications/[id]/report');
   const statusRoute = await route('status');
 
-  // Lord Ephelion's sheet, an approved picture of him (the set's placeholder id), NATE's own picture of him, and NATE's
+  // Lord Ephelion's sheet, the ready pictures of him (every TAKE_PICTURES.set id, the scenes' framings), NATE's own picture of him, and NATE's
   // picture of another character; their bytes served to the route from a folder (VOICE_TEST_PICTURE_DIR).
   const dir = mkdtempSync(path.join(os.tmpdir(), 'voice-pictures-'));
   process.env.VOICE_TEST_PICTURE_DIR = dir;
@@ -52,6 +52,9 @@ export async function takesSection(o: {
     return { element: String(e.id), version: String(v.id) };
   };
   const setPic = await picture(setVersion, GARANCE, 'set.jpg', String(sheetV.id));
+  // The ready pictures are NATE's (he published them, 2026-12-02): they mustn't show again among his own.
+  for (const x of TAKE_PICTURES.set.slice(1)) await picture(x.versionId, NATE, 'set.jpg', String(sheetV.id));
+  const SET0 = TAKE_PICTURES.set[0] as { id: string; by: string };
   const ownPic = await picture(null, NATE, 'own.jpg', String(sheetV.id));
   const otherPic = await picture(null, NATE, 'other.jpg', '00000009-0000-4000-8000-000000000103');
 
@@ -73,28 +76,29 @@ export async function takesSection(o: {
 
   // The gate: someone the voice switch doesn't let in.
   check('TK. the gate: someone not let in gets 404 on the takes and the free picture', (await takes.GET(as(STRANGER))).status === 404 && (await scene.POST(as(STRANGER, { method: 'POST', body: '{}' }))).status === 404);
-  const opts = (await (await takes.GET(as(NATE))).json()) as { set: { id: string; url: string | null }[]; scenes: unknown[]; own: { id: string }[]; placeholder: boolean };
-  check('TK. the entry step offers the approved set (a placeholder for now), the three scenes, and NATE\'s own picture of him only', opts.placeholder && opts.set.length === 1 && opts.scenes.length === 3 && opts.own.length === 1 && opts.own[0].id === ownPic.version, JSON.stringify(opts));
+  const opts = (await (await takes.GET(as(NATE))).json()) as { set: { id: string; url: string | null; scene: string; framing: string }[]; scenes: unknown[]; own: { id: string }[]; placeholder: boolean };
+  const scenesOf = [...new Set(opts.set.map((x) => x.scene))];
+  check('TK. the entry step offers the three ready-made scenes as published pictures, each in its framings (the study 3, the commercial 2, the speech 3; Nate, 2026-12-02), no drawn cards, and NATE\'s own picture of him', !opts.placeholder && opts.set.length === 8 && opts.set.every((x) => x.url) && scenesOf.join() === 'study,commercial,crowd' && opts.set.filter((x) => x.scene === 'commercial').map((x) => x.framing).join() === 'medium,close' && opts.scenes.length === 0 && opts.own.length === 1 && opts.own[0].id === ownPic.version, JSON.stringify(opts));
 
   // Enter with the approved picture.
   const d1 = await draft(NATE, 'doing-fine-v2');
-  let r = await enter(NATE, d1, { source: 'set', id: 'garance-remix' });
+  let r = await enter(NATE, d1, { source: 'set', id: SET0.id });
   let j = (await r.json()) as { id?: string; url?: string; error?: string; reason?: string };
   const t1 = String(j.id);
   const p1 = await pubOf(t1);
   check('TK. entering with an approved picture: a take, its audio and picture copied under takes/<id>/, public', r.status === 200 && p1?.kind === 'take' && (p1.files as { key: string }[]).every((f) => f.key.startsWith(`takes/${t1}/`) && existsSync(path.join(STORE, 'public', f.key))) && (p1.picture as { source: string; version: string }).version === setVersion, JSON.stringify(j));
   const rec = (await (await take.GET(as(null), { params: Promise.resolve({ id: t1 }) })).json()) as { recipe: { picture: { labels: string[]; by: string }; performer: unknown; voice: { takes: unknown[] } } };
-  check('TK. ... its public recipe: the picture\'s labels and credit, the performer, the voice; never a recording', rec.recipe.picture.by === '@garance' && rec.recipe.picture.labels.includes(W.labelAi) && Array.isArray(rec.recipe.voice.takes) && !JSON.stringify(rec).includes('recording'));
+  check('TK. ... its public recipe: the picture\'s labels and credit, the performer, the voice; never a recording', rec.recipe.picture.by === SET0.by && rec.recipe.picture.labels.includes(W.labelAi) && Array.isArray(rec.recipe.voice.takes) && !JSON.stringify(rec).includes('recording'));
 
   // A second take of the same speech: asked first; replacing takes the old one down in the same call.
   const d2 = await draft(NATE, 'doing-fine-v2');
-  r = await enter(NATE, d2, { source: 'preset', id: 'study' });
+  r = await enter(NATE, d2, { source: 'set', id: 'commercial-close' });
   j = await r.json();
   check('TK. a second take of the same speech is asked first (409 "entered"), nothing published', r.status === 409 && j.reason === 'entered' && (await sql`select count(*)::int n from studio.voice_publications where draft_id = ${d2}`)[0].n === 0);
-  r = await enter(NATE, d2, { source: 'preset', id: 'study' }, true);
+  r = await enter(NATE, d2, { source: 'set', id: 'commercial-close' }, true);
   j = await r.json();
   const t2 = String(j.id);
-  check('TK. ... "enter this one instead": the new one is live with a ready-made scene, the old one taken down', r.status === 200 && (await pubOf(t1)).taken_down_at !== null && (await pubOf(t2)).taken_down_at === null && (await pubOf(t2)).picture.source === 'preset');
+  check('TK. ... "enter this one instead": the new one is live with another scene\'s framing, the old one taken down', r.status === 200 && (await pubOf(t1)).taken_down_at !== null && (await pubOf(t2)).taken_down_at === null && (await pubOf(t2)).picture.source === 'set' && (await pubOf(t2)).picture.version === TAKE_PICTURES.set.find((x: { id: string }) => x.id === 'commercial-close')!.versionId);
 
   // Refused pictures.
   const d3 = await draft(NATE, 'natural-way-v2');
@@ -134,7 +138,7 @@ export async function takesSection(o: {
 
   // The cards: one take a person a speech, newest first.
   const d5 = await draft(GARANCE, 'natural-way-v2');
-  await enter(GARANCE, d5, { source: 'preset', id: 'crowd' });
+  await enter(GARANCE, d5, { source: 'set', id: 'crowd-wide' });
   const st = (await (await statusRoute.GET(as(NATE))).json()) as { takes: Record<string, { id: string; performer: string | null }[]> };
   check('TK. the cards: each speech\'s live takes, at most one a person, newest first', st.takes['doing-fine-v2']?.length === 1 && st.takes['doing-fine-v2'][0].id === t2 && st.takes['natural-way-v2']?.length === 2 && st.takes['natural-way-v2'][0].id !== t3, JSON.stringify(st.takes));
 
@@ -159,7 +163,7 @@ export async function takesSection(o: {
     // NATE's take of the book's speech with GARANCE's picture (the approved one, by its version), and t6 (GARANCE's own
     // take with it) reported for itself.
     const d7 = await draft(NATE, 'ephelion-c13-b64');
-    const t7 = String(((await (await enter(NATE, d7, { source: 'set', id: 'garance-remix' })).json()) as { id: string }).id);
+    const t7 = String(((await (await enter(NATE, d7, { source: 'set', id: SET0.id })).json()) as { id: string }).id);
     await report.POST(as(NATE, { method: 'POST', body: JSON.stringify({ reason: 'spam' }) }), { params: Promise.resolve({ id: t6 }) });
     // The refusal is a Postgres error on the one shared PGlite session; expectRefusal settles the connection after it
     // (scripts/lib/pglite-refusal.ts; before #262 the check read an empty answer here, 2026-11-28).

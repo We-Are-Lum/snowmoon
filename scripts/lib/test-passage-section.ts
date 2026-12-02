@@ -84,7 +84,7 @@ export async function passageSection(o: {
     await sql`insert into studio.voice_draft_audio (draft_id, n, role, storage_key, bytes, sha256, seconds) values (${id}, 0, 'take', ${key}, ${audio.length}, ${sha(audio)}, 12)`;
     return id;
   };
-  const enter = (draftId: string, replace = false) => takes.POST(as(GARANCE, { method: 'POST', body: JSON.stringify({ draftId, picture: { source: 'preset', id: 'study' }, named: true, replace }) }));
+  const enter = (draftId: string, replace = false) => takes.POST(as(GARANCE, { method: 'POST', body: JSON.stringify({ draftId, picture: { source: 'set', id: 'study-medium' }, named: true, replace }) }));
   const live = async () => (await sql`select id::text from studio.voice_publications where fid = ${GARANCE} and speech_id = ${sp.id} and kind = 'take' and taken_down_at is null`).map((x) => x.id as string);
   r = await enter(await draft(null));
   const wholeId = String(((await r.json()) as { id?: string }).id);

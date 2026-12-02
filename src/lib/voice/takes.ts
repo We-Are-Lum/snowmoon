@@ -56,7 +56,8 @@ export async function takeOptions(sql: Sql, fid: number) {
     placeholder: TAKE_PICTURES.placeholder,
     set: TAKE_PICTURES.set.map((s) => ({ id: s.id, scene: s.scene, framing: s.framing, title: s.title, by: s.by, placeholder: s.placeholder, url: setRows.find((r) => r.id === s.versionId)?.url ?? null })),
     scenes: TAKE_PICTURES.scenes.map((s) => ({ id: s.id, title: s.title, placeholder: s.placeholder, url: `/api/voice/takes/scene-picture?id=${s.id}` })),
-    own: (await ownPictures(sql, fid)).map((p) => ({ id: p.versionId, url: p.url, at: p.at })),
+    // The ready pictures aren't listed again under the person's own (Nate published them: 2026-12-02).
+    own: (await ownPictures(sql, fid)).filter((p) => !ids.includes(p.versionId)).map((p) => ({ id: p.versionId, url: p.url, at: p.at })),
     freeSceneMade: Boolean(scene?.made),
   };
 }
