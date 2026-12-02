@@ -3237,7 +3237,9 @@ try {
       if (!/submit one (remix|picture) a day/.test(text)) fail(`/challenge/rules (${scheme}): the rules are missing`);
       if (!/theirs aren’t entries/.test(text)) fail(`/challenge/rules (${scheme}): it doesn't say admins' pictures aren't entries`);
       // "There is no prize for now" left the rules (owner, 2026-11-12); the local run checks the new rules word for word.
-      if (!/Farcaster, Lens or Bluesky account that passes the site’s check/.test(text)) fail(`/challenge/rules (${scheme}): it doesn't say who can enter`);
+      // After the close the rules no longer say who can enter (rules-view: who is null once closed; owner, 2026-12-02).
+      if (makingOpenNow() && !/Farcaster, Lens or Bluesky account that passes the site’s check/.test(text)) fail(`/challenge/rules (${scheme}): it doesn't say who can enter`);
+      if (!makingOpenNow() && /Farcaster, Lens or Bluesky account that passes the site’s check/.test(text)) fail(`/challenge/rules (${scheme}, closed): it still says who can enter after the close`);
       if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) fail(`/challenge/rules (${scheme}): scrolls sideways`);
       await shot(page, 'challenge-rules', scheme);
     }
