@@ -7,17 +7,28 @@ import sharp from 'sharp';
  * file only:
  * - SET: the three ready-made scenes (Nate, 2026-12-02: the study in a sweater, the TV commercial, the speech to a
  *   crowd), each one published picture of the new, clean-shaven Lord Ephelion on the site by its version id (the
- *   database checks it is of him: studio.picture_is_of). Picked by Nate, 2026-12-02: y-study-medium, y-onair-medium and
- *   ge-podium-close (the images session's drafts; the podium one from @garance's picture, with his agreement). An entry
+ *   database checks it is of him: studio.picture_is_of). Picked by Nate, 2026-12-02: y-study-*, y-onair-medium and -close, and
+ *   ge-podium-* (the images session's drafts; the podium ones from @garance's pictures, with his agreement). An entry
  *   whose version id is null isn't published yet: it isn't offered, and `placeholder` stays on.
  * - SCENES: drawn placeholder cards ("Picture to come"), no model and no cost. Empty now the scenes are real pictures;
  *   the code stays for a scene with no picture yet.
  */
-type SetPicture = { id: string; versionId: string | null; title: string; by: string; placeholder: boolean };
+type Framing = 'wide' | 'medium' | 'close';
+type SetPicture = { id: string; scene: string; framing: Framing; versionId: string | null; title: string; by: string; placeholder: boolean };
+/**
+ * Each scene in up to three framings (Nate, 2026-12-02: "they choose one of the three, and then they could choose a wider
+ * or a close-up image after that"), the first listed shown on the scene's tile. No commercial with the cameras in
+ * the background (y-offscript), so the commercial has a medium and a close-up only.
+ */
+const scene = (id: string, title: string, by: string, shots: [Framing, string | null][]) =>
+  shots.map(([framing, versionId]) => ({ id: `${id}-${framing}`, scene: id, framing, versionId, title, by, placeholder: false }));
 const SET: readonly SetPicture[] = [
-  { id: 'study', versionId: null, title: 'In his study, in a nice sweater, sipping tea', by: '@naaate', placeholder: false },
-  { id: 'commercial', versionId: null, title: 'In formal wear, on a TV commercial', by: '@naaate', placeholder: false },
-  { id: 'crowd', versionId: null, title: 'Giving a speech in front of a crowd', by: '@naaate, from @garance’s picture', placeholder: false },
+  // y-study-medium, y-study-wide, y-study-close
+  ...scene('study', 'In his study, in a nice sweater, sipping tea', '@naaate', [['medium', null], ['wide', null], ['close', null]]),
+  // y-onair-medium, y-onair-close
+  ...scene('commercial', 'In formal wear, on a TV commercial', '@naaate', [['medium', null], ['close', null]]),
+  // ge-podium-close, ge-podium-pyramid (wide), ge-podium-black (medium): from @garance's pictures, with his agreement
+  ...scene('crowd', 'Giving a speech in front of a crowd', '@naaate, from @garance’s picture', [['close', null], ['wide', null], ['medium', null]]),
 ];
 type Scene = { id: string; title: string; placeholder: boolean };
 const SCENES: readonly Scene[] = [];

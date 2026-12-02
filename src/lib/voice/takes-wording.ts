@@ -14,6 +14,9 @@ export const TAKES_WORDING = {
   noneYours: 'You have no published pictures of Lord Ephelion yet.',
   freeNote: 'Free and ready now. Only your published pictures of Lord Ephelion are listed.',
   placeholderNote: 'More ready pictures are coming.',
+  // Each scene in a few framings (Nate, 2026-12-02). DRAFT.
+  framingHead: 'How close?',
+  framing: { wide: 'Wide', medium: 'Medium', close: 'Close-up' } as Record<'wide' | 'medium' | 'close', string>,
   describeHead: 'Describe your own · your 1 free one',
   describeLabel: 'Describe what he wears and where he is',
   describePlaceholder: 'For example: a grey overcoat, on a windy rooftop at night',

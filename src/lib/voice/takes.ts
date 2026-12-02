@@ -54,7 +54,7 @@ export async function takeOptions(sql: Sql, fid: number) {
   const [scene] = await sql<{ made: boolean }[]>`select made_at is not null as made from studio.ephelion_scene_pictures where person = ${fid}`;
   return {
     placeholder: TAKE_PICTURES.placeholder,
-    set: TAKE_PICTURES.set.map((s) => ({ id: s.id, title: s.title, by: s.by, placeholder: s.placeholder, url: setRows.find((r) => r.id === s.versionId)?.url ?? null })),
+    set: TAKE_PICTURES.set.map((s) => ({ id: s.id, scene: s.scene, framing: s.framing, title: s.title, by: s.by, placeholder: s.placeholder, url: setRows.find((r) => r.id === s.versionId)?.url ?? null })),
     scenes: TAKE_PICTURES.scenes.map((s) => ({ id: s.id, title: s.title, placeholder: s.placeholder, url: `/api/voice/takes/scene-picture?id=${s.id}` })),
     own: (await ownPictures(sql, fid)).map((p) => ({ id: p.versionId, url: p.url, at: p.at })),
     freeSceneMade: Boolean(scene?.made),
