@@ -27,11 +27,15 @@ interface Reading { speechId: string; presetId: string; id: string }
 interface Take { id: string; performer: string | null; voice: string | null; label: string | null; passage?: string | null }
 interface Status { speeches: Speech[]; choices: Choice[]; readings: Reading[]; canMakeReadings?: boolean; limits: { readingCreditsPerChar: number }; takes?: Record<string, Take[]> }
 
-/** Garance's remix entry 70762e34 (Nate, 2026-11-25), shown alone; it switches to the profile's master front once approved. */
-export const EPHELION_IMAGE = {
-  src: 'https://pictures.snowmoon.party/images/readers/13c311ffca167d12a348cf4bc4ee7516.jpg',
-  entry: '/challenge/p/70762e34-5d10-4c73-96cd-dba19ef956c6',
-} as const;
+/**
+ * The picture at the top (Nate, 2026-12-02): the new, clean-shaven Lord Ephelion, the images session's t-close-none (from
+ * his "welcoming" sheet, tidier hair, clean-shaven), cropped tall around his face. Until it is published (versionId and
+ * src null), Garance's remix entry 70762e34 stays, as before.
+ */
+const NEW_LOOK = { versionId: null as string | null, src: null as string | null, position: '50% 20%' };
+export const EPHELION_IMAGE = NEW_LOOK.versionId && NEW_LOOK.src
+  ? { src: NEW_LOOK.src, entry: `/image/${NEW_LOOK.versionId}`, position: NEW_LOOK.position, credit: W.imageCreditNew, alt: W.imageAltNew }
+  : { src: 'https://pictures.snowmoon.party/images/readers/13c311ffca167d12a348cf4bc4ee7516.jpg', entry: '/challenge/p/70762e34-5d10-4c73-96cd-dba19ef956c6', position: undefined, credit: W.imageCredit, alt: W.imageAlt };
 
 /** The AI reading, secondary (Garance, 2026-11-29): a small link under the words; the player opens under it once asked. */
 function ReadingPlay({ id, voice }: { id: string; voice: string }) {
@@ -217,9 +221,9 @@ export function EphelionLanding({ fallback, signedOut, learn }: { fallback: Reac
     <main className="eph">
       <section className="eph-left">
         <div className="eph-hero">
-          <a className="eph-image" href={EPHELION_IMAGE.entry} title={W.imageCredit}>
+          <a className="eph-image" href={EPHELION_IMAGE.entry} title={EPHELION_IMAGE.credit}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={EPHELION_IMAGE.src} alt={W.imageAlt} />
+            <img src={EPHELION_IMAGE.src} alt={EPHELION_IMAGE.alt} style={EPHELION_IMAGE.position ? { objectPosition: EPHELION_IMAGE.position } : undefined} />
           </a>
           <div className="eph-hero-text">
             <p className="eph-meta eph-up">{W.kicker}</p>
@@ -246,7 +250,7 @@ export function EphelionLanding({ fallback, signedOut, learn }: { fallback: Reac
         </div>
         <p className="eph-under">{W.under(bookMinutes)}</p>
         <p className="eph-credit">
-          <a href={EPHELION_IMAGE.entry}>{W.imageCredit}</a>
+          <a href={EPHELION_IMAGE.entry}>{EPHELION_IMAGE.credit}</a>
         </p>
       </section>
       <aside className="eph-right" ref={speechesRef}>

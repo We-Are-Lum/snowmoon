@@ -13,7 +13,7 @@ export const TAKES_WORDING = {
   yours: 'Your pictures',
   noneYours: 'You have no published pictures of Lord Ephelion yet.',
   freeNote: 'Free and ready now. Only your published pictures of Lord Ephelion are listed.',
-  placeholderNote: 'Placeholder pictures until the images session’s set is approved.',
+  placeholderNote: 'More ready pictures are coming.',
   describeHead: 'Describe your own · your 1 free one',
   describeLabel: 'Describe what he wears and where he is',
   describePlaceholder: 'For example: a grey overcoat, on a windy rooftop at night',

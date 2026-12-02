@@ -126,10 +126,10 @@ export function EphelionEntry({ fid, draftId, speechTitle, voiceName, wide, take
       </div>
       {!opts ? null : tab === 'choose' ? (
         <div className="er-pick" data-slot="choose">
-          <p className="er-kicker">{W.approved}</p>
-          <div className="er-pics">{opts.set.map((o) => tile(o, 'set', [W.labelAi, o.placeholder ? W.labelPlaceholderSet : W.labelApproved], o.by ? `by ${o.by}` : null))}</div>
+          {/* The three ready-made scenes, each a published picture of him (Nate, 2026-12-02). */}
           <p className="er-kicker">{W.scenes}</p>
-          <div className="er-pics">{opts.scenes.map((o) => tile(o, 'preset', [W.labelScene, ...(o.placeholder ? [W.labelPlaceholder] : [])], W.labelScene))}</div>
+          {opts.set.length ? <div className="er-pics" data-slot="ready-scenes">{opts.set.map((o) => tile(o, 'set', [W.labelAi, o.placeholder ? W.labelPlaceholderSet : W.labelApproved], o.by ? `by ${o.by}` : null))}</div> : <p className="er-note">{W.placeholderNote}</p>}
+          {opts.scenes.length > 0 && <div className="er-pics">{opts.scenes.map((o) => tile(o, 'preset', [W.labelScene, ...(o.placeholder ? [W.labelPlaceholder] : [])], W.labelScene))}</div>}
           <p className="er-kicker">{W.yours}</p>
           {opts.own.length ? <div className="er-pics">{opts.own.map((o) => tile({ ...o, title: W.ownTitle }, 'own', [W.labelAi, W.labelYours], o.at ? o.at.slice(0, 10) : null))}</div> : <p className="er-note">{W.noneYours}</p>}
           <p className="er-note">{W.freeNote}{opts.placeholder ? ` ${W.placeholderNote}` : ''}</p>

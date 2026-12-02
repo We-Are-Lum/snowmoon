@@ -49,7 +49,8 @@ export async function ownPictures(sql: Sql, fid: number) {
 
 /** What the entry step offers: the approved set, the ready-made scenes, the person's own pictures, and the free one. */
 export async function takeOptions(sql: Sql, fid: number) {
-  const setRows = await sql<{ id: string; url: string | null }[]>`select id::text, asset_url as url from studio.element_versions where id::text in ${sql(TAKE_PICTURES.set.map((s) => s.versionId))}`;
+  const ids = TAKE_PICTURES.set.map((s) => s.versionId);
+  const setRows = ids.length ? await sql<{ id: string; url: string | null }[]>`select id::text, asset_url as url from studio.element_versions where id::text in ${sql(ids)}` : [];
   const [scene] = await sql<{ made: boolean }[]>`select made_at is not null as made from studio.ephelion_scene_pictures where person = ${fid}`;
   return {
     placeholder: TAKE_PICTURES.placeholder,
