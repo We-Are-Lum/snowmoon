@@ -1,0 +1,139 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-02T08:58:58.566Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "F27",
+ "frame": 27,
+ "stage": "frame",
+ "take": "g2",
+ "prompt": "A hand-drawn science fiction comic book panel, ink linework and flat cel-shaded colour, not a 3D render, not a photograph. Medium wide shot in the smoky classroom just after the blast: several students raise their wrists and tap their small watches, which glow with a soft warning light, blank; dust in the air; the old air-filter unit in the ceiling starting to roar. The room is Picture 1; the students dress as in Picture 2. Every other person is an ordinary background figure of this world in practical, layered, mended clothes with real but faded colour (ochre, rust, faded teal, oxblood, olive, slate): unfamiliar cuts, patched elbows, odd hand-made accessories; never today's Earth fashion (no logo hoodies, no jeans or sneakers that look like ours); nobody wears an orange jacket or a cherry-red poncho or looks like the main people. Everyone stands on the ground or sits on a chair at their real size: nobody floats, nobody sits or stands on a table. Detailed science fiction comic art: precise fine uniform linework, cel-shaded flat color, crisp silhouettes, clear readable faces and hands. A lived-in far future, not the Earth we know: everything here has been built, patched and rebuilt over decades: weathered concrete and old brick, mismatched panels of different ages, exposed cables and conduit, hand-made neon beside worn factory-made fittings, dust, rust and water stains; trees and plants everywhere, vines and weeds climbing walls and through railings; cool, inventive technology that is old, scuffed and repaired. Ordinary things (chairs, desks, doors, lamps, benches, watches) have unfamiliar designs but look used. Never pristine: no clean white sculpted arches, no gleaming spires, no polished marble, nothing brand new. No signs with letters anywhere: shop fronts carry at most one plain glowing pictogram. Screens show only what the shot describes, or are blank and softly glowing. No letters, words, digits or numbers anywhere. No text, no lettering, no writing, no logos, no numbers. No cartoon animals except where this shot describes them, simple and original, nothing that resembles a known character. Draw it as a finished comic panel: inked outlines, painted flat colour. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame, away from the top and bottom edges.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block.",
+ "references": [
+  {
+   "file": "images-out/ep1-design-pass-2/frames/X4-room-lit-g2.png",
+   "sha256": "4a79783e592d1d8029155ce93d395c5914394d1f72316715213700b51a19a105",
+   "what": "this pass's design X4-room-lit"
+  },
+  {
+   "file": "images-out/ep1-design-pass-2/raw/X9-students-g2.png",
+   "sha256": "04cd0e0b90da5250e053286af2874e9e294b198e48a7f1098efa077720af904a",
+   "what": "this pass's design X9-students"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-02T08:57:42.129Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8TZJPPP314M8961W63CR5WP",
+ "response_meta": {
+  "created": 1796201931,
+  "usage": {
+   "total_tokens": 4724,
+   "input_tokens": 3352,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 520,
+    "image_tokens": 2832
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 2832,
+      "textTokens": 520,
+      "created": 1796201931,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796201864393,
+         "endTime": 1796201931585,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.066416",
+    "marketCost": "0.066416",
+    "surchargeCost": "0",
+    "gatewayCost": "0.066416",
+    "inferenceCost": "0.066416",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.066416",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8TZJPPP314M8961W63CR5WP"
+   }
+  }
+ },
+ "cost_usd": 0.066416,
+ "output": {
+  "file": "images-out/ep1-design-pass-2/raw/F27-g2.png",
+  "sha256": "4a02fd69d5b85ca894f028243888b403701dcffbd57dc77fc57f9c2419eb82e9",
+  "bytes": 3325401
+ },
+ "frame_file": {
+  "file": "images-out/ep1-design-pass-2/frames/F27-g2.png",
+  "sha256": "caf6ccb6a6eed3e99cc2dc0992244f61127875fee439e1c1a2a3c262ce8c384b",
+  "crop": "middle 1536x864 of 1536x1024 (top 80)"
+ },
+ "lettering": null,
+ "book": [
+  "c2-b108"
+ ],
+ "notes": "The title card lettering is added in code later, never drawn.",
+ "ms": 76469
+}

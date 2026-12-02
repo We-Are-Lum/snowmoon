@@ -1,0 +1,242 @@
+"""
+DRAFT. Builds plan.json for Episode 1's design pass 2 (the owner's notes of 1-2 December 2026, frame by frame).
+Written by the coding agent (Claude, a closed model by Anthropic), 2026-12-02. Run make.ts with
+--pass=adaptations/episode-1/design-pass-2. Round 1 is the designs (two takes each, g1 and g2); round 2 the frames,
+made once from the g1 designs and once from the g2 designs (picks.json switched between the two runs), so the team can
+compare two consistent directions.
+
+Book facts behind the choices (quoted word for word, block ids): see README.md. Everything not in the book is this
+edition's invention and is labelled so in README.md.
+"""
+import json, os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CO = 'images-out/ep1-cold-open-v3'
+AC = 'images-out/ep1-after-cold-open'
+
+OPEN = "A hand-drawn science fiction comic book panel, ink linework and flat cel-shaded colour, not a 3D render, not a photograph."
+FACES = "Faces stay soft and natural: smiles and laughs are closed-mouthed, never open-mouthed grins, no teeth showing."
+# The style line, CHANGED for this pass (owner, 2026-12-01/02: older, pieced together, overgrown, not clean white
+# organic arches and spires, which read as the Arctic Empire; the book's Pafogai Du, c2-b3, c18-b70, c18-b78).
+STYLE = ("Detailed science fiction comic art: precise fine uniform linework, cel-shaded flat color, crisp silhouettes, clear readable faces and hands. "
+         "A lived-in far future, not the Earth we know: everything here has been built, patched and rebuilt over decades: weathered concrete and old brick, "
+         "mismatched panels of different ages, exposed cables and conduit, hand-made neon beside worn factory-made fittings, dust, rust and water stains; "
+         "trees and plants everywhere, vines and weeds climbing walls and through railings; cool, inventive technology that is old, scuffed and repaired. "
+         "Ordinary things (chairs, desks, doors, lamps, benches, watches) have unfamiliar designs but look used. Never pristine: no clean white sculpted arches, "
+         "no gleaming spires, no polished marble, nothing brand new.")
+OTHERS = ("Every other person is an ordinary background figure of this world in practical, layered, mended clothes with real but faded colour "
+          "(ochre, rust, faded teal, oxblood, olive, slate): unfamiliar cuts, patched elbows, odd hand-made accessories; never today's Earth fashion "
+          "(no logo hoodies, no jeans or sneakers that look like ours); nobody wears an orange jacket or a cherry-red poncho or looks like the main people.")
+GROUND = "Everyone stands on the ground or sits on a chair at their real size: nobody floats, nobody sits or stands on a table."
+SIGNS = "No signs with letters anywhere: shop fronts carry at most one plain glowing pictogram. Screens show only what the shot describes, or are blank and softly glowing. No letters, words, digits or numbers anywhere."
+NOTEXT = "No text, no lettering, no writing, no logos, no numbers. No cartoon animals except where this shot describes them, simple and original, nothing that resembles a known character."
+CLOSE = "Draw it as a finished comic panel: inked outlines, painted flat colour."
+TAIL = "The picture is 16:9, landscape: keep everything that matters inside the middle of the frame, away from the top and bottom edges."
+SHEET_TAIL = "Draw it as a clean design sheet: inked outlines, painted flat colour, plain flat light-grey background, no text, no labels, no numbers."
+
+ZEI = ("Picture {n} is the slim young man with spiky black hair with one blue streak and dark brown eyes, in an orange cropped zip jacket over a black top, "
+       "with wide grey trousers: copy only that person's face, hair, skin and clothes, never the picture's pose, head tilt, grin, background or light. "
+       "His head is held upright and level, not tilted to the side, and his expression is only what this shot describes.")
+FIN = ("Picture {n} is the stocky, shorter young man with a shaggy mop of sandy brown hair and freckles, in a cherry-red hooded poncho-shell with "
+       "yellow seams, with a rounded backpack: copy only that person's face, hair, skin and clothes, never the sheet's layout, poses or grey background.")
+BAI = ("Picture {n} is the wiry young woman with dark brown skin, purple-and-magenta hair, long geometric earrings, sleeve tattoos and a green vest: "
+       "copy only that person's face, hair, skin, tattoos and clothes, never the picture's pose, background or light.")
+MIN = ("Picture {n} is the woman of about fifty-eight with dark hair threaded with grey and a tired, weathered face, in plain, practical clothes: "
+       "copy only her face, hair and clothes, never the sheet's layout or background.")
+
+F_ZEI = {'file': 'adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png', 'what': "Zei at the railing (the owner's Midjourney picture, 2026-11-27; version 69026c8f)"}
+F_FIN = {'file': f'{CO}/raw/D0-fin-g2.png', 'what': "Fin's card (cold open design D0-fin, take g2, the owner's pick)"}
+F_BAI = {'file': f'{AC}/raw/D8-bai-g2.png', 'what': "Bai's card (D8-bai take g2, the owner's Midjourney Bai)"}
+F_MIN = {'file': f'{AC}/raw/D5-min-g2.png', 'what': "Min's card (D5-min take g2, the owner's pick)"}
+F_DRONE = {'file': f'{CO}/raw/D1-drone-g4.png', 'what': "the Arctic drone's design (D1-drone take g4, the owner's pick)"}
+F_GUARD = {'file': f'{CO}/raw/D2-mask-g4.png', 'what': "the guard's design (D2-mask take g4, the owner's pick)"}
+F_CITY = {'file': f'{CO}/frames/F14-g2.png', 'what': "frame F14 take g2, the street the owner called the right vibe for the city"}
+F_PA = {'file': f'{CO}/frames/P-A-g2.png', 'what': "the dark classroom of pass 1 (P-A take g2), for its camera and layout only"}
+F_MED = {'file': f'{AC}/raw/D6-medics-g1.png', 'what': "the medics' design (D6-medics take g1, the owner's pick)"}
+F_VAN = {'file': f'{AC}/raw/D7-vehicle-g1.png', 'what': "the medical van's design (D7-vehicle take g1, the owner's pick)"}
+F_LIVING = {'file': f'{AC}/frames/H02-g1.png', 'what': "frame H02 take g1, the living room the owner liked"}
+F_A06 = {'file': f'{AC}/frames/A06-g1.png', 'what': "frame A06 take g1, the splint the owner liked"}
+F_F24 = {'file': f'{CO}/frames/F24-g2.png', 'what': "frame F24 take g2, the ducking postures and wall pieces the owner liked"}
+F_A07 = {'file': f'{AC}/frames/A07-g1.png', 'what': "frame A07 take g1, the instructor standing up, which the owner liked"}
+F_F07 = {'file': f'{CO}/frames/F07-g3.png', 'what': "frame F07 take g3, the shot and the civilian drone the owner liked"}
+F_F13 = {'file': f'{CO}/frames/F13-g1.png', 'what': "frame F13 take g1, the watch shot the owner liked"}
+F_Q12 = {'file': f'{AC}/frames/Q12-g1.png', 'what': "frame Q12 take g1, Bai's expression the owner liked"}
+
+def J(id, stage, rnd, refs, body, persons=(), count=None, crop='16:9', poster=False, street=False, frame=None, notes=None, book=()):
+    """A job: refs is a list of ref dicts (file or job); persons maps refs that are people to their template."""
+    parts = [OPEN, body]
+    if persons: parts.append(FACES)
+    for n, tmpl in persons: parts.append(tmpl.format(n=n))
+    if count: parts.append(count)
+    if stage != 'design':
+        parts += [OTHERS, GROUND]
+    parts.append(STYLE)
+    parts.append(SIGNS)
+    parts.append(NOTEXT if not poster else "No text, no lettering, no writing, no logos, no numbers. The only cartoon animals are the poster's and the inflated pig and hamster this shot describes, simple and original, nothing that resembles a known character.")
+    parts.append(CLOSE if stage != 'design' else SHEET_TAIL)
+    if crop: parts.append(TAIL)
+    return {'id': id, 'frame': frame, 'stage': stage, 'round': rnd, 'crop': crop, 'refs': refs, 'prompt': ' '.join(p for p in parts if p),
+            'lettering': None, 'book': list(book), 'notes': notes, 'draft': True,
+            'assist': "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block."}
+
+def job(id, what):
+    return {'job': id, 'what': what, 'provisional': True}
+
+TWO = "Exactly two main people, each appearing once."
+ONE = "Exactly one main person, appearing once."
+jobs = []
+
+# ---------------- Round 1: designs (two takes each) ----------------
+jobs.append(J('X1-street', 'design', 1, [F_CITY], "Extreme wide shot (EWS), a design frame for the look of the city: a street of Pafogai Du in late-morning daylight, the same world as Picture 1, which shows the right feel. "
+  "Low buildings of one or two storeys of different ages, built onto each other: weathered concrete, old brick, a newer storey on an older one, mismatched panels; tiny workshops and factories behind roll-up doors; "
+  "stairways leading underground on every block; hanging cables; big street trees, planters, vines climbing walls and weeds in the cracks; some shop signs polished and others hand-bent neon; cartoon animals painted on a few shop walls, faded. "
+  "Far in the distance, only one tall thing: a huge smooth stone pyramid with rows of trees on it. A few ordinary people on the sidewalk. Picture 1 is the street the owner called right: take its mood, age and greenery, not its exact buildings.",
+  crop='16:9', street=True, book=['c2-b3', 'c18-b70', 'c18-b78', 'c4-b48']))
+jobs.append(J('X2-du-entrance', 'design', 1, [F_CITY], "Wide shot (WS), a design frame: a street of the Decentralized University's neighbourhood in Pafogai Du, late morning. A row of small one- and two-storey workshop buildings among street trees; "
+  "beside one of them, an unmarked stairway leads down to a basement, its railing worn, a little dusty; above the stair hangs an old faded sign painted with cute cartoon animals playing with electronic gadgets and chemistry lab glassware against green trees and a blue sky, and nothing written on it. "
+  "Nothing grand: no steps, no columns, no campus; the building looks like its neighbours. Picture 1 shows the right look for the city: take its age, patching and greenery.",
+  crop='16:9', poster=True, book=['c18-b70', 'c18-b71', 'c2-b34', 'c2-b3']))
+jobs.append(J('X3-room-dark', 'design', 1, [F_PA], "Wide shot (WS), low, at desk-top height from the back left corner, close beside the left wall: the empty basement classroom two floors underground, in near darkness, the same camera and layout as Picture 1. "
+  "Rebuild the room as old and pieced together: bare stone walls covered with a thick, hastily put-up layer of anti-transmission foil, its seams taped and re-taped, crumpled at the corners, dulled and smudged; "
+  "on the foil, faded paintings of cute cartoon animals with gadgets and lab glassware against green trees and blue sky, scuffed and peeling; rows of chairs at tables, mismatched, some newer, some old and mended; "
+  "a low ceiling of exposed pipes and a boxy air-filter unit; a projector on a shelf at the back. At the front, an old inflated cartoon pig on the left holding a calculator and an inflated hamster on the right holding a vial of green liquid, a little saggy, one patched with tape, holding a curled, sun-faded poster between them, its writing unreadable. "
+  "Cold grey light leaking from a small grille; deep shadows; still eerie. Nobody in the room. Picture 1 is the room of the earlier pass: keep its camera, framing and the eerie low angle, not its clean surfaces.",
+  poster=True, book=['c2-b38', 'c2-b100', 'c2-b115', 'c2-b94', 'c2-b37']))
+jobs.append(J('X4-room-lit', 'design', 1, [job('X3-room-dark', "the dark classroom (this pass's X3), for its layout")], "Wide shot (WS), the same camera, framing, walls, tables, chairs, ceiling, poster and inflatables as Picture 1, but this is the room one floor up, floor -1, with the lights on: "
+  "a cool, even light from old mismatched ceiling strips, one flickering; the same aged, hastily taped foil with faded painted animals; mismatched chairs at tables; the projector's beam on the front wall. Nobody in the room.",
+  poster=True, book=['c2-b35', 'c2-b38', 'c2-b54']))
+jobs.append(J('X5-foil-poster', 'design', 1, [], "A material study in one picture: a section of a basement wall of bare stone covered with thick anti-transmission foil, put up hastily years ago in overlapping sheets, seams taped and re-taped with different tapes, crumpled, dulled, smudged with handprints and dust, a dull metallic sheen; "
+  "painted on the foil, faded cute cartoon animals playing with electronic gadgets and lab glassware against green trees and blue sky, scuffed and peeling; and an old inflated cartoon pig holding a calculator, a little saggy, a tape patch on its side, beside the curled corner of a sun-faded poster held up by pins.",
+  crop=None, poster=True, book=['c2-b38', 'c2-b4']))
+jobs.append(J('X6-green', 'design', 1, [F_CITY], "Wide shot (WS), a design frame: a small neighbourhood green in Pafogai Du, tucked between workshops, late morning. Big old street trees, uneven grass, weeds in the cracks of a patched concrete path, an old concrete table with two benches, mended; "
+  "behind it, the back walls of low workshops with old neon, vines and hanging cables; far off between the trees, the huge stone pyramid. Lived-in and a little worn, still lush. No grand arches or spires. Picture 1 shows the right look for the city.",
+  street=True, book=['c4-b2', 'c10-b156', 'c18-b78']))
+case = ("A design sheet for one object, an invented portable two-player game console for the strategy game Minpentai, drawn three times at the same scale on a plain flat light-grey background: "
+  "first, closed: a flat slab the size of a closed laptop, scuffed, with a faint seam of light along its edge; second, unfolding: it opens along a middle hinge like a book and both halves lie flat; "
+  "third, open: from the middle hinge a thin dark panel, the veil, slides up like a low wall; above each half floats that player's own holographic board, glowing toward its own player only, so the veil's other side stays dark; "
+  "on each player's board his own pieces glow clearly, while the far part of the board, the opponent's side, is hidden under drifting dark cloud, with only two or three of the opponent's pieces showing through near the middle. "
+  "It looks used: worn corners, stickers scraped off, a mended hinge.")
+jobs.append(J('X7-case', 'design', 1, [], case, crop=None, book=['c4-b93', 'c4-b94', 'c10-b162']))
+jobs.append(J('X8-instructor', 'design', 1, [], "A character design sheet for one man, drawn three times at the same scale: full-body front, full-body three-quarter, and head-and-shoulders. He is a university instructor of this world, about sixty-five, grey hair, glasses worn low on his nose, a patient, dry look; "
+  "he wears a long, collarless work coat of heavy faded cotton in dusty olive, many pockets, a stylus case in one, over a knitted vest and a plain shirt; worn boots; a small watch. Practical, mended, nothing from a modern office.",
+  crop=None, book=['c2-b54']))
+jobs.append(J('X9-students', 'design', 1, [], "A design sheet of six university students of this world, about eighteen to twenty-two, standing side by side, full body, evenly lit: varied faces and builds, all ordinary people; "
+  "each in practical, layered, mended clothes with real but faded colour (ochre, rust, faded teal, oxblood, olive, slate): unfamiliar cuts, a quilted vest, a wrap skirt over trousers, a patched jacket, a knitted hood, small hand-made gadgets clipped on, watches on every wrist; "
+  "never today's Earth fashion; none wears orange or cherry red.", crop=None))
+jobs.append(J('X10-corridor', 'design', 1, [F_GUARD], "Medium wide shot, a design frame: the corridor at the bottom of the somewhat dusty stairs of a university building in Pafogai Du, one floor underground: poured concrete walls, patched, an old water stain, a cable run taped along the wall, mismatched light fittings, one flickering, foil showing around a door. "
+  "The guard of Picture 1 stands back against the wall beside a door, still and watchful, out of the way. Picture 1 is the guard's design: copy his hood, goggles, face covering and patched clothes exactly, never the sheet's layout or background.",
+  book=['c2-b34', 'c2-b35']))
+jobs.append(J('X11-medics', 'design', 1, [F_MED], "A design sheet on a plain flat light-grey background: the emergency medics of this world, the same design as Picture 1, made much older and used: two medics full-body, front and three-quarter, and beside them their kit (a mask, a hand scanner, an arm splint). "
+  "Their uniforms are scuffed, faded, mended and stained, patches sewn on, reflective strips cracked; the kit chipped and taped. Keep the design's shapes and colours, just worn hard.", crop=None))
+jobs.append(J('X12-van', 'design', 1, [F_VAN], "A design sheet for one vehicle on a plain flat light-grey background: the same medical van as Picture 1, drawn from the side and from the back three-quarter with its rear ramp lowered, made much older and heavily used: dents, scratches, mismatched replacement panels, faded paint, a cracked roof light, mud on the lower body, a mended ramp. Keep its shape and design.",
+  crop=None))
+jobs.append(J('X13-home', 'design', 1, [F_CITY], "Wide shot (WS), a design frame at evening: the apartment block where Zei and his mother live in Pafogai Du: a plain four-storey block of small box-like flats, weathered concrete, small balconies crowded with plants, laundry and old air-filter boxes, mismatched window frames, one warm window lit; "
+  "low workshops and street trees around it, hanging cables, a stairway down at the corner. Modest, worn, lived-in. Picture 1 shows the right look for the city.", book=['c4-b73', 'c7-b138']))
+jobs.append(J('X14-pyramid', 'design', 1, [F_CITY], "Extreme wide shot (EWS) at night: at the southern edge of Pafogai Du, a half-kilometre-tall pyramid of smooth clad stone with a square base, like something built by a great civilisation long ago, refurbished from a mountain; "
+  "two rows of trees climb a straight path from the street to halfway up, and another row of trees rings it at half height. The stone is weathered and streaked, patched in places, lit from below by the city's glow; small lit doors and vents; "
+  "below it, the low city of concrete roofs, trees, flickering shop lights, neon and haze, a dense, dirty, glowing night. No water, no lake. Picture 1 shows the right look for the city.",
+  street=True, book=['c4-b48', 'c4-b49', 'c4-b53']))
+jobs.append(J('X15-security', 'design', 1, [], "Wide shot (WS), a design frame: the players' security check deep inside the mountain pyramid before the tournament hall: a windowless corridor of polished old stone with a round-topped ceiling; a row of narrow elevator pods in the wall; "
+  "a worn scanning arch with small hand-sized drones hovering around it; a counter with trays for hand devices and watches; patched cables, old lights; one plain-clothed attendant. Calm, procedural, like going through a check before boarding.",
+  book=['c4-b59', 'c4-b77', 'c4-b81']))
+jobs.append(J('X16-hall', 'design', 1, [], "Extreme wide shot (EWS), a design frame at night: the Minpentai tournament hall carved inside the mountain, a giant dark cavern of old stone. Steep tiers of seats in shadow packed with over a thousand people, faint and barely visible; "
+  "far apart across the dark floor, four separate player stations, each a single heavy console with one chair on a small lit platform, a lit path leading to each; "
+  "a huge flat screen hangs high above showing the game as a flat map: a dark field with glowing patches of light and small bright marks. The cavern is dirty and grand: soot on the stone, cables and old rigging, haze in the light beams, neon along the tiers. Cool and big, but not clean.",
+  book=['c4-b78', 'c4-b80', 'c4-b114', 'c7-b86', 'c7-b100']))
+jobs.append(J('X17-station', 'design', 1, [], "A design sheet for one object on a plain flat light-grey background, drawn twice: a player's station for the Minpentai tournament: a heavy curved console of old dark metal and stone with a single worn chair, a tray sliding out from under it holding a pair of glasses on a long cable; "
+  "and the same station from behind with a player's silhouette seated, wearing the glasses, the cable running back behind the chair. Open, not a sealed pod. Used, scuffed, repaired.", crop=None, book=['c4-b82', 'c4-b78']))
+jobs.append(J('X18-board', 'design', 1, [], "A design frame, straight on: the Minpentai game as the audience sees it on the hall's big screen: a flat top-down map of a huge dark field of small cells; most of it black; glowing regions of light where each player can see, around their symbols (little patterns of dots); "
+  "trails of small glowing gliders crossing the dark, thin bright walls, scattered debris; four player colours (pale blue, lilac, cyan, green). Abstract, beautiful and readable, not a 3D landscape.",
+  book=['c4-b93', 'c4-b94', 'c4-b108', 'c4-b114', 'c12-b150']))
+# Take g2 of some designs varies on purpose.
+takes_g2 = {
+  'X6-green': "Wide shot (WS), a design frame: an outdoor courtyard of Pafogai Du with a few tables, enclosed by low workshops and a tea shop, late morning; big trees overhead, vines on the walls, old neon, cracked paving with weeds, mended tables; the huge stone pyramid glimpsed far off over the roofs. Lived-in and lush. Picture 1 shows the right look for the city.",
+  'X7-case': case.replace('a thin dark panel, the veil, slides up like a low wall', 'two thin dark panels slide up back to back like a low wall'),
+}
+for j in jobs:
+    if j['id'] == 'X6-green':
+        j['takes'] = {'g2': {'prompt': J('X6-green', 'design', 1, j['refs'], takes_g2['X6-green'])['prompt']}}
+    if j['id'] == 'X7-case':
+        j['takes'] = {'g2': {'prompt': j['prompt'].replace(case, takes_g2['X7-case'])}}
+
+D = lambda i, w=None: job(i, w or f"this pass's design {i}")
+
+# ---------------- Round 2: frames ----------------
+F = []
+F.append(J('F01', 'frame', 2, [D('X3-room-dark')], "Low-angle shot (LA) from the floor of the aisle between the rows of empty tables and chairs, looking toward the front wall: the nearest table legs loom dark in the foreground; deep shadow; the faded inflatables and poster faint at the far end. The same room as Picture 1, empty, eerie, cold. Nobody in the room.", poster=True, frame=1))
+F.append(J('F02', 'frame', 2, [D('X5-foil-poster'), D('X3-room-dark')], "Close-up (CU) of the top right corner of the old poster on the front wall of the dark, empty classroom: its sun-faded corner curls away from the wall, and behind it the old, dulled, crumpled foil shows, taped and re-taped, dusty. Faint cold grey light catches the foil. Picture 1 shows the foil and poster; Picture 2 the room.", poster=True, frame=2))
+F.append(J('F05', 'frame', 2, [F_ZEI, F_FIN, D('X7-case'), D('X6-green')], "Wide shot (WS): two young men of about eighteen, best friends, sit facing each other at the old concrete table, hunched over the open game console between them: from its middle hinge the dark veil rises like a low wall; over each player's half floats his own small glowing holographic board, facing him only; from the other side nothing glows. "
+  "The slim young man (left) stares at his board, locked in, fingers moving; the stocky young man (right) glances up at him. Late-morning sunlight through big trees. Picture 3 is the game console's design: copy it exactly, never the sheet's layout; it appears once. Picture 4 is the place: take its table, trees, walls and mood.",
+  persons=[(1, ZEI), (2, FIN)], count=TWO, frame=5))
+F.append(J('F06', 'frame', 2, [F_ZEI, D('X7-case')], "Close-up (CU) of the slim young man, locked in: eyes down on his own board below the frame, intense focus, mouth closed; his face lit from below only by the cyan glow of his own hologram; no light at all comes from the far side of the veil; sunlight and trees soft behind him. Picture 2 shows the console's hologram light.",
+  persons=[(1, ZEI)], count=ONE, frame=6))
+F.append(J('F06b', 'frame', 2, [D('X7-case')], "Point-of-view insert over the slim young man's shoulder, looking down at his half of the open game console: his own holographic board in front of him, his glowing pieces clear and sharp; toward the dark veil in the middle, the board turns to drifting dark cloud, with two of the opponent's pieces just showing through near the middle; beyond the veil, nothing glows. Picture 1 is the console's design: copy it exactly.",
+  frame=6, notes='New insert: what one player sees (owner: own side clear, part of the other side in cloud, some opponent pieces revealed).'))
+F.append(J('F07', 'frame', 2, [F_F07, F_ZEI, F_FIN, D('X6-green')], "Low-angle wide shot from the grass, the same angle and composition as Picture 1: looking up past the two young men at the table, bent over the open game console, toward a bright sky; low over the trees, the same slow, boxy civilian rotor drone as in Picture 1 passes. "
+  "Picture 1 is the earlier frame the owner liked: keep its camera, angle and the drone, but the place is Picture 4: older, overgrown, lived-in. The console is a closed-veil game box, its glow faint in daylight.",
+  persons=[(2, ZEI), (3, FIN)], count=TWO, frame=7))
+F.append(J('F08', 'frame', 2, [F_FIN, D('X7-case')], "Insert, close from above at a slant: the open game console on the old concrete table; the stocky young man's hand, in a cherry-red sleeve, presses down on the top edge of the dark veil, which is sliding down into the middle hinge; the holograms fold away toward the hinge as the two halves begin to close like a book. Nothing else in his hand. Picture 2 is the console's design.",
+  persons=[(1, FIN)], frame=8))
+F.append(J('F09', 'frame', 2, [F_ZEI, D('X6-green')], "Close-up (CU) of the slim young man giving a small, confident smirk, mouth closed, one corner of it up. Warm late-morning sunlight on his face; behind him, soft and out of focus, the old, overgrown green of Picture 2: big trees, vines on worn walls, old neon.",
+  persons=[(1, ZEI)], count=ONE, frame=9))
+F.append(J('F10', 'frame', 2, [D('X3-room-dark')], "Low shot, the camera pressed close against the right-hand wall near the door, the old taped foil of the wall running away beside the camera into the dark: the rows of mismatched empty tables and chairs recede at a steep angle; the faded inflatables small at the far end. The same room as Picture 1, empty. Nobody in the room.", poster=True, frame=10))
+F.append(J('F10b', 'frame', 2, [D('X5-foil-poster')], "Close-up (CU) in the dark: the old inflated cartoon pig with its calculator fills the frame, a little saggy, a tape patch on its side, its colours faded and dulled in the gloom, its painted smile eerie in the empty room; behind it the curled, faded poster. Picture 1 shows the pig and the foil. Nobody anywhere.", poster=True, frame=10))
+F.append(J('F11', 'frame', 2, [F_DRONE], "High wide shot: the Arctic drone, small, crossing from sea to land, flying toward the right of the frame: grey water meeting a pale shore below, then green hills and fields. Its thin white vapour trails stream out BEHIND it, to the left, the opposite way to its flight. Cold, clear daylight. Picture 1 is the drone's design: copy its shape exactly, never the sheet's layout.", frame=11))
+F.append(J('F12', 'frame', 2, [D('X10-corridor'), F_GUARD], "Medium shot (MS) in the patched concrete corridor one floor underground: the guard stands back against the wall beside a door, out of the way, hooded, goggled and his face covered, watchful. Cool, uneven light from mismatched fittings. Picture 1 is the corridor; Picture 2 the guard's design: copy him exactly.", frame=12))
+F.append(J('F13', 'frame', 2, [F_F13, D('X10-corridor'), F_GUARD], "Close shot (CS), the same framing as Picture 1: the guard, leaning against the corridor wall, raises his left wrist to read a small watch whose screen glows softly, blank; his goggled eyes turned down toward it. Picture 1 is the shot the owner liked: keep its framing; the place is Picture 2's old patched corridor. Picture 3 is the guard's design.", frame=13))
+F.append(J('F18', 'frame', 2, [F_ZEI, F_FIN, D('X2-du-entrance')], "Wide shot from behind: the slim young man and the stocky young man sprint away down the street, the backpack bouncing, toward the unmarked stairway leading down beside a small two-storey workshop building under its faded cartoon sign. Low buildings and trees on both sides. Late-morning daylight. Picture 3 is the place: take it.",
+  persons=[(1, ZEI), (2, FIN)], count=TWO, poster=True, frame=18))
+F.append(J('F19', 'frame', 2, [F_DRONE], "Straight overhead shot, looking down: the Arctic drone, small, flies inland away from the sea, over farmland, then a road, then the edge of a city of low concrete roofs and trees laid out in a perfectly regular grid of streets. Its vapour trails stream behind it. Cold daylight. Picture 1 is the drone's design.", frame=19, book=['c4-b53'],
+  notes='Owner: the drone should be going toward land; a straight overhead shot could be cool.'))
+F.append(J('F19b', 'frame', 2, [F_DRONE], "High wide shot, the fastest of the drone shots: the Arctic drone, small, streaks inland away from the sea toward a low city of concrete roofs, trees and courtyards, its vapour trails streaming behind it. Cold daylight. Picture 1 is the drone's design.", frame=19))
+F.append(J('F20', 'frame', 2, [D('X4-room-lit'), F_ZEI, F_FIN, D('X9-students')], "Wide shot from the front of the lit classroom, looking back toward the door: the door has just opened, and the slim young man and the stocky young man slip in at the back, out of breath. About twenty students sit in the rows of mismatched chairs at tables, facing the camera and the front of the room, a few glancing back. "
+  "Picture 1 is the room. Picture 4 shows how students here dress: dress every student that way, varied.", persons=[(2, ZEI), (3, FIN)], count=TWO, poster=True, frame=20))
+F.append(J('F21', 'frame', 2, [D('X4-room-lit'), D('X8-instructor')], "Medium shot (MS) at the front of the lit classroom: the instructor stands by an old lectern and looks over the top of his glasses toward the back of the room, a long pause; the projector's beam on the front wall. Picture 1 is the room; Picture 2 is the instructor's design: copy his face, coat and glasses exactly.", poster=True, frame=21))
+F.append(J('F22', 'frame', 2, [F_ZEI, D('X4-room-lit'), D('X9-students')], "Close-up (CU) of the slim young man sitting in the back row of the lit classroom, leaning back in an old chair with a self-satisfied look, a small closed-mouth smile; other students soft and out of focus in front of him, dressed as in Picture 3. Picture 2 is the room.",
+  persons=[(1, ZEI)], count=ONE, frame=22))
+F.append(J('F23a', 'frame', 2, [D('X3-room-dark')], "Wide shot (WS), the same camera as Picture 1: the whole dark, empty classroom again, utterly still, the faded inflatables at the front, the foil walls, the rows of empty chairs. The calm before. Nobody in the room.", poster=True, frame=23,
+  notes='New: owner, "before we show the blown up classroom, show the empty classroom again".'))
+F.append(J('F23', 'frame', 2, [D('X3-room-dark')], "Wide shot, the same camera as Picture 1: the dark, empty classroom at the instant its far wall bursts inward: chunks of stone and dust blasting toward the camera, the old poster tearing apart, the foil behind it flashing and shredding, the inflatables thrown; chairs flying. Nobody anywhere. The blast's orange-white light.", poster=True, frame=23))
+F.append(J('F24', 'frame', 2, [F_F24, D('X4-room-lit'), D('X9-students'), F_ZEI], "Wide shot, the same composition as Picture 1: the lit classroom shakes; part of the side wall and the floor come down in a burst of stone and dust; dust pours from the ceiling; the students grip their tables and chairs, ducking and covering, each looking after themselves; among them, in the back row, the slim young man. "
+  "Picture 1 is the frame the owner liked for its postures and falling wall: keep them; the room is Picture 2; the students dress as in Picture 3.", persons=[(4, ZEI)], poster=True, frame=24))
+F.append(J('F25', 'frame', 2, [F_ZEI, D('X4-room-lit')], "Low shot at floor level: the slim young man on the dusty classroom floor beside his knocked-over chair, trying to push himself up with his right arm, wincing, his LEFT arm held against him, hurting; thick dust hangs in the projector's beam; broken stone around. Behind him, out of focus, the other students crouch and cough, each worried about themselves, nobody looking at him. No blood. Picture 2 is the room.",
+  persons=[(1, ZEI)], count=ONE, frame=25, book=['c2-b102', 'c2-b106']))
+F.append(J('F26', 'frame', 2, [F_FIN, D('X4-room-lit')], "Close-up (CU), soft focus, from the slim young man's point of view on the floor: the stocky young man's worried face emerging through thick dust, leaning down toward the camera, his mouth open mid-word, calling out. Dust lit by the projector's beam; the wrecked room behind.", persons=[(1, FIN)], count=ONE, frame=26))
+F.append(J('F27', 'frame', 2, [D('X4-room-lit'), D('X9-students')], "Medium wide shot in the smoky classroom just after the blast: several students raise their wrists and tap their small watches, which glow with a soft warning light, blank; dust in the air; the old air-filter unit in the ceiling starting to roar. The room is Picture 1; the students dress as in Picture 2.", frame=27, book=['c2-b108'],
+  notes='The title card lettering is added in code later, never drawn.'))
+F.append(J('A01', 'frame', 2, [D('X4-room-lit'), D('X9-students')], "Wide shot (WS) of the lit classroom minutes after the blast: smoke thinning as the air filters roar, broken stone on the floor and tables, part of a wall and the floor down; the students, dusty and shaken, help each other up; the instructor walks among them asking if they are all right. Picture 1 is the room; Picture 2 shows how students dress.", poster=True, book=['c2-b108', 'c2-b114', 'c2-b115']))
+F.append(J('A02', 'frame', 2, [F_ZEI, F_FIN, D('X4-room-lit')], "Medium shot (MS) in the dusty classroom: the slim young man gets to his feet by himself, pushing off a table with his right hand, limping, clutching his LEFT forearm to his chest, wincing; the stocky young man beside him with a steadying hand at his back, ready to help, not carrying him. Smoky light. Picture 3 is the room.",
+  persons=[(1, ZEI), (2, FIN)], count=TWO, book=['c2-b116']))
+F.append(J('A03', 'frame', 2, [F_ZEI, F_FIN, D('X2-du-entrance'), D('X9-students')], "Wide shot (WS) outside: students come up out of the unmarked stairway beside the small workshop building into daylight, dust on their clothes and in their hair, some helping each other; among them the slim young man clutching his LEFT arm to his chest, limping, the stocky young man at his side helping him along. "
+  "Picture 3 is the place; Picture 4 shows how students dress.", persons=[(1, ZEI), (2, FIN)], count=TWO, poster=True))
+F.append(J('A04', 'frame', 2, [D('X12-van'), D('X11-medics'), D('X1-street')], "Wide establishing shot (WS) of the street in front of the university building: three old, battered medical vans pulled up at angles, their roof lights glowing, rear ramps down; worn medics in scuffed uniforms helping dusty students; people watching from doorways. Picture 1 is the van; Picture 2 the medics; Picture 3 the street."))
+F.append(J('A05', 'frame', 2, [D('X12-van'), D('X11-medics'), D('X1-street')], "Medium shot (MS) at the foot of a battered medical van's lowered ramp: the worn medics at work caring for the hurt students, one shining a chipped hand scanner over a girl's cut forehead, one fitting a mask on a coughing boy; behind, the old, overgrown street of Picture 3. Picture 1 is the van; Picture 2 the medics."))
+F.append(J('A06', 'frame', 2, [F_A06, F_ZEI, D('X11-medics')], "Close shot (CS), the same framing as Picture 1: a masked medic in a scuffed, worn uniform fits the soft glowing splint around the slim young man's LEFT forearm as it stiffens into a shell; he isn't looking at it, his eyes on something off screen. Picture 1 is the frame the owner liked for its splint: keep the splint; behind them, the old overgrown street. Picture 3 shows the medics.",
+  persons=[(2, ZEI)]))
+F.append(J('A07', 'frame', 2, [F_A07, D('X8-instructor'), D('X12-van'), D('X1-street')], "Low-angle shot (LA), the same composition as Picture 1: looking up at the instructor standing on the battered van's lowered ramp, speaking to the students, his work coat torn and grey with dust, a scrape on his cheek; behind him the old, overgrown street and sky. Picture 2 is his design; Picture 3 the van.", book=['c2-b127', 'c2-b128']))
+F.append(J('A08', 'frame', 2, [F_ZEI, F_FIN, D('X9-students'), D('X1-street')], "Close two-shot: the slim young man and the stocky young man stand side by side in the crowd of dusty students, all of them facing the same way, toward the instructor off screen, listening; the slim young man's LEFT forearm in a splint held against him. The students dress as in Picture 3; the old street of Picture 4 behind.",
+  persons=[(1, ZEI), (2, FIN)], count=TWO))
+F.append(J('H01', 'frame', 2, [D('X13-home')], "Establishing shot (WS) at evening: the plain four-storey block of small box-like flats where Zei and his mother live, worn concrete, balconies crowded with plants and laundry, one warm window lit; the low street and trees around it. Picture 1 is the place."))
+F.append(J('Q01', 'frame', 2, [D('X14-pyramid')], "Extreme wide shot (EWS) at night: the huge weathered stone pyramid at the southern edge of Pafogai Du, its rows of trees climbing a straight path to halfway up and ringing it at half height; the low, hazy, glowing city below; a straight tree-lined path climbing toward its door. Picture 1 is the design: keep it. No water.", book=['c4-b48', 'c4-b50']))
+F.append(J('Q02', 'frame', 2, [F_ZEI, D('X15-security')], "Medium shot (MS) at the players' security check inside the pyramid: the slim young man stands with his arms out while a worn scanning arch and a few hand-sized drones hum around him and an attendant pats down his sides; his hand device and watch already lie in a tray on the counter. His LEFT arm healed, no splint. Picture 2 is the place.",
+  persons=[(1, ZEI)], count=ONE, book=['c4-b77', 'c4-b81'], notes='The pat-down is invented (the book has a tray in the elevator and scanning drones at the console); the owner asked for an airport-like check.'))
+F.append(J('Q03', 'frame', 2, [D('X16-hall')], "Extreme wide shot (EWS) of the tournament hall from high in the dark tiers: over a thousand people faintly seen; the dark floor far below with its four separate stations on small lit platforms; the huge flat screen above with the dark map and glowing patches. Picture 1 is the hall's design: keep it."))
+F.append(J('Q04', 'frame', 2, [F_ZEI, D('X15-security')], "Close-up (CU), shallow focus: the slim young man in the players' waiting area beyond the security check, opening and closing the fingers of his LEFT hand, healed, no brace, testing it; behind him, out of focus, the old stone corridor and the elevator pods. Picture 2 is the place.", persons=[(1, ZEI)], count=ONE, book=['c4-b51']))
+F.append(J('Q05', 'frame', 2, [F_BAI, D('X15-security')], "Medium shot (MS): in the players' waiting area by the elevator pods, the wiry young woman walks in, confident, a sly closed-mouth smile. Picture 2 is the place.", persons=[(1, BAI)], count=ONE, book=['c4-b70']))
+F.append(J('Q06', 'frame', 2, [F_ZEI, F_BAI, D('X15-security')], "Two-shot in the players' waiting area by the elevator pods: the wiry young woman stands close beside the slim young man and puts her hand on his shoulder, amused; he frowns, fists clenched at his sides, not looking at her. Picture 3 is the place.",
+  persons=[(1, ZEI), (2, BAI)], count=TWO, book=['c4-b72', 'c4-b73', 'c4-b74']))
+F.append(J('Q07', 'frame', 2, [F_ZEI, D('X16-hall'), D('X17-station')], "Wide shot (WS) of the dark hall's floor: the slim young man walks along a lit path toward his own station, a single console with one chair on a small lit platform; far across the floor, three other players walk toward their own separate stations, only silhouettes in the dark; above, the faint crowd and the big screen. Picture 2 is the hall; Picture 3 the station.",
+  persons=[(1, ZEI)], count=ONE, book=['c4-b78', 'c4-b80']))
+F.append(J('Q08', 'frame', 2, [F_ZEI, D('X17-station')], "Close-up (CU) of the slim young man seated at his station, the cabled glasses in his hand, frozen, eyes wide, mouth closed, as he hears the teams announced; the cold glow of the console from below; the dark hall behind him, only faint points of light. Picture 2 is the station.",
+  persons=[(1, ZEI)], count=ONE, book=['c4-b90', 'c4-b91']))
+F.append(J('Q09', 'frame', 2, [D('X16-hall'), D('X17-station')], "Wide shot (WS) of the dark floor of the hall: the four players sit at their four stations far apart, each wearing glasses on a long cable that runs behind the chair, each alone in a small pool of light, seeing only their own display; above them the huge screen shows the whole map to the faint crowd. Picture 1 is the hall; Picture 2 the station.", book=['c4-b82', 'c4-b114', 'c14-b51']))
+F.append(J('Q10', 'frame', 2, [D('X18-board'), D('X16-hall')], "Wide shot (WS), the spectacle: the hall's huge flat screen fills most of the frame above the dark tiers, showing the game as the audience sees it: the flat dark map, glowing regions spreading where players can see, streams of small glowing gliders crossing the black, bright walls, debris; the crowd's silhouettes below. Picture 1 is how the map looks: copy it; Picture 2 is the hall.", book=['c4-b108', 'c4-b114', 'c7-b86']))
+F.append(J('Q11', 'frame', 2, [D('X18-board')], "Close on the big screen's map: a single small glowing spaceship of cells cuts diagonally across the dark field deep into the far player's lit region and smashes into a bright wall, scattering into debris. Flat, top-down, as in Picture 1, not a 3D landscape.", book=['c4-b125', 'c4-b140']))
+F.append(J('Q12', 'frame', 2, [F_Q12, F_BAI, D('X17-station')], "Close-up (CU) of the wiry young woman at her station in the dark, wearing the glasses on their long cable, the cold glow of her display on her face, a sharp, pleased closed-mouth smile; the dark hall behind her, only faint points of light, no crowd close by. Picture 1 is the frame the owner liked for her expression: keep it. Picture 3 is the station.",
+  persons=[(2, BAI)], count=ONE, book=['c4-b82', 'c4-b135']))
+jobs += F
+
+plan = {'about': "DRAFT. Episode 1 design pass 2 (owner's notes of 1-2 December 2026): designs (round 1, takes g1 and g2) and frames (round 2, take g1 from the g1 designs, g2 from the g2 designs). Written by the coding agent (Claude, a closed model by Anthropic).",
+        'model': 'gpt-image-2.5-sunburst', 'images_out': 'images-out/ep1-design-pass-2', 'cap_usd': 10, 'jobs': jobs}
+json.dump(plan, open(os.path.join(HERE, 'plan.json'), 'w'), indent=1, ensure_ascii=False)
+print(len(jobs), 'jobs:', sum(1 for j in jobs if j['round'] == 1), 'designs,', sum(1 for j in jobs if j['round'] == 2), 'frames')

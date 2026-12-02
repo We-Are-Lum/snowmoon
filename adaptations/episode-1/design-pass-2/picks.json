@@ -1,0 +1,23 @@
+{
+ "about": "DRAFT. Which take of each design the frames use in this run (coding agent): g1 frames from g1 designs, g2 frames from g2 designs, so the team can compare two directions. Not the owner's picks.",
+ "picks": {
+  "X1-street": "g2",
+  "X2-du-entrance": "g2",
+  "X3-room-dark": "g2",
+  "X4-room-lit": "g2",
+  "X5-foil-poster": "g2",
+  "X6-green": "g2",
+  "X7-case": "g2",
+  "X8-instructor": "g2",
+  "X9-students": "g2",
+  "X10-corridor": "g2",
+  "X11-medics": "g2",
+  "X12-van": "g2",
+  "X13-home": "g2",
+  "X14-pyramid": "g2",
+  "X15-security": "g2",
+  "X16-hall": "g2",
+  "X17-station": "g2",
+  "X18-board": "g2"
+ }
+}

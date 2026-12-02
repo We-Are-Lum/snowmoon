@@ -1,0 +1,903 @@
+{
+ "about": "DRAFT. Every model call of this pass (adaptations/episode-1/design-pass-2) and its reported cost (coding agent, 2026-12-02).",
+ "cap_usd": 10,
+ "spent_usd": 8.066612,
+ "calls": [
+  {
+   "id": "X2-du-entrance-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054008,
+   "at": "2026-12-02T08:09:35.505Z",
+   "request_id": "gen_01M8TWRZ3T2WQSJS89KQ5Q4ARV"
+  },
+  {
+   "id": "X1-street-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054223,
+   "at": "2026-12-02T08:09:59.515Z",
+   "request_id": "gen_01M8TWRZ2063FXHRC0KKPQJQNJ"
+  },
+  {
+   "id": "X3-room-dark-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054633,
+   "at": "2026-12-02T08:10:09.034Z",
+   "request_id": "gen_01M8TWRYEPC8B6R01SPK7BJJVV"
+  },
+  {
+   "id": "X7-case-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.043665,
+   "at": "2026-12-02T08:11:09.212Z",
+   "request_id": "gen_01M8TWVJZ08NZJ2E8ZXBZAA7Z3"
+  },
+  {
+   "id": "X6-green-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.053823,
+   "at": "2026-12-02T08:11:31.568Z",
+   "request_id": "gen_01M8TWVKK47DX3ZRMXECNEM3WM"
+  },
+  {
+   "id": "X5-foil-poster-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.043385,
+   "at": "2026-12-02T08:11:32.952Z",
+   "request_id": "gen_01M8TWVK0J4D9D4062A4TQ2J4Z"
+  },
+  {
+   "id": "X9-students-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.043255,
+   "at": "2026-12-02T08:12:12.125Z",
+   "request_id": "gen_01M8TWY4WE1H4Z20KKVNWTDJ86"
+  },
+  {
+   "id": "X8-instructor-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.043265,
+   "at": "2026-12-02T08:12:33.310Z",
+   "request_id": "gen_01M8TWY4WM6M0J0N0HNMMB9VT5"
+  },
+  {
+   "id": "X10-corridor-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.055783,
+   "at": "2026-12-02T08:12:43.428Z",
+   "request_id": "gen_01M8TWY5BYF2C307JHQR7Q0JD9"
+  },
+  {
+   "id": "X11-medics-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.055533,
+   "at": "2026-12-02T08:13:33.174Z",
+   "request_id": "gen_01M8TX0BKZVK0NH35WWHAZZKHV"
+  },
+  {
+   "id": "X12-van-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.055428,
+   "at": "2026-12-02T08:13:51.905Z",
+   "request_id": "gen_01M8TX0AFR615SGW4D35GJVN5W"
+  },
+  {
+   "id": "X13-home-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.053778,
+   "at": "2026-12-02T08:13:56.975Z",
+   "request_id": "gen_01M8TX0A9M0AMJZVF0FKZX391X"
+  },
+  {
+   "id": "X16-hall-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.04358,
+   "at": "2026-12-02T08:14:37.557Z",
+   "request_id": "gen_01M8TX2HH66NNJYW1H2W0TEED4"
+  },
+  {
+   "id": "X15-security-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.04332,
+   "at": "2026-12-02T08:15:05.347Z",
+   "request_id": "gen_01M8TX2HMZ0H13FMW12YV2D4ZG"
+  },
+  {
+   "id": "X14-pyramid-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054018,
+   "at": "2026-12-02T08:15:14.044Z",
+   "request_id": "gen_01M8TX2J6DEK2MZ4EPX3HZ5K5D"
+  },
+  {
+   "id": "X18-board-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.04337,
+   "at": "2026-12-02T08:16:00.462Z",
+   "request_id": "gen_01M8TX4WX1X5MMVZM4VWV8T3A5"
+  },
+  {
+   "id": "X17-station-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.04318,
+   "at": "2026-12-02T08:16:15.218Z",
+   "request_id": "gen_01M8TX4WSRH3F86PY7YFTRGE1X"
+  },
+  {
+   "id": "X4-room-lit-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.053768,
+   "at": "2026-12-02T08:16:59.177Z",
+   "request_id": "gen_01M8TX6S2ZRVBH6VSSWNPWARYK"
+  },
+  {
+   "id": "X3-room-dark-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054633,
+   "at": "2026-12-02T08:17:49.100Z",
+   "request_id": "gen_01M8TX858R4XN5RMZ52TH66G9Y"
+  },
+  {
+   "id": "X2-du-entrance-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054008,
+   "at": "2026-12-02T08:18:19.608Z",
+   "request_id": "gen_01M8TX85NNE6QAA510EGH1QC5C"
+  },
+  {
+   "id": "X1-street-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054223,
+   "at": "2026-12-02T08:18:22.200Z",
+   "request_id": "gen_01M8TX859JN3HS78N5535Z1A13"
+  },
+  {
+   "id": "X5-foil-poster-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.043385,
+   "at": "2026-12-02T08:19:17.521Z",
+   "request_id": "gen_01M8TXAMMW36P00GKN5DF65ZKG"
+  },
+  {
+   "id": "X6-green-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.053678,
+   "at": "2026-12-02T08:19:18.116Z",
+   "request_id": "gen_01M8TXAN0NQYQ250SSCFA96WAS"
+  },
+  {
+   "id": "X7-case-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.04366,
+   "at": "2026-12-02T08:19:22.492Z",
+   "request_id": "gen_01M8TXAMZJNH0MBPD9NX0MQJFF"
+  },
+  {
+   "id": "X9-students-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.043255,
+   "at": "2026-12-02T08:20:04.345Z",
+   "request_id": "gen_01M8TXCFKWPHMTZEW42CT1JWKR"
+  },
+  {
+   "id": "X8-instructor-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.043265,
+   "at": "2026-12-02T08:20:26.572Z",
+   "request_id": "gen_01M8TXCFRGQFABFHR9ZDCFFKPJ"
+  },
+  {
+   "id": "X10-corridor-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.055783,
+   "at": "2026-12-02T08:20:41.471Z",
+   "request_id": "gen_01M8TXCFXGB2VP1HWN6ZBTT1DV"
+  },
+  {
+   "id": "X11-medics-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.055533,
+   "at": "2026-12-02T08:21:27.167Z",
+   "request_id": "gen_01M8TXEXM3R85JRVDSH9BRMTX8"
+  },
+  {
+   "id": "X12-van-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.055428,
+   "at": "2026-12-02T08:21:48.053Z",
+   "request_id": "gen_01M8TXEXGS5VCV2KRSZ3PAXVMV"
+  },
+  {
+   "id": "X13-home-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.053778,
+   "at": "2026-12-02T08:21:57.166Z",
+   "request_id": "gen_01M8TXEX1HE28Y9VR60HMN6GXW"
+  },
+  {
+   "id": "X15-security-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.04332,
+   "at": "2026-12-02T08:22:40.091Z",
+   "request_id": "gen_01M8TXH6KJNYZE8GTYPBQP5MYB"
+  },
+  {
+   "id": "X16-hall-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.04358,
+   "at": "2026-12-02T08:23:06.586Z",
+   "request_id": "gen_01M8TXH6FQNEQSZDV8XWXM9NYH"
+  },
+  {
+   "id": "X14-pyramid-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054018,
+   "at": "2026-12-02T08:23:14.710Z",
+   "request_id": "gen_01M8TXH75PAD7R3R9KRXH2J8K4"
+  },
+  {
+   "id": "X17-station-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.04318,
+   "at": "2026-12-02T08:23:51.824Z",
+   "request_id": "gen_01M8TXKJ7WDT7X43D7XESWBN3E"
+  },
+  {
+   "id": "X18-board-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.04337,
+   "at": "2026-12-02T08:24:27.285Z",
+   "request_id": "gen_01M8TXKJBC440Z5AGPD6BGZ0MM"
+  },
+  {
+   "id": "X4-room-lit-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.053768,
+   "at": "2026-12-02T08:25:38.227Z",
+   "request_id": "gen_01M8TXNSP1Z2Q2SKKN4WT1GEKJ"
+  },
+  {
+   "id": "F01-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054143,
+   "at": "2026-12-02T08:26:24.042Z",
+   "request_id": "gen_01M8TXR1S4494B37F49TK1P5WK"
+  },
+  {
+   "id": "F02-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.066541,
+   "at": "2026-12-02T08:26:30.412Z",
+   "request_id": "gen_01M8TXR1WSRH2Z5B8KEFA0MJY3"
+  },
+  {
+   "id": "F05-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.088386,
+   "at": "2026-12-02T08:27:02.589Z",
+   "request_id": "gen_01M8TXR2WQHT1JGGA6MTMMR1MP"
+  },
+  {
+   "id": "F06b-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.056118,
+   "at": "2026-12-02T08:27:54.976Z",
+   "request_id": "gen_01M8TXTHPBMQMGCCMVHS6VVQQ2"
+  },
+  {
+   "id": "F06-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.064915,
+   "at": "2026-12-02T08:27:57.463Z",
+   "request_id": "gen_01M8TXTJYVDET3DTBSE44ZE9D9"
+  },
+  {
+   "id": "F07-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.086261,
+   "at": "2026-12-02T08:28:23.481Z",
+   "request_id": "gen_01M8TXTKANMGTCFS4KR21KCRPC"
+  },
+  {
+   "id": "F09-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.062945,
+   "at": "2026-12-02T08:29:10.426Z",
+   "request_id": "gen_01M8TXX1EVCJX40KJBKJVT493G"
+  },
+  {
+   "id": "F10-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054153,
+   "at": "2026-12-02T08:29:37.336Z",
+   "request_id": "gen_01M8TXX06VRBFT05AS9NRK5TM8"
+  },
+  {
+   "id": "F08-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.068901,
+   "at": "2026-12-02T08:29:42.678Z",
+   "request_id": "gen_01M8TXX17EM2MN5YMCESXZYWCM"
+  },
+  {
+   "id": "F10b-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.056073,
+   "at": "2026-12-02T08:30:32.760Z",
+   "request_id": "gen_01M8TXZDHC9X661NP30KEFZF1R"
+  },
+  {
+   "id": "F12-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.066441,
+   "at": "2026-12-02T08:30:33.936Z",
+   "request_id": "gen_01M8TXZESAJST49G3S378RG67J"
+  },
+  {
+   "id": "F11-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.056103,
+   "at": "2026-12-02T08:31:04.924Z",
+   "request_id": "gen_01M8TXZDZ9955M08SE0F8GCX2K"
+  },
+  {
+   "id": "F19-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.056013,
+   "at": "2026-12-02T08:32:03.245Z",
+   "request_id": "gen_01M8TY1YW4WRS42W08AZDWT9QQ"
+  },
+  {
+   "id": "F13-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.076914,
+   "at": "2026-12-02T08:32:20.852Z",
+   "request_id": "gen_01M8TY2056G6JN9JPBPKG3K6DQ"
+  },
+  {
+   "id": "F18-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.075663,
+   "at": "2026-12-02T08:32:26.994Z",
+   "request_id": "gen_01M8TY1ZCZ39FCYBBTK6912TY8"
+  },
+  {
+   "id": "F21-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.066496,
+   "at": "2026-12-02T08:33:17.265Z",
+   "request_id": "gen_01M8TY4GQX1DP92VRBS5CQXD0F"
+  },
+  {
+   "id": "F20-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.088136,
+   "at": "2026-12-02T08:33:48.250Z",
+   "request_id": "gen_01M8TY4GPGY9JCXR4MS4Y3XH29"
+  },
+  {
+   "id": "F19b-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.055958,
+   "at": "2026-12-02T08:33:52.895Z",
+   "request_id": "gen_01M8TY4F03Q66WSMZ51R9DVJ0R"
+  },
+  {
+   "id": "F23a-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054043,
+   "at": "2026-12-02T08:34:37.989Z",
+   "request_id": "gen_01M8TY72EW1G3H2GQ2S3KQMMMX"
+  },
+  {
+   "id": "F23-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054128,
+   "at": "2026-12-02T08:34:44.786Z",
+   "request_id": "gen_01M8TY72EG9SMGTD7ZHE267NG2"
+  },
+  {
+   "id": "F22-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.075273,
+   "at": "2026-12-02T08:35:06.869Z",
+   "request_id": "gen_01M8TY74B6HXA894C6H0TJG2T5"
+  },
+  {
+   "id": "F25-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.06307,
+   "at": "2026-12-02T08:35:56.193Z",
+   "request_id": "gen_01M8TY9BZAVM2GRAKGMDJJW3WM"
+  },
+  {
+   "id": "F24-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.085901,
+   "at": "2026-12-02T08:36:03.019Z",
+   "request_id": "gen_01M8TY9CK35E4Y6ERGB0QD0E0H"
+  },
+  {
+   "id": "F26-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.066886,
+   "at": "2026-12-02T08:36:22.720Z",
+   "request_id": "gen_01M8TY9C0GZFC0KY7FXFV2KK93"
+  },
+  {
+   "id": "F27-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.066416,
+   "at": "2026-12-02T08:37:48.791Z",
+   "request_id": "gen_01M8TYBPH6JEFWEB24GC8191NM"
+  },
+  {
+   "id": "A02-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.075683,
+   "at": "2026-12-02T08:37:50.609Z",
+   "request_id": "gen_01M8TYBPJNX1AESZGS9DCWZ460"
+  },
+  {
+   "id": "A01-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.066516,
+   "at": "2026-12-02T08:37:55.788Z",
+   "request_id": "gen_01M8TYBPGJJJKXG57ZP064QZ8P"
+  },
+  {
+   "id": "A03-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.088071,
+   "at": "2026-12-02T08:39:28.350Z",
+   "request_id": "gen_01M8TYEJEH5CWJXT35BM53D09Y"
+  },
+  {
+   "id": "A05-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.078809,
+   "at": "2026-12-02T08:39:28.860Z",
+   "request_id": "gen_01M8TYEHG3R8538DFC0HXMFKSR"
+  },
+  {
+   "id": "A04-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.078789,
+   "at": "2026-12-02T08:39:31.605Z",
+   "request_id": "gen_01M8TYEGZR21T4PQS9NSVY5P9S"
+  },
+  {
+   "id": "A06-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.075378,
+   "at": "2026-12-02T08:40:53.692Z",
+   "request_id": "gen_01M8TYHF71H0323NY6R9PZN7Q6"
+  },
+  {
+   "id": "A07-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.089202,
+   "at": "2026-12-02T08:40:59.553Z",
+   "request_id": "gen_01M8TYHEX4PFFQHYGPB3HWXZ75"
+  },
+  {
+   "id": "A08-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.087981,
+   "at": "2026-12-02T08:41:02.077Z",
+   "request_id": "gen_01M8TYHG6GEHZT3WMQ3A412P8Z"
+  },
+  {
+   "id": "Q02-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.06299,
+   "at": "2026-12-02T08:41:51.470Z",
+   "request_id": "gen_01M8TYM5MJ1QX9TTKTCXGAH8JY"
+  },
+  {
+   "id": "H01-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054038,
+   "at": "2026-12-02T08:41:55.583Z",
+   "request_id": "gen_01M8TYM5X88XKNH3JARP46QEX2"
+  },
+  {
+   "id": "Q01-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054138,
+   "at": "2026-12-02T08:42:20.304Z",
+   "request_id": "gen_01M8TYM60JJ3SG34G72YRBAMTT"
+  },
+  {
+   "id": "Q04-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.06293,
+   "at": "2026-12-02T08:43:08.413Z",
+   "request_id": "gen_01M8TYPJX3TR0MHD9MHMD3ACMT"
+  },
+  {
+   "id": "Q03-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054078,
+   "at": "2026-12-02T08:43:11.212Z",
+   "request_id": "gen_01M8TYPJ69X12281KWTS13T601"
+  },
+  {
+   "id": "Q05-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.066731,
+   "at": "2026-12-02T08:43:37.714Z",
+   "request_id": "gen_01M8TYPJK0W2WQE0QYV1F712PX"
+  },
+  {
+   "id": "Q07-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.075358,
+   "at": "2026-12-02T08:44:25.308Z",
+   "request_id": "gen_01M8TYRYH03FZ5WPBV1PRR7Q50"
+  },
+  {
+   "id": "Q08-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.06486,
+   "at": "2026-12-02T08:44:45.389Z",
+   "request_id": "gen_01M8TYRXEVJ1TVWVPV9BQ7T442"
+  },
+  {
+   "id": "Q06-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.075523,
+   "at": "2026-12-02T08:44:52.858Z",
+   "request_id": "gen_01M8TYRYVP89X57BKSA0QKCSSK"
+  },
+  {
+   "id": "Q09-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.066481,
+   "at": "2026-12-02T08:45:44.574Z",
+   "request_id": "gen_01M8TYV729QN6X8K16QRZHND7D"
+  },
+  {
+   "id": "Q10-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.064596,
+   "at": "2026-12-02T08:46:07.625Z",
+   "request_id": "gen_01M8TYV7VEFXZVQCXZZE084RB8"
+  },
+  {
+   "id": "Q11-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054043,
+   "at": "2026-12-02T08:46:10.107Z",
+   "request_id": "gen_01M8TYV7GYNSD3GZB9CS50E45D"
+  },
+  {
+   "id": "Q12-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.079294,
+   "at": "2026-12-02T08:46:55.752Z",
+   "request_id": "gen_01M8TYXJPV239M4XX8NWY1M0C2"
+  },
+  {
+   "id": "F02-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.066541,
+   "at": "2026-12-02T08:48:13.913Z",
+   "request_id": "gen_01M8TYZ1YXS6A1BHAW0A05VK3N"
+  },
+  {
+   "id": "F01-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054143,
+   "at": "2026-12-02T08:48:14.329Z",
+   "request_id": "gen_01M8TYZ13MVAVF91H5AKDYWY9R"
+  },
+  {
+   "id": "F05-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.088386,
+   "at": "2026-12-02T08:48:23.662Z",
+   "request_id": "gen_01M8TYZ2JY5BECK9JZMZ2BCRKQ"
+  },
+  {
+   "id": "F06-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.064915,
+   "at": "2026-12-02T08:49:41.133Z",
+   "request_id": "gen_01M8TZ1NNR1J7W3RCP5Q7ASXTW"
+  },
+  {
+   "id": "F06b-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.056118,
+   "at": "2026-12-02T08:49:48.622Z",
+   "request_id": "gen_01M8TZ1N20XD6KGFS1SBX516E7"
+  },
+  {
+   "id": "F07-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.086261,
+   "at": "2026-12-02T08:49:52.279Z",
+   "request_id": "gen_01M8TZ1P4WB8791HXQB53D0J61"
+  },
+  {
+   "id": "F09-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.062945,
+   "at": "2026-12-02T08:50:38.593Z",
+   "request_id": "gen_01M8TZ4C05GGJHEWX5TE1VFN9T"
+  },
+  {
+   "id": "F10-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054153,
+   "at": "2026-12-02T08:51:09.670Z",
+   "request_id": "gen_01M8TZ4AWDS1CRB0H5VFR2203T"
+  },
+  {
+   "id": "F08-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.068901,
+   "at": "2026-12-02T08:51:16.261Z",
+   "request_id": "gen_01M8TZ4C1EDRNEFJWWM5877WME"
+  },
+  {
+   "id": "F10b-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.056073,
+   "at": "2026-12-02T08:52:11.030Z",
+   "request_id": "gen_01M8TZ6WX14GMP27F9FXN4AMZ3"
+  },
+  {
+   "id": "F12-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.066441,
+   "at": "2026-12-02T08:52:11.858Z",
+   "request_id": "gen_01M8TZ6XWSE4DA86N6EF3V2BA7"
+  },
+  {
+   "id": "F11-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.056103,
+   "at": "2026-12-02T08:52:12.302Z",
+   "request_id": "gen_01M8TZ6XECA89E3W1C5GE1J7PB"
+  },
+  {
+   "id": "F19-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.056013,
+   "at": "2026-12-02T08:53:02.959Z",
+   "request_id": "gen_01M8TZ8KRXGMK0V26XPM65C545"
+  },
+  {
+   "id": "F18-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.075663,
+   "at": "2026-12-02T08:53:31.420Z",
+   "request_id": "gen_01M8TZ8NKCVRKZV9HYK053QC07"
+  },
+  {
+   "id": "F13-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.076914,
+   "at": "2026-12-02T08:53:32.448Z",
+   "request_id": "gen_01M8TZ8NGTYKW166QVM42FHQ4H"
+  },
+  {
+   "id": "F20-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.088136,
+   "at": "2026-12-02T08:54:24.812Z",
+   "request_id": "gen_01M8TZB3NWYS03W3X9RA22MK59"
+  },
+  {
+   "id": "F21-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.066496,
+   "at": "2026-12-02T08:54:54.968Z",
+   "request_id": "gen_01M8TZB3J6GPJWCFMKMVP3XVTG"
+  },
+  {
+   "id": "F19b-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.055958,
+   "at": "2026-12-02T08:55:00.895Z",
+   "request_id": "gen_01M8TZB1WDCHBBC3JGBVKSRSBV"
+  },
+  {
+   "id": "F22-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.075273,
+   "at": "2026-12-02T08:56:12.251Z",
+   "request_id": "gen_01M8TZDSS8V1FD32F6M04F3SVV"
+  },
+  {
+   "id": "F23-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054128,
+   "at": "2026-12-02T08:56:21.008Z",
+   "request_id": "gen_01M8TZDSFWGK6ZJTTQ7G4HV8AB"
+  },
+  {
+   "id": "F23a-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054043,
+   "at": "2026-12-02T08:56:21.998Z",
+   "request_id": "gen_01M8TZDSTWHMG81H1TGWQDTGHX"
+  },
+  {
+   "id": "F26-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.066886,
+   "at": "2026-12-02T08:57:14.986Z",
+   "request_id": "gen_01M8TZG8SY4H73ZD3D5Q1A86T9"
+  },
+  {
+   "id": "F25-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.06307,
+   "at": "2026-12-02T08:57:16.461Z",
+   "request_id": "gen_01M8TZG8PTAP0D6TMEP3FWM94H"
+  },
+  {
+   "id": "F24-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.085901,
+   "at": "2026-12-02T08:57:42.086Z",
+   "request_id": "gen_01M8TZG9V1J17V01C9GQSM1ZC9"
+  },
+  {
+   "id": "A02-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.075683,
+   "at": "2026-12-02T08:58:30.451Z",
+   "request_id": "gen_01M8TZJQP1F898ETY3Z8AZB9MH"
+  },
+  {
+   "id": "F27-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.066416,
+   "at": "2026-12-02T08:58:58.566Z",
+   "request_id": "gen_01M8TZJPPP314M8961W63CR5WP"
+  },
+  {
+   "id": "A01-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.066516,
+   "at": "2026-12-02T08:59:09.200Z",
+   "request_id": "gen_01M8TZJQYHRNJ8FH0MKK027XJ7"
+  },
+  {
+   "id": "A03-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.088071,
+   "at": "2026-12-02T09:00:03.669Z",
+   "request_id": "gen_01M8TZNDK91B0QJ0XY03PWQEX8"
+  },
+  {
+   "id": "A05-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.078809,
+   "at": "2026-12-02T09:00:35.010Z",
+   "request_id": "gen_01M8TZND76HGBHPYQSZ0YT8FMC"
+  },
+  {
+   "id": "A04-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.078789,
+   "at": "2026-12-02T09:00:41.446Z",
+   "request_id": "gen_01M8TZNE05WWK8GDBPKKGGE22S"
+  },
+  {
+   "id": "A06-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.075378,
+   "at": "2026-12-02T09:01:34.200Z",
+   "request_id": "gen_01M8TZR7490B5GER4G9CJ8NCH9"
+  },
+  {
+   "id": "A07-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.089202,
+   "at": "2026-12-02T09:01:38.970Z",
+   "request_id": "gen_01M8TZR8P44P07Q570JGSHFE3A"
+  },
+  {
+   "id": "A08-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.087981,
+   "at": "2026-12-02T09:02:05.501Z",
+   "request_id": "gen_01M8TZR7P8Z00P2E45DHCNX5V7"
+  },
+  {
+   "id": "Q01-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054138,
+   "at": "2026-12-02T09:02:53.977Z",
+   "request_id": "gen_01M8TZTQPG7YFKG1BDNSMCTY0A"
+  },
+  {
+   "id": "Q02-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.06299,
+   "at": "2026-12-02T09:03:23.439Z",
+   "request_id": "gen_01M8TZTQ5A233AJQ5V4DWAZ6R8"
+  },
+  {
+   "id": "H01-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054038,
+   "at": "2026-12-02T09:03:26.682Z",
+   "request_id": "gen_01M8TZTQNV1FV0V20QFHTNJ6VG"
+  },
+  {
+   "id": "Q04-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.06293,
+   "at": "2026-12-02T09:04:11.123Z",
+   "request_id": "gen_01M8TZX703H75TT36MNTY70B7N"
+  },
+  {
+   "id": "Q03-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054078,
+   "at": "2026-12-02T09:04:16.829Z",
+   "request_id": "gen_01M8TZX7WYVJXS2GZ7PNQ5XQGV"
+  },
+  {
+   "id": "Q05-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.066731,
+   "at": "2026-12-02T09:04:43.120Z",
+   "request_id": "gen_01M8TZX6SXQJCERX50CHKYYSH7"
+  },
+  {
+   "id": "Q06-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.075523,
+   "at": "2026-12-02T09:05:57.367Z",
+   "request_id": "gen_01M8TZZJ8HCK2PTWK44D0D78QY"
+  },
+  {
+   "id": "Q08-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.06486,
+   "at": "2026-12-02T09:06:00.963Z",
+   "request_id": "gen_01M8TZZGX035NAP3VAHABBT73E"
+  },
+  {
+   "id": "Q07-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.075358,
+   "at": "2026-12-02T09:06:08.857Z",
+   "request_id": "gen_01M8TZZJDXFJFBXMD3ZEGTEMM0"
+  },
+  {
+   "id": "Q09-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.066481,
+   "at": "2026-12-02T09:06:58.786Z",
+   "request_id": "gen_01M8V025TDGWTSC15XCX9RFRYF"
+  },
+  {
+   "id": "Q11-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054043,
+   "at": "2026-12-02T09:07:27.129Z",
+   "request_id": "gen_01M8V025CEHWY67MEVCSZK2DPX"
+  },
+  {
+   "id": "Q10-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.064596,
+   "at": "2026-12-02T09:07:28.984Z",
+   "request_id": "gen_01M8V025AFS4YEAE8YAM9CFWJK"
+  },
+  {
+   "id": "Q12-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.079294,
+   "at": "2026-12-02T09:08:39.607Z",
+   "request_id": "gen_01M8V04MMWVK2YV6G789XE0S77"
+  }
+ ]
+}
