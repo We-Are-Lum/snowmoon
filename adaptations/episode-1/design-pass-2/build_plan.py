@@ -298,6 +298,62 @@ r3('Q11', 'g1', 'Show instead the audience in the arena watching: in the foregro
 r3('Q12', 'g1', 'Change only the setting: she sits in her seat in the arena, the tall concave shell curving behind her, the dark audience in the tiers before her, wearing the glasses on their long cable, her face lit by her display.',
    extra=[(ARENA_REF, ARENA_SENT)], note='Nate: "Looks good, but she\'s not in the arena."')
 
+# ---- Round 4 (Nate and Garance's review of 2 December, notes in ~/snowmoon-notes; coding agent, 2026-12-02) ------------
+# Only the clear directions. Each is a new take, an edit of the stated picture; nothing is deleted.
+CO, AC = 'images-out/ep1-cold-open-v3/frames/', 'images-out/ep1-after-cold-open/frames/'
+STREET16 = ({'file': CO + 'F16-g2.png', 'what': 'frame 16, the shop street Nate and Garance liked'}, 'Picture {n} is the street they liked: lived-in, clean but a little old, stone, small shops and cafés with awnings, trees; take the look of its street for the background.')
+CLOTHES = 'Everyone\'s clothes are of this world: simple and well kept, in varied colours; not corporate suits, not shabby or stitched together, not all brown and grey, not heavy work clothes.'
+
+
+def r4(fid, tag, base, change, extra=(), note=''):
+    refs = [base[0]]
+    sents = [base[1].format(n=1)]
+    for ref, sent in extra:
+        refs.append(ref)
+        sents.append(sent.format(n=len(refs)))
+    BYJ[fid].setdefault('takes', {})[tag] = {'refs': refs, 'why': note, 'prompt': ' '.join(sents + [change, R3_HUMAN, R3_TAIL])}
+
+
+def own(fid, take, what='the version picked or discussed'):
+    return ({'job': fid, 'take': take, 'what': f'{fid} take {take} ({what})'}, R3_KEEP)
+
+
+def earlier(path, what):
+    return ({'file': path, 'what': what}, R3_KEEP)
+
+
+r4('Q12', 'g4', own('Q12', 'g3'), 'Change the setting: she sits in her own seat on the arena floor, inside its tall concave shell, glasses on, her face lit by her display; right beside her, in the next shell, sits the slim young man, her teammate, also playing; the audience is far off in the dark tiers in front of them. The big hologram is not in the shot.',
+   extra=[(ARENA_REF, ARENA_SENT), ({'file': 'adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png', 'what': 'Zei'}, 'Picture {n} is the slim young man with spiky black hair with one blue streak, in an orange jacket: copy only his face, hair and clothes.')],
+   note='Nate, 2 December: "why is she in the audience? She should be either in the waiting room or playing in a pod with Zei on her team … the 3D hologram image is not right."')
+r4('A08', 'g4', own('A08', 'g3'), 'Change only their ages: the stocky young man looks older, about nineteen, his face and build a little more mature; the slim young man looks eighteen, not younger. The splint stays on the slim young man\'s LEFT forearm.',
+   note='Nate (0:29:05): "he changes to be younger sometimes, and we need Fin to be older."')
+r4('F21', 'g4', own('F21', 'g3', 'round 3; Nate liked this professor'), 'Keep the instructor, the pull-down screen and the projector. Change the room and the students: a cleaner, bunker-like basement classroom with the moulded desks of Picture 2, no grime and no weeds, not extreme. ' + CLOTHES,
+   extra=[({'file': CO + 'F21-g1.png', 'what': 'the first pass\'s frame 21, for its desks'}, 'Picture {n} is the classroom drawn earlier: take only the design of its desks and chairs.')],
+   note='Nate and Garance (0:21:36 to 0:22:36): the new professor; "they are all dressed like corporate"; "these cool desks… a little bit like a bunker… not so shabby"; "too extreme".')
+r4('Q03', 'g4', own('Q03', 'g3'), 'Make the arena cleaner: less dirt and grime, fewer and neater plants, a little trimmed vegetation only. Above the floor, for the audience, add a large glowing hologram of each player\'s face, one above each player\'s shell, showing their expressions. Keep the shells, the platforms and the battlefield hologram as they are.',
+   note='Garance (0:36:43): "Just a bit cleaner"; both (0:37:38): "the vegetation inside, but a little leaner"; Nate (0:34:54): "a blown-up hologram of the players\' faces".')
+r4('Q10', 'g4', own('Q10', 'g3'), 'Make the arena cleaner: less dirt and grime, fewer and neater plants. Above the floor, add a large glowing hologram of each player\'s face, showing their expressions to the crowd. Keep the battlefield hologram and the shells as they are.',
+   note='As Q03.')
+r4('A04', 'g3', own('A04', 'g1', 'direction A, Nate\'s pick'), 'Make it cleaner and less sad: the medical vans and the medics\' suits are clean and well kept, not dirty; the street lived-in but clean. Keep the university building with its steps, the vans and the people where they are. ' + CLOTHES,
+   note='Garance (0:25:14): "I like the university here… a bit too dirty and sad"; both: the medic pods and suits too dirty.')
+r4('A05', 'g3', earlier(AC + 'A05-g1.png', 'the first pass\'s A05, its clean medics'), 'Keep the medics, their clean suits and the van as they are. Change the background to a lived-in street of this world, clean but a little old, as in Picture 2, not gleaming white towers. ' + CLOTHES,
+   extra=[STREET16], note='Nate (0:27:26): "why is the background so beautiful"; Garance (0:27:38): "change only the background, but their clothes also… all brown and grey".')
+r4('A06', 'g3', own('A06', 'g1', 'direction A'), 'Change only this: the medic\'s uniform is cleaner and a little slimmer-fitting, less bulky; the background is the lived-in street of Picture 2.',
+   extra=[STREET16], note='Garance (0:28:03): "the uniform of the girl could be cleaner, a bit thinner"; (0:28:20) "change just to the city background".')
+r4('A07', 'g3', earlier(AC + 'A07-g1.png', 'the first pass\'s A07, for its foreground'), 'Keep Picture 1\'s foreground: the instructor on the van\'s ramp and the students before him, their poses, and the van. Take the background, the buildings and street behind, from Picture 2. ' + CLOTHES,
+   extra=[({'job': 'A07', 'take': 'g2', 'what': 'A07 direction B (Nate\'s pick), for its background'}, 'Picture {n} is another drawing of this moment: take only its background.')],
+   note='Garance (0:28:44): "keep the background of the other one and the foreground of this one"; Nate (0:28:51): "not the corporate clothes… not such sturdy clothes".')
+r4('Q02', 'g3', own('Q02', 'g1', 'direction A, Nate\'s pick'), 'No one pats him down: remove the attendant touching him. Instead a few small hand-sized robot drones hover around him, scanning him with thin beams of light, and his hand device and watch lie in a tray he has just set down. A quick, calm, orderly check, clean and well lit, not dystopian; no guards.',
+   note='Garance and Nate (0:33:02): "too dystopian"; Nate: "I don\'t think we need a human patting down… scanned by some robots… just a quick scan."')
+r4('Q04', 'g3', own('Q04', 'g1', 'direction A'), 'Change only the people in the background: every one of them is an ordinary human being; remove the alien.',
+   note='Nate and Garance (0:35:09): the Star Wars-like alien; "this world doesn\'t have aliens".')
+r4('F18', 'g3', own('F18', 'g1', 'direction A'), 'Change the end of the street: there is no cathedral and no grand steps. The street ends among ordinary low one- and two-storey buildings, and the university is reached by an unmarked staircase going down to a basement, under a small hand-made sign panel with cartoon animals and no letters. Clean the street up a little: fewer weeds, less dirt. Keep the shops, the people and the two running boys.',
+   note='Nate (0:19:38): "this cathedral is not the Decentralized University… they go down some stairs"; Garance (0:20:56): "clean up a little bit this one".', )
+r4('H01', 'g3', earlier(AC + 'H01-g1.png', 'the first pass\'s H01, its house pods'), 'Keep the rounded house pods and the path. Make it in between: modest homes of ordinary people, not a resort; lived-in but clean and cared for, small gardens, a few hand-made touches, solar panels and plants; not dirty, not luxurious.',
+   note='Nate (0:29:35): "this feels like luxury… something in between… I do like these house pod things"; Garance (0:30:29): "solarpunk… cleaner houses".')
+r4('Q01', 'g3', own('Q01', 'g1', 'direction A'), 'Change only the surroundings: less crowded, fewer buildings and people in the foreground, more trees and greenery; the pyramid itself unchanged.',
+   note='Garance (0:31:51): "too crowded… more vegetation".')
+
 plan = {'about': "DRAFT. Episode 1 design pass 2 (owner's notes of 1-2 December 2026): designs (round 1, takes g1 and g2) and frames (round 2, take g1 from the g1 designs, g2 from the g2 designs). Written by the coding agent (Claude, a closed model by Anthropic).",
         'model': 'gpt-image-2.5-sunburst', 'images_out': 'images-out/ep1-design-pass-2', 'cap_usd': 10, 'jobs': jobs}
 json.dump(plan, open(os.path.join(HERE, 'plan.json'), 'w'), indent=1, ensure_ascii=False)

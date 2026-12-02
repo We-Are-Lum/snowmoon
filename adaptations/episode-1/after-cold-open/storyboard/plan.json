@@ -31,6 +31,17 @@
       }
      ],
      "prompt": "Picture 1 is this woman's reference sheet. Redraw it with the same three views, layout, clothes, background and drawing style, and the same face and features, but older: she is about fifty-eight, with grey threaded through her dark hair, deeper lines at her eyes and mouth, a more tired, weathered face, the same strong brows and dark eyes. Still the same woman, just older. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character."
+    },
+    "g3": {
+     "refs": [
+      {
+       "job": "D5-min",
+       "take": "g2",
+       "what": "Min, older (g2)"
+      }
+     ],
+     "why": "Nate: \"something kind of in between… a little heavier, not quite as thin, and a little smoother skin, but still clearly middle-aged\"; agreed: she feels too depressive.",
+     "prompt": "Picture 1 is this woman's reference sheet. Redraw it with the same three views, layout, clothes, hair, background and drawing style, and the same face. Change only: she is a little heavier and fuller in the face and body, not as thin; her skin is smoother, with fewer wrinkles and no dark bags under her eyes; she looks tired but warm, not worn out or depressed; still clearly middle-aged, about fifty. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character."
     }
    },
    "draft": true,
@@ -90,6 +101,22 @@
       }
      ],
      "prompt": "Picture 1 is this young woman as she should look. Redraw Picture 1 exactly: the same pose, face, expression, purple-and-magenta hair, earrings, sleeve tattoos, green vest, purple top, bracelets, workbench, cables, background, light and drawing style, with its raw, scratchy ink line and textured hatching. Change one thing only: her skin is a bit darker, a deeper warm brown. The picture is landscape: keep her the same size and in the same place, and extend the workshop background at the left and right edges to fill the frame. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character."
+    },
+    "g3": {
+     "refs": [
+      {
+       "job": "D8-bai",
+       "take": "g1",
+       "what": "Bai, between the two pictures (g1)"
+      },
+      {
+       "job": "D5-min",
+       "take": "g2",
+       "what": "Min, for her boots"
+      }
+     ],
+     "why": "Nate and Garance: the between version, darker skin, less buff (smoother arms, legs and stomach), shoes closer to the foot like Min's, her hair kept.",
+     "prompt": "Picture 1 is this young woman's reference sheet. Redraw it exactly: the same three views, layout, hair (keep her hair just as it is), face, earrings, tattoos, vest, trousers, background and drawing style. Change only: her skin is darker, a deep brown; she is less muscular, athletic but not cut, with smoother, softer arms, legs and stomach; her boots are lower and closer to the foot, plain worn leather like the boots in Picture 2, not chunky with heavy treads. Picture 2 is a different person: copy only the kind of boots. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character."
     }
    },
    "book": [
@@ -668,6 +695,22 @@
       }
      ],
      "prompt": "A hand-drawn science fiction comic book panel, ink linework and flat cel-shaded colour, not a 3D render, not a photograph. Medium shot (MS): the wiry young woman with dark brown skin, purple-and-magenta hair, long geometric earrings, sleeve tattoos and a green vest walks in, confident, a sly closed-mouth smile, at the edge of the hall's floor; people turn to look. Every person in the crowd is an ordinary human being, of many kinds, in plain clothes. Dark hall, the glow of the paths on her. Faces stay soft and natural: smiles and laughs are closed-mouthed, never open-mouthed grins, no teeth showing. Picture 1 is the wiry young woman with dark brown skin, purple-and-magenta hair, long geometric earrings, sleeve tattoos and a green vest: copy only that person's face, hair, skin and clothes, never the sheet's layout, poses or grey background. Picture 2 shows the quarterfinal hall: take its stone, tiers, crowd, consoles, lit paths, the holographic stage above and its dark, glowing light. Exactly one main person, appearing once. Every other person is an ordinary background figure in plain, muted everyday clothes with ordinary hair: no orange jackets, no cherry-red ponchos, nobody who looks like the main people. Everyone stands on the ground or sits on a chair at their real size: nobody floats, nobody sits or stands on a table. Detailed science fiction comic art: precise fine uniform linework, cel-shaded flat color, crisp silhouettes, clear readable faces and hands. A far-future, otherworldly place, not the Earth we know: strange, unfamiliar architecture and materials, sweeping organic and crystalline shapes mixed with advanced technology, unfamiliar plants, no recognisable landmarks, vehicles or brands; even ordinary things (chairs, desks, doors, lamps, benches, watches) have unfamiliar future designs. No signs, no panels with pictograms, no icons, no symbols anywhere: walls are bare. Screens show only what the shot describes, or are blank and softly glowing. No letters, words, digits or numbers anywhere. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character. Draw it as a finished comic panel: inked outlines, painted flat colour. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame, away from the top and bottom edges."
+    },
+    "g3": {
+     "refs": [
+      {
+       "job": "Q05",
+       "take": "g2",
+       "what": "Q05 with Bai between the two pictures"
+      },
+      {
+       "job": "D8-bai",
+       "take": "g3",
+       "what": "Bai, darker and softer (D8 g3)"
+      }
+     ],
+     "why": "Bai as in D8 g3.",
+     "prompt": "Picture 1 is this frame. Redraw it with the same place, framing, light, crowd and drawing style. Change only the young woman: she looks as in Picture 2, darker skin, softer and less muscular, lower boots, the same hair. Every person is an ordinary human being. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame, away from the top and bottom edges."
     }
    },
    "draft": true,

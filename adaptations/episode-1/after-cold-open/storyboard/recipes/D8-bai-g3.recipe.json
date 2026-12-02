@@ -1,0 +1,136 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-02T20:57:44.516Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "D8-bai",
+ "frame": null,
+ "stage": "design",
+ "take": "g3",
+ "prompt": "Picture 1 is this young woman's reference sheet. Redraw it exactly: the same three views, layout, hair (keep her hair just as it is), face, earrings, tattoos, vest, trousers, background and drawing style. Change only: her skin is darker, a deep brown; she is less muscular, athletic but not cut, with smoother, softer arms, legs and stomach; her boots are lower and closer to the foot, plain worn leather like the boots in Picture 2, not chunky with heavy treads. Picture 2 is a different person: copy only the kind of boots. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-01, from Nate's beats sheet and direction; designs marked invented are this edition's.",
+ "references": [
+  {
+   "file": "images-out/ep1-after-cold-open/raw/D8-bai-g1.png",
+   "sha256": "854adc44ceb9bd4841cf42c760cd78539270957460fa204fdfa9c128f43b16bf",
+   "what": "Bai, between the two pictures (g1)"
+  },
+  {
+   "file": "images-out/ep1-after-cold-open/raw/D5-min-g2.png",
+   "sha256": "24b35bc462f25f213a06b9986f39432fe85419981e6c46f6a5375fa6544c2a5f",
+   "what": "Min, for her boots"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-02T20:56:50.425Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8W8QGTQ2GTAKD86F3YY5MFY",
+ "response_meta": {
+  "created": 1796245062,
+  "usage": {
+   "total_tokens": 4622,
+   "input_tokens": 3250,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 178,
+    "image_tokens": 3072
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 3072,
+      "textTokens": 178,
+      "created": 1796245062,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796245013750,
+         "endTime": 1796245062717,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.066626",
+    "marketCost": "0.066626",
+    "surchargeCost": "0",
+    "gatewayCost": "0.066626",
+    "inferenceCost": "0.066626",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.066626",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8W8QGTQ2GTAKD86F3YY5MFY"
+   }
+  }
+ },
+ "cost_usd": 0.066626,
+ "output": {
+  "file": "images-out/ep1-after-cold-open/raw/D8-bai-g3.png",
+  "sha256": "752399060811d0495d4969b8e74bcdb0cec4264848c9e9f082c5cc2f4726dd64",
+  "bytes": 2346515
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [
+  "c4-b70 (a young woman about Zei's age)",
+  "c4-b72 (she has beaten him three times out of three)"
+ ],
+ "notes": "Bai Jahen. The book does not describe her looks; a look between the two pictures Nate sent (his Midjourney Bai and Bai with Zei at the railing) is his direction. Used by Q05 to Q07, Q12.",
+ "ms": 54818
+}

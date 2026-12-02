@@ -292,6 +292,20 @@ BY['A08']['takes']['g3'] = {'refs': BY['A08']['takes']['g2']['refs'], 'why': 'g2
         'his other arm, on the left side of the picture, is bare; only he wears a splint: ' + F + ' is completely unhurt, no splint, no bandage, both his arms bare inside his poncho\'s sleeves;')}
 assert 'completely unhurt' in BY['A08']['takes']['g3']['prompt']
 
+# Round 4 (the review of 2 December and Nate's answers): Bai and Min. New takes; nothing deleted.
+BY['D8-bai']['takes']['g3'] = {'refs': [{'job': 'D8-bai', 'take': 'g1', 'what': 'Bai, between the two pictures (g1)'}, {'job': 'D5-min', 'take': 'g2', 'what': 'Min, for her boots'}],
+    'why': 'Nate and Garance: the between version, darker skin, less buff (smoother arms, legs and stomach), shoes closer to the foot like Min\'s, her hair kept.',
+    'prompt': ' '.join(['Picture 1 is this young woman\'s reference sheet. Redraw it exactly: the same three views, layout, hair (keep her hair just as it is), face, earrings, tattoos, vest, trousers, background and drawing style.',
+        'Change only: her skin is darker, a deep brown; she is less muscular, athletic but not cut, with smoother, softer arms, legs and stomach; her boots are lower and closer to the foot, plain worn leather like the boots in Picture 2, not chunky with heavy treads. Picture 2 is a different person: copy only the kind of boots.', S['no_text']])}
+BY['D5-min']['takes']['g3'] = {'refs': [{'job': 'D5-min', 'take': 'g2', 'what': 'Min, older (g2)'}],
+    'why': 'Nate: "something kind of in between… a little heavier, not quite as thin, and a little smoother skin, but still clearly middle-aged"; agreed: she feels too depressive.',
+    'prompt': ' '.join(['Picture 1 is this woman\'s reference sheet. Redraw it with the same three views, layout, clothes, hair, background and drawing style, and the same face.',
+        'Change only: she is a little heavier and fuller in the face and body, not as thin; her skin is smoother, with fewer wrinkles and no dark bags under her eyes; she looks tired but warm, not worn out or depressed; still clearly middle-aged, about fifty.', S['no_text']])}
+BY['Q05']['takes']['g3'] = {'refs': [{'job': 'Q05', 'take': 'g2', 'what': 'Q05 with Bai between the two pictures'}, {'job': 'D8-bai', 'take': 'g3', 'what': 'Bai, darker and softer (D8 g3)'}],
+    'why': 'Bai as in D8 g3.',
+    'prompt': ' '.join(['Picture 1 is this frame. Redraw it with the same place, framing, light, crowd and drawing style.',
+        'Change only the young woman: she looks as in Picture 2, darker skin, softer and less muscular, lower boots, the same hair. Every person is an ordinary human being.', S['no_text'], S['tail']])}
+
 for j in jobs:
     j['draft'] = True
     j.setdefault('frame', None)

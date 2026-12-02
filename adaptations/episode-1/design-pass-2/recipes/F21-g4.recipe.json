@@ -1,0 +1,137 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-02T20:57:27.392Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "F21",
+ "frame": 21,
+ "stage": "frame",
+ "take": "g4",
+ "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only what follows. Picture 2 is the classroom drawn earlier: take only the design of its desks and chairs. Keep the instructor, the pull-down screen and the projector. Change the room and the students: a cleaner, bunker-like basement classroom with the moulded desks of Picture 2, no grime and no weeds, not extreme. Everyone's clothes are of this world: simple and well kept, in varied colours; not corporate suits, not shabby or stitched together, not all brown and grey, not heavy work clothes. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block.",
+ "references": [
+  {
+   "file": "images-out/ep1-design-pass-2/frames/F21-g3.png",
+   "sha256": "9cc859b46eadaa46ac2aa0c4ad2ad5d2386889ea7da9d591d4046bd31f31ee1f",
+   "what": "F21 take g3 (round 3; Nate liked this professor)"
+  },
+  {
+   "file": "images-out/ep1-cold-open-v3/frames/F21-g1.png",
+   "sha256": "9d6082b16f0a2f69abbdf284cf7eb31325eb5e9858da6d1e1fa674f43bcfa196",
+   "what": "the first pass's frame 21, for its desks"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-02T20:56:50.475Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8W8QH2YW3V0GDEXPX5MNT7X",
+ "response_meta": {
+  "created": 1796245046,
+  "usage": {
+   "total_tokens": 4195,
+   "input_tokens": 2823,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 231,
+    "image_tokens": 2592
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 2592,
+      "textTokens": 231,
+      "created": 1796245046,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796245014051,
+         "endTime": 1796245046263,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.063051",
+    "marketCost": "0.063051",
+    "surchargeCost": "0",
+    "gatewayCost": "0.063051",
+    "inferenceCost": "0.063051",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.063051",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8W8QH2YW3V0GDEXPX5MNT7X"
+   }
+  }
+ },
+ "cost_usd": 0.063051,
+ "output": {
+  "file": "images-out/ep1-design-pass-2/raw/F21-g4.png",
+  "sha256": "b45c28d4c49d4aeffeb49da2ce0cd630e45e199213349ad0904380282645297b",
+  "bytes": 2052175
+ },
+ "frame_file": {
+  "file": "images-out/ep1-design-pass-2/frames/F21-g4.png",
+  "sha256": "8067ef0c3b076fe5f9da4be7793048ac4fca88648ca831029f51bb4a8a62a52b",
+  "crop": "middle 1536x864 of 1536x1024 (top 80)"
+ },
+ "lettering": null,
+ "book": [],
+ "notes": null,
+ "ms": 37728
+}

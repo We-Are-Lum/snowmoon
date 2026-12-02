@@ -1,0 +1,137 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-02T20:59:25.612Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "A05",
+ "frame": null,
+ "stage": "frame",
+ "take": "g3",
+ "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only what follows. Picture 2 is the street they liked: lived-in, clean but a little old, stone, small shops and cafés with awnings, trees; take the look of its street for the background. Keep the medics, their clean suits and the van as they are. Change the background to a lived-in street of this world, clean but a little old, as in Picture 2, not gleaming white towers. Everyone's clothes are of this world: simple and well kept, in varied colours; not corporate suits, not shabby or stitched together, not all brown and grey, not heavy work clothes. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block.",
+ "references": [
+  {
+   "file": "images-out/ep1-after-cold-open/frames/A05-g1.png",
+   "sha256": "3d5892facb33fe1b9b46ead4c5b93880347061ad995712073b3729aa5897a527",
+   "what": "the first pass's A05, its clean medics"
+  },
+  {
+   "file": "images-out/ep1-cold-open-v3/frames/F16-g2.png",
+   "sha256": "fa1e6e30983c5ae4850b42eacfeb5ed6c63b8205b5e9f5619179b025ea0d04e8",
+   "what": "frame 16, the shop street Nate and Garance liked"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-02T20:58:46.582Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8W8V1ZRFA4JTYW8W3VC14TK",
+ "response_meta": {
+  "created": 1796245164,
+  "usage": {
+   "total_tokens": 4216,
+   "input_tokens": 2844,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 252,
+    "image_tokens": 2592
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 2592,
+      "textTokens": 252,
+      "created": 1796245164,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796245129666,
+         "endTime": 1796245164732,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.063156",
+    "marketCost": "0.063156",
+    "surchargeCost": "0",
+    "gatewayCost": "0.063156",
+    "inferenceCost": "0.063156",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.063156",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8W8V1ZRFA4JTYW8W3VC14TK"
+   }
+  }
+ },
+ "cost_usd": 0.063156,
+ "output": {
+  "file": "images-out/ep1-design-pass-2/raw/A05-g3.png",
+  "sha256": "cf0b7f8f046595242828d07d801b2b14108fdd5c1d7ae6bfc5b7ea9ff0a60641",
+  "bytes": 3044819
+ },
+ "frame_file": {
+  "file": "images-out/ep1-design-pass-2/frames/A05-g3.png",
+  "sha256": "773e689eeac221d3335e69435c264f7cb70a8d80e181496df0a9760d4265803a",
+  "crop": "middle 1536x864 of 1536x1024 (top 80)"
+ },
+ "lettering": null,
+ "book": [],
+ "notes": null,
+ "ms": 39300
+}

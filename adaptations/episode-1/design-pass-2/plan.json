@@ -793,7 +793,20 @@
    "book": [],
    "notes": null,
    "draft": true,
-   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block."
+   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block.",
+   "takes": {
+    "g3": {
+     "refs": [
+      {
+       "job": "F18",
+       "take": "g1",
+       "what": "F18 take g1 (direction A)"
+      }
+     ],
+     "why": "Nate (0:19:38): \"this cathedral is not the Decentralized University… they go down some stairs\"; Garance (0:20:56): \"clean up a little bit this one\".",
+     "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only what follows. Change the end of the street: there is no cathedral and no grand steps. The street ends among ordinary low one- and two-storey buildings, and the university is reached by an unmarked staircase going down to a basement, under a small hand-made sign panel with cartoon animals and no letters. Clean the street up a little: fewer weeds, less dirt. Keep the shops, the people and the two running boys. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
+    }
+   }
   },
   {
    "id": "F19",
@@ -916,6 +929,21 @@
      ],
      "why": "Nate: \"it's shining on a screen that's dropping down from the ceiling behind him … some sort of screen that has revealed itself.\"",
      "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only what follows. Change only the front wall behind the instructor: a screen has come down from the ceiling behind him, a pale pull-down projection screen hanging on its rods, and the projector's beam shines onto it from the ceiling in front of him, lighting a simple diagram of dots with short arrows on it; no projector beam falls anywhere else. The room may differ subtly from the other classroom: it is a different room, similar but not the same. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
+    },
+    "g4": {
+     "refs": [
+      {
+       "job": "F21",
+       "take": "g3",
+       "what": "F21 take g3 (round 3; Nate liked this professor)"
+      },
+      {
+       "file": "images-out/ep1-cold-open-v3/frames/F21-g1.png",
+       "what": "the first pass's frame 21, for its desks"
+      }
+     ],
+     "why": "Nate and Garance (0:21:36 to 0:22:36): the new professor; \"they are all dressed like corporate\"; \"these cool desks… a little bit like a bunker… not so shabby\"; \"too extreme\".",
+     "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only what follows. Picture 2 is the classroom drawn earlier: take only the design of its desks and chairs. Keep the instructor, the pull-down screen and the projector. Change the room and the students: a cleaner, bunker-like basement classroom with the moulded desks of Picture 2, no grime and no weeds, not extreme. Everyone's clothes are of this world: simple and well kept, in varied colours; not corporate suits, not shabby or stitched together, not all brown and grey, not heavy work clothes. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
     }
    }
   },
@@ -1271,7 +1299,20 @@
    "book": [],
    "notes": null,
    "draft": true,
-   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block."
+   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block.",
+   "takes": {
+    "g3": {
+     "refs": [
+      {
+       "job": "A04",
+       "take": "g1",
+       "what": "A04 take g1 (direction A, Nate's pick)"
+      }
+     ],
+     "why": "Garance (0:25:14): \"I like the university here… a bit too dirty and sad\"; both: the medic pods and suits too dirty.",
+     "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only what follows. Make it cleaner and less sad: the medical vans and the medics' suits are clean and well kept, not dirty; the street lived-in but clean. Keep the university building with its steps, the vans and the people where they are. Everyone's clothes are of this world: simple and well kept, in varied colours; not corporate suits, not shabby or stitched together, not all brown and grey, not heavy work clothes. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
+    }
+   }
   },
   {
    "id": "A05",
@@ -1301,7 +1342,23 @@
    "book": [],
    "notes": null,
    "draft": true,
-   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block."
+   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block.",
+   "takes": {
+    "g3": {
+     "refs": [
+      {
+       "file": "images-out/ep1-after-cold-open/frames/A05-g1.png",
+       "what": "the first pass's A05, its clean medics"
+      },
+      {
+       "file": "images-out/ep1-cold-open-v3/frames/F16-g2.png",
+       "what": "frame 16, the shop street Nate and Garance liked"
+      }
+     ],
+     "why": "Nate (0:27:26): \"why is the background so beautiful\"; Garance (0:27:38): \"change only the background, but their clothes also… all brown and grey\".",
+     "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only what follows. Picture 2 is the street they liked: lived-in, clean but a little old, stone, small shops and cafés with awnings, trees; take the look of its street for the background. Keep the medics, their clean suits and the van as they are. Change the background to a lived-in street of this world, clean but a little old, as in Picture 2, not gleaming white towers. Everyone's clothes are of this world: simple and well kept, in varied colours; not corporate suits, not shabby or stitched together, not all brown and grey, not heavy work clothes. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
+    }
+   }
   },
   {
    "id": "A06",
@@ -1329,7 +1386,24 @@
    "book": [],
    "notes": null,
    "draft": true,
-   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block."
+   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block.",
+   "takes": {
+    "g3": {
+     "refs": [
+      {
+       "job": "A06",
+       "take": "g1",
+       "what": "A06 take g1 (direction A)"
+      },
+      {
+       "file": "images-out/ep1-cold-open-v3/frames/F16-g2.png",
+       "what": "frame 16, the shop street Nate and Garance liked"
+      }
+     ],
+     "why": "Garance (0:28:03): \"the uniform of the girl could be cleaner, a bit thinner\"; (0:28:20) \"change just to the city background\".",
+     "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only what follows. Picture 2 is the street they liked: lived-in, clean but a little old, stone, small shops and cafés with awnings, trees; take the look of its street for the background. Change only this: the medic's uniform is cleaner and a little slimmer-fitting, less bulky; the background is the lived-in street of Picture 2. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
+    }
+   }
   },
   {
    "id": "A07",
@@ -1366,7 +1440,24 @@
    ],
    "notes": null,
    "draft": true,
-   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block."
+   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block.",
+   "takes": {
+    "g3": {
+     "refs": [
+      {
+       "file": "images-out/ep1-after-cold-open/frames/A07-g1.png",
+       "what": "the first pass's A07, for its foreground"
+      },
+      {
+       "job": "A07",
+       "take": "g2",
+       "what": "A07 direction B (Nate's pick), for its background"
+      }
+     ],
+     "why": "Garance (0:28:44): \"keep the background of the other one and the foreground of this one\"; Nate (0:28:51): \"not the corporate clothes… not such sturdy clothes\".",
+     "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only what follows. Picture 2 is another drawing of this moment: take only its background. Keep Picture 1's foreground: the instructor on the van's ramp and the students before him, their poses, and the van. Take the background, the buildings and street behind, from Picture 2. Everyone's clothes are of this world: simple and well kept, in varied colours; not corporate suits, not shabby or stitched together, not all brown and grey, not heavy work clothes. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
+    }
+   }
   },
   {
    "id": "A08",
@@ -1411,6 +1502,17 @@
      ],
      "why": "Nate: \"it's the wrong arm. It's his right arm … switch the arm that's bandaged. But I like new direction A.\"",
      "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only what follows. Change only the splint: it is on his LEFT forearm, the arm on the right side of the picture as he faces us; his other arm, on the left side of the picture, is bare. The stocky young man has no splint and no bandage. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
+    },
+    "g4": {
+     "refs": [
+      {
+       "job": "A08",
+       "take": "g3",
+       "what": "A08 take g3 (the version picked or discussed)"
+      }
+     ],
+     "why": "Nate (0:29:05): \"he changes to be younger sometimes, and we need Fin to be older.\"",
+     "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only what follows. Change only their ages: the stocky young man looks older, about nineteen, his face and build a little more mature; the slim young man looks eighteen, not younger. The splint stays on the slim young man's LEFT forearm. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
     }
    }
   },
@@ -1432,7 +1534,19 @@
    "book": [],
    "notes": null,
    "draft": true,
-   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block."
+   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block.",
+   "takes": {
+    "g3": {
+     "refs": [
+      {
+       "file": "images-out/ep1-after-cold-open/frames/H01-g1.png",
+       "what": "the first pass's H01, its house pods"
+      }
+     ],
+     "why": "Nate (0:29:35): \"this feels like luxury… something in between… I do like these house pod things\"; Garance (0:30:29): \"solarpunk… cleaner houses\".",
+     "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only what follows. Keep the rounded house pods and the path. Make it in between: modest homes of ordinary people, not a resort; lived-in but clean and cared for, small gardens, a few hand-made touches, solar panels and plants; not dirty, not luxurious. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
+    }
+   }
   },
   {
    "id": "Q01",
@@ -1455,7 +1569,20 @@
    ],
    "notes": null,
    "draft": true,
-   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block."
+   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block.",
+   "takes": {
+    "g3": {
+     "refs": [
+      {
+       "job": "Q01",
+       "take": "g1",
+       "what": "Q01 take g1 (direction A)"
+      }
+     ],
+     "why": "Garance (0:31:51): \"too crowded… more vegetation\".",
+     "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only what follows. Change only the surroundings: less crowded, fewer buildings and people in the foreground, more trees and greenery; the pyramid itself unchanged. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
+    }
+   }
   },
   {
    "id": "Q02",
@@ -1482,7 +1609,20 @@
    ],
    "notes": "The pat-down is invented (the book has a tray in the elevator and scanning drones at the console); the owner asked for an airport-like check.",
    "draft": true,
-   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block."
+   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block.",
+   "takes": {
+    "g3": {
+     "refs": [
+      {
+       "job": "Q02",
+       "take": "g1",
+       "what": "Q02 take g1 (direction A, Nate's pick)"
+      }
+     ],
+     "why": "Garance and Nate (0:33:02): \"too dystopian\"; Nate: \"I don't think we need a human patting down… scanned by some robots… just a quick scan.\"",
+     "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only what follows. No one pats him down: remove the attendant touching him. Instead a few small hand-sized robot drones hover around him, scanning him with thin beams of light, and his hand device and watch lie in a tray he has just set down. A quick, calm, orderly check, clean and well lit, not dystopian; no guards. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
+    }
+   }
   },
   {
    "id": "Q03",
@@ -1514,6 +1654,17 @@
      ],
      "why": "Nate: \"the players are facing outward, towards the audience, with a shield around their backs, like a concave thing … it should be a hologram, not a screen.\"",
      "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only what follows. Change the floor of the hall to the new arena. The arena: each of the four players sits on a small round platform on the dark floor, facing OUTWARD toward the audience in the tiers, inside a tall concave shell that curves around the back and sides of the seat like a half-open egg, so the player cannot see anything behind them; in the middle of the floor, behind the players and hidden from them by their shells, the game floats as a large three-dimensional hologram of glowing light, not a screen, which only the audience can see. There is no big screen anywhere. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
+    },
+    "g4": {
+     "refs": [
+      {
+       "job": "Q03",
+       "take": "g3",
+       "what": "Q03 take g3 (the version picked or discussed)"
+      }
+     ],
+     "why": "Garance (0:36:43): \"Just a bit cleaner\"; both (0:37:38): \"the vegetation inside, but a little leaner\"; Nate (0:34:54): \"a blown-up hologram of the players' faces\".",
+     "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only what follows. Make the arena cleaner: less dirt and grime, fewer and neater plants, a little trimmed vegetation only. Above the floor, for the audience, add a large glowing hologram of each player's face, one above each player's shell, showing their expressions. Keep the shells, the platforms and the battlefield hologram as they are. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
     }
    }
   },
@@ -1541,7 +1692,20 @@
    ],
    "notes": null,
    "draft": true,
-   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block."
+   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block.",
+   "takes": {
+    "g3": {
+     "refs": [
+      {
+       "job": "Q04",
+       "take": "g1",
+       "what": "Q04 take g1 (direction A)"
+      }
+     ],
+     "why": "Nate and Garance (0:35:09): the Star Wars-like alien; \"this world doesn't have aliens\".",
+     "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only what follows. Change only the people in the background: every one of them is an ordinary human being; remove the alien. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
+    }
+   }
   },
   {
    "id": "Q05",
@@ -1787,6 +1951,17 @@
      ],
      "why": "Nate: \"Holograms instead of a big screen, I think, is better.\"",
      "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only what follows. Change the spectacle: the game is a huge three-dimensional hologram of glowing light floating in the middle of the arena, not a screen: dark ground revealed in glowing patches, streams of small glowing gliders, bright walls, debris; around it, the four players in their shells face outward toward the audience and cannot see it; the crowd in the tiers watches it. Picture 2 shows the arena as it now is: copy its layout, shells, platforms, hologram and light. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
+    },
+    "g4": {
+     "refs": [
+      {
+       "job": "Q10",
+       "take": "g3",
+       "what": "Q10 take g3 (the version picked or discussed)"
+      }
+     ],
+     "why": "As Q03.",
+     "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only what follows. Make the arena cleaner: less dirt and grime, fewer and neater plants. Above the floor, add a large glowing hologram of each player's face, showing their expressions to the crowd. Keep the battlefield hologram and the shells as they are. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
     }
    }
   },
@@ -1877,6 +2052,26 @@
      ],
      "why": "Nate: \"Looks good, but she's not in the arena.\"",
      "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only what follows. Change only the setting: she sits in her seat in the arena, the tall concave shell curving behind her, the dark audience in the tiers before her, wearing the glasses on their long cable, her face lit by her display. Picture 2 shows the arena as it now is: copy its layout, shells, platforms, hologram and light. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
+    },
+    "g4": {
+     "refs": [
+      {
+       "job": "Q12",
+       "take": "g3",
+       "what": "Q12 take g3 (the version picked or discussed)"
+      },
+      {
+       "job": "Q03",
+       "take": "g3",
+       "what": "the arena as redrawn in round 3 (Q03 g3)"
+      },
+      {
+       "file": "adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
+       "what": "Zei"
+      }
+     ],
+     "why": "Nate, 2 December: \"why is she in the audience? She should be either in the waiting room or playing in a pod with Zei on her team … the 3D hologram image is not right.\"",
+     "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only what follows. Picture 2 shows the arena as it now is: copy its layout, shells, platforms, hologram and light. Picture 3 is the slim young man with spiky black hair with one blue streak, in an orange jacket: copy only his face, hair and clothes. Change the setting: she sits in her own seat on the arena floor, inside its tall concave shell, glasses on, her face lit by her display; right beside her, in the next shell, sits the slim young man, her teammate, also playing; the audience is far off in the dark tiers in front of them. The big hologram is not in the shot. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
     }
    }
   }
