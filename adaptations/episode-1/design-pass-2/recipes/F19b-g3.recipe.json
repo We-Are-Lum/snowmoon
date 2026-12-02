@@ -1,0 +1,132 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-02T17:06:53.961Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "F19b",
+ "frame": 19,
+ "stage": "frame",
+ "take": "g3",
+ "prompt": "Picture 1 shows this drone earlier on its way: copy the drone exactly and the drawing style. Extreme wide shot (EWS), very high: the drone, small in the frame, flies very high above a thin layer of broken cloud, over open hills and fields far below; no town below it, only, far ahead on the horizon, the faint edge of a low city. It is coming in high and quiet to stay unseen. No ice mountains, no icebergs. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block.",
+ "references": [
+  {
+   "file": "images-out/ep1-design-pass-2/frames/F19-g2.png",
+   "sha256": "b9f9c945ef4f90fce45fae7fcb3d839a2ba0246ed3df2b9927d77985183f77f3",
+   "what": "frame 19, direction B (Nate's pick), for the drone and the look"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-02T17:05:39.025Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8VVG5ZGN8V64S6CQ97K69VV",
+ "response_meta": {
+  "created": 1796231207,
+  "usage": {
+   "total_tokens": 2817,
+   "input_tokens": 1445,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 149,
+    "image_tokens": 1296
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 1296,
+      "textTokens": 149,
+      "created": 1796231207,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796231141757,
+         "endTime": 1796231207859,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.052273",
+    "marketCost": "0.052273",
+    "surchargeCost": "0",
+    "gatewayCost": "0.052273",
+    "inferenceCost": "0.052273",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.052273",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8VVG5ZGN8V64S6CQ97K69VV"
+   }
+  }
+ },
+ "cost_usd": 0.052273,
+ "output": {
+  "file": "images-out/ep1-design-pass-2/raw/F19b-g3.png",
+  "sha256": "fda947b2d0bcecbd70b6be71c4682d36d62160c8294a60d32afd563d8a72a967",
+  "bytes": 3357308
+ },
+ "frame_file": {
+  "file": "images-out/ep1-design-pass-2/frames/F19b-g3.png",
+  "sha256": "2ef1f013091323dc7bcdd8935e8d450b5311cb60318ed78645b7085cf97a15c4",
+  "crop": "middle 1536x864 of 1536x1024 (top 80)"
+ },
+ "lettering": null,
+ "book": [],
+ "notes": null,
+ "ms": 74967
+}

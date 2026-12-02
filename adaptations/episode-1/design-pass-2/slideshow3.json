@@ -1,0 +1,1486 @@
+{
+ "about": "DRAFT. The slideshow after Nate's round 3 notes (coding agent, 2026-12-02): his picks open each slide, round 3 redos first where made, the title after frame 26, everything else kept as alternates or extras.",
+ "script": "snowmoon-ep1-first-minute-v3.fountain (draft 3, 30 November 2026)",
+ "slides": [
+  {
+   "id": "F01",
+   "image": "../ep1-design-pass-2/frames/F01-g1.png",
+   "lines": [
+    12,
+    14,
+    16
+   ],
+   "label": "New · direction A",
+   "alternates": [
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/F01-g2.png"
+    },
+    {
+     "label": "Earlier · This version",
+     "image": "frames/F01-g2.png"
+    },
+    {
+     "label": "Earlier · Toward the front (new)",
+     "image": "frames/F01-g3.png"
+    }
+   ]
+  },
+  {
+   "id": "F02",
+   "image": "../ep1-design-pass-2/frames/F02-g1.png",
+   "lines": [
+    18
+   ],
+   "label": "New · direction A",
+   "alternates": [
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/F02-g2.png"
+    },
+    {
+     "label": "Earlier",
+     "image": "lettered/F02.png"
+    }
+   ]
+  },
+  {
+   "id": "F03",
+   "image": "frames/F11-g1.png",
+   "lines": [
+    20,
+    22,
+    24,
+    26
+   ],
+   "note": "First drone shot: the picture made as frame 11, now the drone leaving the Arctic coast (Nate, 2026-12-01). Frame 04's lines are here too. The script's heading still says OPEN OCEAN.",
+   "label": "Earlier · Nate's pick",
+   "alternates": [
+    {
+     "label": "New · direction A",
+     "image": "../ep1-design-pass-2/frames/F11-g1.png"
+    },
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/F11-g2.png"
+    }
+   ]
+  },
+  {
+   "id": "F05",
+   "image": "../ep1-design-pass-2/frames/F05-g3.png",
+   "lines": [
+    28,
+    30,
+    32,
+    34
+   ],
+   "label": "Round 3 · from direction A",
+   "alternates": [
+    {
+     "label": "New · direction A",
+     "image": "../ep1-design-pass-2/frames/F05-g1.png"
+    },
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/F05-g2.png"
+    },
+    {
+     "label": "Earlier · New",
+     "image": "frames/F05-g2.png"
+    },
+    {
+     "label": "Earlier · Before",
+     "image": "frames/F05-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "F06",
+   "image": "../ep1-design-pass-2/frames/F06-g3.png",
+   "lines": [
+    36,
+    38,
+    39,
+    40
+   ],
+   "label": "Round 3 · from direction A",
+   "alternates": [
+    {
+     "label": "New · direction A",
+     "image": "../ep1-design-pass-2/frames/F06-g1.png"
+    },
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/F06-g2.png"
+    },
+    {
+     "label": "Earlier · New",
+     "image": "frames/F06-g3.png"
+    },
+    {
+     "label": "Earlier · First redo",
+     "image": "frames/F06-g2.png"
+    },
+    {
+     "label": "Earlier · Before",
+     "image": "frames/F06-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "F07",
+   "image": "../ep1-design-pass-2/frames/F07-g3.png",
+   "lines": [
+    42,
+    44,
+    46,
+    47
+   ],
+   "label": "Round 3 · from direction A",
+   "alternates": [
+    {
+     "label": "New · direction A",
+     "image": "../ep1-design-pass-2/frames/F07-g1.png"
+    },
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/F07-g2.png"
+    },
+    {
+     "label": "Earlier · New",
+     "image": "frames/F07-g3.png"
+    },
+    {
+     "label": "Earlier · First redo",
+     "image": "frames/F07-g2.png"
+    },
+    {
+     "label": "Earlier · Before",
+     "image": "frames/F07-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "F08",
+   "image": "../ep1-design-pass-2/frames/F08-g1.png",
+   "lines": [
+    49,
+    50,
+    51,
+    53,
+    55,
+    56
+   ],
+   "label": "New · direction A",
+   "alternates": [
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/F08-g2.png"
+    },
+    {
+     "label": "Earlier · New",
+     "image": "frames/F08-g2.png"
+    },
+    {
+     "label": "Earlier · Before",
+     "image": "frames/F08-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "F09",
+   "image": "../ep1-design-pass-2/frames/F09-g1.png",
+   "lines": [
+    58
+   ],
+   "label": "New · direction A",
+   "alternates": [
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/F09-g2.png"
+    },
+    {
+     "label": "Earlier",
+     "image": "frames/F09-g2.png"
+    }
+   ]
+  },
+  {
+   "id": "F10",
+   "image": "../ep1-design-pass-2/frames/F10-g1.png",
+   "lines": [
+    60,
+    62
+   ],
+   "label": "New · direction A",
+   "alternates": [
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/F10-g2.png"
+    },
+    {
+     "label": "Earlier · This version",
+     "image": "frames/F10-g1.png"
+    },
+    {
+     "label": "Earlier · Toward the front (new)",
+     "image": "frames/F10-g3.png"
+    },
+    {
+     "label": "Earlier · Toward the front, first try (a door crept in)",
+     "image": "frames/F10-g2.png"
+    }
+   ]
+  },
+  {
+   "id": "F10b",
+   "image": "../ep1-design-pass-2/frames/F10b-g1.png",
+   "lines": [],
+   "label": "New · direction A",
+   "alternates": [
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/F10b-g2.png"
+    },
+    {
+     "label": "Earlier",
+     "image": "frames/F10b-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "F11",
+   "image": "../ep1-design-pass-2/frames/F03-g3.png",
+   "lines": [
+    64,
+    66
+   ],
+   "note": "Owner: the white streaks should trail backward, the way it flies from. (Shown as the second drone shot, as in pass 1.)",
+   "label": "Round 3 · from direction A",
+   "alternates": [
+    {
+     "label": "New · direction A",
+     "image": "../ep1-design-pass-2/frames/F03-g1.png"
+    },
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/F03-g2.png"
+    },
+    {
+     "label": "Earlier",
+     "image": "frames/F03-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "F12",
+   "image": "../ep1-design-pass-2/frames/F12-g1.png",
+   "lines": [
+    68,
+    70
+   ],
+   "label": "New · direction A",
+   "alternates": [
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/F12-g2.png"
+    },
+    {
+     "label": "Earlier",
+     "image": "frames/F12-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "F13",
+   "image": "../ep1-design-pass-2/frames/F13-g2.png",
+   "lines": [
+    72,
+    74
+   ],
+   "label": "New · direction B · Nate's pick",
+   "alternates": [
+    {
+     "label": "New · direction A",
+     "image": "../ep1-design-pass-2/frames/F13-g1.png"
+    },
+    {
+     "label": "Earlier",
+     "image": "frames/F13-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "F14",
+   "image": "frames/F14-g2.png",
+   "lines": [
+    78,
+    80
+   ]
+  },
+  {
+   "id": "F15",
+   "image": "frames/F15-g2.png",
+   "lines": [
+    82,
+    84
+   ]
+  },
+  {
+   "id": "F16",
+   "image": "frames/F16-g2.png",
+   "lines": [
+    86,
+    87,
+    89,
+    90,
+    92,
+    94,
+    95,
+    97
+   ]
+  },
+  {
+   "id": "F17",
+   "image": "frames/F17-g1.png",
+   "lines": [
+    99
+   ]
+  },
+  {
+   "id": "F17b",
+   "image": "lettered/F17b.png",
+   "lines": [
+    101,
+    103
+   ]
+  },
+  {
+   "id": "F18",
+   "image": "../ep1-design-pass-2/frames/F18-g1.png",
+   "lines": [
+    105,
+    107
+   ],
+   "label": "New · direction A",
+   "alternates": [
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/F18-g2.png"
+    },
+    {
+     "label": "Earlier",
+     "image": "frames/F18-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "F19",
+   "image": "../ep1-design-pass-2/frames/F19-g2.png",
+   "lines": [
+    109,
+    111
+   ],
+   "label": "New · direction B · Nate's pick",
+   "alternates": [
+    {
+     "label": "New · direction A",
+     "image": "../ep1-design-pass-2/frames/F19-g1.png"
+    },
+    {
+     "label": "Earlier · New",
+     "image": "frames/F19-g2.png"
+    },
+    {
+     "label": "Earlier · Before (over the city)",
+     "image": "frames/F19-g1.png"
+    }
+   ],
+   "note": "Owner: the drone should be going toward land; a straight overhead shot could be cool."
+  },
+  {
+   "id": "F19b",
+   "image": "../ep1-design-pass-2/frames/F19b-g3.png",
+   "label": "Round 3 · from direction B (frame 19)",
+   "alternates": [
+    {
+     "label": "New · direction A",
+     "image": "../ep1-design-pass-2/frames/F19b-g1.png"
+    },
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/F19b-g2.png"
+    }
+   ],
+   "lines": [],
+   "note": "New in design pass 2: a second fast shot, inland over the city."
+  },
+  {
+   "id": "F20",
+   "image": "../ep1-design-pass-2/frames/F20-g1.png",
+   "lines": [
+    115,
+    117,
+    119,
+    121,
+    123,
+    124,
+    125,
+    126
+   ],
+   "label": "New · direction A · Nate's pick",
+   "alternates": [
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/F20-g2.png"
+    },
+    {
+     "label": "Earlier",
+     "image": "frames/F20-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "F21",
+   "image": "../ep1-design-pass-2/frames/F21-g3.png",
+   "lines": [
+    128,
+    129,
+    133,
+    135,
+    136
+   ],
+   "label": "Round 3 · from direction A",
+   "alternates": [
+    {
+     "label": "New · direction A",
+     "image": "../ep1-design-pass-2/frames/F21-g1.png"
+    },
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/F21-g2.png"
+    },
+    {
+     "label": "Earlier",
+     "image": "frames/F21-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "F22",
+   "image": "../ep1-design-pass-2/frames/F22-g2.png",
+   "lines": [
+    138,
+    140
+   ],
+   "label": "New · direction B · Nate's pick",
+   "alternates": [
+    {
+     "label": "New · direction A",
+     "image": "../ep1-design-pass-2/frames/F22-g1.png"
+    },
+    {
+     "label": "Earlier · This version",
+     "image": "frames/F22-g1.png"
+    },
+    {
+     "label": "Earlier · Back row (new)",
+     "image": "frames/F22-g2.png"
+    }
+   ]
+  },
+  {
+   "id": "F23a",
+   "image": "../ep1-design-pass-2/frames/F23a-g1.png",
+   "label": "New · direction A",
+   "alternates": [
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/F23a-g2.png"
+    }
+   ],
+   "lines": [],
+   "note": "New: owner, \"before we show the blown up classroom, show the empty classroom again\"."
+  },
+  {
+   "id": "F23",
+   "image": "../ep1-design-pass-2/frames/F23-g2.png",
+   "lines": [
+    142,
+    144
+   ],
+   "label": "New · direction B · Nate's pick",
+   "alternates": [
+    {
+     "label": "New · direction A",
+     "image": "../ep1-design-pass-2/frames/F23-g1.png"
+    },
+    {
+     "label": "Earlier",
+     "image": "frames/F23-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "F24",
+   "image": "../ep1-design-pass-2/frames/F24-g2.png",
+   "lines": [
+    146,
+    148,
+    150
+   ],
+   "label": "New · direction B · Nate's pick",
+   "alternates": [
+    {
+     "label": "New · direction A",
+     "image": "../ep1-design-pass-2/frames/F24-g1.png"
+    },
+    {
+     "label": "Earlier · This version",
+     "image": "frames/F24-g1.png"
+    },
+    {
+     "label": "Earlier · New room layout",
+     "image": "frames/F24-g2.png"
+    }
+   ]
+  },
+  {
+   "id": "F25",
+   "image": "../ep1-design-pass-2/frames/F25-g3.png",
+   "lines": [
+    152,
+    154
+   ],
+   "label": "Round 3 · from direction B",
+   "alternates": [
+    {
+     "label": "New · direction A",
+     "image": "../ep1-design-pass-2/frames/F25-g1.png"
+    },
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/F25-g2.png"
+    },
+    {
+     "label": "Earlier",
+     "image": "frames/F25-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "F26",
+   "image": "../ep1-design-pass-2/frames/F26-g1.png",
+   "lines": [
+    156
+   ],
+   "label": "New · direction A · Nate's pick",
+   "alternates": [
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/F26-g2.png"
+    },
+    {
+     "label": "Earlier",
+     "image": "frames/F26-g2.png"
+    }
+   ]
+  },
+  {
+   "id": "Title",
+   "image": "lettered/F27.png",
+   "label": "Title card",
+   "lines": [
+    158,
+    160
+   ]
+  },
+  {
+   "id": "F27",
+   "image": "../ep1-design-pass-2/frames/F27-g3.png",
+   "label": "Round 3 · from direction A",
+   "alternates": [
+    {
+     "label": "New · direction A",
+     "image": "../ep1-design-pass-2/frames/F27-g1.png"
+    },
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/F27-g2.png"
+    }
+   ],
+   "lines": [],
+   "note": "The first frame after the title (Nate, 2 December): the students checking their watches."
+  },
+  {
+   "id": "A01",
+   "image": "../ep1-design-pass-2/frames/A01-g1.png",
+   "lines": [],
+   "caption": "The lit classroom full of smoke; students tapping their wrists to silence their watch alarms",
+   "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+   "book": [
+    "c2-b108"
+   ],
+   "heading": "Scene A: after the wall",
+   "label": "New · direction A · Nate's pick",
+   "alternates": [
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/A01-g2.png"
+    },
+    {
+     "label": "Earlier · Fixed",
+     "image": "../ep1-after-cold-open/frames/A01-g2.png"
+    },
+    {
+     "label": "Earlier · First try (some students came out non-human)",
+     "image": "../ep1-after-cold-open/frames/A01-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "A02",
+   "image": "../ep1-design-pass-2/frames/A02-g3.png",
+   "lines": [],
+   "caption": "Fin hauling Zei up from the floor, Zei's left arm hanging",
+   "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+   "book": [
+    "c2-b106",
+    "c2-b107"
+   ],
+   "label": "Round 3 · from direction A",
+   "alternates": [
+    {
+     "label": "New · direction A",
+     "image": "../ep1-design-pass-2/frames/A02-g1.png"
+    },
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/A02-g2.png"
+    },
+    {
+     "label": "Earlier",
+     "image": "../ep1-after-cold-open/frames/A02-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "A03",
+   "image": "../ep1-design-pass-2/frames/A03-g3.png",
+   "lines": [],
+   "caption": "Students coming out of the university building into daylight, dust on their clothes",
+   "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+   "book": [],
+   "label": "Round 3 · from direction A",
+   "alternates": [
+    {
+     "label": "New · direction A",
+     "image": "../ep1-design-pass-2/frames/A03-g1.png"
+    },
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/A03-g2.png"
+    },
+    {
+     "label": "Earlier",
+     "image": "../ep1-after-cold-open/frames/A03-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "A04",
+   "image": "../ep1-design-pass-2/frames/A04-g1.png",
+   "lines": [],
+   "caption": "Emergency vehicles pulled up outside: a design unlike anything on our roads",
+   "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+   "book": [],
+   "label": "New · direction A · Nate's pick",
+   "alternates": [
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/A04-g2.png"
+    },
+    {
+     "label": "Earlier",
+     "image": "../ep1-after-cold-open/frames/A04-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "A05",
+   "image": "../ep1-design-pass-2/frames/A05-g1.png",
+   "lines": [],
+   "caption": "The medics at work, caring for people",
+   "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+   "book": [],
+   "label": "New · direction A",
+   "alternates": [
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/A05-g2.png"
+    },
+    {
+     "label": "Earlier",
+     "image": "../ep1-after-cold-open/frames/A05-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "A06",
+   "image": "../ep1-design-pass-2/frames/A06-g1.png",
+   "lines": [],
+   "caption": "A medic fitting a brace or wrap to Zei's left arm; Zei watching something off screen",
+   "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+   "book": [],
+   "label": "New · direction A",
+   "alternates": [
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/A06-g2.png"
+    },
+    {
+     "label": "Earlier",
+     "image": "../ep1-after-cold-open/frames/A06-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "A07",
+   "image": "../ep1-design-pass-2/frames/A07-g2.png",
+   "lines": [],
+   "caption": "The professor, scuffed and dusty, standing on a vehicle ramp, speaking to the students",
+   "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+   "book": [
+    "c2-b127"
+   ],
+   "label": "New · direction B · Nate's pick",
+   "alternates": [
+    {
+     "label": "New · direction A",
+     "image": "../ep1-design-pass-2/frames/A07-g1.png"
+    },
+    {
+     "label": "Earlier",
+     "image": "../ep1-after-cold-open/frames/A07-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "A08",
+   "image": "../ep1-design-pass-2/frames/A08-g3.png",
+   "lines": [],
+   "caption": "Zei listening, arm braced, Fin beside him; the first time his face is serious",
+   "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+   "book": [],
+   "label": "Round 3 · from direction A",
+   "alternates": [
+    {
+     "label": "New · direction A",
+     "image": "../ep1-design-pass-2/frames/A08-g1.png"
+    },
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/A08-g2.png"
+    },
+    {
+     "label": "Earlier · Fixed",
+     "image": "../ep1-after-cold-open/frames/A08-g3.png"
+    },
+    {
+     "label": "Earlier · Second try (Fin had a splint too)",
+     "image": "../ep1-after-cold-open/frames/A08-g2.png"
+    },
+    {
+     "label": "Earlier · First try (splint on the wrong arm)",
+     "image": "../ep1-after-cold-open/frames/A08-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "H01",
+   "image": "../ep1-design-pass-2/frames/H01-g2.png",
+   "lines": [],
+   "caption": "A small private home in Pafogai Du, evening light",
+   "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+   "book": [],
+   "heading": "Scene H: home",
+   "label": "New · direction B · Nate's pick",
+   "alternates": [
+    {
+     "label": "New · direction A",
+     "image": "../ep1-design-pass-2/frames/H01-g1.png"
+    },
+    {
+     "label": "Earlier",
+     "image": "../ep1-after-cold-open/frames/H01-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "H02",
+   "image": "../ep1-after-cold-open/frames/H02-g1.png",
+   "lines": [],
+   "caption": "Min, Zei's mother, unwrapping the bandage from his arm in their living room",
+   "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+   "book": []
+  },
+  {
+   "id": "H03",
+   "image": "../ep1-after-cold-open/frames/H03-g2.png",
+   "lines": [],
+   "caption": "Min's face as she looks at the arm",
+   "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+   "book": [],
+   "label": "Fixed",
+   "alternates": [
+    {
+     "label": "First try (not in the living room)",
+     "image": "../ep1-after-cold-open/frames/H03-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "H04",
+   "image": "../ep1-after-cold-open/frames/H04-g2.png",
+   "lines": [],
+   "caption": "Zei opening and closing his fingers to show her it's fine; she isn't convinced",
+   "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+   "book": [
+    "c4-b51"
+   ],
+   "label": "Fixed",
+   "alternates": [
+    {
+     "label": "First try (not in the living room; wrong hand)",
+     "image": "../ep1-after-cold-open/frames/H04-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "Q01",
+   "image": "../ep1-design-pass-2/frames/Q01-g1.png",
+   "lines": [],
+   "caption": "The mountain pyramid at the edge of the city",
+   "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+   "book": [
+    "c4-b48",
+    "c4-b49"
+   ],
+   "heading": "Scene Q: the quarterfinal",
+   "label": "New · direction A",
+   "alternates": [
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/Q01-g2.png"
+    },
+    {
+     "label": "Earlier",
+     "image": "../ep1-after-cold-open/frames/Q01-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "Q02",
+   "image": "../ep1-design-pass-2/frames/Q02-g1.png",
+   "lines": [],
+   "caption": "An elevator pod with a tray; Zei setting his watch on it",
+   "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+   "book": [
+    "c4-b77"
+   ],
+   "label": "New · direction A · Nate's pick",
+   "alternates": [
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/Q02-g2.png"
+    },
+    {
+     "label": "Earlier",
+     "image": "../ep1-after-cold-open/frames/Q02-g1.png"
+    }
+   ],
+   "note": "The pat-down is invented (the book has a tray in the elevator and scanning drones at the console); the owner asked for an airport-like check."
+  },
+  {
+   "id": "Q03",
+   "image": "../ep1-design-pass-2/frames/Q03-g3.png",
+   "lines": [],
+   "caption": "The hall: more than a thousand people, a huge hologram stage",
+   "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+   "book": [
+    "c4-b78"
+   ],
+   "label": "Round 3 · from direction A",
+   "alternates": [
+    {
+     "label": "New · direction A",
+     "image": "../ep1-design-pass-2/frames/Q03-g1.png"
+    },
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/Q03-g2.png"
+    },
+    {
+     "label": "Earlier",
+     "image": "../ep1-after-cold-open/frames/Q03-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "Q04",
+   "image": "../ep1-design-pass-2/frames/Q04-g1.png",
+   "lines": [],
+   "caption": "Zei flexing his left hand, the crowd cheering behind him",
+   "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+   "book": [
+    "c4-b51"
+   ],
+   "label": "New · direction A",
+   "alternates": [
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/Q04-g2.png"
+    },
+    {
+     "label": "Earlier",
+     "image": "../ep1-after-cold-open/frames/Q04-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "Q05",
+   "image": "../ep1-design-pass-2/frames/Q05-g1.png",
+   "lines": [],
+   "caption": "Bai arriving: her first frame in the series",
+   "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+   "book": [
+    "c4-b70"
+   ],
+   "label": "New · direction A",
+   "alternates": [
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/Q05-g2.png"
+    },
+    {
+     "label": "Earlier · Midjourney Bai",
+     "image": "../ep1-after-cold-open/frames/Q05-g1.png"
+    },
+    {
+     "label": "Earlier · Between your two pictures",
+     "image": "../ep1-after-cold-open/frames/Q05-g2.png"
+    }
+   ]
+  },
+  {
+   "id": "Q06",
+   "image": "../ep1-design-pass-2/frames/Q06-g1.png",
+   "lines": [],
+   "caption": "Bai and Zei face to face before the match; she is enjoying it, he isn't",
+   "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+   "book": [
+    "c4-b72",
+    "c4-b73",
+    "c4-b74"
+   ],
+   "label": "New · direction A",
+   "alternates": [
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/Q06-g2.png"
+    },
+    {
+     "label": "Earlier",
+     "image": "../ep1-after-cold-open/frames/Q06-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "Q07",
+   "image": "../ep1-design-pass-2/frames/Q07-g3.png",
+   "lines": [],
+   "caption": "The four players on stage, two teams of two; Zei and Bai side by side, not looking at each other",
+   "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+   "book": [
+    "c4-b80",
+    "c4-b90"
+   ],
+   "label": "Round 3 · from direction A",
+   "alternates": [
+    {
+     "label": "New · direction A",
+     "image": "../ep1-design-pass-2/frames/Q07-g1.png"
+    },
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/Q07-g2.png"
+    },
+    {
+     "label": "Earlier",
+     "image": "../ep1-after-cold-open/frames/Q07-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "Q08",
+   "image": "../ep1-design-pass-2/frames/Q08-g3.png",
+   "lines": [],
+   "caption": "Zei frozen as the teams are announced",
+   "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+   "book": [
+    "c4-b91"
+   ],
+   "label": "Round 3 · from direction A",
+   "alternates": [
+    {
+     "label": "New · direction A",
+     "image": "../ep1-design-pass-2/frames/Q08-g1.png"
+    },
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/Q08-g2.png"
+    },
+    {
+     "label": "Earlier",
+     "image": "../ep1-after-cold-open/frames/Q08-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "Q09",
+   "image": "../ep1-design-pass-2/frames/Q09-g3.png",
+   "lines": [],
+   "caption": "The players at their consoles, each staring at a plain grid",
+   "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+   "book": [
+    "c4-b82",
+    "c4-b93"
+   ],
+   "label": "Round 3 · from direction A",
+   "alternates": [
+    {
+     "label": "New · direction A",
+     "image": "../ep1-design-pass-2/frames/Q09-g1.png"
+    },
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/Q09-g2.png"
+    },
+    {
+     "label": "Earlier",
+     "image": "../ep1-after-cold-open/frames/Q09-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "Q10",
+   "image": "../ep1-design-pass-2/frames/Q10-g3.png",
+   "lines": [],
+   "caption": "What the audience sees: the battle in 3D above the hall",
+   "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+   "book": [
+    "c4-b84",
+    "c4-b95"
+   ],
+   "label": "Round 3 · from direction A",
+   "alternates": [
+    {
+     "label": "New · direction A",
+     "image": "../ep1-design-pass-2/frames/Q10-g1.png"
+    },
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/Q10-g2.png"
+    },
+    {
+     "label": "Earlier",
+     "image": "../ep1-after-cold-open/frames/Q10-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "Q11",
+   "image": "../ep1-design-pass-2/frames/Q11-g3.png",
+   "lines": [],
+   "caption": "A single ship crashing deep into enemy territory",
+   "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+   "book": [
+    "c4-b131"
+   ],
+   "label": "Round 3 · from direction A",
+   "alternates": [
+    {
+     "label": "New · direction A",
+     "image": "../ep1-design-pass-2/frames/Q11-g1.png"
+    },
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/Q11-g2.png"
+    },
+    {
+     "label": "Earlier",
+     "image": "../ep1-after-cold-open/frames/Q11-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "Q12",
+   "image": "../ep1-design-pass-2/frames/Q12-g3.png",
+   "lines": [],
+   "caption": "For one turn, the chaos forms Bai's symbol; her face lit by it",
+   "caption_from": "Frame line from the beats sheet (made by Claude from Nate's voice notes of 1 December); no script yet.",
+   "book": [
+    "c4-b132",
+    "c4-b133"
+   ],
+   "label": "Round 3 · from direction A",
+   "alternates": [
+    {
+     "label": "New · direction A",
+     "image": "../ep1-design-pass-2/frames/Q12-g1.png"
+    },
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/Q12-g2.png"
+    },
+    {
+     "label": "Earlier",
+     "image": "../ep1-after-cold-open/frames/Q12-g1.png"
+    }
+   ]
+  }
+ ],
+ "out_of_sequence": [
+  {
+   "id": "F06b",
+   "image": "../ep1-design-pass-2/frames/F06b-g1.png",
+   "label": "New · direction A",
+   "alternates": [
+    {
+     "label": "New · direction B",
+     "image": "../ep1-design-pass-2/frames/F06b-g2.png"
+    }
+   ],
+   "lines": [],
+   "note": "New insert: what one player sees (owner: own side clear, part of the other side in cloud, some opponent pieces revealed).",
+   "why": "Out of the sequence (Nate, 2 December): \"I don't know if we need this shot. If we do, we would need Fin and Zei in the shot.\""
+  },
+  {
+   "id": "F01b",
+   "image": "frames/F01b-g1.png",
+   "lines": [
+    16
+   ],
+   "why": "Out of the sequence (Nate, 2026-12-01): \"Take frame 01b (the desk) out of the sequence. It goes 01, then 02.\""
+  },
+  {
+   "id": "F04",
+   "image": "frames/F04-g1.png",
+   "lines": [],
+   "why": "Out of the sequence (Nate, 2026-12-01): \"Take frame 04 (the one with the spires) out\"; the Arctic Empire stays off screen. Its lines moved to the first drone shot."
+  },
+  {
+   "id": "Plates",
+   "image": "frames/P-A-g3.png",
+   "label": "Dark room, toward the front (new)",
+   "lines": [],
+   "alternates": [
+    {
+     "label": "Lit room, toward the front (new)",
+     "image": "frames/P-B-g5.png"
+    },
+    {
+     "label": "Dark room (picked)",
+     "image": "frames/P-A-g2.png"
+    },
+    {
+     "label": "Lit room (picked)",
+     "image": "frames/P-B-g4.png"
+    }
+   ],
+   "why": "The room plates, for reference: the new layout (screen at the front, door at the back; Nate, 2026-12-01) beside the picked ones."
+  },
+  {
+   "id": "Design: Min",
+   "image": "../ep1-after-cold-open/raw/D5-min-g2.png",
+   "label": "Older (new)",
+   "lines": [],
+   "why": "Next scenes, design D5: Min, Zei's mother. Invented (the book names her, never describes her). Nate: \"Mother looks too young\"; the older version is new.",
+   "alternates": [
+    {
+     "label": "First version",
+     "image": "../ep1-after-cold-open/raw/D5-min-g1.png"
+    }
+   ]
+  },
+  {
+   "id": "Design: Bai",
+   "image": "../ep1-after-cold-open/raw/D8-bai-g2.png",
+   "label": "Midjourney Bai",
+   "lines": [],
+   "alternates": [
+    {
+     "label": "Between your two pictures",
+     "image": "../ep1-after-cold-open/raw/D8-bai-g1.png"
+    }
+   ],
+   "why": "Next scenes, design D8: Bai Jahen, in both of the looks Nate likes (\"I like both of those and want to show both to people\")."
+  },
+  {
+   "id": "Design: the medics",
+   "image": "../ep1-after-cold-open/raw/D6-medics-g1.png",
+   "label": "g1",
+   "lines": [],
+   "why": "Next scenes, design D6: the emergency medics, masks and tools. Invented."
+  },
+  {
+   "id": "Design: their vehicle",
+   "image": "../ep1-after-cold-open/raw/D7-vehicle-g1.png",
+   "label": "g1",
+   "lines": [],
+   "why": "Next scenes, design D7: the emergency vehicle, its ramp down. Invented."
+  },
+  {
+   "id": "Design: the hall",
+   "image": "../ep1-after-cold-open/frames/D9-hall-g1.png",
+   "label": "g1",
+   "lines": [],
+   "why": "Next scenes, design D9: the quarterfinal hall inside the pyramid mountain (the book's size, crowd, dark and lit path, c4-b78 to b80; the holographic stage is this edition's). Some spectators came out non-human; the scene frames will keep the crowd human."
+  },
+  {
+   "id": "Design: X1-street",
+   "image": "../ep1-design-pass-2/frames/X1-street-g1.png",
+   "label": "take g1",
+   "alternates": [
+    {
+     "label": "take g2",
+     "image": "../ep1-design-pass-2/frames/X1-street-g2.png"
+    }
+   ],
+   "lines": [],
+   "why": "Design pass 2 design (extras): direction A uses take g1, direction B take g2."
+  },
+  {
+   "id": "Design: X2-du-entrance",
+   "image": "../ep1-design-pass-2/frames/X2-du-entrance-g1.png",
+   "label": "take g1",
+   "alternates": [
+    {
+     "label": "take g2",
+     "image": "../ep1-design-pass-2/frames/X2-du-entrance-g2.png"
+    }
+   ],
+   "lines": [],
+   "why": "Design pass 2 design (extras): direction A uses take g1, direction B take g2."
+  },
+  {
+   "id": "Design: X3-room-dark",
+   "image": "../ep1-design-pass-2/frames/X3-room-dark-g1.png",
+   "label": "take g1",
+   "alternates": [
+    {
+     "label": "take g2",
+     "image": "../ep1-design-pass-2/frames/X3-room-dark-g2.png"
+    }
+   ],
+   "lines": [],
+   "why": "Design pass 2 design (extras): direction A uses take g1, direction B take g2."
+  },
+  {
+   "id": "Design: X4-room-lit",
+   "image": "../ep1-design-pass-2/frames/X4-room-lit-g1.png",
+   "label": "take g1",
+   "alternates": [
+    {
+     "label": "take g2",
+     "image": "../ep1-design-pass-2/frames/X4-room-lit-g2.png"
+    }
+   ],
+   "lines": [],
+   "why": "Design pass 2 design (extras): direction A uses take g1, direction B take g2."
+  },
+  {
+   "id": "Design: X5-foil-poster",
+   "image": "../ep1-design-pass-2/raw/X5-foil-poster-g1.png",
+   "label": "take g1",
+   "alternates": [
+    {
+     "label": "take g2",
+     "image": "../ep1-design-pass-2/raw/X5-foil-poster-g2.png"
+    }
+   ],
+   "lines": [],
+   "why": "Design pass 2 design (extras): direction A uses take g1, direction B take g2."
+  },
+  {
+   "id": "Design: X6-green",
+   "image": "../ep1-design-pass-2/frames/X6-green-g1.png",
+   "label": "take g1",
+   "alternates": [
+    {
+     "label": "take g2",
+     "image": "../ep1-design-pass-2/frames/X6-green-g2.png"
+    }
+   ],
+   "lines": [],
+   "why": "Design pass 2 design (extras): direction A uses take g1, direction B take g2."
+  },
+  {
+   "id": "Design: X7-case",
+   "image": "../ep1-design-pass-2/raw/X7-case-g1.png",
+   "label": "take g1",
+   "alternates": [
+    {
+     "label": "take g2",
+     "image": "../ep1-design-pass-2/raw/X7-case-g2.png"
+    }
+   ],
+   "lines": [],
+   "why": "Design pass 2 design (extras): direction A uses take g1, direction B take g2."
+  },
+  {
+   "id": "Design: X8-instructor",
+   "image": "../ep1-design-pass-2/raw/X8-instructor-g1.png",
+   "label": "take g1",
+   "alternates": [
+    {
+     "label": "take g2",
+     "image": "../ep1-design-pass-2/raw/X8-instructor-g2.png"
+    }
+   ],
+   "lines": [],
+   "why": "Design pass 2 design (extras): direction A uses take g1, direction B take g2."
+  },
+  {
+   "id": "Design: X9-students",
+   "image": "../ep1-design-pass-2/raw/X9-students-g1.png",
+   "label": "take g1",
+   "alternates": [
+    {
+     "label": "take g2",
+     "image": "../ep1-design-pass-2/raw/X9-students-g2.png"
+    }
+   ],
+   "lines": [],
+   "why": "Design pass 2 design (extras): direction A uses take g1, direction B take g2."
+  },
+  {
+   "id": "Design: X10-corridor",
+   "image": "../ep1-design-pass-2/frames/X10-corridor-g1.png",
+   "label": "take g1",
+   "alternates": [
+    {
+     "label": "take g2",
+     "image": "../ep1-design-pass-2/frames/X10-corridor-g2.png"
+    }
+   ],
+   "lines": [],
+   "why": "Design pass 2 design (extras): direction A uses take g1, direction B take g2."
+  },
+  {
+   "id": "Design: X11-medics",
+   "image": "../ep1-design-pass-2/raw/X11-medics-g1.png",
+   "label": "take g1",
+   "alternates": [
+    {
+     "label": "take g2",
+     "image": "../ep1-design-pass-2/raw/X11-medics-g2.png"
+    }
+   ],
+   "lines": [],
+   "why": "Design pass 2 design (extras): direction A uses take g1, direction B take g2."
+  },
+  {
+   "id": "Design: X12-van",
+   "image": "../ep1-design-pass-2/raw/X12-van-g1.png",
+   "label": "take g1",
+   "alternates": [
+    {
+     "label": "take g2",
+     "image": "../ep1-design-pass-2/raw/X12-van-g2.png"
+    }
+   ],
+   "lines": [],
+   "why": "Design pass 2 design (extras): direction A uses take g1, direction B take g2."
+  },
+  {
+   "id": "Design: X13-home",
+   "image": "../ep1-design-pass-2/frames/X13-home-g1.png",
+   "label": "take g1",
+   "alternates": [
+    {
+     "label": "take g2",
+     "image": "../ep1-design-pass-2/frames/X13-home-g2.png"
+    }
+   ],
+   "lines": [],
+   "why": "Design pass 2 design (extras): direction A uses take g1, direction B take g2."
+  },
+  {
+   "id": "Design: X14-pyramid",
+   "image": "../ep1-design-pass-2/frames/X14-pyramid-g1.png",
+   "label": "take g1",
+   "alternates": [
+    {
+     "label": "take g2",
+     "image": "../ep1-design-pass-2/frames/X14-pyramid-g2.png"
+    }
+   ],
+   "lines": [],
+   "why": "Design pass 2 design (extras): direction A uses take g1, direction B take g2."
+  },
+  {
+   "id": "Design: X15-security",
+   "image": "../ep1-design-pass-2/frames/X15-security-g1.png",
+   "label": "take g1",
+   "alternates": [
+    {
+     "label": "take g2",
+     "image": "../ep1-design-pass-2/frames/X15-security-g2.png"
+    }
+   ],
+   "lines": [],
+   "why": "Design pass 2 design (extras): direction A uses take g1, direction B take g2."
+  },
+  {
+   "id": "Design: X16-hall",
+   "image": "../ep1-design-pass-2/frames/X16-hall-g1.png",
+   "label": "take g1",
+   "alternates": [
+    {
+     "label": "take g2",
+     "image": "../ep1-design-pass-2/frames/X16-hall-g2.png"
+    }
+   ],
+   "lines": [],
+   "why": "Design pass 2 design (extras): direction A uses take g1, direction B take g2."
+  },
+  {
+   "id": "Design: X17-station",
+   "image": "../ep1-design-pass-2/raw/X17-station-g1.png",
+   "label": "take g1",
+   "alternates": [
+    {
+     "label": "take g2",
+     "image": "../ep1-design-pass-2/raw/X17-station-g2.png"
+    }
+   ],
+   "lines": [],
+   "why": "Design pass 2 design (extras): direction A uses take g1, direction B take g2."
+  },
+  {
+   "id": "Design: X18-board",
+   "image": "../ep1-design-pass-2/frames/X18-board-g1.png",
+   "label": "take g1",
+   "alternates": [
+    {
+     "label": "take g2",
+     "image": "../ep1-design-pass-2/frames/X18-board-g2.png"
+    }
+   ],
+   "lines": [],
+   "why": "Design pass 2 design (extras): direction A uses take g1, direction B take g2."
+  }
+ ]
+}

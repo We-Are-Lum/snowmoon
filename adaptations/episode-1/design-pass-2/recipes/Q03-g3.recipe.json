@@ -1,0 +1,132 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-02T17:09:17.552Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "Q03",
+ "frame": null,
+ "stage": "frame",
+ "take": "g3",
+ "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only what follows. Change the floor of the hall to the new arena. The arena: each of the four players sits on a small round platform on the dark floor, facing OUTWARD toward the audience in the tiers, inside a tall concave shell that curves around the back and sides of the seat like a half-open egg, so the player cannot see anything behind them; in the middle of the floor, behind the players and hidden from them by their shells, the game floats as a large three-dimensional hologram of glowing light, not a screen, which only the audience can see. There is no big screen anywhere. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block.",
+ "references": [
+  {
+   "file": "images-out/ep1-design-pass-2/frames/Q03-g1.png",
+   "sha256": "5e4c5a9f857c1632035e447866ddc9b91558f92904e795a4db6a870d330fe521",
+   "what": "Q03 take g1 (Nate's preferred version)"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-02T17:08:07.497Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8VVMNHMPTMWE7MWZ3N9BBEZ",
+ "response_meta": {
+  "created": 1796231346,
+  "usage": {
+   "total_tokens": 2908,
+   "input_tokens": 1536,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 240,
+    "image_tokens": 1296
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 1296,
+      "textTokens": 240,
+      "created": 1796231345,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796231288779,
+         "endTime": 1796231346061,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.052728",
+    "marketCost": "0.052728",
+    "surchargeCost": "0",
+    "gatewayCost": "0.052728",
+    "inferenceCost": "0.052728",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.052728",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8VVMNHMPTMWE7MWZ3N9BBEZ"
+   }
+  }
+ },
+ "cost_usd": 0.052728,
+ "output": {
+  "file": "images-out/ep1-design-pass-2/raw/Q03-g3.png",
+  "sha256": "58a628c63f8990176db2f2bfca4e234cc2bce4e6b63d822427fdb76b9290a264",
+  "bytes": 3073852
+ },
+ "frame_file": {
+  "file": "images-out/ep1-design-pass-2/frames/Q03-g3.png",
+  "sha256": "b445bf1fb42c5d05316a59f591d83ee8415506b46ef5522334ed16343235130c",
+  "crop": "middle 1536x864 of 1536x1024 (top 80)"
+ },
+ "lettering": null,
+ "book": [],
+ "notes": null,
+ "ms": 70091
+}

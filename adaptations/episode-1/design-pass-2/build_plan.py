@@ -238,6 +238,66 @@ F.append(J('Q12', 'frame', 2, [F_Q12, F_BAI, D('X17-station')], "Close-up (CU) o
   persons=[(2, BAI)], count=ONE, book=['c4-b82', 'c4-b135']))
 jobs += F
 
+# ---- Round 3 (Nate's notes of 2 December, "Episode 1 storyboard, round 3"; coding agent, 2026-12-02) ------------------
+# Each redo is take g3: an edit of the take Nate preferred (Picture 1), changing only what his note asks. Nothing deleted.
+BYJ = {j['id']: j for j in jobs}
+R3_KEEP = 'Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only what follows.'
+R3_HUMAN = 'Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures.'
+R3_TAIL = 'No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame.'
+R3_ARENA = ('The arena: each of the four players sits on a small round platform on the dark floor, facing OUTWARD toward the audience in the tiers, inside a tall concave shell that curves around the back and sides of the seat like a half-open egg, so the player cannot see anything behind them; in the middle of the floor, behind the players and hidden from them by their shells, the game floats as a large three-dimensional hologram of glowing light, not a screen, which only the audience can see. There is no big screen anywhere.')
+ARENA_REF = {'job': 'Q03', 'take': 'g3', 'what': 'the arena as redrawn in round 3 (Q03 g3)'}
+ARENA_SENT = 'Picture {n} shows the arena as it now is: copy its layout, shells, platforms, hologram and light.'
+
+
+def r3(fid, base, change, extra=(), note=''):
+    refs = [{'job': fid, 'take': base, 'what': f'{fid} take {base} (Nate\'s preferred version)'}]
+    sents = []
+    for ref, sent in extra:
+        refs.append(ref)
+        sents.append(sent.format(n=len(refs)))
+    BYJ[fid].setdefault('takes', {})['g3'] = {'refs': refs, 'why': note,
+        'prompt': ' '.join([R3_KEEP, change] + sents + [R3_HUMAN, R3_TAIL])}
+
+
+r3('F05', 'g1', 'Change only the two game holograms: they show the SAME battlefield, the same square of terrain with the same pieces in the same places, seen from each player\'s side. On each player\'s half his own pieces show clearly; most of his opponent\'s side is hidden under drifting cloud, with only a few of the opponent\'s pieces showing where they have been scouted. So blue and orange appear on both holograms, in matching places: mostly blue with a little orange on one, mostly orange with a little blue on the other.',
+   note='Nate: "The boards need to be the same board, just with different parts obscured."')
+r3('F06', 'g1', 'Change only the hologram on the young man\'s side of the case: seen from this side it cannot be read at all: only a faint buzzing, flickering static of broken, scrambled light, like interference, with nothing readable in it.',
+   note='Nate: "you would see a faint buzzing, some sort of static … the hologram would be scrambled" (he prefers direction A).')
+r3('F07', 'g1', 'Change only the small retro hover drone: make it bigger in the frame and clearly visible, flying low over the park, as large and as clear as it is in Picture 2.',
+   extra=[({'file': 'images-out/ep1-cold-open-v3/frames/F07-g1.png', 'what': 'the earliest frame 07, for its hover drone'}, 'Picture {n} is an earlier drawing of this moment: copy only its hover drone, at that size and clarity.')],
+   note='Nate: "It would be cool to see that drone a little bit more, like before."')
+r3('F03', 'g1', 'Change only the drone\'s vapour trails: two thin white trails start at its two wingtips and stream straight back behind it, the way it came, narrowing and fading into the distance behind it; nothing comes out of its sides.',
+   note='Shown at slide F11. Nate: "They should be diminishing towards the back, coming from the wingtips."')
+BYJ['F19b'].setdefault('takes', {})['g3'] = {'refs': [{'job': 'F19', 'take': 'g2', 'what': 'frame 19, direction B (Nate\'s pick), for the drone and the look'}],
+    'why': 'Nate: "It should be flying high at this point, not over towns. It\'s coming in trying to be undetected, to bomb."',
+    'prompt': ' '.join(['Picture 1 shows this drone earlier on its way: copy the drone exactly and the drawing style. Extreme wide shot (EWS), very high: the drone, small in the frame, flies very high above a thin layer of broken cloud, over open hills and fields far below; no town below it, only, far ahead on the horizon, the faint edge of a low city. It is coming in high and quiet to stay unseen. No ice mountains, no icebergs.', R3_TAIL])}
+r3('F21', 'g1', 'Change only the front wall behind the instructor: a screen has come down from the ceiling behind him, a pale pull-down projection screen hanging on its rods, and the projector\'s beam shines onto it from the ceiling in front of him, lighting a simple diagram of dots with short arrows on it; no projector beam falls anywhere else. The room may differ subtly from the other classroom: it is a different room, similar but not the same.',
+   note='Nate: "it\'s shining on a screen that\'s dropping down from the ceiling behind him … some sort of screen that has revealed itself."')
+r3('F25', 'g2', 'Change only this: no projector beam shines on him. He sits up on the floor among the rubble, holding his injured LEFT arm with his right hand, the arm on the right side of the picture as he faces us; he is not holding his side.',
+   note='Nate: "there shouldn\'t be a projector shining on him … Sitting up and clutching his arm."')
+r3('F27', 'g1', 'Change only the room: the wall has just collapsed. A wide gap is torn in the wall on the left, broken stone and rubble are strewn across the floor and the desks, dust hangs in the air.',
+   note='Nate: "the wall is still intact. There\'s no rubble." (A01\'s direction A has the wall collapsed from the left.)')
+r3('A02', 'g1', 'Change only this: the wall on the left has collapsed, rubble across the floor; the stocky young man helps the slim young man step over the rubble toward the door, his arm around him; the slim young man holds his injured LEFT arm with his right hand, not his side.',
+   note='Nate: "clutching his side again instead of his arm … the wall isn\'t collapsed … stepping over rubble, or going through the door."')
+r3('A03', 'g1', 'Change only the street: it is an emergency a minute after a bomb. Dust billows from the building\'s doorway behind them; dusty, coughing students stumble out; people from the street run toward them to help, some kneeling by the hurt, some calling out; nobody strolls by casually.',
+   note='Nate: "It should be an emergency situation. The street looks casual, when a bomb just went off."')
+r3('A08', 'g1', 'Change only the splint: it is on his LEFT forearm, the arm on the right side of the picture as he faces us; his other arm, on the left side of the picture, is bare. The stocky young man has no splint and no bandage.',
+   note='Nate: "it\'s the wrong arm. It\'s his right arm … switch the arm that\'s bandaged. But I like new direction A."')
+r3('Q03', 'g1', 'Change the floor of the hall to the new arena. ' + R3_ARENA,
+   note='Nate: "the players are facing outward, towards the audience, with a shield around their backs, like a concave thing … it should be a hologram, not a screen."')
+r3('Q07', 'g1', 'Change only the floor: the four players rise up out of the floor on their round platforms into their seats, each already facing outward toward the audience inside its concave shell; no walkways, no elevators to walk into. The slim young man is one of them.',
+   extra=[(ARENA_REF, ARENA_SENT)], note='Nate: "have them rise up from the ground into their chairs … facing away, with a concave cover behind them."')
+r3('Q08', 'g1', 'Change only the setting: he sits in his seat in the arena, the tall concave shell curving behind and around him, the dark audience in the tiers in front of him; no screens anywhere around him. He has the cabled glasses in his hands, frozen, eyes wide, as he hears the teams announced.',
+   extra=[(ARENA_REF, ARENA_SENT)], note='Nate: "He should be in his pod in the arena … he\'s frozen as the teams are announced."')
+r3('Q09', 'g1', 'Change the arena: ' + R3_ARENA + ' The four players sit in their shells, glasses on, each lit only by their own display.',
+   extra=[(ARENA_REF, ARENA_SENT)], note='Nate: "the arena needs to be redone a bit, with the hologram and the covers."')
+r3('Q10', 'g1', 'Change the spectacle: the game is a huge three-dimensional hologram of glowing light floating in the middle of the arena, not a screen: dark ground revealed in glowing patches, streams of small glowing gliders, bright walls, debris; around it, the four players in their shells face outward toward the audience and cannot see it; the crowd in the tiers watches it.',
+   extra=[(ARENA_REF, ARENA_SENT)], note='Nate: "Holograms instead of a big screen, I think, is better."')
+r3('Q11', 'g1', 'Show instead the audience in the arena watching: in the foreground the backs and heads of the crowd in the tiers; beyond them, in the middle of the arena, the floating hologram, where a single small glowing ship cuts deep into the far player\'s territory and smashes into a bright wall, scattering into debris.',
+   extra=[(ARENA_REF, ARENA_SENT)], note='Nate: "It should be the audience in the arena. And there are aliens again."')
+r3('Q12', 'g1', 'Change only the setting: she sits in her seat in the arena, the tall concave shell curving behind her, the dark audience in the tiers before her, wearing the glasses on their long cable, her face lit by her display.',
+   extra=[(ARENA_REF, ARENA_SENT)], note='Nate: "Looks good, but she\'s not in the arena."')
+
 plan = {'about': "DRAFT. Episode 1 design pass 2 (owner's notes of 1-2 December 2026): designs (round 1, takes g1 and g2) and frames (round 2, take g1 from the g1 designs, g2 from the g2 designs). Written by the coding agent (Claude, a closed model by Anthropic).",
         'model': 'gpt-image-2.5-sunburst', 'images_out': 'images-out/ep1-design-pass-2', 'cap_usd': 10, 'jobs': jobs}
 json.dump(plan, open(os.path.join(HERE, 'plan.json'), 'w'), indent=1, ensure_ascii=False)

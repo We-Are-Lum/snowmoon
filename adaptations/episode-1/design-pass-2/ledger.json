@@ -1,7 +1,7 @@
 {
  "about": "DRAFT. Every model call of this pass (adaptations/episode-1/design-pass-2) and its reported cost (coding agent, 2026-12-02).",
  "cap_usd": 10,
- "spent_usd": 8.178878,
+ "spent_usd": 9.196788,
  "calls": [
   {
    "id": "X2-du-entrance-g1",
@@ -912,6 +912,132 @@
    "cost_usd": 0.056133,
    "at": "2026-12-02T15:15:29.146Z",
    "request_id": "gen_01M8VN5827B051RXP7JEKSS1P9"
+  },
+  {
+   "id": "F07-g3",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.062841,
+   "at": "2026-12-02T17:05:21.002Z",
+   "request_id": "gen_01M8VVE8YW83HTSQ967F0EHK0J"
+  },
+  {
+   "id": "F05-g3",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.052663,
+   "at": "2026-12-02T17:05:24.816Z",
+   "request_id": "gen_01M8VVE820FD93TARRP3A2JMX0"
+  },
+  {
+   "id": "F06-g3",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.052363,
+   "at": "2026-12-02T17:05:38.979Z",
+   "request_id": "gen_01M8VVE82BHZPAGJ2WT1FWP0P7"
+  },
+  {
+   "id": "F03-g3",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.052363,
+   "at": "2026-12-02T17:06:29.003Z",
+   "request_id": "gen_01M8VVG4MWP1ZCVZYVFSWPVJMS"
+  },
+  {
+   "id": "F21-g3",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.052563,
+   "at": "2026-12-02T17:06:45.592Z",
+   "request_id": "gen_01M8VVG4S176EAXCMRSYXPKF44"
+  },
+  {
+   "id": "F19b-g3",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.052273,
+   "at": "2026-12-02T17:06:53.961Z",
+   "request_id": "gen_01M8VVG5ZGN8V64S6CQ97K69VV"
+  },
+  {
+   "id": "F25-g3",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.052383,
+   "at": "2026-12-02T17:07:35.974Z",
+   "request_id": "gen_01M8VVJEC1KHSCGHYTNPJ96WBK"
+  },
+  {
+   "id": "F27-g3",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.052338,
+   "at": "2026-12-02T17:07:45.699Z",
+   "request_id": "gen_01M8VVJEQP052E09WG21SZP774"
+  },
+  {
+   "id": "A02-g3",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.052413,
+   "at": "2026-12-02T17:08:07.450Z",
+   "request_id": "gen_01M8VVJE7GH7PTMBBR265D2F4Z"
+  },
+  {
+   "id": "A08-g3",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.052408,
+   "at": "2026-12-02T17:09:14.920Z",
+   "request_id": "gen_01M8VVMP1XHFPREV19D8QFB9B0"
+  },
+  {
+   "id": "Q03-g3",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.052728,
+   "at": "2026-12-02T17:09:17.552Z",
+   "request_id": "gen_01M8VVMNHMPTMWE7MWZ3N9BBEZ"
+  },
+  {
+   "id": "A03-g3",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.052423,
+   "at": "2026-12-02T17:09:23.757Z",
+   "request_id": "gen_01M8VVMP5PXH7NPJ28WFFFRYBF"
+  },
+  {
+   "id": "Q07-g3",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.062931,
+   "at": "2026-12-02T17:10:28.980Z",
+   "request_id": "gen_01M8VVQ0RWYMXQZDR596ZYW23H"
+  },
+  {
+   "id": "Q09-g3",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.063326,
+   "at": "2026-12-02T17:10:32.989Z",
+   "request_id": "gen_01M8VVQ1YDDAHQWRG8SNNZAP4G"
+  },
+  {
+   "id": "Q08-g3",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.062986,
+   "at": "2026-12-02T17:10:34.404Z",
+   "request_id": "gen_01M8VVQ1SV0EX01A7SCR01H9C5"
+  },
+  {
+   "id": "Q11-g3",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.062976,
+   "at": "2026-12-02T17:11:17.177Z",
+   "request_id": "gen_01M8VVS6H340WPCZ0GXX5KN5D9"
+  },
+  {
+   "id": "Q10-g3",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.063031,
+   "at": "2026-12-02T17:11:41.205Z",
+   "request_id": "gen_01M8VVS6R69KZ9WAGHS3CVT8F5"
+  },
+  {
+   "id": "Q12-g3",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.062901,
+   "at": "2026-12-02T17:11:42.647Z",
+   "request_id": "gen_01M8VVS6CP9NNCTAFHNR92H1MX"
   }
  ]
 }

@@ -1,0 +1,141 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-02T17:10:32.989Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "Q09",
+ "frame": null,
+ "stage": "frame",
+ "take": "g3",
+ "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only what follows. Change the arena: The arena: each of the four players sits on a small round platform on the dark floor, facing OUTWARD toward the audience in the tiers, inside a tall concave shell that curves around the back and sides of the seat like a half-open egg, so the player cannot see anything behind them; in the middle of the floor, behind the players and hidden from them by their shells, the game floats as a large three-dimensional hologram of glowing light, not a screen, which only the audience can see. There is no big screen anywhere. The four players sit in their shells, glasses on, each lit only by their own display. Picture 2 shows the arena as it now is: copy its layout, shells, platforms, hologram and light. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block.",
+ "references": [
+  {
+   "file": "images-out/ep1-design-pass-2/frames/Q09-g1.png",
+   "sha256": "d8ae2fbd57d6908b2a2d0f41acf89aa6e2e2ad6379fc2bc05ec91ff79d7e8007",
+   "what": "Q09 take g1 (Nate's preferred version)"
+  },
+  {
+   "file": "images-out/ep1-design-pass-2/frames/Q03-g3.png",
+   "sha256": "b445bf1fb42c5d05316a59f591d83ee8415506b46ef5522334ed16343235130c",
+   "what": "the arena as redrawn in round 3 (Q03 g3)"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-02T17:09:24.164Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8VVQ1YDDAHQWRG8SNNZAP4G",
+ "response_meta": {
+  "created": 1796231421,
+  "usage": {
+   "total_tokens": 4250,
+   "input_tokens": 2878,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 286,
+    "image_tokens": 2592
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 2592,
+      "textTokens": 286,
+      "created": 1796231421,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796231367045,
+         "endTime": 1796231421837,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.063326",
+    "marketCost": "0.063326",
+    "surchargeCost": "0",
+    "gatewayCost": "0.063326",
+    "inferenceCost": "0.063326",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.063326",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8VVQ1YDDAHQWRG8SNNZAP4G"
+   }
+  }
+ },
+ "cost_usd": 0.063326,
+ "output": {
+  "file": "images-out/ep1-design-pass-2/raw/Q09-g3.png",
+  "sha256": "15971c4cc6f0ac097c8c35af96da095c730227a4ba942a3213457f6bf4f0934f",
+  "bytes": 2982599
+ },
+ "frame_file": {
+  "file": "images-out/ep1-design-pass-2/frames/Q09-g3.png",
+  "sha256": "e7bb891a6707c1c2de950e63640719ae794dbae2669297be01659dae0591af51",
+  "crop": "middle 1536x864 of 1536x1024 (top 80)"
+ },
+ "lettering": null,
+ "book": [
+  "c4-b82",
+  "c4-b114",
+  "c14-b51"
+ ],
+ "notes": null,
+ "ms": 69224
+}
