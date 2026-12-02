@@ -92,7 +92,16 @@ export function checksLine(r: RecipeForLines): string {
   if (prompt && host) return `Checked by ${prompt} and the host's safety checker.`;
   if (prompt) return `Checked by ${prompt}; no safety checker ran.`; // the owner's wording (approved 2026-11-02)
   if (host) return 'Checked by the host\'s safety checker; the site\'s prompt check did not run.'; // the owner's wording (approved 2026-11-02)
+  // A picture made by the project's own batch script (its recipe's made_with names the script; scripts/add-ready-pictures.ts):
+  // nothing ran on it here, but it wasn't made outside the site (owner, 2026-12-02: "Change the safety line to 'Made by the
+  // project's script'").
+  if (madeByScript(r.settings?.made_with)) return 'Made by the project\'s script; no prompt check or safety checker ran.'; // the owner's wording (2026-12-02)
   return 'Made outside the site; no prompt check or safety checker ran.'; // the owner's wording (approved 2026-11-02)
+}
+
+/** Does a recipe's made_with record that the project's own script made the picture (a made_with with its script named)? */
+export function madeByScript(madeWith: unknown): boolean {
+  return Boolean(madeWith && typeof madeWith === 'object' && typeof (madeWith as { script?: unknown }).script === 'string' && (madeWith as { script: string }).script.trim());
 }
 
 /** Is everything the image page's fixed sentence claims recorded in these checks? */

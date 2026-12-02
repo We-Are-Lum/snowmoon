@@ -191,7 +191,7 @@ export default async function ImagePage({ params }: Props) {
             {im.seed !== null ? `, seed ${im.seed}` : ''}
           </dd>
           <dt>Checks</dt>
-          <dd>{bothChecksRan(im.checks) && !isClosed(im.model) ? <>The prompt was checked by gpt-oss-safeguard-20b against the published rules, and the image by the host&apos;s safety checker, before anyone saw it.</> : checksLine({ model: im.model, endpoint: '', host: im.host ?? '', checks: im.checks as RecipeForLines['checks'] })}</dd>
+          <dd>{bothChecksRan(im.checks) && !isClosed(im.model) ? <>The prompt was checked by gpt-oss-safeguard-20b against the published rules, and the image by the host&apos;s safety checker, before anyone saw it.</> : checksLine({ model: im.model, endpoint: '', host: im.host ?? '', checks: im.checks as RecipeForLines['checks'], settings: { made_with: im.madeWith } })}</dd>
           <dt>Request</dt>
           <dd className="recipe-mono">{im.requestId ?? 'not recorded'}</dd>
           <dt>Cost</dt>

@@ -39,6 +39,8 @@ export interface ReaderImage {
   settings: Record<string, unknown>;
   assist: unknown;
   checks: Record<string, unknown>;
+  /** What made the picture, when a script of the project's did (params.made_with; scripts/add-ready-pictures.ts), else null. */
+  madeWith: unknown;
   uses: string[];
   remixedFrom: string[];
   /** Step 4: picked styles and sheets added (each with the exact text added), and any reference pictures. */
@@ -101,6 +103,7 @@ function shape(r: Record<string, unknown>): ReaderImage {
     settings: (p.settings as Record<string, unknown>) ?? {},
     assist: r.assist ?? null,
     checks: (p.checks as Record<string, unknown>) ?? {},
+    madeWith: p.made_with ?? null,
     uses: (r.uses as string[]) ?? [],
     remixedFrom: (r.remixed_from as string[]) ?? [],
     designs: Array.isArray(p.designs) ? (p.designs as ReaderImage['designs']) : [],

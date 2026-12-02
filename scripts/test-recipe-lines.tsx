@@ -12,6 +12,7 @@
  *    are unchanged (--live compares every production picture).
  */
 import React from 'react';
+import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 void React; // the classic JSX transform tsx uses here
 import postgres from 'postgres';
@@ -96,6 +97,15 @@ check('closed: the model and its maker are named first, as now', ngpt.startsWith
 check('closed: no open-model claim and no "no safety checker ran" for a closed model', !/open weights|no safety checker ran/.test(ngpt + ngem));
 check('closed: even with a host checker recorded, a closed model\'s picture gets the closed line', checksLine({ ...gpt.recipe, checks: { prompt: guard, host_safety_checker: 'passed' } }) === CLOSED_LINE);
 check('closed: without the prompt check, a closed model\'s picture is not said to be checked', checksLine({ ...gpt.recipe, checks: { prompt: { model: 'none', verdict: 'not run' }, host_safety_checker: 'not run' } }) === 'Made outside the site; no prompt check or safety checker ran.');
+{
+  const L = await import('../src/lib/images/recipe-lines');
+  const base = { model: 'gpt-image-2.5-sunburst', endpoint: '', host: 'Vercel AI Gateway', checks: { prompt: { model: 'none', verdict: 'not run' }, host_safety_checker: 'not run' } };
+  const made = { line: 'Made by the coding agent\'s batch script …', script: 'scripts/ephelion-profile.ts (branch ephelion-profile)' };
+  check('a picture made by the project\'s script says so (owner, 2026-12-02)', L.checksLine({ ...base, settings: { made_with: made } }) === "Made by the project's script; no prompt check or safety checker ran.");
+  check('a picture without that record keeps "Made outside the site"', L.checksLine(base) === 'Made outside the site; no prompt check or safety checker ran.' && L.checksLine({ ...base, settings: { made_with: { line: 'x' } } }) === 'Made outside the site; no prompt check or safety checker ran.');
+  check('a picture whose checks ran keeps its checked line, whatever made_with says', L.checksLine({ ...base, checks: { prompt: { model: 'openai/gpt-oss-safeguard-20b', verdict: 'ok' }, host_safety_checker: 'passed' }, settings: { made_with: made } }).startsWith('Checked by'));
+  check('the image page passes made_with to the line', /settings: \{ made_with: im\.madeWith \}/.test(readFileSync('src/app/image/[id]/page.tsx', 'utf8')) && /madeWith: p\.made_with \?\? null/.test(readFileSync('src/lib/images/data.ts', 'utf8')));
+}
 check('closed: the edit model and Z-Image are open (their lines are unchanged)', closedModel(IMAGES.editModel.id)?.closed === false && closedModel(IMAGES.model.id)?.closed === false && closedModel('gpt-image-2.5-sunburst')?.closed === true && closedModel('gemini-3.1-flash-image')?.maker === 'Google' && closedModel('not-a-model') === null);
 check('open: a prompt check alone on an open model still reads as before', checksLine({ ...front.recipe, checks: { prompt: guard, host_safety_checker: 'not run' } }) === 'Checked by gpt-oss-safeguard-20b; no safety checker ran.');
 check('open: both checks on an open model still read as before', checksLine(front.recipe) === 'Checked by gpt-oss-safeguard-20b and the host\'s safety checker.');
