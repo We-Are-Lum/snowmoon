@@ -1,0 +1,128 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-02T23:21:49.951Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "X21-pod",
+ "frame": null,
+ "stage": "design",
+ "take": "g1",
+ "prompt": "Picture 1 shows the rounded pods: keep their rounded shell shape and materials. A design sheet on a plain flat grey background, the same player pod drawn three times: from the front, from the side, and from above. A rounded shell like a half-open egg that fully encloses one deep seat and its controls, built into the shell, no ordinary desk; its only opening faces forward, out toward the audience. Inside, the player wears electronic glasses on a long cable, sleek, with a faint glow on their inner lenses, and a slim headset with a microphone; a small glowing hologram of a teammate's head floats beside the player at eye level. Above the pod, a large floating hologram of the player's face. The player seen inside is an ordinary young person of this world. Detailed comic art in the storyboard's drawing style: inked outlines, flat painted colour, clear shapes. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from Nate's notes.",
+ "references": [
+  {
+   "file": "images-out/ep1-design-pass-2/frames/Q12-g4.png",
+   "sha256": "2ac5ea361749e1ea3def5c96a8aa054f6c1a8b9ada0184b72c1771a7a174b145",
+   "what": "Q12 take g4, for the rounded pods Nate liked"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-02T23:20:57.505Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8WGZD6EQ7G4G632DTV1VNMG",
+ "response_meta": {
+  "created": 1796253709,
+  "usage": {
+   "total_tokens": 2912,
+   "input_tokens": 1540,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 244,
+    "image_tokens": 1296
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 1296,
+      "textTokens": 244,
+      "created": 1796253709,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796253660778,
+         "endTime": 1796253709328,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.052748",
+    "marketCost": "0.052748",
+    "surchargeCost": "0",
+    "gatewayCost": "0.052748",
+    "inferenceCost": "0.052748",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.052748",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8WGZD6EQ7G4G632DTV1VNMG"
+   }
+  }
+ },
+ "cost_usd": 0.052748,
+ "output": {
+  "file": "images-out/ep1-design-pass-2/raw/X21-pod-g1.png",
+  "sha256": "498a8f2952014dd3de9615b0fb498be0d06582ccc43fabe5606148e59744e5ab",
+  "bytes": 2501299
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": "Nate: \"encased within the pod… openings facing outward towards the audience… electronic glasses… they talk to each other through headsets, and a little hologram of each other appears.\"",
+ "ms": 52705
+}

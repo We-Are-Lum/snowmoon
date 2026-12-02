@@ -300,8 +300,8 @@ r3('Q12', 'g1', 'Change only the setting: she sits in her seat in the arena, the
 
 # ---- Round 4 (Nate and Garance's review of 2 December, notes in ~/snowmoon-notes; coding agent, 2026-12-02) ------------
 # Only the clear directions. Each is a new take, an edit of the stated picture; nothing is deleted.
-CO, AC = 'images-out/ep1-cold-open-v3/frames/', 'images-out/ep1-after-cold-open/frames/'
-STREET16 = ({'file': CO + 'F16-g2.png', 'what': 'frame 16, the shop street Nate and Garance liked'}, 'Picture {n} is the street they liked: lived-in, clean but a little old, stone, small shops and cafés with awnings, trees; take the look of its street for the background.')
+CO4, AC4 = 'images-out/ep1-cold-open-v3/frames/', 'images-out/ep1-after-cold-open/frames/'  # round 4's own names (they shadowed CO and AC before)
+STREET16 = ({'file': CO4 + 'F16-g2.png', 'what': 'frame 16, the shop street Nate and Garance liked'}, 'Picture {n} is the street they liked: lived-in, clean but a little old, stone, small shops and cafés with awnings, trees; take the look of its street for the background.')
 CLOTHES = 'Everyone\'s clothes are of this world: simple and well kept, in varied colours; not corporate suits, not shabby or stitched together, not all brown and grey, not heavy work clothes.'
 
 
@@ -328,7 +328,7 @@ r4('Q12', 'g4', own('Q12', 'g3'), 'Change the setting: she sits in her own seat 
 r4('A08', 'g4', own('A08', 'g3'), 'Change only their ages: the stocky young man looks older, about nineteen, his face and build a little more mature; the slim young man looks eighteen, not younger. The splint stays on the slim young man\'s LEFT forearm.',
    note='Nate (0:29:05): "he changes to be younger sometimes, and we need Fin to be older."')
 r4('F21', 'g4', own('F21', 'g3', 'round 3; Nate liked this professor'), 'Keep the instructor, the pull-down screen and the projector. Change the room and the students: a cleaner, bunker-like basement classroom with the moulded desks of Picture 2, no grime and no weeds, not extreme. ' + CLOTHES,
-   extra=[({'file': CO + 'F21-g1.png', 'what': 'the first pass\'s frame 21, for its desks'}, 'Picture {n} is the classroom drawn earlier: take only the design of its desks and chairs.')],
+   extra=[({'file': CO4 + 'F21-g1.png', 'what': 'the first pass\'s frame 21, for its desks'}, 'Picture {n} is the classroom drawn earlier: take only the design of its desks and chairs.')],
    note='Nate and Garance (0:21:36 to 0:22:36): the new professor; "they are all dressed like corporate"; "these cool desks… a little bit like a bunker… not so shabby"; "too extreme".')
 r4('Q03', 'g4', own('Q03', 'g3'), 'Make the arena cleaner: less dirt and grime, fewer and neater plants, a little trimmed vegetation only. Above the floor, for the audience, add a large glowing hologram of each player\'s face, one above each player\'s shell, showing their expressions. Keep the shells, the platforms and the battlefield hologram as they are.',
    note='Garance (0:36:43): "Just a bit cleaner"; both (0:37:38): "the vegetation inside, but a little leaner"; Nate (0:34:54): "a blown-up hologram of the players\' faces".')
@@ -336,11 +336,11 @@ r4('Q10', 'g4', own('Q10', 'g3'), 'Make the arena cleaner: less dirt and grime, 
    note='As Q03.')
 r4('A04', 'g3', own('A04', 'g1', 'direction A, Nate\'s pick'), 'Make it cleaner and less sad: the medical vans and the medics\' suits are clean and well kept, not dirty; the street lived-in but clean. Keep the university building with its steps, the vans and the people where they are. ' + CLOTHES,
    note='Garance (0:25:14): "I like the university here… a bit too dirty and sad"; both: the medic pods and suits too dirty.')
-r4('A05', 'g3', earlier(AC + 'A05-g1.png', 'the first pass\'s A05, its clean medics'), 'Keep the medics, their clean suits and the van as they are. Change the background to a lived-in street of this world, clean but a little old, as in Picture 2, not gleaming white towers. ' + CLOTHES,
+r4('A05', 'g3', earlier(AC4 + 'A05-g1.png', 'the first pass\'s A05, its clean medics'), 'Keep the medics, their clean suits and the van as they are. Change the background to a lived-in street of this world, clean but a little old, as in Picture 2, not gleaming white towers. ' + CLOTHES,
    extra=[STREET16], note='Nate (0:27:26): "why is the background so beautiful"; Garance (0:27:38): "change only the background, but their clothes also… all brown and grey".')
 r4('A06', 'g3', own('A06', 'g1', 'direction A'), 'Change only this: the medic\'s uniform is cleaner and a little slimmer-fitting, less bulky; the background is the lived-in street of Picture 2.',
    extra=[STREET16], note='Garance (0:28:03): "the uniform of the girl could be cleaner, a bit thinner"; (0:28:20) "change just to the city background".')
-r4('A07', 'g3', earlier(AC + 'A07-g1.png', 'the first pass\'s A07, for its foreground'), 'Keep Picture 1\'s foreground: the instructor on the van\'s ramp and the students before him, their poses, and the van. Take the background, the buildings and street behind, from Picture 2. ' + CLOTHES,
+r4('A07', 'g3', earlier(AC4 + 'A07-g1.png', 'the first pass\'s A07, for its foreground'), 'Keep Picture 1\'s foreground: the instructor on the van\'s ramp and the students before him, their poses, and the van. Take the background, the buildings and street behind, from Picture 2. ' + CLOTHES,
    extra=[({'job': 'A07', 'take': 'g2', 'what': 'A07 direction B (Nate\'s pick), for its background'}, 'Picture {n} is another drawing of this moment: take only its background.')],
    note='Garance (0:28:44): "keep the background of the other one and the foreground of this one"; Nate (0:28:51): "not the corporate clothes… not such sturdy clothes".')
 r4('Q02', 'g3', own('Q02', 'g1', 'direction A, Nate\'s pick'), 'No one pats him down: remove the attendant touching him. Instead a few small hand-sized robot drones hover around him, scanning him with thin beams of light, and his hand device and watch lie in a tray he has just set down. A quick, calm, orderly check, clean and well lit, not dystopian; no guards.',
@@ -349,12 +349,45 @@ r4('Q04', 'g3', own('Q04', 'g1', 'direction A'), 'Change only the people in the 
    note='Nate and Garance (0:35:09): the Star Wars-like alien; "this world doesn\'t have aliens".')
 r4('F18', 'g3', own('F18', 'g1', 'direction A'), 'Change the end of the street: there is no cathedral and no grand steps. The street ends among ordinary low one- and two-storey buildings, and the university is reached by an unmarked staircase going down to a basement, under a small hand-made sign panel with cartoon animals and no letters. Clean the street up a little: fewer weeds, less dirt. Keep the shops, the people and the two running boys.',
    note='Nate (0:19:38): "this cathedral is not the Decentralized University… they go down some stairs"; Garance (0:20:56): "clean up a little bit this one".', )
-r4('H01', 'g3', earlier(AC + 'H01-g1.png', 'the first pass\'s H01, its house pods'), 'Keep the rounded house pods and the path. Make it in between: modest homes of ordinary people, not a resort; lived-in but clean and cared for, small gardens, a few hand-made touches, solar panels and plants; not dirty, not luxurious.',
+r4('H01', 'g3', earlier(AC4 + 'H01-g1.png', 'the first pass\'s H01, its house pods'), 'Keep the rounded house pods and the path. Make it in between: modest homes of ordinary people, not a resort; lived-in but clean and cared for, small gardens, a few hand-made touches, solar panels and plants; not dirty, not luxurious.',
    note='Nate (0:29:35): "this feels like luxury… something in between… I do like these house pod things"; Garance (0:30:29): "solarpunk… cleaner houses".')
 r4('Q01', 'g3', own('Q01', 'g1', 'direction A'), 'Change only the surroundings: less crowded, fewer buildings and people in the foreground, more trees and greenery; the pyramid itself unchanged.',
    note='Garance (0:31:51): "too crowded… more vegetation".')
 
+# ---- Round 5 designs (Nate's notes of 2 December, evening; ~/snowmoon-notes/ep1-notes-round5-dec2.md) -----------------
+# Designs first; Nate picks before any frame uses them. Coding agent, 2026-12-02.
+INK = 'Detailed comic art in the storyboard\'s drawing style: inked outlines, flat painted colour, clear shapes.'
+F_BAI3 = {'file': f'{AC}/raw/D8-bai-g3.png', 'what': "Bai's card (D8-bai take g3: darker, softer; Nate: \"the right design\")"}
+
+
+def X(id, refs, sents, body, crop=None, notes=''):
+    jobs.append({'id': id, 'frame': None, 'stage': 'design', 'round': 5, 'crop': crop, 'refs': refs, 'draft': True, 'invented': True,
+                 'prompt': ' '.join(sents + [body, INK, R3_HUMAN, R3_TAIL if crop else 'No text, no lettering, no writing, no logos, no numbers.']),
+                 'assist': 'Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from Nate\'s notes.', 'notes': notes})
+
+
+X('X19-clothes', [F_ZEI, F_FIN, F_BAI3],
+  ['Pictures 1, 2 and 3 are three young people of this world: their clothes set the style.'],
+  'A design sheet on a plain flat warm-grey background: eight ordinary people of Pafogai Du standing side by side, full body: students about eighteen, a teacher, a shopkeeper, an older man, a mother with a small child. Their clothes share the design language of Pictures 1 to 3, a distinct far-future fashion of this world: asymmetric cuts, cropped jackets and long tunics, wrapped panels, ponchos and short capes, layered collars, segmented or gathered trousers, soft boots and wrapped shoes, a thin line of glowing seam here and there, in varied colours (ochre, teal, rust, plum, moss, cream). Practical, clean and well kept. Nothing from today\'s Earth: no hoodies, no jeans, no T-shirts with prints, no sneakers of our world, no Earth backpacks, no suits and ties. Copy only the style of clothes from Pictures 1 to 3, never those people.',
+  notes='Nate: "we need to figure out a clothing system… take a look at Zei, Bai and Fin\'s clothing… styles that are more unique and fitting."')
+X('X20-map', [], [],
+  'A design picture, seen from above at a steep angle: the Minpentai battlefield as the audience sees it, a large hologram of glowing light floating in a dark hall. One continuous square of land, not islands: a flat dark ground faintly gridded in squares; low rock formations as clusters of glowing crystal outcrops scattered across it; at the four home bases, near the corners (two at the bottom, two at the top), fortifications of glowing walls in rings and lines; streams of small gliders crossing the land as moving points of light with short trails, and one larger slow spaceship. Each of the four players has a colour (blue and violet for the two at the bottom, amber and red for the two at the top), and each colour glows in soft pools over exactly the parts of the land that player can see, around small dot-pattern symbols; everything no one can see stays dark.',
+  crop='16:9', notes='Nate: "continuous land with fortifications… each person\'s colour glowing over what part they see… research Minpentai." The book: a field black at first, sight within thirty squares of each symbol (c4-b93), rocks, walls, glider factories, gliders, spaceships, home bases (c4-b108, b121, b125); the audience sees "a large detailed map" (c4-b114). Its hologram form is this edition\'s.')
+X('X21-pod', [{'job': 'Q12', 'take': 'g4', 'what': 'Q12 take g4, for the rounded pods Nate liked'}],
+  ['Picture 1 shows the rounded pods: keep their rounded shell shape and materials.'],
+  'A design sheet on a plain flat grey background, the same player pod drawn three times: from the front, from the side, and from above. A rounded shell like a half-open egg that fully encloses one deep seat and its controls, built into the shell, no ordinary desk; its only opening faces forward, out toward the audience. Inside, the player wears electronic glasses on a long cable, sleek, with a faint glow on their inner lenses, and a slim headset with a microphone; a small glowing hologram of a teammate\'s head floats beside the player at eye level. Above the pod, a large floating hologram of the player\'s face. The player seen inside is an ordinary young person of this world.',
+  notes='Nate: "encased within the pod… openings facing outward towards the audience… electronic glasses… they talk to each other through headsets, and a little hologram of each other appears."')
+X('X22-arena', [{'job': 'Q03', 'take': 'g4', 'what': 'Q03 take g4, for the hall with banners and tidy plants Nate prefers'}],
+  ['Picture 1 shows the hall: keep its stone, tiers, banners, tidy plants and light; no ice crystals or icicle shapes anywhere.'],
+  'Extreme wide shot (EWS) of the arena in a new layout: in the middle of the floor, a round centre circle with lit paths running out from it, where a round platform has just risen up out of the floor carrying four young players standing together; around the floor, four rounded pods, each opening facing OUTWARD toward the audience in the tiers, none facing the middle; above each pod, a large glowing hologram of a face; in the middle, above the centre circle, the battlefield hologram appearing, hidden from the pods behind their shells. The crowd in the tiers cheering.',
+  crop='16:9', notes='Nate\'s new staging: "all four contestants come up in the middle… in the centre circle… they walk to their pods… facing away into the audience… a hologram of their face appears above… the hologram of the board appears in between, where none of the players can see." This edition\'s staging; in the book the players walk lit paths in the dark to their consoles (c4-b78 to b80).')
+X('X23-classroom-lit', [{'job': 'F21', 'take': 'g4', 'what': 'F21 take g4, the lit classroom Nate liked'}],
+  ['Picture 1 is the lit classroom: keep its room, desks, bunker feeling, light and screen.'],
+  'The same classroom, empty, seen from the back toward the front: at the front, the pull-down screen; around it, the walls are covered with a thick, hastily applied layer of shimmering anti-transmission foil, with colourful posters of cute cartoon animals playing with electronic gadgets and chemistry lab equipment against green trees and blue skies stuck on top of the foil; at the front, an inflated cartoon-style pig on the left and a hamster on the right, together holding up a blank banner. No people.',
+  crop='16:9', notes='Nate: the lit classroom "also needs the animal posters and the privacy foil". The book: foil with cartoon animals; an inflated pig and hamster holding a poster with the university\'s motto (c2-b38); the motto is not drawn (no text in pictures).')
+
+# The cap: $10, raised to $12 by Nate, 2 December ("$12 cap is ok").
 plan = {'about': "DRAFT. Episode 1 design pass 2 (owner's notes of 1-2 December 2026): designs (round 1, takes g1 and g2) and frames (round 2, take g1 from the g1 designs, g2 from the g2 designs). Written by the coding agent (Claude, a closed model by Anthropic).",
-        'model': 'gpt-image-2.5-sunburst', 'images_out': 'images-out/ep1-design-pass-2', 'cap_usd': 10, 'jobs': jobs}
+        'model': 'gpt-image-2.5-sunburst', 'images_out': 'images-out/ep1-design-pass-2', 'cap_usd': 12, 'jobs': jobs}
 json.dump(plan, open(os.path.join(HERE, 'plan.json'), 'w'), indent=1, ensure_ascii=False)
 print(len(jobs), 'jobs:', sum(1 for j in jobs if j['round'] == 1), 'designs,', sum(1 for j in jobs if j['round'] == 2), 'frames')

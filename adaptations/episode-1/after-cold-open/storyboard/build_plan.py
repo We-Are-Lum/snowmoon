@@ -306,6 +306,16 @@ BY['Q05']['takes']['g3'] = {'refs': [{'job': 'Q05', 'take': 'g2', 'what': 'Q05 w
     'prompt': ' '.join(['Picture 1 is this frame. Redraw it with the same place, framing, light, crowd and drawing style.',
         'Change only the young woman: she looks as in Picture 2, darker skin, softer and less muscular, lower boots, the same hair. Every person is an ordinary human being.', S['no_text'], S['tail']])}
 
+# Round 5: Min, three variations (Nate, 2 December: "less dishevelled… more comfortable, cozy mom look… a little stylish…
+# still middle-aged… let's try some different things"). From D5 g3.
+MIN_BASE = ('Picture 1 is this woman\'s reference sheet. Redraw it with the same three views, layout, background and drawing style, and the same face, about fifty, a little full in the face. '
+            'Make her tidy and a little stylish, warm and comfortable, not dishevelled and not utilitarian: her eyes bright and rested, no dark circles; her hair neat, no loose strands. ')
+for take, look in (('g4', 'Her clothes: a long, soft knitted cardigan over a simple fitted top, comfortable wide trousers, soft low slip-on shoes, a few small earrings; her hair in a neat low bun.'),
+                   ('g5', 'Her clothes: a well-cut long coat of soft warm fabric over a simple top, a patterned scarf, slim comfortable trousers, low ankle boots of soft leather; her hair neatly pinned up with a clip.'),
+                   ('g6', 'Her clothes: a soft wrap top in a warm colour, loose comfortable trousers, soft woven shoes, a thin bracelet; her hair in a neat braid over one shoulder.')):
+    BY['D5-min']['takes'][take] = {'refs': [{'job': 'D5-min', 'take': 'g3', 'what': 'Min, take g3'}], 'why': 'Nate: cozy, comfortable, a little stylish, tidy; try different things.',
+                                   'prompt': MIN_BASE + look + ' ' + S['no_text']}
+
 for j in jobs:
     j['draft'] = True
     j.setdefault('frame', None)

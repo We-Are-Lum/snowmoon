@@ -2,7 +2,7 @@
  "about": "DRAFT. Episode 1 design pass 2 (owner's notes of 1-2 December 2026): designs (round 1, takes g1 and g2) and frames (round 2, take g1 from the g1 designs, g2 from the g2 designs). Written by the coding agent (Claude, a closed model by Anthropic).",
  "model": "gpt-image-2.5-sunburst",
  "images_out": "images-out/ep1-design-pass-2",
- "cap_usd": 10,
+ "cap_usd": 12,
  "jobs": [
   {
    "id": "X1-street",
@@ -2074,6 +2074,102 @@
      "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only what follows. Picture 2 shows the arena as it now is: copy its layout, shells, platforms, hologram and light. Picture 3 is the slim young man with spiky black hair with one blue streak, in an orange jacket: copy only his face, hair and clothes. Change the setting: she sits in her own seat on the arena floor, inside its tall concave shell, glasses on, her face lit by her display; right beside her, in the next shell, sits the slim young man, her teammate, also playing; the audience is far off in the dark tiers in front of them. The big hologram is not in the shot. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
     }
    }
+  },
+  {
+   "id": "X19-clothes",
+   "frame": null,
+   "stage": "design",
+   "round": 5,
+   "crop": null,
+   "refs": [
+    {
+     "file": "adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
+     "what": "Zei at the railing (the owner's Midjourney picture, 2026-11-27; version 69026c8f)"
+    },
+    {
+     "file": "images-out/ep1-cold-open-v3/raw/D0-fin-g2.png",
+     "what": "Fin's card (cold open design D0-fin, take g2, the owner's pick)"
+    },
+    {
+     "file": "images-out/ep1-after-cold-open/raw/D8-bai-g3.png",
+     "what": "Bai's card (D8-bai take g3: darker, softer; Nate: \"the right design\")"
+    }
+   ],
+   "draft": true,
+   "invented": true,
+   "prompt": "Pictures 1, 2 and 3 are three young people of this world: their clothes set the style. A design sheet on a plain flat warm-grey background: eight ordinary people of Pafogai Du standing side by side, full body: students about eighteen, a teacher, a shopkeeper, an older man, a mother with a small child. Their clothes share the design language of Pictures 1 to 3, a distinct far-future fashion of this world: asymmetric cuts, cropped jackets and long tunics, wrapped panels, ponchos and short capes, layered collars, segmented or gathered trousers, soft boots and wrapped shoes, a thin line of glowing seam here and there, in varied colours (ochre, teal, rust, plum, moss, cream). Practical, clean and well kept. Nothing from today's Earth: no hoodies, no jeans, no T-shirts with prints, no sneakers of our world, no Earth backpacks, no suits and ties. Copy only the style of clothes from Pictures 1 to 3, never those people. Detailed comic art in the storyboard's drawing style: inked outlines, flat painted colour, clear shapes. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers.",
+   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from Nate's notes.",
+   "notes": "Nate: \"we need to figure out a clothing system… take a look at Zei, Bai and Fin's clothing… styles that are more unique and fitting.\""
+  },
+  {
+   "id": "X20-map",
+   "frame": null,
+   "stage": "design",
+   "round": 5,
+   "crop": "16:9",
+   "refs": [],
+   "draft": true,
+   "invented": true,
+   "prompt": "A design picture, seen from above at a steep angle: the Minpentai battlefield as the audience sees it, a large hologram of glowing light floating in a dark hall. One continuous square of land, not islands: a flat dark ground faintly gridded in squares; low rock formations as clusters of glowing crystal outcrops scattered across it; at the four home bases, near the corners (two at the bottom, two at the top), fortifications of glowing walls in rings and lines; streams of small gliders crossing the land as moving points of light with short trails, and one larger slow spaceship. Each of the four players has a colour (blue and violet for the two at the bottom, amber and red for the two at the top), and each colour glows in soft pools over exactly the parts of the land that player can see, around small dot-pattern symbols; everything no one can see stays dark. Detailed comic art in the storyboard's drawing style: inked outlines, flat painted colour, clear shapes. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame.",
+   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from Nate's notes.",
+   "notes": "Nate: \"continuous land with fortifications… each person's colour glowing over what part they see… research Minpentai.\" The book: a field black at first, sight within thirty squares of each symbol (c4-b93), rocks, walls, glider factories, gliders, spaceships, home bases (c4-b108, b121, b125); the audience sees \"a large detailed map\" (c4-b114). Its hologram form is this edition's."
+  },
+  {
+   "id": "X21-pod",
+   "frame": null,
+   "stage": "design",
+   "round": 5,
+   "crop": null,
+   "refs": [
+    {
+     "job": "Q12",
+     "take": "g4",
+     "what": "Q12 take g4, for the rounded pods Nate liked"
+    }
+   ],
+   "draft": true,
+   "invented": true,
+   "prompt": "Picture 1 shows the rounded pods: keep their rounded shell shape and materials. A design sheet on a plain flat grey background, the same player pod drawn three times: from the front, from the side, and from above. A rounded shell like a half-open egg that fully encloses one deep seat and its controls, built into the shell, no ordinary desk; its only opening faces forward, out toward the audience. Inside, the player wears electronic glasses on a long cable, sleek, with a faint glow on their inner lenses, and a slim headset with a microphone; a small glowing hologram of a teammate's head floats beside the player at eye level. Above the pod, a large floating hologram of the player's face. The player seen inside is an ordinary young person of this world. Detailed comic art in the storyboard's drawing style: inked outlines, flat painted colour, clear shapes. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers.",
+   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from Nate's notes.",
+   "notes": "Nate: \"encased within the pod… openings facing outward towards the audience… electronic glasses… they talk to each other through headsets, and a little hologram of each other appears.\""
+  },
+  {
+   "id": "X22-arena",
+   "frame": null,
+   "stage": "design",
+   "round": 5,
+   "crop": "16:9",
+   "refs": [
+    {
+     "job": "Q03",
+     "take": "g4",
+     "what": "Q03 take g4, for the hall with banners and tidy plants Nate prefers"
+    }
+   ],
+   "draft": true,
+   "invented": true,
+   "prompt": "Picture 1 shows the hall: keep its stone, tiers, banners, tidy plants and light; no ice crystals or icicle shapes anywhere. Extreme wide shot (EWS) of the arena in a new layout: in the middle of the floor, a round centre circle with lit paths running out from it, where a round platform has just risen up out of the floor carrying four young players standing together; around the floor, four rounded pods, each opening facing OUTWARD toward the audience in the tiers, none facing the middle; above each pod, a large glowing hologram of a face; in the middle, above the centre circle, the battlefield hologram appearing, hidden from the pods behind their shells. The crowd in the tiers cheering. Detailed comic art in the storyboard's drawing style: inked outlines, flat painted colour, clear shapes. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame.",
+   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from Nate's notes.",
+   "notes": "Nate's new staging: \"all four contestants come up in the middle… in the centre circle… they walk to their pods… facing away into the audience… a hologram of their face appears above… the hologram of the board appears in between, where none of the players can see.\" This edition's staging; in the book the players walk lit paths in the dark to their consoles (c4-b78 to b80)."
+  },
+  {
+   "id": "X23-classroom-lit",
+   "frame": null,
+   "stage": "design",
+   "round": 5,
+   "crop": "16:9",
+   "refs": [
+    {
+     "job": "F21",
+     "take": "g4",
+     "what": "F21 take g4, the lit classroom Nate liked"
+    }
+   ],
+   "draft": true,
+   "invented": true,
+   "prompt": "Picture 1 is the lit classroom: keep its room, desks, bunker feeling, light and screen. The same classroom, empty, seen from the back toward the front: at the front, the pull-down screen; around it, the walls are covered with a thick, hastily applied layer of shimmering anti-transmission foil, with colourful posters of cute cartoon animals playing with electronic gadgets and chemistry lab equipment against green trees and blue skies stuck on top of the foil; at the front, an inflated cartoon-style pig on the left and a hamster on the right, together holding up a blank banner. No people. Detailed comic art in the storyboard's drawing style: inked outlines, flat painted colour, clear shapes. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame.",
+   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from Nate's notes.",
+   "notes": "Nate: the lit classroom \"also needs the animal posters and the privacy foil\". The book: foil with cartoon animals; an inflated pig and hamster holding a poster with the university's motto (c2-b38); the motto is not drawn (no text in pictures)."
   }
  ]
 }

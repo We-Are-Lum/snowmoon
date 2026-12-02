@@ -1,0 +1,130 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-02T23:19:23.117Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "D5-min",
+ "frame": null,
+ "stage": "design",
+ "take": "g5",
+ "prompt": "Picture 1 is this woman's reference sheet. Redraw it with the same three views, layout, background and drawing style, and the same face, about fifty, a little full in the face. Make her tidy and a little stylish, warm and comfortable, not dishevelled and not utilitarian: her eyes bright and rested, no dark circles; her hair neat, no loose strands. Her clothes: a well-cut long coat of soft warm fabric over a simple top, a patterned scarf, slim comfortable trousers, low ankle boots of soft leather; her hair neatly pinned up with a clip. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-01, from Nate's beats sheet and direction; designs marked invented are this edition's.",
+ "references": [
+  {
+   "file": "images-out/ep1-after-cold-open/raw/D5-min-g3.png",
+   "sha256": "ac6a4c67ed715ae09b708a454891820100392af870be489e71ef08b493b71da5",
+   "what": "Min, take g3"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-02T23:18:52.601Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8WGVH4294QCCKRD1SHHTSBS",
+ "response_meta": {
+  "created": 1796253562,
+  "usage": {
+   "total_tokens": 3075,
+   "input_tokens": 1703,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 167,
+    "image_tokens": 1536
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 1536,
+      "textTokens": 167,
+      "created": 1796253562,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796253533680,
+         "endTime": 1796253562331,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.054283",
+    "marketCost": "0.054283",
+    "surchargeCost": "0",
+    "gatewayCost": "0.054283",
+    "inferenceCost": "0.054283",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.054283",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8WGVH4294QCCKRD1SHHTSBS"
+   }
+  }
+ },
+ "cost_usd": 0.054283,
+ "output": {
+  "file": "images-out/ep1-after-cold-open/raw/D5-min-g5.png",
+  "sha256": "8860f8f30712bc616b72c98ad3034885ffa05d8715f1f6f5c76005575cac688e",
+  "bytes": 2664469
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [
+  "c4-b73 (Zei wants the prize money to buy a compute box for his mom)"
+ ],
+ "notes": "Min, Zei's mother. The book names her and never describes her: her look is invented (Nate: white, dark hair, clearly related to Zei). Used by H02 to H04.",
+ "ms": 30721
+}

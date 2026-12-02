@@ -1,7 +1,7 @@
 {
  "about": "DRAFT. Every model call of this pass (adaptations/episode-1/design-pass-2) and its reported cost (coding agent, 2026-12-02).",
- "cap_usd": 10,
- "spent_usd": 9.939729,
+ "cap_usd": 12,
+ "spent_usd": 10.216031,
  "calls": [
   {
    "id": "X2-du-entrance-g1",
@@ -1129,6 +1129,42 @@
    "cost_usd": 0.052383,
    "at": "2026-12-02T21:01:37.879Z",
    "request_id": "gen_01M8W8YGVS0T800TH3Q8Q9NSEN"
+  },
+  {
+   "id": "X19-clothes-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.075523,
+   "at": "2026-12-02T23:21:35.175Z",
+   "request_id": "gen_01M8WGZCJCCAPY6YWQQ2J7YSWN"
+  },
+  {
+   "id": "X20-map-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.04257,
+   "at": "2026-12-02T23:21:47.826Z",
+   "request_id": "gen_01M8WGZAGSMD226A7KBYYXW7XS"
+  },
+  {
+   "id": "X21-pod-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.052748,
+   "at": "2026-12-02T23:21:49.950Z",
+   "request_id": "gen_01M8WGZD6EQ7G4G632DTV1VNMG"
+  },
+  {
+   "id": "X23-classroom-lit-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.052663,
+   "at": "2026-12-02T23:22:23.624Z",
+   "request_id": "gen_01M8WH0YP153RAWAHC0RCHE5KE"
+  },
+  {
+   "id": "X22-arena-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.052798,
+   "at": "2026-12-02T23:22:26.485Z",
+   "request_id": "gen_01M8WH0YX4H7FXK58HBKDVP6PG"
   }
- ]
+ ],
+ "cap_note": "Raised from $10 to $12 by Nate, 2 December (\"$12 cap is ok\")."
 }

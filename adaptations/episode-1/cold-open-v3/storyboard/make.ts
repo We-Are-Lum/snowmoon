@@ -68,7 +68,7 @@ const byId = new Map(plan.jobs.map((j) => [j.id, j]));
 function resolve(j: Job): { files: string[]; wait: string | null } {
   const files: string[] = [];
   for (const r of j.refs) {
-    if (r.file) { files.push(path.join(ROOT, r.file)); continue; }
+    if (r.file) { const f = path.join(ROOT, r.file); if (!existsSync(f)) return { files, wait: `reference file missing: ${r.file}` }; files.push(f); continue; }
     const dep = byId.get(r.job!)!;
     // A named take; else the owner's pick; else, if provisional, the take this run is making (wait for it) or the newest.
     const making = r.provisional && inRun.has(dep.id);

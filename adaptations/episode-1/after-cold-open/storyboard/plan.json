@@ -42,6 +42,39 @@
      ],
      "why": "Nate: \"something kind of in between… a little heavier, not quite as thin, and a little smoother skin, but still clearly middle-aged\"; agreed: she feels too depressive.",
      "prompt": "Picture 1 is this woman's reference sheet. Redraw it with the same three views, layout, clothes, hair, background and drawing style, and the same face. Change only: she is a little heavier and fuller in the face and body, not as thin; her skin is smoother, with fewer wrinkles and no dark bags under her eyes; she looks tired but warm, not worn out or depressed; still clearly middle-aged, about fifty. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character."
+    },
+    "g4": {
+     "refs": [
+      {
+       "job": "D5-min",
+       "take": "g3",
+       "what": "Min, take g3"
+      }
+     ],
+     "why": "Nate: cozy, comfortable, a little stylish, tidy; try different things.",
+     "prompt": "Picture 1 is this woman's reference sheet. Redraw it with the same three views, layout, background and drawing style, and the same face, about fifty, a little full in the face. Make her tidy and a little stylish, warm and comfortable, not dishevelled and not utilitarian: her eyes bright and rested, no dark circles; her hair neat, no loose strands. Her clothes: a long, soft knitted cardigan over a simple fitted top, comfortable wide trousers, soft low slip-on shoes, a few small earrings; her hair in a neat low bun. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character."
+    },
+    "g5": {
+     "refs": [
+      {
+       "job": "D5-min",
+       "take": "g3",
+       "what": "Min, take g3"
+      }
+     ],
+     "why": "Nate: cozy, comfortable, a little stylish, tidy; try different things.",
+     "prompt": "Picture 1 is this woman's reference sheet. Redraw it with the same three views, layout, background and drawing style, and the same face, about fifty, a little full in the face. Make her tidy and a little stylish, warm and comfortable, not dishevelled and not utilitarian: her eyes bright and rested, no dark circles; her hair neat, no loose strands. Her clothes: a well-cut long coat of soft warm fabric over a simple top, a patterned scarf, slim comfortable trousers, low ankle boots of soft leather; her hair neatly pinned up with a clip. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character."
+    },
+    "g6": {
+     "refs": [
+      {
+       "job": "D5-min",
+       "take": "g3",
+       "what": "Min, take g3"
+      }
+     ],
+     "why": "Nate: cozy, comfortable, a little stylish, tidy; try different things.",
+     "prompt": "Picture 1 is this woman's reference sheet. Redraw it with the same three views, layout, background and drawing style, and the same face, about fifty, a little full in the face. Make her tidy and a little stylish, warm and comfortable, not dishevelled and not utilitarian: her eyes bright and rested, no dark circles; her hair neat, no loose strands. Her clothes: a soft wrap top in a warm colour, loose comfortable trousers, soft woven shoes, a thin bracelet; her hair in a neat braid over one shoulder. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character."
     }
    },
    "draft": true,
