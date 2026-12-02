@@ -25,6 +25,10 @@
  * 'uses' link to a sheet its generation actually used"); every reference is listed in params.references, in order, and
  * @garance's pictures (not on the site) are credited in params.credits, never linked. Idempotent: a picture already published by 6786 with the same original PNG sha256 is skipped.
  * After publishing it runs the read-only check select studio.picture_is_of(v, 'Lord Ephelion') for each picture.
+ * Sheet mode (owner, 2026-12-02): --sheet=<ledger id> --sheet-title=<title> --sheet-text=<file> publishes that picture as a
+ * NEW SHEET of Lord Ephelion: a fork (makeDesign mode 'fork', remixed_from) of the sheet its face was generated from,
+ * its only view the front, the same refusals; skipped when 6786 already has a design whose front came from that PNG.
+ * It runs on its own or with --ids, and is checked read-only after apply (published design of Lord Ephelion, forked).
  * Options: --dir=<drafts folder> (default /Users/nathan/ephelion-profile-drafts) --design=<version id> --db=<url>
  * --storage-dir=<dir> (a stand-in for R2; local test database only) --set-role=studio_writer (tests) --name=<byline>.
  */
@@ -129,9 +133,45 @@ export function readyRecipe(o: {
       converted: { from: 'image/png', sha256: png, to: 'jpeg', quality: 92, note: 'converted for the site with sharp; no model', jpeg_sha256: o.jpegSha },
     },
     seed: null,
-    assist: { model: 'claude-coding-agent', drafted: ['the prompt'], source: `the coding agent (Claude, a closed model by Anthropic), scripts/ephelion-profile.ts (branch ephelion-profile), shot ${row.id}` },
+    assist: { model: 'claude-coding-agent', drafted: ['prompt'], source: `the coding agent (Claude, a closed model by Anthropic), scripts/ephelion-profile.ts (branch ephelion-profile), shot ${row.id}` },
     cost_usd: Number(Number(row.costUsd).toFixed(4)),
     created_by_fid: OWNER_FID,
+  };
+}
+
+/**
+ * A new sheet's front recipe (owner, 2026-12-02: t-close-none as a new sheet of Lord Ephelion, a fork of deb30fee), in
+ * the shape the design pages read (src/lib/element-body.ts DesignPicture['recipe']; scripts/lib/launch-publish.ts Recipe;
+ * src/lib/images/recipe-lines.ts renders it). Built from the image recipe, so the two never say different things.
+ */
+export function sheetFrontRecipe(img: ReturnType<typeof readyRecipe>) {
+  const p = img.params;
+  return {
+    prompt: img.prompt,
+    model: img.model,
+    endpoint: p.endpoint,
+    host: img.provider,
+    settings: { ...p.settings, made_with: p.made_with, original: p.original, converted: p.converted, ...(p.credits ? { credits: p.credits } : {}) },
+    seed: img.seed,
+    request_id: p.request_id,
+    cost_usd: img.cost_usd,
+    made_at: p.made_at,
+    width: p.size.width,
+    height: p.size.height,
+    references: p.references.map((r) => ({ sha256: r.sha256, what: r.what, ...(r.used_for ? { used_for: r.used_for } : {}), ...('version_id' in r && r.version_id ? { version_id: r.version_id } : {}) })),
+    checks: { prompt: { model: 'none', verdict: 'not run' as const }, host_safety_checker: 'not run' as const },
+    assist: img.assist,
+    ...(p.credits ? { credit: p.credits.map((c) => `${c.who}: ${c.for} (${c.note})`) } : {}),
+  };
+}
+
+/** The new sheet's body (src/lib/element-body.ts DesignBody), its only view the front. */
+export function sheetBody(o: { title: string; text: string; url: string; jpegSha: string; front: ReturnType<typeof sheetFrontRecipe>; byName: string; rowId: string; textFile: string }) {
+  return {
+    title: o.title, text: o.text, samples: [], views: { front: { url: o.url, sha256: o.jpegSha, recipe: o.front } },
+    by_name: o.byName, by_name_source: null, role: 'maintainer' as const,
+    assist: { model: 'claude-coding-agent', drafted: ['the front\'s prompt', 'the sheet\'s text'], source: `the coding agent (Claude, a closed model by Anthropic): the prompt in scripts/ephelion-profile.ts (branch ephelion-profile), shot ${o.rowId}; the text from ${path.basename(o.textFile)}` },
+    style: null,
   };
 }
 
@@ -143,13 +183,17 @@ async function main() {
   const APPLY = has('apply');
   const DIR = arg('dir') || DRAFTS_DIR;
   const IDS = [...new Set((arg('ids') ?? '').split(',').map((s) => s.trim()).filter(Boolean))];
+  // Sheet mode (owner, 2026-12-02): one ledger picture published as a new sheet, a fork of the sheet it was made from.
+  const SHEET = arg('sheet')?.trim() || null;
+  const SHEET_TITLE = arg('sheet-title')?.trim() ?? '';
+  const SHEET_TEXT_FILE = arg('sheet-text');
   const DESIGN = (arg('design') || WELCOMING_VERSION).toLowerCase();
   const BY_NAME = arg('name') || 'naaate';
   const STORAGE_DIR = arg('storage-dir');
   const OUT = arg('out');
   const url = arg('db') || process.env.STUDIO_DATABASE_URL;
   const ledgerPath = path.join(DIR, 'ledger.jsonl');
-  if (!IDS.length) { say('Usage: --ids=<ledger id>,<ledger id>… (which pictures to publish). Nothing done.'); process.exit(2); }
+  if (!IDS.length && !SHEET) { say('Usage: --ids=<ledger id>,<ledger id>… (pictures to publish) and/or --sheet=<ledger id> --sheet-title=<title> --sheet-text=<file> (a new sheet). Nothing done.'); process.exit(2); }
   if (!existsSync(ledgerPath)) { say(`No ledger.jsonl in ${DIR}. Nothing done.`); process.exit(2); }
   if (!/^[0-9a-f-]{36}$/.test(DESIGN)) { say('--design: a version id. Nothing done.'); process.exit(2); }
   if (!url) { say('No database: set STUDIO_DATABASE_URL or --db. Nothing done.'); process.exit(2); }
@@ -162,8 +206,17 @@ async function main() {
   const PUBLIC = (process.env.R2_IMAGES_PUBLIC_URL || 'https://pictures.snowmoon.party').replace(/\/$/, '');
 
   say(`add-ready-pictures: ${APPLY ? 'APPLY' : 'DRY RUN (reads only; nothing written, nothing uploaded)'}`);
-  say(`database: ${new URL(url).hostname}; folder: ${DIR}; ids: ${IDS.join(', ')}; sheet: ${DESIGN}`);
+  say(`database: ${new URL(url).hostname}; folder: ${DIR}; ids: ${IDS.join(', ') || 'none'}; new sheet from: ${SHEET ?? 'none'}; sheet: ${DESIGN}`);
   const refusals: string[] = [];
+  let sheetText = '';
+  if (SHEET) {
+    if (!SHEET_TITLE || SHEET_TITLE.length > 120) refusals.push('--sheet needs --sheet-title=<the new sheet\'s name, at most 120 characters>');
+    if (!SHEET_TEXT_FILE || !existsSync(SHEET_TEXT_FILE)) refusals.push('--sheet needs --sheet-text=<a file holding the sheet\'s text>');
+    else {
+      sheetText = readFileSync(SHEET_TEXT_FILE, 'utf8').trim();
+      if (!sheetText || sheetText.length > 600) refusals.push(`--sheet-text: the text must be 1 to 600 characters (it is ${sheetText.length})`);
+    }
+  }
 
   // The sheet: a published design of Lord Ephelion, its front's sha256 the reference every picture must name.
   const [d] = await sql`select v.id::text as id, v.body, e.status, e.element_type, en.kind, en.name from studio.element_versions v
@@ -185,15 +238,26 @@ async function main() {
     return r ? String(r.id) : null;
   };
 
+  /** A design by 6786 whose front was made from this PNG (the sheet mode's key). */
+  const alreadySheet = async (png: string) => {
+    const [r] = await sql`select v.id::text as id from studio.element_versions v join studio.elements e on e.id = v.element_id
+      where e.element_type = 'design' and e.created_by_fid = ${OWNER_FID} and v.body->'views'->'front'->'recipe'->'settings'->'original'->>'sha256' = ${png} limit 1`;
+    return r ? String(r.id) : null;
+  };
+
   type Plan = { id: string; row: LedgerRow; jpeg: Buffer; jpegSha: string; recipe: ReturnType<typeof readyRecipe> };
   const plans: Plan[] = [];
   const skipped: { id: string; versionId: string }[] = [];
+  let sheetPlan: Plan | null = null;
+  let sheetSkipped: { id: string; versionId: string } | null = null;
   const rows = latestRows(ledgerPath);
-  for (const id of IDS) {
+  const items: { id: string; kind: 'image' | 'sheet' }[] = [...IDS.map((id) => ({ id, kind: 'image' as const })), ...(SHEET ? [{ id: SHEET, kind: 'sheet' as const }] : [])];
+  for (const { id, kind } of items) {
     say();
-    say(`-- ${id}`);
+    say(kind === 'sheet' ? `-- ${id} (as a new sheet, "${SHEET_TITLE}", a fork of ${DESIGN})` : `-- ${id}`);
+    const tag = kind === 'sheet' ? `${id} (new sheet)` : id;
     const row = rows.get(id);
-    if (!row) { say('  PROBLEM: not in the ledger'); refusals.push(`${id}: not in the ledger`); continue; }
+    if (!row) { say('  PROBLEM: not in the ledger'); refusals.push(`${tag}: not in the ledger`); continue; }
     const probs: string[] = [];
     const file = path.join(DIR, path.basename(String(row.file)));
     let bytes: Buffer | null = null;
@@ -221,25 +285,38 @@ async function main() {
     else if (design && !onPage.some((r) => isSheetRef(r, design))) probs.push(`reference: its sha256 ${onPage.map((r) => r.sha256).join(', ')} is not the sheet's front ${design.frontSha}`);
     if (row.refs && refs.length > 1 && Number((row.settings as { images_in?: unknown })?.images_in) !== refs.length) probs.push(`settings: images_in is not ${refs.length}, the number of references the row lists`);
     const png = String(row.sha256).toLowerCase();
-    const skip = /^[0-9a-f]{64}$/.test(png) && !probs.some((p) => p.startsWith('sha256')) ? await already(png) : null;
-    if (skip) { say(`  SKIP: already published by ${OWNER_FID}, version ${skip}`); skipped.push({ id, versionId: skip }); continue; }
-    for (const x of probs) { say(`  PROBLEM: ${x}`); refusals.push(`${id}: ${x}`); }
+    const skip = /^[0-9a-f]{64}$/.test(png) && !probs.some((p) => p.startsWith('sha256')) ? await (kind === 'sheet' ? alreadySheet(png) : already(png)) : null;
+    if (skip) {
+      say(`  SKIP: already published by ${OWNER_FID}${kind === 'sheet' ? ' as a sheet' : ''}, version ${skip}`);
+      if (kind === 'sheet') sheetSkipped = { id, versionId: skip }; else skipped.push({ id, versionId: skip });
+      continue;
+    }
+    for (const x of probs) { say(`  PROBLEM: ${x}`); refusals.push(`${tag}: ${x}`); }
     if (probs.length || !bytes || !model || !design) continue;
     const meta = await sharp(bytes).metadata();
     const { data, info } = await sharp(bytes).flatten({ background: '#ffffff' }).jpeg({ quality: 92, mozjpeg: true }).toBuffer({ resolveWithObject: true });
     const jpegSha = sha(data);
-    const [dup] = await sql`select 1 from studio.element_versions where asset_sha256 = ${jpegSha} limit 1`;
-    if (dup) { say('  PROBLEM: this JPEG is already published by someone'); refusals.push(`${id}: its JPEG is already published`); continue; }
+    if (kind === 'image') {
+      const [dup] = await sql`select 1 from studio.element_versions where asset_sha256 = ${jpegSha} limit 1`;
+      if (dup) { say('  PROBLEM: this JPEG is already published by someone'); refusals.push(`${id}: its JPEG is already published`); continue; }
+    }
     const recipe = readyRecipe({ row, model, jpegSha, width: info.width, height: info.height, pngSize: meta.width && meta.height ? [meta.width, meta.height] : null, byName: BY_NAME, design });
     say(`  file ${row.file} (ledger row of ${row.at})`);
     say(`  png sha256 ${png}  jpeg sha256 ${jpegSha}  ${info.width} x ${info.height}  -> ${keyFor(jpegSha)}`);
-    say(`  recipe: ${JSON.stringify(recipe)}`);
-    plans.push({ id, row, jpeg: data, jpegSha, recipe });
+    if (kind === 'sheet') {
+      say(`  title: "${SHEET_TITLE}"; text (${sheetText.length} characters): ${sheetText}`);
+      say(`  front recipe: ${JSON.stringify(sheetFrontRecipe(recipe))}`);
+      sheetPlan = { id, row, jpeg: data, jpegSha, recipe };
+    } else {
+      say(`  recipe: ${JSON.stringify(recipe)}`);
+      plans.push({ id, row, jpeg: data, jpegSha, recipe });
+    }
   }
   say();
   if (!APPLY) {
     if (refusals.length) say(`--apply would refuse: ${refusals.length} problem(s) above.`);
     say(`Would publish ${plans.length}; ${skipped.length} already published.`);
+    if (SHEET) say(`New sheet: ${sheetPlan ? 'would publish 1' : sheetSkipped ? `already published (${sheetSkipped.versionId})` : 'refused'}.`);
     say('Dry run: nothing written, nothing uploaded.');
     await finish(0);
   }
@@ -291,12 +368,43 @@ async function main() {
       say(`    ${x.versionId}  ${x.id}  picture_is_of: ${String(r?.of)}`);
     }
   });
+  // The new sheet: a fork of the sheet its face was generated from (remixed_from records that), its only view the front.
+  let sheetDone: { id: string; versionId: string; elementId: string; url: string } | null = null;
+  let sheetBad = false;
+  if (sheetPlan) {
+    const ex = await alreadySheet(sheetPlan.row.sha256.toLowerCase());
+    if (ex) { say(`${sheetPlan.id} (new sheet): exists, skipped (version ${ex})`); sheetSkipped = { id: sheetPlan.id, versionId: ex }; }
+    else {
+      const { makeDesign } = await import('../src/lib/images/designs');
+      const u = await put(sheetPlan.jpegSha, sheetPlan.jpeg);
+      const body = sheetBody({ title: SHEET_TITLE, text: sheetText, url: u, jpegSha: sheetPlan.jpegSha, front: sheetFrontRecipe(sheetPlan.recipe), byName: BY_NAME, rowId: sheetPlan.id, textFile: SHEET_TEXT_FILE! });
+      const out = await makeDesign(sql as unknown as Parameters<typeof makeDesign>[0], { fid: OWNER_FID, mode: 'fork', kind: 'character', fromVersionId: DESIGN, body: body as never });
+      sheetDone = { id: sheetPlan.id, versionId: out.versionId, elementId: out.elementId, url: u };
+      say(`${sheetPlan.id}: published as a new sheet, version ${out.versionId}, element ${out.elementId}, a fork of ${DESIGN}`);
+    }
+  }
+  const sheetCheck = sheetDone ?? sheetSkipped;
+  if (sheetCheck) {
+    say();
+    say('The new sheet, read only: a published design of Lord Ephelion with a remixed_from link to the sheet it was made from:');
+    await sql.begin('read only', async (tx) => {
+      const [r] = await tx`select e.id::text as element_id, e.element_type, e.status, en.kind, en.name,
+          exists (select 1 from studio.links l where l.from_version_id = v.id and l.kind = 'remixed_from' and l.to_version_id::text = ${DESIGN}) as forked
+        from studio.element_versions v join studio.elements e on e.id = v.element_id join studio.entities en on en.id = e.entity_id where v.id::text = ${sheetCheck.versionId}`;
+      const ok = r?.element_type === 'design' && r.status === 'published' && r.kind === 'character' && r.name === CHARACTER && r.forked === true;
+      if (!ok) sheetBad = true;
+      say(`    version ${sheetCheck.versionId}  element ${r?.element_id}  ${r?.element_type}, ${r?.status}, ${r?.name}; remixed_from ${DESIGN}: ${String(r?.forked)}  ${ok ? 'OK' : 'PROBLEM'}`);
+    });
+  }
   say();
   say('New version ids (ledger id: version id):');
   for (const x of done) say(`    ${x.id}: '${x.versionId}',`);
   if (!done.length) say('    (none new)');
   if (skipped.length) say(`Already published (skipped): ${skipped.map((s) => `${s.id} ${s.versionId}`).join('; ')}`);
-  if (OUT) writeFileSync(OUT, JSON.stringify({ written_at: new Date().toISOString(), sheet: DESIGN, published: done, skipped }, null, 1));
+  if (sheetDone) say(`New sheet: ${sheetDone.id}: version '${sheetDone.versionId}', element '${sheetDone.elementId}'`);
+  else if (sheetSkipped) say(`New sheet: already published (skipped): ${sheetSkipped.id} ${sheetSkipped.versionId}`);
+  if (OUT) writeFileSync(OUT, JSON.stringify({ written_at: new Date().toISOString(), sheet: DESIGN, published: done, skipped, new_sheet: sheetDone, new_sheet_skipped: sheetSkipped }, null, 1));
+  if (sheetBad) { say('PROBLEM: the new sheet is not a published design of Lord Ephelion forked from the sheet. Tell the owner.'); await finish(5); }
   if (notOf) { say(`PROBLEM: ${notOf} picture(s) are not of ${CHARACTER} by studio.picture_is_of. Tell the owner.`); await finish(5); }
   say('done.');
   await finish(0);

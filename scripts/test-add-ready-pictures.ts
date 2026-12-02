@@ -161,7 +161,7 @@ const goodPic = (p: Pic, r: LedgerRow, png: Buffer) => {
     && JSON.stringify(p.body) === JSON.stringify({ lettering: [] })
     && p.source === 'in_app' && p.provider === 'Vercel AI Gateway' && p.model === 'gpt-image-2.5-sunburst' && p.model_version === 'openai/gpt-image-2.5-sunburst' && p.prompt === r.prompt
     && p.seed === null && p.cost_usd === 0.0513 && Number(p.recipe_fid) === 6786
-    && p.assist?.model === 'claude-coding-agent' && p.assist?.drafted?.[0] === 'the prompt' && /Claude, a closed model by Anthropic/.test(p.assist?.source)
+    && p.assist?.model === 'claude-coding-agent' && p.assist?.drafted?.[0] === 'prompt' && /Claude, a closed model by Anthropic/.test(p.assist?.source)
     && canon(pa.settings) === canon(r.settings) && pa.request_id === r.requestId && pa.made_at === r.at
     && pa.output_sha256 === p.asset_sha256 && pa.size?.width === 60 && pa.size?.height === 40
     && pa.checks?.prompt === PROMPT_CHECK && pa.checks?.host_safety_checker === null && pa.by_name === 'naaate' && pa.by_name_source === null
@@ -245,6 +245,79 @@ check('a dry run after publishing says both are already published', dryAgain.sta
   const b1 = await counts();
   const ni = await add(noImages, ['--ids=gd-images-in', ...APPLY]);
   check('planted: a two-reference row whose settings don\'t say images_in: 2 is refused, nothing written', ni.status === 3 && /images_in is not 2/.test(ni.out) && !/sha256: the file's/.test(ni.out) && (await counts()) === b1, ni.out.slice(-500));
+}
+
+// Sheet mode (owner, 2026-12-02): t-close-none published as an image AND as a new sheet of Lord Ephelion, a fork of deb30fee.
+{
+  const tc = await pic(150, 140, 120);
+  const tp = await pic(151, 141, 121);
+  const tcRow = row('t-close-none', 't-close-none.png', tc);
+  const tpRow = row('t-poster', 't-poster.png', tp, { ref: { from: 'https://snowmoon.party/challenge/p/70762e34-5d10-4c73-96cd-dba19ef956c6', sha256: 'c'.repeat(64) } });
+  const sDir = folder('sheet', [tcRow, tpRow], [['t-close-none.png', tc], ['t-poster.png', tp]]);
+  const textFile = path.join(tmp, 'sheet-text.txt');
+  const TEXT = 'Lord Ephelion on camera: a distinguished man in his late forties, clean-shaven, round gold-rimmed glasses.';
+  writeFileSync(textFile, `${TEXT}\n`);
+  const TITLE = 'Lord Ephelion, on camera';
+  const sheetFlags = (id = 't-close-none') => [`--sheet=${id}`, `--sheet-title=${TITLE}`, `--sheet-text=${textFile}`];
+  const b0 = await counts();
+  const files0 = stored().length;
+  const same = async () => (await counts()) === b0 && stored().length === files0;
+  const noTitle = await add(sDir, ['--sheet=t-close-none', `--sheet-text=${textFile}`, ...APPLY]);
+  check('sheet: a missing --sheet-title is refused, nothing written', noTitle.status === 3 && /--sheet needs --sheet-title/.test(noTitle.out) && await same(), noTitle.out.slice(-500));
+  const noText = await add(sDir, ['--sheet=t-close-none', `--sheet-title=${TITLE}`, ...APPLY]);
+  check('sheet: a missing --sheet-text is refused, nothing written', noText.status === 3 && /--sheet needs --sheet-text/.test(noText.out) && await same(), noText.out.slice(-500));
+  const emptyText = path.join(tmp, 'empty.txt'); writeFileSync(emptyText, '  \n');
+  const eT = await add(sDir, ['--sheet=t-close-none', `--sheet-title=${TITLE}`, `--sheet-text=${emptyText}`, ...APPLY]);
+  check('sheet: an empty text file is refused, nothing written', eT.status === 3 && /the text must be 1 to 600 characters/.test(eT.out) && await same(), eT.out.slice(-500));
+  const poster = await add(sDir, [...sheetFlags('t-poster'), ...APPLY]);
+  check('sheet: a ledger row whose reference isn\'t deb30fee\'s front is refused, nothing written', poster.status === 3 && /t-poster \(new sheet\): reference: made from https:\/\/snowmoon\.party\/challenge\/p\//.test(poster.out) && await same(), poster.out.slice(-500));
+  const mixed = await add(sDir, ['--ids=t-close-none', ...sheetFlags('t-poster'), ...APPLY]);
+  check('sheet: a refused sheet refuses the whole run, the good image included', mixed.status === 3 && await same(), mixed.out.slice(-500));
+  const sDry = await add(sDir, ['--ids=t-close-none', ...sheetFlags()]);
+  check('sheet: the dry run (with --ids) plans the image and the sheet, prints the front recipe, writes nothing', sDry.status === 0 && /Would publish 1; 0 already published\./.test(sDry.out) && /New sheet: would publish 1\./.test(sDry.out) && /front recipe: \{"prompt"/.test(sDry.out) && sDry.out.includes(`title: "${TITLE}"`) && await same(), sDry.out.slice(-1200));
+  const sGo = await add(sDir, ['--ids=t-close-none', ...sheetFlags(), ...APPLY]);
+  const c1 = JSON.parse(await counts()), c0 = JSON.parse(b0);
+  check('sheet: apply (with --ids) makes one image and one sheet: elements +2, versions +2, recipes +1 (the image\'s), links +2 (its uses, the sheet\'s remixed_from), no anchor', sGo.status === 0 && c1.elements === c0.elements + 2 && c1.versions === c0.versions + 2 && c1.recipes === c0.recipes + 1 && c1.links === c0.links + 2 && c1.anchors === c0.anchors && stored().length === files0 + 1, `${sGo.out.slice(-1500)} ${JSON.stringify(c1)}`);
+  const [d] = await q((s) => s`select v.id::text as id, e.id::text as element_id, v.version_no, v.body, v.asset_sha256, v.recipe_id, e.element_type, e.status, e.created_by_fid, en.kind, en.name,
+      coalesce((select json_agg(json_build_object('to', l.to_version_id::text, 'kind', l.kind)) from studio.links l where l.from_version_id = v.id), '[]'::json) as links
+    from studio.element_versions v join studio.elements e on e.id = v.element_id join studio.entities en on en.id = e.entity_id
+    where e.element_type = 'design' and v.body->'views'->'front'->'recipe'->'settings'->'original'->>'sha256' = ${sha(tc)}`);
+  type D = typeof d;
+  const goodSheet = (x: D) => {
+    const b = x?.body; const f = b?.views?.front; const r = f?.recipe; const st = r?.settings;
+    const file = f ? path.join(storage, 'images/readers', `${String(f.sha256).slice(0, 32)}.jpg`) : '';
+    return !!x && x.element_type === 'design' && x.status === 'published' && Number(x.created_by_fid) === 6786 && x.kind === 'character' && x.name === 'Lord Ephelion' && x.version_no === 1
+      && x.asset_sha256 === null && x.recipe_id === null
+      && x.links.length === 1 && x.links[0].kind === 'remixed_from' && x.links[0].to === WELCOMING_VERSION
+      && b.title === TITLE && b.text === TEXT && Array.isArray(b.samples) && b.samples.length === 0 && Object.keys(b.views).join() === 'front'
+      && b.by_name === 'naaate' && b.by_name_source === null && b.role === 'maintainer' && b.style === null
+      && b.assist?.model === 'claude-coding-agent' && b.assist.drafted.join('|') === 'the front\'s prompt|the sheet\'s text'
+      && /^https:\/\/pictures\.example\.test\/images\/readers\/[0-9a-f]{32}\.jpg$/.test(f.url) && existsSync(file) && sha(readFileSync(file)) === f.sha256 && f.sha256 !== sha(tc)
+      && r.prompt === tcRow.prompt && r.model === 'gpt-image-2.5-sunburst' && r.endpoint === 'openai/gpt-image-2.5-sunburst' && r.host === 'Vercel AI Gateway'
+      && r.seed === null && r.request_id === tcRow.requestId && r.cost_usd === 0.0513 && r.made_at === tcRow.at && r.width === 60 && r.height === 40
+      && r.references?.length === 1 && r.references[0].sha256 === FRONT && /sheet 'Lord Ephelion, welcoming', its front/.test(r.references[0].what)
+      && r.checks?.prompt?.verdict === 'not run' && r.checks?.prompt?.model === 'none' && r.checks?.host_safety_checker === 'not run'
+      && r.assist?.model === 'claude-coding-agent' && r.assist?.drafted?.[0] === 'prompt'
+      && canon(st?.gateway) === canon(settings.gateway) && canon(st?.retention) === canon(settings.retention) && st?.size === '1536x1024'
+      && /batch script \(scripts\/ephelion-profile\.ts\) through the Vercel AI Gateway/.test(st?.made_with?.line) && st?.made_with?.ledger?.id === 't-close-none'
+      && st?.original?.sha256 === sha(tc) && st?.converted?.sha256 === sha(tc) && st?.converted?.jpeg_sha256 === f.sha256;
+  };
+  check('sheet: a published design of Lord Ephelion by 6786, one remixed_from link to deb30fee and no other link, its title, text, assist, only a front, with the front recipe\'s fields', goodSheet(d), JSON.stringify(d).slice(0, 2000));
+  if (d) {
+    check('planted: the sheet check fails a copy with a uses link instead of remixed_from, or a second link', !goodSheet({ ...d, links: [{ to: WELCOMING_VERSION, kind: 'uses' }] }) && !goodSheet({ ...d, links: [...d.links, { to: ZEI_SHEET, kind: 'remixed_from' }] }));
+    check('planted: the sheet check fails a copy forked from another sheet, or of another character', !goodSheet({ ...d, links: [{ to: ZEI_SHEET, kind: 'remixed_from' }] }) && !goodSheet({ ...d, name: 'Zei Leimin' }));
+    const fr = d.body.views.front;
+    check('planted: the sheet check fails a front whose recipe lacks the original sha256, or claims a check ran', !goodSheet({ ...d, body: { ...d.body, views: { front: { ...fr, recipe: { ...fr.recipe, settings: { ...fr.recipe.settings, original: undefined } } } } } }) && !goodSheet({ ...d, body: { ...d.body, views: { front: { ...fr, recipe: { ...fr.recipe, checks: { prompt: { model: 'x', verdict: 'ok' }, host_safety_checker: 'passed' } } } } } }));
+    check('planted: the sheet check fails a copy with a side view or samples', !goodSheet({ ...d, body: { ...d.body, views: { ...d.body.views, side: fr } } }) && !goodSheet({ ...d, body: { ...d.body, samples: [fr] } }));
+    check('sheet: apply prints its version and element id, and the read-only check says OK', sGo.out.includes(`New sheet: t-close-none: version '${d.id}', element '${d.element_id}'`) && new RegExp(`version ${d.id}  element ${d.element_id}  design, published, Lord Ephelion; remixed_from ${WELCOMING_VERSION}: true  OK`).test(sGo.out), sGo.out.slice(-900));
+  }
+  const tImg = await q((s) => s`select v.id::text as id from studio.element_versions v join studio.recipes r on r.id = v.recipe_id where r.params->'original'->>'sha256' = ${sha(tc)}`);
+  check('sheet: the same run also published t-close-none as an image, and picture_is_of is true for it', tImg.length === 1 && (await of(tImg[0].id)) === true && sGo.out.includes(`${tImg[0].id}  t-close-none  picture_is_of: true`));
+  const b2 = await counts(); const f2 = stored().length;
+  const sAgain = await add(sDir, ['--ids=t-close-none', ...sheetFlags(), ...APPLY]);
+  check('sheet: a second apply skips the image and the sheet, writes nothing', sAgain.status === 0 && /SKIP: already published by 6786, version/.test(sAgain.out) && /SKIP: already published by 6786 as a sheet, version/.test(sAgain.out) && (await counts()) === b2 && stored().length === f2, sAgain.out.slice(-800));
+  const sAlone = await add(sDir, sheetFlags());
+  check('sheet: --sheet alone (dry run) says it is already published', sAlone.status === 0 && !!d && sAlone.out.includes(`New sheet: already published (${d.id})`), sAlone.out.slice(-500));
 }
 
 await server.stop();
