@@ -2813,7 +2813,9 @@ async function checkChallengeLanding() {
             await page.waitForSelector('h1.mk-title', { timeout: 30000 });
             const box = page.locator('.sf-submit .ch-submit');
             await box.waitFor({ timeout: 10000 }).catch(() => {});
-            if (!(await box.isVisible().catch(() => false))) fail(`/challenge/p ${tag}: a non-admin maker who passed the check doesn't see the submit box`);
+            // After the close (CHALLENGE.dates), nothing can be submitted: no submit box (owner, 2026-12-02).
+            if (!makingOpenNow()) { if (await box.isVisible().catch(() => false)) fail(`/challenge/p ${tag} (closed): a maker still sees the submit box after the close`); }
+            else if (!(await box.isVisible().catch(() => false))) fail(`/challenge/p ${tag}: a non-admin maker who passed the check doesn't see the submit box`);
             else {
               if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) fail(`/challenge/p ${tag}: scrolls sideways with the submit box`);
               const [fig, side, b] = await Promise.all([page.locator('.chp-figure').boundingBox(), page.locator('.chp-side').boundingBox(), box.boundingBox()]);
@@ -2842,6 +2844,14 @@ async function checkChallengeLanding() {
             const actionsShow = async (where: string, versionId: string) => {
               await actions.waitFor({ timeout: 10000 }).catch(() => {});
               if (((await shareBtn.textContent().catch(() => '')) ?? '').trim() !== PP.share) fail(`/challenge/p ${tag} (${where}): no "${PP.share}" button`);
+              // After the close the remix screen is "not found": Share only, no Remix (owner, 2026-12-02).
+              if (!makingOpenNow()) {
+                if (await remixBtn.count()) fail(`/challenge/p ${tag} (${where}, closed): still offers "Remix" after the close`);
+                const hs = await actions.locator('.chp-btn').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+                if (hs.length !== 1 || hs[0] < 44) fail(`/challenge/p ${tag} (${where}, closed): Share isn't one button at least 44px tall (${hs.join()})`);
+                if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) fail(`/challenge/p ${tag} (${where}): scrolls sideways`);
+                return;
+              }
               if (((await remixBtn.textContent().catch(() => '')) ?? '').trim() !== PP.remix || (await remixBtn.getAttribute('href').catch(() => null)) !== `/challenge/make?from=${versionId}`) fail(`/challenge/p ${tag} (${where}): no "${PP.remix}" button to its remix screen`);
               const boxes = await actions.locator('.chp-btn').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return { h: r.height, top: Math.round(r.top), border: s.borderTopStyle, bw: parseFloat(s.borderTopWidth), bg: s.backgroundColor }; }));
               if (boxes.length !== 2 || boxes.some((b) => b.h < 44)) fail(`/challenge/p ${tag} (${where}): Share and Remix aren't two buttons at least 44px tall (${JSON.stringify(boxes)})`);
@@ -2858,6 +2868,10 @@ async function checkChallengeLanding() {
             };
             const submitHead = page.locator('[data-slot="submit-head"]');
             const submitBelow = async (where: string) => {
+              if (!makingOpenNow()) {
+                if (await submitHead.count()) fail(`/challenge/p ${tag} (${where}, closed): its maker still sees "${PP.submitHead}" after the close`);
+                return;
+              }
               await submitHead.waitFor({ timeout: 10000 }).catch(() => {});
               if (!(await submitHead.isVisible().catch(() => false)) || !((await submitHead.textContent()) ?? '').startsWith(PP.submitHead)) return fail(`/challenge/p ${tag} (${where}): its maker doesn't see "${PP.submitHead}"`);
               const [a, sh] = await Promise.all([actions.boundingBox(), submitHead.boundingBox()]);
@@ -2913,7 +2927,8 @@ async function checkChallengeLanding() {
             await actionsShow('submitted', ent.versionId);
             await page.locator('.sf-submit .ch-submit').waitFor({ timeout: 10000 }).catch(() => {});
             if (await submitHead.count()) fail(`/challenge/p ${tag} (submitted): still shows "${PP.submitHead}" once submitted`);
-            if (!(await page.locator('.sf-submit .ch-submit[data-submitted]').isVisible().catch(() => false))) fail(`/challenge/p ${tag} (submitted): its maker doesn't see the submitted entry's Withdraw`);
+            if (!makingOpenNow()) { if (await page.locator('.sf-submit .ch-submit').count()) fail(`/challenge/p ${tag} (submitted, closed): still offers Withdraw after the close`); }
+            else if (!(await page.locator('.sf-submit .ch-submit[data-submitted]').isVisible().catch(() => false))) fail(`/challenge/p ${tag} (submitted): its maker doesn't see the submitted entry's Withdraw`);
             await page.unroute('**/api/challenge/submit');
             await page.evaluate(() => localStorage.removeItem('snowmoon.signin'));
           }
