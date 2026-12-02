@@ -123,6 +123,24 @@ const SIGN_IN_LABELS = SIGN_IN_ON.map((id) => SIGN_IN_CHOICES[id].label).join(' 
 /** A selector for a sign-in that is off, under `scope` (null when every way is on). */
 const offSelector = (scope = '') => (SIGN_IN_OFF.length ? SIGN_IN_OFF.map((id) => `${scope} [data-method="${id}"]`.trim()).join(', ') : null);
 import { requireTarget } from './lib/target';
+import { phase } from '../src/lib/challenge/rules';
+
+/**
+ * Whether the remix screen is open now (owner, 2026-12-02): the challenge's own dates (CHALLENGE.dates, through phase()),
+ * as /api/challenge/make decides it. After the close, /challenge/make answers "not found" (its data request 404s), so
+ * the checks below look for that instead of the remix screen.
+ */
+const makingOpenNow = () => CHALLENGE.public && phase(new Date()) !== 'closed';
+
+/** After the close: the remix screen shows the site's not-found, its data request answers 404, and no remix screen is drawn. */
+async function checkMakeClosed(page: Page, origin: string, from: string, tag: string) {
+  await page.goto(`${origin}/challenge/make?from=${from}`, { waitUntil: 'load' });
+  const shown = await page.getByText('This page could not be found').first().waitFor({ timeout: 30000 }).then(() => true, () => false);
+  if (!shown) fail(`/challenge/make ${tag} (closed): doesn't show "This page could not be found" after the challenge closed`);
+  if (await page.locator('.mk-styles, .mk-make, #mk-words').count()) fail(`/challenge/make ${tag} (closed): still draws the remix screen after the challenge closed`);
+  const api = await page.evaluate(async (f) => (await fetch(`/api/challenge/make?from=${encodeURIComponent(f)}`)).status, from);
+  if (api !== 404) fail(`/challenge/make ${tag} (closed): its data request answers ${api}, not 404`);
+}
 
 const arg = (name: string) => process.argv.slice(2).find((a) => a.startsWith(`--${name}=`))?.split('=').slice(1).join('=');
 const BASE = requireTarget('check:ui');
@@ -1881,7 +1899,8 @@ async function checkChallengeLive() {
     // the button sits in the MakeBar (.mk-makebar, with the line under it), so the bar is what sticks; at 1440 the bar is
     // the foot of the right-hand panel, in its place.
     const base = makeBase();
-    if (base) {
+    if (base && !makingOpenNow()) await checkMakeClosed(page, BASE, base, `@${w} (${scheme}, live)`);
+    else if (base) {
       await open(page, `/challenge/make?from=${base}`);
       // Live reads production: until redesign D is deployed there, the button is still the page's own child (.mk-make);
       // after, it sits in the MakeBar. Either is the thing that sticks.
@@ -1897,7 +1916,7 @@ async function checkChallengeLive() {
         await page.locator('#mk-words').blur().catch(() => {});
       } else if (s && s.pos !== 'static') fail(`/challenge/make @${w} (${scheme}, live): "Make it" sticks on a wide screen`);
     }
-    if (failures.length === before) console.log(`ok   challenge pages @${w} (${scheme}): "Make it" ${w < 768 ? 'on the first screen, back in place while typing' : 'in its place'}; the assistant panel closed at load on 4 pages${w >= 1200 ? '; one tap opens it; opened there it starts open again; closed there it starts closed; /chapter/1 still opens by default' : '; no panel control at phone width'}`);
+    if (failures.length === before) console.log(`ok   challenge pages @${w} (${scheme}): ${!makingOpenNow() ? 'the remix screen "not found" after the close (its data request 404)' : `"Make it" ${w < 768 ? 'on the first screen, back in place while typing' : 'in its place'}`}; the assistant panel closed at load on 4 pages${w >= 1200 ? '; one tap opens it; opened there it starts open again; closed there it starts closed; /chapter/1 still opens by default' : '; no panel control at phone width'}`);
     await page.close();
   }
 }
@@ -2433,6 +2452,9 @@ async function checkChallengeLanding() {
         if (w >= 1024) await checkPictureDesktop(`/challenge/p/${pic.versionId}`);
       }
 
+      // After the close (CHALLENGE.dates), the remix screen is "not found"; its checks below run only while it is open.
+      if (!makingOpenNow()) await checkMakeClosed(page, LOCAL, FX.sheets.zei[0], tag);
+      else {
       // The remix screen (owner, 2026-11-08): the picture small, one box, the Style row (the published styles, Random,
       // Write your own; Zei's base starts on its own style), the Model row (one chip, the model and its maker), Make it;
       // no moments.
@@ -2646,6 +2668,7 @@ async function checkChallengeLanding() {
         await page.unroute('**/api/**');
         await page.evaluate(() => localStorage.removeItem('snowmoon.signin'));
       }
+      } // the remix screen, while it is open
       await at('/challenge/remixes');
       // The feed: newest first; the filter shows one character's remixes only.
       await checkFloors(page, `/challenge/remixes ${tag}`, scheme);
