@@ -73,7 +73,7 @@ const slideHtml = built.map((b, i) => {
   const vbtn = b.versions.length > 1 ? `<div class="v">${b.versions.map((v, k) => `<button data-src="${v.file}"${k ? '' : ' class="on"'}>${esc(v.label)}</button>`).join('')}</div>` : '';
   const extra = (s.heading ? `<p class="heading">${esc(s.heading)}</p>` : '') + (s.caption ? `<p class="action">${esc(s.caption)}</p>${s.caption_from ? `<p class="note">${esc(s.caption_from)}</p>` : ''}` : '') + (s.book?.length ? `<p class="note">Book: ${esc(s.book.join('; '))}</p>` : '');
   return `<section class="s" data-i="${i}"${i ? ' hidden' : ''}>
-<div class="pic"><img src="${b.versions[0].file}" alt="${esc(s.id)}"></div>
+<div class="pic"><img loading="lazy" src="${b.versions[0].file}" alt="${esc(s.id)}"></div>
 <div class="cap"><div class="n">${esc(s.id.replace(/^F/, 'Frame '))} · ${pos}</div>${vbtn}${b.out ? `<p class="note">${esc(b.out)}</p>` : ''}${s.note ? `<p class="note">${esc(s.note)}</p>` : ''}${extra}${ps.length ? ps.map((p) => `<p class="${p.kind}">${esc(p.text)}</p>`).join('') : extra || b.out ? '' : '<p class="added">An added close-up (Nate: "More closeups too"); no line of its own.</p>'}</div>
 </section>`;
 }).join('\n');
