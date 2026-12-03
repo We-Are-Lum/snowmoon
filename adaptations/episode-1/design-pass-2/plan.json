@@ -2581,6 +2581,36 @@
      ],
      "why": "Nate: \"more color… not so many white people… hair all really messy… not all their shoes need to be light up… more variety… cloaked, hooded in different styles.\"",
      "prompt": "Picture 1 is this design sheet as drawn before. Redraw it with the same layout of eight people side by side, the same background and drawing style, and the same kinds of clothes: cloaks, hoods, ponchos and short capes in different styles, asymmetric cuts, wrapped panels. Change only this. A wide range of skin tones: most of the eight are brown or dark-skinned, from deep dark brown to olive and tan, a few lighter, with faces and features of many different backgrounds. Neat, clean hair: tidy, well-groomed styles, some short and close-cropped, some tied back, braids, a neat bun, a shaved head; no messy or windswept hair. Varied shoes: soft wrapped cloth shoes, low woven slippers, sandals with ankle wraps, soft leather boots, plain low boots; only one or two pairs have a thin glowing seam, the rest have no light at all. Varied trousers: not all baggy cargo trousers; some slim wrapped trousers, a long wrapped skirt, loose straight trousers, a long tunic over leggings. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers."
+    },
+    "g3": {
+     "refs": [
+      {
+       "job": "X19-clothes",
+       "take": "g2",
+       "what": "the clothing sheet, take g2, which Nate and Garance like"
+      },
+      {
+       "file": "adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
+       "what": "Zei at the railing (the owner's Midjourney picture, 2026-11-27; version 69026c8f)"
+      }
+     ],
+     "why": "Nate for Garance: \"combine it with a more modern touch… Zei's hoodie… a bit more Dzego street fashion… for some of the younger people.\" A balanced mix.",
+     "prompt": "Picture 1 is this design sheet as drawn before. Redraw it with the same eight people, faces, skin tones, hair, poses, layout, background and drawing style. The older people (the bearded man in green, the bald old man with the cane) and the young mother keep their clothes exactly. Picture 2 shows the slim young man's cropped orange zip jacket with its hood over a dark top: the modern street touch to take from, never his face. Change only the five young people's clothes, a mix of the two: each keeps the cape, poncho or wrap of Picture 1 but wears one or two modern street pieces with it, in the spirit of Picture 2 and of Dzego street fashion: cropped zip jackets with hoods, hoodies cut short or worn under a short cape, layered tees under ponchos, utility straps, soft chunky street shoes of this world, patches and small prints in the classic Dzego style of cute cartoon animals playing with gadgets and lab equipment (no letters or words on them); bright accents in their own colours. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers."
+    },
+    "g4": {
+     "refs": [
+      {
+       "job": "X19-clothes",
+       "take": "g2",
+       "what": "the clothing sheet, take g2, which Nate and Garance like"
+      },
+      {
+       "file": "adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
+       "what": "Zei at the railing (the owner's Midjourney picture, 2026-11-27; version 69026c8f)"
+      }
+     ],
+     "why": "The same note; a stronger street lean, to compare with g3.",
+     "prompt": "Picture 1 is this design sheet as drawn before. Redraw it with the same eight people, faces, skin tones, hair, poses, layout, background and drawing style. The older people (the bearded man in green, the bald old man with the cane) and the young mother keep their clothes exactly. Picture 2 shows the slim young man's cropped orange zip jacket with its hood over a dark top: the modern street touch to take from, never his face. Change only the five young people's clothes, leaning further into the street: each now wears mostly modern street clothes, in the spirit of Picture 2 and of Dzego street fashion: cropped zip jackets with hoods, hoodies cut short or worn under a short cape, layered tees under ponchos, utility straps, soft chunky street shoes of this world, patches and small prints in the classic Dzego style of cute cartoon animals playing with gadgets and lab equipment (no letters or words on them); bright accents in their own colours. Each still keeps one piece from Picture 1, a hood, a short cape, a wrapped panel or a sash, so they belong with the older people. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers."
     }
    }
   },

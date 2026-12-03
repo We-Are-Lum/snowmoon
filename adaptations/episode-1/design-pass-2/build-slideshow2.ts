@@ -47,7 +47,10 @@ const made = new Map<string, string>(); // picture -> jpg name
 let missing = 0;
 async function jpg(image: string): Promise<string | null> {
   if (made.has(image)) return made.get(image)!;
-  const src = path.join(OUT, image);
+  // Nate, 2 December: "we don't need to crop things. Show full picture always for now": a frame's full picture (raw/,
+  // 3:2) rather than the runner's middle 16:9 band, which cut heads. Lettered pictures have no raw and stay as they are.
+  const rawPic = image.replace(/(^|\/)frames\//, '$1raw/').replace(/-top\.png$/, '.png');
+  const src = rawPic !== image && existsSync(path.join(OUT, rawPic)) ? path.join(OUT, rawPic) : path.join(OUT, image);
   if (!existsSync(src)) { console.log('missing picture:', image); missing++; return null; }
   const name = image.replace(/[/.]/g, '-').replace(/-png$/, '') + '.jpg';
   await sharp(src).resize({ width: 1536 }).jpeg({ quality: 86 }).toFile(path.join(dest, name));
@@ -85,7 +88,7 @@ const html = `<!doctype html><meta charset="utf-8"><meta name="viewport" content
 header{padding:8px 14px;font-size:13px;color:#aaa;border-bottom:1px solid #333}
 header b{color:#eee;font-size:15px}.draft{color:#e57368;font-weight:bold}
 header details{display:inline}header summary{display:inline;cursor:pointer;color:#9ab;text-decoration:underline}
-.pic img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#000}
+.pic img{display:block;width:100%;aspect-ratio:3/2;object-fit:contain;background:#000}
 .cap{padding:12px 16px 90px}
 .n{font:12px/1 ui-monospace,Menlo,monospace;color:#888;margin-bottom:10px}
 .v{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.v button{font:12px ui-monospace,Menlo,monospace;padding:6px 10px;background:#222;color:#ccc;border:1px solid #444;border-radius:6px;cursor:pointer}

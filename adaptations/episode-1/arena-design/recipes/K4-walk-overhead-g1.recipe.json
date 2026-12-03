@@ -1,0 +1,148 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-03T07:58:05.111Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "K4-walk-overhead",
+ "frame": null,
+ "stage": "frame",
+ "take": "g1",
+ "prompt": "Picture 1 is a plain grey 3D blocking render of the arena from this exact camera. Follow its camera exactly: the same viewpoint, height, lens, horizon and perspective, and the same position, size and direction of everything in it: the floor, the tiers, every pod and which way it opens, the people, the holograms. Replace its grey shapes with the finished arena; never copy its flat colours, its dots or its plainness. Picture 2 shows the look of the pod: its egg-shaped shell, materials, glowing rim and built-in controls. Picture 3 shows the look of the hall (stone tiers, banners, warm lights, the crowd) and of the battlefield hologram (dark gridded land, crystal outcrops, walls, symbols, gliders, colour pools): take only their look, never its layout or its pods. Picture 4 is the slim young man (Zei): copy only his face, hair, skin and clothes, never the picture's pose, background or light. His head is upright and level. Picture 5 is the young woman (Bai): copy only her face, hair, skin and clothes, never the sheet's layout or background. High-angle wide shot (HA, WS) from high above the middle of the arena, looking down: the four players walk out from the round lift platform in the middle along four lit paths, each toward their own pod at a corner of the floor, as in Picture 1; each pod opens straight out to the tiers behind it, so the players walk toward its closed back and will go around it; above each pod a glowing player card. The two walking toward the near pods are the slim young man of Picture 4 and the young woman of Picture 5. The crowd fills the tiers all around. No battlefield yet. Detailed comic art: inked outlines, flat painted colour, clear shapes; a lived-in far future, built, patched and kept clean. Faces stay soft and natural: smiles are closed-mouthed, no teeth showing. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers, no labels, no measurement lines, no arrows.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02 night, from Nate's notes; references drawn in code.",
+ "references": [
+  {
+   "file": "images-out/ep1-arena-design/previs/walk-overhead.png",
+   "sha256": "675c8862046ca5bbc42eff5e40558cef8fdd1f8b33628dcf70f3d35788be57f7",
+   "what": "the grey-box blocking render \"walk-overhead\" (arena3d.ts): walking out to the pods, from high above the middle"
+  },
+  {
+   "file": "images-out/ep1-design-pass-2/raw/X21-pod-g5.png",
+   "sha256": "6d6214f110f7de267106d10909c2dcc9661d4bd757d446a7e82ffcaa35da3da0",
+   "what": "the pod design Nate liked (design pass 2, X21 take g5)"
+  },
+  {
+   "file": "images-out/ep1-design-pass-2/raw/X20-map-g5.png",
+   "sha256": "aa541bc53b71e4992092f61e5059b86c5a25812672852519435ede3a8305f4d9",
+   "what": "the arena during play (design pass 2, X20 take g5), for the hall's and the battlefield's look only"
+  },
+  {
+   "file": "adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
+   "sha256": "bdafd4f02ae5d3ed6b4d00a47dc71d08a82c338435fab1baf2225d68340300f0",
+   "what": "Zei at the railing (the owner's Midjourney picture, 2026-11-27)"
+  },
+  {
+   "file": "images-out/ep1-after-cold-open/raw/D8-bai-g3.png",
+   "sha256": "752399060811d0495d4969b8e74bcdb0cec4264848c9e9f082c5cc2f4726dd64",
+   "what": "Bai's card (D8-bai take g3, Nate: \"the right design\")"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-03T07:57:00.497Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8XEGC7PRWT9AXB6KS0JSKRH",
+ "response_meta": {
+  "created": 1796284682,
+  "usage": {
+   "total_tokens": 9073,
+   "input_tokens": 7701,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 533,
+    "image_tokens": 7168
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 7168,
+      "textTokens": 533,
+      "created": 1796284682,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796284625665,
+         "endTime": 1796284682232,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.101169",
+    "marketCost": "0.101169",
+    "surchargeCost": "0",
+    "gatewayCost": "0.101169",
+    "inferenceCost": "0.101169",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.101169",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8XEGC7PRWT9AXB6KS0JSKRH"
+   }
+  }
+ },
+ "cost_usd": 0.101169,
+ "output": {
+  "file": "images-out/ep1-arena-design/raw/K4-walk-overhead-g1.png",
+  "sha256": "4094f9cc3bb5b92bcfe966f5b934c1ab27a7fd2fb183d2728d4910a1050b355d",
+  "bytes": 2977104
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": "Q07: walking out to the pods.",
+ "ms": 64656
+}

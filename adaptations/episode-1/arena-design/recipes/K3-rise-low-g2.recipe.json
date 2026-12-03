@@ -1,0 +1,143 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-03T08:01:51.753Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "K3-rise-low",
+ "frame": null,
+ "stage": "frame",
+ "take": "g2",
+ "prompt": "Picture 1 is a plain grey 3D blocking render of the arena from this exact camera. Follow its camera exactly: the same viewpoint, height, lens, horizon and perspective, and the same position, size and direction of everything in it: the floor, the tiers, every pod and which way it opens, the people, the holograms. Replace its grey shapes with the finished arena; never copy its flat colours, its dots or its plainness. Picture 2 shows the look of the hall (stone tiers, banners, warm lights, the crowd) and of the battlefield hologram (dark gridded land, crystal outcrops, walls, symbols, gliders, colour pools): take only their look, never its layout or its pods. Picture 3 is the slim young man (Zei): copy only his face, hair, skin and clothes, never the picture's pose, background or light. His head is upright and level. Picture 4 is the young woman (Bai): copy only her face, hair, skin and clothes, never the sheet's layout or background. Low-angle wide shot (LA, WS) from the arena floor: the round lift platform has risen out of the floor, carrying the four young players standing together; the slim young man of Picture 3 and the young woman of Picture 4 stand side by side among them; light rises around the platform's rim; behind them the crowd in the high tiers, cheering; a pod and its glowing player card at one side, as in Picture 1. The pod is EMPTY: no one sits in it yet. Detailed comic art: inked outlines, flat painted colour, clear shapes; a lived-in far future, built, patched and kept clean. Faces stay soft and natural: smiles are closed-mouthed, no teeth showing. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers, no labels, no measurement lines, no arrows.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02 night, from Nate's notes; references drawn in code.",
+ "references": [
+  {
+   "file": "images-out/ep1-arena-design/previs/rise-low.png",
+   "sha256": "a4bed1bfe2594fa8de3c2b839809ecb26f49c3a261d4e1674ab3119fcbf910b7",
+   "what": "the grey-box blocking render \"rise-low\" (arena3d.ts): the lift rising, from the floor"
+  },
+  {
+   "file": "images-out/ep1-design-pass-2/raw/X20-map-g5.png",
+   "sha256": "aa541bc53b71e4992092f61e5059b86c5a25812672852519435ede3a8305f4d9",
+   "what": "the arena during play (design pass 2, X20 take g5), for the hall's and the battlefield's look only"
+  },
+  {
+   "file": "adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
+   "sha256": "bdafd4f02ae5d3ed6b4d00a47dc71d08a82c338435fab1baf2225d68340300f0",
+   "what": "Zei at the railing (the owner's Midjourney picture, 2026-11-27)"
+  },
+  {
+   "file": "images-out/ep1-after-cold-open/raw/D8-bai-g3.png",
+   "sha256": "752399060811d0495d4969b8e74bcdb0cec4264848c9e9f082c5cc2f4726dd64",
+   "what": "Bai's card (D8-bai take g3, Nate: \"the right design\")"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-03T08:00:51.870Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8XEQDFMKRH5JAM91K4T50B6",
+ "response_meta": {
+  "created": 1796284910,
+  "usage": {
+   "total_tokens": 7480,
+   "input_tokens": 6108,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 476,
+    "image_tokens": 5632
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 5632,
+      "textTokens": 476,
+      "created": 1796284910,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796284856295,
+         "endTime": 1796284910829,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.088596",
+    "marketCost": "0.088596",
+    "surchargeCost": "0",
+    "gatewayCost": "0.088596",
+    "inferenceCost": "0.088596",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.088596",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8XEQDFMKRH5JAM91K4T50B6"
+   }
+  }
+ },
+ "cost_usd": 0.088596,
+ "output": {
+  "file": "images-out/ep1-arena-design/raw/K3-rise-low-g2.png",
+  "sha256": "cfe9f44f897416d5ecdbf118f6c89d3faeeea93b48e5f81c3741a27c35b656d3",
+  "bytes": 2678626
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": "Q03b: the rise.",
+ "ms": 60134
+}

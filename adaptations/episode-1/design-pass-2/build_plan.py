@@ -726,6 +726,24 @@ r6('Q10', 'g9', [ARENA9[0], SCHEM[0]], [ARENA9[1] + ' Also copy its battlefield 
    'on the far side, the far pods\' closed backs, the backs of their holograms\' heads, and the crowd in the far tiers.',
    'Nate on 14/16: pods weird, maybe the same as 1/16; a closer shot from the crowd on the one layout.', edit=False)
 
+# ---- Round 10: the clothing sheet with a street touch (Nate, 2 December night, for Garance) -----------------------------
+# "Garance likes it but thinks perhaps we could combine it with a more modern touch. Zei's hoodie is interesting in this
+# regard… Maybe we add a bit more 'dzego street fashion' influence too? At least for some of the younger people."
+# The book: "a classic aesthetic of Dzego: pictures of cute cartoon animals playing with electronic gadgets and chemistry
+# lab equipment, with a backdrop of green trees and blue skies" (c2-b38); privacy robes are common in Dzego (c5-b68).
+STREET_KEEP = ('Picture {n} is this design sheet as drawn before. Redraw it with the same eight people, faces, skin tones, hair, poses, layout, background and drawing style. '
+               'The older people (the bearded man in green, the bald old man with the cane) and the young mother keep their clothes exactly.')
+ZEI_JACKET = (F_ZEI, "Picture {n} shows the slim young man's cropped orange zip jacket with its hood over a dark top: the modern street touch to take from, never his face.")
+STREET_WORDS = ('Dzego street fashion: cropped zip jackets with hoods, hoodies cut short or worn under a short cape, layered tees under ponchos, utility straps, '
+                'soft chunky street shoes of this world, patches and small prints in the classic Dzego style of cute cartoon animals playing with gadgets and lab equipment '
+                '(no letters or words on them); bright accents in their own colours.')
+r6('X19-clothes', 'g3', [d('X19-clothes', 'g2', 'the clothing sheet, take g2, which Nate and Garance like'), ZEI_JACKET[0]], [STREET_KEEP, ZEI_JACKET[1]],
+   'Change only the five young people\'s clothes, a mix of the two: each keeps the cape, poncho or wrap of Picture 1 but wears one or two modern street pieces with it, in the spirit of Picture 2 and of ' + STREET_WORDS,
+   'Nate for Garance: "combine it with a more modern touch… Zei\'s hoodie… a bit more Dzego street fashion… for some of the younger people." A balanced mix.')
+r6('X19-clothes', 'g4', [d('X19-clothes', 'g2', 'the clothing sheet, take g2, which Nate and Garance like'), ZEI_JACKET[0]], [STREET_KEEP, ZEI_JACKET[1]],
+   'Change only the five young people\'s clothes, leaning further into the street: each now wears mostly modern street clothes, in the spirit of Picture 2 and of ' + STREET_WORDS + ' Each still keeps one piece from Picture 1, a hood, a short cape, a wrapped panel or a sash, so they belong with the older people.',
+   'The same note; a stronger street lean, to compare with g3.')
+
 # The cap: $10, raised to $12 by Nate, 2 December ("$12 cap is ok"), then to $20 ("I'm fine with going up to 20").
 plan = {'about': "DRAFT. Episode 1 design pass 2 (owner's notes of 1-2 December 2026): designs (round 1, takes g1 and g2) and frames (round 2, take g1 from the g1 designs, g2 from the g2 designs). Written by the coding agent (Claude, a closed model by Anthropic).",
         'model': 'gpt-image-2.5-sunburst', 'images_out': 'images-out/ep1-design-pass-2', 'cap_usd': 20, 'jobs': jobs}

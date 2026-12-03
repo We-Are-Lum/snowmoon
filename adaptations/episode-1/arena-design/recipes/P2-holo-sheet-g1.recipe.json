@@ -1,0 +1,148 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-03T07:57:00.421Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "P2-holo-sheet",
+ "frame": null,
+ "stage": "design",
+ "take": "g1",
+ "prompt": "Picture 1 is a plain diagram of the holograms: top left, a player's head-and-shoulders hologram over a pod's top, from the front, the side and behind; top right, a teammate's small hologram head over a screen; along the bottom, the battlefield hologram seen side-on, hovering over the floor. Follow its layout. Picture 2 shows how a hologram looks in this world: see-through, glowing softly, made of light. Picture 3 is the slim young man (Zei): copy only his face, hair, skin and clothes, never the picture's pose, background or light. His head is upright and level. Picture 4 is the young woman (Bai): copy only her face, hair, skin and clothes, never the sheet's layout or background. Picture 5 shows the look of the hall (stone tiers, banners, warm lights, the crowd) and of the battlefield hologram (dark gridded land, crystal outcrops, walls, symbols, gliders, colour pools): take only their look, never its layout or its pods. A design sheet of the holograms on a dark background, laid out as in Picture 1. Top left: the slim young man of Picture 3's hologram floating above the top of a pod, three times: from the front, from the side, from behind; head and shoulders only, about twice life size, see-through and glowing like Picture 2, in colour, with faint scan lines, no arms or hands. Top right: a low screen seen from behind a seated player's head, and just above the screen a fist-sized see-through hologram of the young woman of Picture 4's head, facing him. Along the bottom: a side-on strip of the battlefield hologram of Picture 5 hovering a hand's breadth above a dark floor, light rising from the floor beneath it, its raised lands and crystal outcrops see-through, points of light streaming across it. Detailed comic art: inked outlines, flat painted colour, clear shapes; a lived-in far future, built, patched and kept clean. Faces stay soft and natural: smiles are closed-mouthed, no teeth showing. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers, no labels, no measurement lines, no arrows.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02 night, from Nate's notes; references drawn in code.",
+ "references": [
+  {
+   "file": "images-out/ep1-arena-design/schematic/holograms-ref.png",
+   "sha256": "3d3fdf686888aeecf1aa49a2a9c619a6cac74ce2bd247d8417ea7c21d4c31db2",
+   "what": "the hologram diagram, drawn in code (pod-schematic.ts), no lettering"
+  },
+  {
+   "file": "images-out/ep1-design-pass-2/raw/Q08b-g2.png",
+   "sha256": "2aab0d6c801bd9bbceb263940138108153182599319beb716f9f125944cddb5c",
+   "what": "Q08b take g2, the hologram Nate called a good reference"
+  },
+  {
+   "file": "adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
+   "sha256": "bdafd4f02ae5d3ed6b4d00a47dc71d08a82c338435fab1baf2225d68340300f0",
+   "what": "Zei at the railing (the owner's Midjourney picture, 2026-11-27)"
+  },
+  {
+   "file": "images-out/ep1-after-cold-open/raw/D8-bai-g3.png",
+   "sha256": "752399060811d0495d4969b8e74bcdb0cec4264848c9e9f082c5cc2f4726dd64",
+   "what": "Bai's card (D8-bai take g3, Nate: \"the right design\")"
+  },
+  {
+   "file": "images-out/ep1-design-pass-2/raw/X20-map-g5.png",
+   "sha256": "aa541bc53b71e4992092f61e5059b86c5a25812672852519435ede3a8305f4d9",
+   "what": "the arena during play (design pass 2, X20 take g5), for the hall's and the battlefield's look only"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-03T07:55:54.233Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8XEEBDJ6J36B3XPG3CFNFWT",
+ "response_meta": {
+  "created": 1796284618,
+  "usage": {
+   "total_tokens": 9108,
+   "input_tokens": 7736,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 568,
+    "image_tokens": 7168
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 7168,
+      "textTokens": 568,
+      "created": 1796284618,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "transparent",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796284559354,
+         "endTime": 1796284618727,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.101344",
+    "marketCost": "0.101344",
+    "surchargeCost": "0",
+    "gatewayCost": "0.101344",
+    "inferenceCost": "0.101344",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.101344",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8XEEBDJ6J36B3XPG3CFNFWT"
+   }
+  }
+ },
+ "cost_usd": 0.101344,
+ "output": {
+  "file": "images-out/ep1-arena-design/raw/P2-holo-sheet-g1.png",
+  "sha256": "c8dc932e95a1c0b82d5aae4d6aecf0a0d7b427ed7f9c408be2b3b6fe4a179f59",
+  "bytes": 2696884
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": "Nate: \"a clear design for… the 3d holograms\". This edition's.",
+ "ms": 66754
+}

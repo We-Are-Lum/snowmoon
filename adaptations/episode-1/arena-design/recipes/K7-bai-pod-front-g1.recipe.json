@@ -1,0 +1,148 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-03T07:59:10.886Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "K7-bai-pod-front",
+ "frame": null,
+ "stage": "frame",
+ "take": "g1",
+ "prompt": "Picture 1 is a plain grey 3D blocking render of the arena from this exact camera. Follow its camera exactly: the same viewpoint, height, lens, horizon and perspective, and the same position, size and direction of everything in it: the floor, the tiers, every pod and which way it opens, the people, the holograms. Replace its grey shapes with the finished arena; never copy its flat colours, its dots or its plainness. Picture 2 shows the look of the pod: its egg-shaped shell, materials, glowing rim and built-in controls. Picture 3 shows how a hologram looks in this world: see-through, glowing softly, made of light. Picture 4 is the young woman (Bai): copy only her face, hair, skin and clothes, never the sheet's layout or background. Picture 5 is the slim young man (Zei): copy only his face, hair, skin and clothes, never the picture's pose, background or light. His head is upright and level. Medium shot (MS) from the front row of the crowd, looking at the young woman of Picture 4 in her pod right in front of us, as in Picture 1: she sits inside the open egg-shaped shell facing us, behind her low console, its screen at lap height tilted up to her, wearing sleek glasses on a long cable and a slim headset, a sharp, pleased closed-mouth smile; just above her screen a fist-sized see-through hologram of the slim young man of Picture 5's head, facing her, so we see the back of his head. Above the pod, with clear space between, her own head-and-shoulders hologram, see-through, glowing, in colour, showing the crowd the same smile. Behind the pod, the floor and the far side of the arena. Detailed comic art: inked outlines, flat painted colour, clear shapes; a lived-in far future, built, patched and kept clean. Faces stay soft and natural: smiles are closed-mouthed, no teeth showing. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers, no labels, no measurement lines, no arrows.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02 night, from Nate's notes; references drawn in code.",
+ "references": [
+  {
+   "file": "images-out/ep1-arena-design/previs/bai-pod-front.png",
+   "sha256": "a11dfeab1539162b73b3db0f37d67a33382c1fdbe9cbfabb4920185280f3be63",
+   "what": "the grey-box blocking render \"bai-pod-front\" (arena3d.ts): Bai in her pod, from the front row in front of it"
+  },
+  {
+   "file": "images-out/ep1-design-pass-2/raw/X21-pod-g5.png",
+   "sha256": "6d6214f110f7de267106d10909c2dcc9661d4bd757d446a7e82ffcaa35da3da0",
+   "what": "the pod design Nate liked (design pass 2, X21 take g5)"
+  },
+  {
+   "file": "images-out/ep1-design-pass-2/raw/Q08b-g2.png",
+   "sha256": "2aab0d6c801bd9bbceb263940138108153182599319beb716f9f125944cddb5c",
+   "what": "Q08b take g2, the hologram Nate called a good reference"
+  },
+  {
+   "file": "images-out/ep1-after-cold-open/raw/D8-bai-g3.png",
+   "sha256": "752399060811d0495d4969b8e74bcdb0cec4264848c9e9f082c5cc2f4726dd64",
+   "what": "Bai's card (D8-bai take g3, Nate: \"the right design\")"
+  },
+  {
+   "file": "adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
+   "sha256": "bdafd4f02ae5d3ed6b4d00a47dc71d08a82c338435fab1baf2225d68340300f0",
+   "what": "Zei at the railing (the owner's Midjourney picture, 2026-11-27)"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-03T07:58:06.816Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8XEJE5RQE16F453GP7VCY3A",
+ "response_meta": {
+  "created": 1796284749,
+  "usage": {
+   "total_tokens": 9074,
+   "input_tokens": 7702,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 534,
+    "image_tokens": 7168
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 7168,
+      "textTokens": 534,
+      "created": 1796284749,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796284693154,
+         "endTime": 1796284749213,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.101174",
+    "marketCost": "0.101174",
+    "surchargeCost": "0",
+    "gatewayCost": "0.101174",
+    "inferenceCost": "0.101174",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.101174",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8XEJE5RQE16F453GP7VCY3A"
+   }
+  }
+ },
+ "cost_usd": 0.101174,
+ "output": {
+  "file": "images-out/ep1-arena-design/raw/K7-bai-pod-front-g1.png",
+  "sha256": "0bf97ba3b16ffe6347f4140115b3c615c9f49003c9f13963a23241f5689575df",
+  "bytes": 2780772
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": "Q12: Bai in her pod.",
+ "ms": 65756
+}

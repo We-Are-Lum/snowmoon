@@ -1,0 +1,133 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-03T07:59:14.163Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "X19-clothes",
+ "frame": null,
+ "stage": "design",
+ "take": "g4",
+ "prompt": "Picture 1 is this design sheet as drawn before. Redraw it with the same eight people, faces, skin tones, hair, poses, layout, background and drawing style. The older people (the bearded man in green, the bald old man with the cane) and the young mother keep their clothes exactly. Picture 2 shows the slim young man's cropped orange zip jacket with its hood over a dark top: the modern street touch to take from, never his face. Change only the five young people's clothes, leaning further into the street: each now wears mostly modern street clothes, in the spirit of Picture 2 and of Dzego street fashion: cropped zip jackets with hoods, hoodies cut short or worn under a short cape, layered tees under ponchos, utility straps, soft chunky street shoes of this world, patches and small prints in the classic Dzego style of cute cartoon animals playing with gadgets and lab equipment (no letters or words on them); bright accents in their own colours. Each still keeps one piece from Picture 1, a hood, a short cape, a wrapped panel or a sash, so they belong with the older people. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from Nate's notes.",
+ "references": [
+  {
+   "file": "images-out/ep1-design-pass-2/raw/X19-clothes-g2.png",
+   "sha256": "735468bbfaef82e70374eb5dcf76330ed008074641eb4cdd1d6c861eb7b5b40a",
+   "what": "the clothing sheet, take g2, which Nate and Garance like"
+  },
+  {
+   "file": "adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
+   "sha256": "bdafd4f02ae5d3ed6b4d00a47dc71d08a82c338435fab1baf2225d68340300f0",
+   "what": "Zei at the railing (the owner's Midjourney picture, 2026-11-27; version 69026c8f)"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-03T07:58:10.077Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8XEJCVHZ5N35WM6E2Q8G81N",
+ "response_meta": {
+  "created": 1796284753,
+  "usage": {
+   "total_tokens": 4238,
+   "input_tokens": 2866,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 306,
+    "image_tokens": 2560
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 2560,
+      "textTokens": 306,
+      "created": 1796284753,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796284691693,
+         "endTime": 1796284753216,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.06317",
+    "marketCost": "0.06317",
+    "surchargeCost": "0",
+    "gatewayCost": "0.06317",
+    "inferenceCost": "0.06317",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.06317",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8XEJCVHZ5N35WM6E2Q8G81N"
+   }
+  }
+ },
+ "cost_usd": 0.06317,
+ "output": {
+  "file": "images-out/ep1-design-pass-2/raw/X19-clothes-g4.png",
+  "sha256": "26a3abd544de5cec2aa8a2c0dc8f4fbfe791a5f850a40a076698c3d8267a5770",
+  "bytes": 2531096
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": "Nate: \"we need to figure out a clothing system… take a look at Zei, Bai and Fin's clothing… styles that are more unique and fitting.\"",
+ "ms": 64239
+}
