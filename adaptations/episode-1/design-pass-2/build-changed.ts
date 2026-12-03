@@ -8,6 +8,8 @@
  *   npx tsx adaptations/episode-1/design-pass-2/build-changed.ts <items.json> <out-dir> [--unsure=<unsure.json>]
  * --unsure adds a section of the review's UNSURE comments with their stills: for a LOCAL build only (the stills come
  * from the call's recording and are never uploaded).
+ * Frames show the FULL picture the model made (raw/, 3:2), not the 16:9 crop the runner keeps in frames/: the middle
+ * crop cut heads and cards off (Nate, 2 December). --crops shows the 16:9 crops instead.
  */
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -22,7 +24,15 @@ mkdirSync(outDir, { recursive: true });
 type Item = { id: string; what: string; new: string; before: [string, string][]; said: [string, string, string][] };
 const spec = JSON.parse(readFileSync(itemsPath, 'utf8')) as { title: string; about: string; items: Item[] };
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-const jpg = async (rel: string) => {
+const CROPS = process.argv.includes('--crops');
+/** The full picture behind a 16:9 frame crop: <pass>/frames/<id>-<tag>[-top].png -> <pass>/raw/<id>-<tag>.png. */
+const full = (rel: string) => {
+  if (CROPS) return rel;
+  const raw = rel.replace('/frames/', '/raw/').replace(/-top\.png$/, '.png');
+  return raw !== rel && existsSync(path.join(IMAGES, raw)) ? raw : rel;
+};
+const jpg = async (rel0: string) => {
+  const rel = full(rel0);
   const src = path.join(IMAGES, rel);
   if (!existsSync(src)) return null;
   const name = rel.replace(/[/.]/g, '-').replace(/-png$/, '') + '.jpg';
@@ -56,7 +66,7 @@ const html = `<!doctype html><meta charset="utf-8"><meta name="viewport" content
 *{box-sizing:border-box}body{margin:0;background:#111;color:#eee;font:16px/1.45 Georgia,serif}
 header{padding:8px 14px;font-size:13px;color:#aaa;border-bottom:1px solid #333}header b{color:#eee;font-size:15px}.draft{color:#e57368;font-weight:bold}
 header details{display:inline}header summary{display:inline;cursor:pointer;color:#9ab;text-decoration:underline}
-.pic img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#000}.cap{padding:12px 16px 90px}
+.pic img{display:block;width:100%;aspect-ratio:3/2;object-fit:contain;background:#000}.cap{padding:12px 16px 90px}
 .n{font:12px/1 ui-monospace,Menlo,monospace;color:#888;margin-bottom:10px}
 .v{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.v button{font:12px ui-monospace,Menlo,monospace;padding:6px 10px;background:#222;color:#ccc;border:1px solid #444;border-radius:6px;cursor:pointer}
 .v button.on{background:#e8e2d2;color:#111;border-color:#e8e2d2}.what{font-size:18px}.said{margin:10px 0;color:#ddd}.t{font:12px ui-monospace,Menlo,monospace;color:#9ab}

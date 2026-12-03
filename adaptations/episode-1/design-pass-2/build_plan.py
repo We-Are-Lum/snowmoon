@@ -652,6 +652,80 @@ r6('Q10', 'g7', [LAYOUT[0]], ['Picture {n} is the arena during play: copy its la
    'gliders streaming across it, colour pools spreading; the four pods at the corners facing out, the two nearest us open toward us with the players inside, each with a translucent head-and-shoulders hologram above it mirroring the player.',
    'Nate: "the whole crowd is looking out on the flat ground, which has the gameplay that they\'re looking down on."', edit=False)
 
+# ---- Round 9 (Nate's feedback on round 8, 2 December, night) ------------------------------------------------------------
+# A fixed schematic drawn in code (schematic.ts: plan + side view; the model gets the copy with no lettering), then only
+# frames 1, 2, 3, 12 and 14 of the round 8 page: X20 g4, X21 g5, X22 g6, Q08 g6, Q10 g8. Everything else is "keep".
+SCHEM = ({'file': 'images-out/ep1-design-pass-2/schematic/arena-schematic-ref.png', 'what': "the arena's schematic, drawn in code (schematic.ts), no lettering"},
+         "Picture {n} is a plain diagram of the arena: on the left, seen from directly above: the lift in the middle; the square game between the four pods; "
+         "each pod a C-shaped shell at a corner of the floor, its open side and its player facing OUT toward the crowd, as the arrows show. On the right, a side view: "
+         "the crowd sits high in steep tiers, looking down; each player sits facing the crowd, the shell curving up behind and over him; his head-and-shoulders hologram "
+         "floats above the pod with clear space between; the game hovers just above the floor. Follow its layout, proportions and directions exactly, but draw a real arena, "
+         "never the diagram itself, its dots or its lines.")
+POD9 = (d('X21-pod', 'g4', 'the player pod, take g4'), "Picture {n} shows the pod: a tall egg-shaped shell, open across its front, a seat and controls inside.")
+HOLO9 = (d('Q08b', 'g2', "Q08b take g2, the hologram Nate called about right"), "Picture {n} shows how a hologram looks here: see-through, glowing softly, made of light.")
+PODS9 = ('The pods follow Picture {s} exactly: one at each of the four corners of the floor; each is the shell of Picture {p}, a tall half-egg much bigger than a person, '
+         'open across its front; its open front faces straight OUT toward the crowd in the tiers behind it and its closed, curved back faces the middle of the floor. '
+         'The two pods nearest us open toward us; the two far pods show us only their closed, rounded backs.')
+
+r6('X20-map', 'g4', [d('X20-map', 'g3', 'the arena during play, take g3'), SCHEM[0], POD9[0], HOLO9[0]],
+   [R3_KEEP.replace('changing only what follows', 'changing only what follows; keep its hall, crowd, tiers, light, camera and the battlefield\'s design: land, crystal outcrops, walls, symbols, gliders and colour pools'),
+    SCHEM[1], POD9[1], HOLO9[1]],
+   'The battlefield reads clearly as a hologram: made of light, see-through, with faint scan lines and a soft glow, the floor showing through it; it hovers a little off the floor, '
+   'a thin band of shadow under it; its raised lands, rocks and crystal outcrops are slightly translucent. ' + PODS9.format(s=2, p=3) + ' In the two near pods each player sits '
+   'small, at a real person\'s size inside the big shell, facing us. Above each pod, with clear empty space between, floats that player\'s hologram: head and shoulders only, '
+   'see-through and glowing like Picture 4, facing the same way as the player.',
+   'Nate: lands "slightly translucent and hover a little off the ground"; the board "should read more clearly as a hologram"; pods wrong, people too big: "fix with the schematic".')
+r6('X21-pod', 'g5', [d('X21-pod', 'g4', 'the player pod, take g4')], ONLY('the big hologram above the pod'),
+   'It floats higher, above the top of the pod, with clear empty space between the hologram and the shell; it keeps its size. In the view from above, we look down through the '
+   'see-through hologram and see, beneath it, the top of the player\'s head inside the pod. Everything else stays as it is.',
+   'Nate: "the hologram should float above the top of the pod, with clear space between them… in the overhead view, we should look down through the hologram to the top of the player\'s head."')
+r6('X22-arena', 'g6', [d('X22-arena', 'g5', 'the arena, take g5'), SCHEM[0], POD9[0], ZEI_C[0], BAI_C[0]],
+   ['Picture {n} shows the arena at this moment: keep its hall, banners and light, and the round lift platform in the middle of the floor, risen, carrying the four young players standing together.',
+    SCHEM[1], POD9[1], ZEI_C[1], BAI_C[1]],
+   'Draw the arena with this layout, seen from high in the front tiers: the floor round; the crowd cheering, sitting high in steep tiers all around, looking down onto the floor. '
+   + PODS9.format(s=2, p=3) + ' The pods are empty. Above each pod, with clear space between, a large glowing player card with a face; two of the cards show the faces of the '
+   'slim young man of Picture 4 and the young woman of Picture 5. No battlefield yet: the game has not started.',
+   'Nate: "keep the risers and the players coming up to the middle platform. The arena and crowd aren\'t quite right yet."', edit=False)
+r6('Q08', 'g6', [d('Q08', 'g5', 'Q08 take g5')], ONLY('what follows'),
+   'His hologram floats a little higher, with clear empty space between it and the top of the pod. There are no other pods beside his: he is alone in his corner of the arena; '
+   'around his pod, only the floor and the tiers. Everything else stays as it is.',
+   'Nate: "his hovering face/hologram should sit a little higher… no pods right next to him. He should be alone in his corner." The tall arena: flagged, left for now.')
+r6('Q10', 'g8', [d('X20-map', 'g4', 'the arena during play, take g4'), SCHEM[0]],
+   ['Picture {n} is the arena during play: copy its hall, crowd, pods, holograms and the battlefield hologram exactly.', SCHEM[1]],
+   'Wide shot (WS) from among the crowd, lower and closer than Picture 1: over the heads and shoulders of spectators leaning on the railing of the front row, looking down onto one corner of the floor. '
+   'Right below us stands one pod, facing straight out toward us, the player inside small and lit by his screen, his head-and-shoulders hologram floating above it with clear space between; '
+   'the pod\'s closed back is toward the middle. Beyond it the battlefield hologram spreads across the floor, hovering, see-through, gliders streaming across it, colour pools spreading; '
+   'on the far side, the far pods\' closed backs and the crowd in the far tiers.',
+   'Nate: "pods are weird, same comment as 1/16. This may be the same image as 1/16": a closer shot from the crowd, not the layout picture again.', edit=False)
+
+# Round 9, second try (coding agent): X20 g4, X22 g6 and Q10 g8 kept the old dome pods, because the old arena was Picture
+# 1. X20 g5 is drawn from the schematic and the pod design, the old arena only for the battlefield's and hall's look.
+POD9b = (d('X21-pod', 'g5', 'the player pod, take g5'), "Picture {n} shows the pod: copy its shell exactly: a tall egg-shaped shell, open across its whole front, a seat and controls inside, a glowing rim.")
+r6('X20-map', 'g5', [SCHEM[0], POD9b[0], HOLO9[0], d('X20-map', 'g3', 'the arena during play, take g3, for the battlefield and the hall only')],
+   [SCHEM[1], POD9b[1], HOLO9[1], "Picture {n} shows the battlefield's design and the hall's style (stone tiers, banners, warm lights, the crowd): take only those, never its pods or holograms."],
+   'A design picture of the arena during play, seen from high in the tiers on one side, looking down at a steep angle across the whole floor, laid out as in Picture 1. The floor is round; '
+   'the crowd sits high in steep tiers all around it. At each of the four corners of the floor stands one pod exactly like Picture 2, about twice a person\'s height, its open front facing '
+   'straight out toward the tiers behind it and its closed, curved back toward the middle of the floor. The two pods nearest us, at the bottom left and bottom right, open toward us: we see '
+   'each player seated inside, small, at a real person\'s size, facing us and the crowd. The two far pods, at the top left and top right, face away toward the far tiers: we see only their '
+   'smooth, closed, rounded backs, no opening. Between the four pods the battlefield hologram of Picture 4 lies flat over the floor, hovering a little above it with a band of shadow '
+   'beneath: made of light, see-through, faint scan lines, its raised lands and crystal outcrops slightly translucent. Above each pod, with clear empty space between, floats a see-through, '
+   'glowing hologram of that player\'s head and shoulders, like Picture 3, facing the same way as the player: over the near pods we see their faces; over the far pods, the backs of their heads.',
+   'Second try at Nate\'s 1/16 notes: X20 g4 kept the old dome pods.', edit=False)
+
+# Round 9, third step (coding agent): X20 g5 follows the schematic; the rise (X22 g7) and Q10 (g9) are made from it.
+ARENA9 = (d('X20-map', 'g5', 'the arena during play, take g5 (follows the schematic)'), 'Picture {n} is the arena: copy its hall, crowd, tiers, and its four pods exactly: where they stand, their shape, which way each opens.')
+r6('X22-arena', 'g7', [ARENA9[0], ZEI_C[0], BAI_C[0]], [ARENA9[1], ZEI_C[1], BAI_C[1]],
+   'The same arena, from the same place, a few minutes before play. No battlefield: the floor is bare, with lit paths running from the middle out to each pod. In the middle of the floor a round lift '
+   'platform has just risen, carrying the four young players standing together. The pods are empty. Above each pod, with clear empty space between, floats a large glowing player card with a face, '
+   'turned the same way as its pod: the two near cards face us and show the slim young man of Picture 2 and the young woman of Picture 3; the far cards face away. The crowd cheering.',
+   'Nate: "keep the risers and the players coming up to the middle platform. The arena and crowd aren\'t quite right yet"; on the one layout.', edit=False)
+r6('Q10', 'g9', [ARENA9[0], SCHEM[0]], [ARENA9[1] + ' Also copy its battlefield hologram and the players\' holograms.', SCHEM[1]],
+   'Wide shot (WS) from among the crowd, lower and closer than Picture 1: over the heads and shoulders of spectators leaning on the railing of the front row, looking down onto one corner of the floor. '
+   'Right below us stands one pod, facing straight out toward us, the player inside small and lit by his screen, his see-through head-and-shoulders hologram floating above it with clear space between; '
+   'the pod\'s closed back is toward the middle. Beyond it the battlefield hologram spreads across the floor, hovering, see-through, gliders streaming across it, colour pools spreading; '
+   'on the far side, the far pods\' closed backs, the backs of their holograms\' heads, and the crowd in the far tiers.',
+   'Nate on 14/16: pods weird, maybe the same as 1/16; a closer shot from the crowd on the one layout.', edit=False)
+
 # The cap: $10, raised to $12 by Nate, 2 December ("$12 cap is ok"), then to $20 ("I'm fine with going up to 20").
 plan = {'about': "DRAFT. Episode 1 design pass 2 (owner's notes of 1-2 December 2026): designs (round 1, takes g1 and g2) and frames (round 2, take g1 from the g1 designs, g2 from the g2 designs). Written by the coding agent (Claude, a closed model by Anthropic).",
         'model': 'gpt-image-2.5-sunburst', 'images_out': 'images-out/ep1-design-pass-2', 'cap_usd': 20, 'jobs': jobs}

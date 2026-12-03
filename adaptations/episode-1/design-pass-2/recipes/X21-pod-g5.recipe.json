@@ -1,0 +1,128 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-03T07:41:27.800Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "X21-pod",
+ "frame": null,
+ "stage": "design",
+ "take": "g5",
+ "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only the big hologram above the pod. It floats higher, above the top of the pod, with clear empty space between the hologram and the shell; it keeps its size. In the view from above, we look down through the see-through hologram and see, beneath it, the top of the player's head inside the pod. Everything else stays as it is. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from Nate's notes.",
+ "references": [
+  {
+   "file": "images-out/ep1-design-pass-2/raw/X21-pod-g4.png",
+   "sha256": "4f97b01d10aec8494f54a5c97bf804f39ce06f60833f6946623c445116ac697d",
+   "what": "the player pod, take g4"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-03T07:40:35.171Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8XDJ69MF7JBGDMMNZFHK7H3",
+ "response_meta": {
+  "created": 1796283687,
+  "usage": {
+   "total_tokens": 3077,
+   "input_tokens": 1705,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 169,
+    "image_tokens": 1536
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 1536,
+      "textTokens": 169,
+      "created": 1796283686,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796283636750,
+         "endTime": 1796283687094,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.054293",
+    "marketCost": "0.054293",
+    "surchargeCost": "0",
+    "gatewayCost": "0.054293",
+    "inferenceCost": "0.054293",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.054293",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8XDJ69MF7JBGDMMNZFHK7H3"
+   }
+  }
+ },
+ "cost_usd": 0.054293,
+ "output": {
+  "file": "images-out/ep1-design-pass-2/raw/X21-pod-g5.png",
+  "sha256": "6d6214f110f7de267106d10909c2dcc9661d4bd757d446a7e82ffcaa35da3da0",
+  "bytes": 2265641
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": "Nate: \"encased within the pod… openings facing outward towards the audience… electronic glasses… they talk to each other through headsets, and a little hologram of each other appears.\"",
+ "ms": 52896
+}

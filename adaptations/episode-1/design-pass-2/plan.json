@@ -2213,6 +2213,17 @@
      ],
      "why": "Nate: \"a hologram of his current face… mirroring, blown up, his head and shoulders, exactly what he's doing right now.\"",
      "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only the big hologram above the pod. It is a translucent, glowing, see-through hologram of the player's head and shoulders only, large, mirroring exactly what the player is doing at this moment: no arms, no hands, no gestures: the same frozen face as his in the pod, eyes wide, the glasses in his hands below the frame of the hologram. Everything else stays as it is. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
+    },
+    "g6": {
+     "refs": [
+      {
+       "job": "Q08",
+       "take": "g5",
+       "what": "Q08 take g5"
+      }
+     ],
+     "why": "Nate: \"his hovering face/hologram should sit a little higher… no pods right next to him. He should be alone in his corner.\" The tall arena: flagged, left for now.",
+     "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only what follows. His hologram floats a little higher, with clear empty space between it and the top of the pod. There are no other pods beside his: he is alone in his corner of the arena; around his pod, only the floor and the tiers. Everything else stays as it is. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
     }
    }
   },
@@ -2361,6 +2372,36 @@
      ],
      "why": "Nate: \"the whole crowd is looking out on the flat ground, which has the gameplay that they're looking down on.\"",
      "prompt": "Picture 1 is the arena during play: copy its layout exactly: the four pods at the corners, each opening straight out, the battlefield flat on the floor between them, the holograms above the pods. Wide shot (WS), the spectacle, from among the audience high in the tiers on one side: in the foreground the backs and heads of the crowd, leaning forward, looking down; below them the battlefield glowing flat along the whole floor, gliders streaming across it, colour pools spreading; the four pods at the corners facing out, the two nearest us open toward us with the players inside, each with a translucent head-and-shoulders hologram above it mirroring the player. Detailed comic art in the storyboard's drawing style: inked outlines, flat painted colour, clear shapes. Faces stay soft and natural: smiles are closed-mouthed, no teeth showing. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
+    },
+    "g8": {
+     "refs": [
+      {
+       "job": "X20-map",
+       "take": "g4",
+       "what": "the arena during play, take g4"
+      },
+      {
+       "file": "images-out/ep1-design-pass-2/schematic/arena-schematic-ref.png",
+       "what": "the arena's schematic, drawn in code (schematic.ts), no lettering"
+      }
+     ],
+     "why": "Nate: \"pods are weird, same comment as 1/16. This may be the same image as 1/16\": a closer shot from the crowd, not the layout picture again.",
+     "prompt": "Picture 1 is the arena during play: copy its hall, crowd, pods, holograms and the battlefield hologram exactly. Picture 2 is a plain diagram of the arena: on the left, seen from directly above: the lift in the middle; the square game between the four pods; each pod a C-shaped shell at a corner of the floor, its open side and its player facing OUT toward the crowd, as the arrows show. On the right, a side view: the crowd sits high in steep tiers, looking down; each player sits facing the crowd, the shell curving up behind and over him; his head-and-shoulders hologram floats above the pod with clear space between; the game hovers just above the floor. Follow its layout, proportions and directions exactly, but draw a real arena, never the diagram itself, its dots or its lines. Wide shot (WS) from among the crowd, lower and closer than Picture 1: over the heads and shoulders of spectators leaning on the railing of the front row, looking down onto one corner of the floor. Right below us stands one pod, facing straight out toward us, the player inside small and lit by his screen, his head-and-shoulders hologram floating above it with clear space between; the pod's closed back is toward the middle. Beyond it the battlefield hologram spreads across the floor, hovering, see-through, gliders streaming across it, colour pools spreading; on the far side, the far pods' closed backs and the crowd in the far tiers. Detailed comic art in the storyboard's drawing style: inked outlines, flat painted colour, clear shapes. Faces stay soft and natural: smiles are closed-mouthed, no teeth showing. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
+    },
+    "g9": {
+     "refs": [
+      {
+       "job": "X20-map",
+       "take": "g5",
+       "what": "the arena during play, take g5 (follows the schematic)"
+      },
+      {
+       "file": "images-out/ep1-design-pass-2/schematic/arena-schematic-ref.png",
+       "what": "the arena's schematic, drawn in code (schematic.ts), no lettering"
+      }
+     ],
+     "why": "Nate on 14/16: pods weird, maybe the same as 1/16; a closer shot from the crowd on the one layout.",
+     "prompt": "Picture 1 is the arena: copy its hall, crowd, tiers, and its four pods exactly: where they stand, their shape, which way each opens. Also copy its battlefield hologram and the players' holograms. Picture 2 is a plain diagram of the arena: on the left, seen from directly above: the lift in the middle; the square game between the four pods; each pod a C-shaped shell at a corner of the floor, its open side and its player facing OUT toward the crowd, as the arrows show. On the right, a side view: the crowd sits high in steep tiers, looking down; each player sits facing the crowd, the shell curving up behind and over him; his head-and-shoulders hologram floats above the pod with clear space between; the game hovers just above the floor. Follow its layout, proportions and directions exactly, but draw a real arena, never the diagram itself, its dots or its lines. Wide shot (WS) from among the crowd, lower and closer than Picture 1: over the heads and shoulders of spectators leaning on the railing of the front row, looking down onto one corner of the floor. Right below us stands one pod, facing straight out toward us, the player inside small and lit by his screen, his see-through head-and-shoulders hologram floating above it with clear space between; the pod's closed back is toward the middle. Beyond it the battlefield hologram spreads across the floor, hovering, see-through, gliders streaming across it, colour pools spreading; on the far side, the far pods' closed backs, the backs of their holograms' heads, and the crowd in the far tiers. Detailed comic art in the storyboard's drawing style: inked outlines, flat painted colour, clear shapes. Faces stay soft and natural: smiles are closed-mouthed, no teeth showing. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
     }
    }
   },
@@ -2582,6 +2623,56 @@
      ],
      "why": "Nate: \"everybody is sitting high and looking down… on a flat hologram along the floor, and the pods are facing away on the corners so that they can't see the hologram.\"",
      "prompt": "Picture 1 shows the battlefield's look: keep its land, crystal outcrops, walls, several symbols per player, gliders and the four colour pools. Picture 2 shows the arena hall, its tiers and crowd, and the egg-shaped pods. A design picture of the arena during play, seen from high in the tiers, looking down at a steep angle across the whole floor. The floor is a square; the four egg-shaped pods stand at its four corners, each with its opening facing straight out, away from the middle, toward the tiers behind it: the two nearest pods face us and we see the players inside; the two far pods show us their closed backs. Between the pods the battlefield hologram of Picture 1 lies flat along the floor, covering it like a glowing map laid on the ground, a hand's breadth above it; the players in their pods face away from it and cannot see it. Above each pod floats a translucent, glowing, see-through hologram of the player's head and shoulders only, large, mirroring exactly what the player is doing at this moment: no arms, no hands, no gestures. The crowd fills the tiers all around, high above the floor, looking down at the battlefield. Detailed comic art in the storyboard's drawing style: inked outlines, flat painted colour, clear shapes. Faces stay soft and natural: smiles are closed-mouthed, no teeth showing. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
+    },
+    "g4": {
+     "refs": [
+      {
+       "job": "X20-map",
+       "take": "g3",
+       "what": "the arena during play, take g3"
+      },
+      {
+       "file": "images-out/ep1-design-pass-2/schematic/arena-schematic-ref.png",
+       "what": "the arena's schematic, drawn in code (schematic.ts), no lettering"
+      },
+      {
+       "job": "X21-pod",
+       "take": "g4",
+       "what": "the player pod, take g4"
+      },
+      {
+       "job": "Q08b",
+       "take": "g2",
+       "what": "Q08b take g2, the hologram Nate called about right"
+      }
+     ],
+     "why": "Nate: lands \"slightly translucent and hover a little off the ground\"; the board \"should read more clearly as a hologram\"; pods wrong, people too big: \"fix with the schematic\".",
+     "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only what follows; keep its hall, crowd, tiers, light, camera and the battlefield's design: land, crystal outcrops, walls, symbols, gliders and colour pools. Picture 2 is a plain diagram of the arena: on the left, seen from directly above: the lift in the middle; the square game between the four pods; each pod a C-shaped shell at a corner of the floor, its open side and its player facing OUT toward the crowd, as the arrows show. On the right, a side view: the crowd sits high in steep tiers, looking down; each player sits facing the crowd, the shell curving up behind and over him; his head-and-shoulders hologram floats above the pod with clear space between; the game hovers just above the floor. Follow its layout, proportions and directions exactly, but draw a real arena, never the diagram itself, its dots or its lines. Picture 3 shows the pod: a tall egg-shaped shell, open across its front, a seat and controls inside. Picture 4 shows how a hologram looks here: see-through, glowing softly, made of light. The battlefield reads clearly as a hologram: made of light, see-through, with faint scan lines and a soft glow, the floor showing through it; it hovers a little off the floor, a thin band of shadow under it; its raised lands, rocks and crystal outcrops are slightly translucent. The pods follow Picture 2 exactly: one at each of the four corners of the floor; each is the shell of Picture 3, a tall half-egg much bigger than a person, open across its front; its open front faces straight OUT toward the crowd in the tiers behind it and its closed, curved back faces the middle of the floor. The two pods nearest us open toward us; the two far pods show us only their closed, rounded backs. In the two near pods each player sits small, at a real person's size inside the big shell, facing us. Above each pod, with clear empty space between, floats that player's hologram: head and shoulders only, see-through and glowing like Picture 4, facing the same way as the player. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
+    },
+    "g5": {
+     "refs": [
+      {
+       "file": "images-out/ep1-design-pass-2/schematic/arena-schematic-ref.png",
+       "what": "the arena's schematic, drawn in code (schematic.ts), no lettering"
+      },
+      {
+       "job": "X21-pod",
+       "take": "g5",
+       "what": "the player pod, take g5"
+      },
+      {
+       "job": "Q08b",
+       "take": "g2",
+       "what": "Q08b take g2, the hologram Nate called about right"
+      },
+      {
+       "job": "X20-map",
+       "take": "g3",
+       "what": "the arena during play, take g3, for the battlefield and the hall only"
+      }
+     ],
+     "why": "Second try at Nate's 1/16 notes: X20 g4 kept the old dome pods.",
+     "prompt": "Picture 1 is a plain diagram of the arena: on the left, seen from directly above: the lift in the middle; the square game between the four pods; each pod a C-shaped shell at a corner of the floor, its open side and its player facing OUT toward the crowd, as the arrows show. On the right, a side view: the crowd sits high in steep tiers, looking down; each player sits facing the crowd, the shell curving up behind and over him; his head-and-shoulders hologram floats above the pod with clear space between; the game hovers just above the floor. Follow its layout, proportions and directions exactly, but draw a real arena, never the diagram itself, its dots or its lines. Picture 2 shows the pod: copy its shell exactly: a tall egg-shaped shell, open across its whole front, a seat and controls inside, a glowing rim. Picture 3 shows how a hologram looks here: see-through, glowing softly, made of light. Picture 4 shows the battlefield's design and the hall's style (stone tiers, banners, warm lights, the crowd): take only those, never its pods or holograms. A design picture of the arena during play, seen from high in the tiers on one side, looking down at a steep angle across the whole floor, laid out as in Picture 1. The floor is round; the crowd sits high in steep tiers all around it. At each of the four corners of the floor stands one pod exactly like Picture 2, about twice a person's height, its open front facing straight out toward the tiers behind it and its closed, curved back toward the middle of the floor. The two pods nearest us, at the bottom left and bottom right, open toward us: we see each player seated inside, small, at a real person's size, facing us and the crowd. The two far pods, at the top left and top right, face away toward the far tiers: we see only their smooth, closed, rounded backs, no opening. Between the four pods the battlefield hologram of Picture 4 lies flat over the floor, hovering a little above it with a band of shadow beneath: made of light, see-through, faint scan lines, its raised lands and crystal outcrops slightly translucent. Above each pod, with clear empty space between, floats a see-through, glowing hologram of that player's head and shoulders, like Picture 3, facing the same way as the player: over the near pods we see their faces; over the far pods, the backs of their heads. Detailed comic art in the storyboard's drawing style: inked outlines, flat painted colour, clear shapes. Faces stay soft and natural: smiles are closed-mouthed, no teeth showing. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
     }
    }
   },
@@ -2644,6 +2735,17 @@
      ],
      "why": "Nate: Bai's hologram \"translucent… facing toward him… when we're seeing Zei's front of his face, we should just be seeing the back of Bai's head\"; above the pod \"a translucent glowing hologram\" of his head and shoulders.",
      "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only the two holograms. The big hologram above the pod is a translucent, glowing, see-through hologram of the player's head and shoulders only, large, mirroring exactly what the player is doing at this moment: no arms, no hands, no gestures: his face in it is the same as his face in the pod. The small hologram of the young woman's head is translucent and see-through, and it faces him, looking at him across the top of his screen: in the front view we see the back of her head and her hair, not her face; in the side view we see her profile facing his. Everything else stays as it is. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers."
+    },
+    "g5": {
+     "refs": [
+      {
+       "job": "X21-pod",
+       "take": "g4",
+       "what": "the player pod, take g4"
+      }
+     ],
+     "why": "Nate: \"the hologram should float above the top of the pod, with clear space between them… in the overhead view, we should look down through the hologram to the top of the player's head.\"",
+     "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only the big hologram above the pod. It floats higher, above the top of the pod, with clear empty space between the hologram and the shell; it keeps its size. In the view from above, we look down through the see-through hologram and see, beneath it, the top of the player's head inside the pod. Everything else stays as it is. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers."
     }
    }
   },
@@ -2722,6 +2824,53 @@
      ],
      "why": "Nate: \"these 4 images to actually have Bai and Zei as 2 of the pictures.\"",
      "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only the faces on the glowing player cards. Picture 2 is the slim young man with spiky black hair with one blue streak and dark brown eyes, in an orange cropped zip jacket over a black top, with wide grey trousers: copy only that person's face, hair, skin and clothes, never the picture's pose, head tilt, grin, background or light. His head is held upright and level, not tilted to the side, and his expression is only what this shot describes. Picture 3 is the young woman's card (Bai): copy only her face, hair, skin and clothes, never the sheet's layout, poses or background. Two of the four player cards show the faces of the slim young man of Picture 2 and the young woman of Picture 3; the other two show two other young players. Everything else stays as it is. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
+    },
+    "g6": {
+     "refs": [
+      {
+       "job": "X22-arena",
+       "take": "g5",
+       "what": "the arena, take g5"
+      },
+      {
+       "file": "images-out/ep1-design-pass-2/schematic/arena-schematic-ref.png",
+       "what": "the arena's schematic, drawn in code (schematic.ts), no lettering"
+      },
+      {
+       "job": "X21-pod",
+       "take": "g4",
+       "what": "the player pod, take g4"
+      },
+      {
+       "file": "adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
+       "what": "Zei at the railing (the owner's Midjourney picture, 2026-11-27; version 69026c8f)"
+      },
+      {
+       "file": "images-out/ep1-after-cold-open/raw/D8-bai-g3.png",
+       "what": "Bai's card (D8-bai take g3: darker, softer; Nate: \"the right design\")"
+      }
+     ],
+     "why": "Nate: \"keep the risers and the players coming up to the middle platform. The arena and crowd aren't quite right yet.\"",
+     "prompt": "Picture 1 shows the arena at this moment: keep its hall, banners and light, and the round lift platform in the middle of the floor, risen, carrying the four young players standing together. Picture 2 is a plain diagram of the arena: on the left, seen from directly above: the lift in the middle; the square game between the four pods; each pod a C-shaped shell at a corner of the floor, its open side and its player facing OUT toward the crowd, as the arrows show. On the right, a side view: the crowd sits high in steep tiers, looking down; each player sits facing the crowd, the shell curving up behind and over him; his head-and-shoulders hologram floats above the pod with clear space between; the game hovers just above the floor. Follow its layout, proportions and directions exactly, but draw a real arena, never the diagram itself, its dots or its lines. Picture 3 shows the pod: a tall egg-shaped shell, open across its front, a seat and controls inside. Picture 4 is the slim young man with spiky black hair with one blue streak and dark brown eyes, in an orange cropped zip jacket over a black top, with wide grey trousers: copy only that person's face, hair, skin and clothes, never the picture's pose, head tilt, grin, background or light. His head is held upright and level, not tilted to the side, and his expression is only what this shot describes. Picture 5 is the young woman's card (Bai): copy only her face, hair, skin and clothes, never the sheet's layout, poses or background. Draw the arena with this layout, seen from high in the front tiers: the floor round; the crowd cheering, sitting high in steep tiers all around, looking down onto the floor. The pods follow Picture 2 exactly: one at each of the four corners of the floor; each is the shell of Picture 3, a tall half-egg much bigger than a person, open across its front; its open front faces straight OUT toward the crowd in the tiers behind it and its closed, curved back faces the middle of the floor. The two pods nearest us open toward us; the two far pods show us only their closed, rounded backs. The pods are empty. Above each pod, with clear space between, a large glowing player card with a face; two of the cards show the faces of the slim young man of Picture 4 and the young woman of Picture 5. No battlefield yet: the game has not started. Detailed comic art in the storyboard's drawing style: inked outlines, flat painted colour, clear shapes. Faces stay soft and natural: smiles are closed-mouthed, no teeth showing. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
+    },
+    "g7": {
+     "refs": [
+      {
+       "job": "X20-map",
+       "take": "g5",
+       "what": "the arena during play, take g5 (follows the schematic)"
+      },
+      {
+       "file": "adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
+       "what": "Zei at the railing (the owner's Midjourney picture, 2026-11-27; version 69026c8f)"
+      },
+      {
+       "file": "images-out/ep1-after-cold-open/raw/D8-bai-g3.png",
+       "what": "Bai's card (D8-bai take g3: darker, softer; Nate: \"the right design\")"
+      }
+     ],
+     "why": "Nate: \"keep the risers and the players coming up to the middle platform. The arena and crowd aren't quite right yet\"; on the one layout.",
+     "prompt": "Picture 1 is the arena: copy its hall, crowd, tiers, and its four pods exactly: where they stand, their shape, which way each opens. Picture 2 is the slim young man with spiky black hair with one blue streak and dark brown eyes, in an orange cropped zip jacket over a black top, with wide grey trousers: copy only that person's face, hair, skin and clothes, never the picture's pose, head tilt, grin, background or light. His head is held upright and level, not tilted to the side, and his expression is only what this shot describes. Picture 3 is the young woman's card (Bai): copy only her face, hair, skin and clothes, never the sheet's layout, poses or background. The same arena, from the same place, a few minutes before play. No battlefield: the floor is bare, with lit paths running from the middle out to each pod. In the middle of the floor a round lift platform has just risen, carrying the four young players standing together. The pods are empty. Above each pod, with clear empty space between, floats a large glowing player card with a face, turned the same way as its pod: the two near cards face us and show the slim young man of Picture 2 and the young woman of Picture 3; the far cards face away. The crowd cheering. Detailed comic art in the storyboard's drawing style: inked outlines, flat painted colour, clear shapes. Faces stay soft and natural: smiles are closed-mouthed, no teeth showing. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
     }
    }
   },

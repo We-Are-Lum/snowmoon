@@ -1,7 +1,7 @@
 {
  "about": "DRAFT. Every model call of this pass (adaptations/episode-1/design-pass-2) and its reported cost (coding agent, 2026-12-02).",
  "cap_usd": 20,
- "spent_usd": 12.922415,
+ "spent_usd": 13.514839,
  "calls": [
   {
    "id": "X2-du-entrance-g1",
@@ -1465,6 +1465,64 @@
    "cost_usd": 0.074168,
    "at": "2026-12-03T00:25:31.935Z",
    "request_id": "gen_01M8WMKXG6F46PNZVGGBN1QKX0"
+  },
+  {
+   "id": "X21-pod-g5",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054293,
+   "at": "2026-12-03T07:41:27.797Z",
+   "request_id": "gen_01M8XDJ69MF7JBGDMMNZFHK7H3"
+  },
+  {
+   "id": "X22-arena-g6",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.100019,
+   "at": "2026-12-03T07:42:09.475Z",
+   "request_id": "gen_01M8XDKVZ0MJ6KRMFT7RTJAGRS"
+  },
+  {
+   "id": "Q08-g6",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.052408,
+   "at": "2026-12-03T07:42:19.275Z",
+   "request_id": "gen_01M8XDKTACFN6VT0WRQVW8TFY3"
+  },
+  {
+   "id": "X20-map-g4",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.089452,
+   "at": "2026-12-03T07:41:12.412839Z",
+   "request_id": "gen_01M8XDJ7NPQWN9M059NAXS3NQG",
+   "note": "Restored from its recipe by the coding agent: two runs in parallel overwrote each other's ledger write (2026-12-02)."
+  },
+  {
+   "id": "Q10-g8",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.066051,
+   "at": "2026-12-03T07:42:12.764028Z",
+   "request_id": "gen_01M8XDKB69B0XWTDM3XG8EFXYS",
+   "note": "Restored from its recipe by the coding agent: two runs in parallel overwrote each other's ledger write (2026-12-02)."
+  },
+  {
+   "id": "X20-map-g5",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.089872,
+   "at": "2026-12-03T07:43:52.141Z",
+   "request_id": "gen_01M8XDPZ0MPXPPXYGCQGVAGB8R"
+  },
+  {
+   "id": "X22-arena-g7",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.074113,
+   "at": "2026-12-03T07:44:52.005Z",
+   "request_id": "gen_01M8XDRX2SYN33K0SBGSXVE9GD"
+  },
+  {
+   "id": "Q10-g9",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.066216,
+   "at": "2026-12-03T07:45:30.729Z",
+   "request_id": "gen_01M8XDT1TWBZD92E09GCBYY7P4"
   }
  ],
  "cap_note": "Raised from $10 to $12 by Nate, 2 December (\"$12 cap is ok\"). Raised to $20 by Nate, 2026-12-02 night: \"I'm fine with going up to 20\"."

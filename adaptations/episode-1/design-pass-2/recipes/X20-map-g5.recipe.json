@@ -1,0 +1,147 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-03T07:43:52.142Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "X20-map",
+ "frame": null,
+ "stage": "design",
+ "take": "g5",
+ "prompt": "Picture 1 is a plain diagram of the arena: on the left, seen from directly above: the lift in the middle; the square game between the four pods; each pod a C-shaped shell at a corner of the floor, its open side and its player facing OUT toward the crowd, as the arrows show. On the right, a side view: the crowd sits high in steep tiers, looking down; each player sits facing the crowd, the shell curving up behind and over him; his head-and-shoulders hologram floats above the pod with clear space between; the game hovers just above the floor. Follow its layout, proportions and directions exactly, but draw a real arena, never the diagram itself, its dots or its lines. Picture 2 shows the pod: copy its shell exactly: a tall egg-shaped shell, open across its whole front, a seat and controls inside, a glowing rim. Picture 3 shows how a hologram looks here: see-through, glowing softly, made of light. Picture 4 shows the battlefield's design and the hall's style (stone tiers, banners, warm lights, the crowd): take only those, never its pods or holograms. A design picture of the arena during play, seen from high in the tiers on one side, looking down at a steep angle across the whole floor, laid out as in Picture 1. The floor is round; the crowd sits high in steep tiers all around it. At each of the four corners of the floor stands one pod exactly like Picture 2, about twice a person's height, its open front facing straight out toward the tiers behind it and its closed, curved back toward the middle of the floor. The two pods nearest us, at the bottom left and bottom right, open toward us: we see each player seated inside, small, at a real person's size, facing us and the crowd. The two far pods, at the top left and top right, face away toward the far tiers: we see only their smooth, closed, rounded backs, no opening. Between the four pods the battlefield hologram of Picture 4 lies flat over the floor, hovering a little above it with a band of shadow beneath: made of light, see-through, faint scan lines, its raised lands and crystal outcrops slightly translucent. Above each pod, with clear empty space between, floats a see-through, glowing hologram of that player's head and shoulders, like Picture 3, facing the same way as the player: over the near pods we see their faces; over the far pods, the backs of their heads. Detailed comic art in the storyboard's drawing style: inked outlines, flat painted colour, clear shapes. Faces stay soft and natural: smiles are closed-mouthed, no teeth showing. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from Nate's notes.",
+ "references": [
+  {
+   "file": "images-out/ep1-design-pass-2/schematic/arena-schematic-ref.png",
+   "sha256": "ed35d4566bb222f9d74ce7621ae9708d2a90ec799c231c30ca3462ce56e0adac",
+   "what": "the arena's schematic, drawn in code (schematic.ts), no lettering"
+  },
+  {
+   "file": "images-out/ep1-design-pass-2/raw/X21-pod-g5.png",
+   "sha256": "6d6214f110f7de267106d10909c2dcc9661d4bd757d446a7e82ffcaa35da3da0",
+   "what": "the player pod, take g5"
+  },
+  {
+   "file": "images-out/ep1-design-pass-2/frames/Q08b-g2.png",
+   "sha256": "dcc08af97298c596ad7e3135ada498a749c41e8f915c6ed4f118d96a4b632f7c",
+   "what": "Q08b take g2, the hologram Nate called about right"
+  },
+  {
+   "file": "images-out/ep1-design-pass-2/frames/X20-map-g3.png",
+   "sha256": "997513445a2bfbcc7109425300e25d8ac9b4efd417ee907bc36531a86558f2a8",
+   "what": "the arena during play, take g3, for the battlefield and the hall only"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-03T07:43:10.698Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8XDPZ0MPXPPXYGCQGVAGB8R",
+ "response_meta": {
+  "created": 1796283830,
+  "usage": {
+   "total_tokens": 7716,
+   "input_tokens": 6344,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 680,
+    "image_tokens": 5664
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 5664,
+      "textTokens": 680,
+      "created": 1796283830,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796283793010,
+         "endTime": 1796283830422,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.089872",
+    "marketCost": "0.089872",
+    "surchargeCost": "0",
+    "gatewayCost": "0.089872",
+    "inferenceCost": "0.089872",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.089872",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8XDPZ0MPXPPXYGCQGVAGB8R"
+   }
+  }
+ },
+ "cost_usd": 0.089872,
+ "output": {
+  "file": "images-out/ep1-design-pass-2/raw/X20-map-g5.png",
+  "sha256": "aa541bc53b71e4992092f61e5059b86c5a25812672852519435ede3a8305f4d9",
+  "bytes": 2980354
+ },
+ "frame_file": {
+  "file": "images-out/ep1-design-pass-2/frames/X20-map-g5.png",
+  "sha256": "427fa641be22f36968c048d72cdaf5185953b5e1903861cbf83f88c8fd98c107",
+  "crop": "middle 1536x864 of 1536x1024 (top 80)"
+ },
+ "lettering": null,
+ "book": [],
+ "notes": "Nate: \"continuous land with fortifications… each person's colour glowing over what part they see… research Minpentai.\" The book: a field black at first, sight within thirty squares of each symbol (c4-b93), rocks, walls, glider factories, gliders, spaceships, home bases (c4-b108, b121, b125); the audience sees \"a large detailed map\" (c4-b114). Its hologram form is this edition's.",
+ "ms": 41646
+}

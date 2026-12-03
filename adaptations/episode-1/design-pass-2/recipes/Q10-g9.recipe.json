@@ -1,0 +1,141 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-03T07:45:30.730Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "Q10",
+ "frame": null,
+ "stage": "frame",
+ "take": "g9",
+ "prompt": "Picture 1 is the arena: copy its hall, crowd, tiers, and its four pods exactly: where they stand, their shape, which way each opens. Also copy its battlefield hologram and the players' holograms. Picture 2 is a plain diagram of the arena: on the left, seen from directly above: the lift in the middle; the square game between the four pods; each pod a C-shaped shell at a corner of the floor, its open side and its player facing OUT toward the crowd, as the arrows show. On the right, a side view: the crowd sits high in steep tiers, looking down; each player sits facing the crowd, the shell curving up behind and over him; his head-and-shoulders hologram floats above the pod with clear space between; the game hovers just above the floor. Follow its layout, proportions and directions exactly, but draw a real arena, never the diagram itself, its dots or its lines. Wide shot (WS) from among the crowd, lower and closer than Picture 1: over the heads and shoulders of spectators leaning on the railing of the front row, looking down onto one corner of the floor. Right below us stands one pod, facing straight out toward us, the player inside small and lit by his screen, his see-through head-and-shoulders hologram floating above it with clear space between; the pod's closed back is toward the middle. Beyond it the battlefield hologram spreads across the floor, hovering, see-through, gliders streaming across it, colour pools spreading; on the far side, the far pods' closed backs, the backs of their holograms' heads, and the crowd in the far tiers. Detailed comic art in the storyboard's drawing style: inked outlines, flat painted colour, clear shapes. Faces stay soft and natural: smiles are closed-mouthed, no teeth showing. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block.",
+ "references": [
+  {
+   "file": "images-out/ep1-design-pass-2/frames/X20-map-g5.png",
+   "sha256": "427fa641be22f36968c048d72cdaf5185953b5e1903861cbf83f88c8fd98c107",
+   "what": "the arena during play, take g5 (follows the schematic)"
+  },
+  {
+   "file": "images-out/ep1-design-pass-2/schematic/arena-schematic-ref.png",
+   "sha256": "ed35d4566bb222f9d74ce7621ae9708d2a90ec799c231c30ca3462ce56e0adac",
+   "what": "the arena's schematic, drawn in code (schematic.ts), no lettering"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-03T07:44:52.747Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8XDT1TWBZD92E09GCBYY7P4",
+ "response_meta": {
+  "created": 1796283929,
+  "usage": {
+   "total_tokens": 4684,
+   "input_tokens": 3312,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 480,
+    "image_tokens": 2832
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 2832,
+      "textTokens": 480,
+      "created": 1796283929,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796283894050,
+         "endTime": 1796283929612,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.066216",
+    "marketCost": "0.066216",
+    "surchargeCost": "0",
+    "gatewayCost": "0.066216",
+    "inferenceCost": "0.066216",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.066216",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8XDT1TWBZD92E09GCBYY7P4"
+   }
+  }
+ },
+ "cost_usd": 0.066216,
+ "output": {
+  "file": "images-out/ep1-design-pass-2/raw/Q10-g9.png",
+  "sha256": "3bc72d5b763d9b8a69876af42172036945959ef376aa900c705babb7bc946e20",
+  "bytes": 2640063
+ },
+ "frame_file": {
+  "file": "images-out/ep1-design-pass-2/frames/Q10-g9.png",
+  "sha256": "fa140ab2ca2efb1cf377b5115c521995342f342e59964df0c64942c63961aa74",
+  "crop": "middle 1536x864 of 1536x1024 (top 80)"
+ },
+ "lettering": null,
+ "book": [
+  "c4-b108",
+  "c4-b114",
+  "c7-b86"
+ ],
+ "notes": null,
+ "ms": 38151
+}
