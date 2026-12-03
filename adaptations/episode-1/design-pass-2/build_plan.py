@@ -772,6 +772,46 @@ r6('X19-clothes', 'g7', [d('X19-clothes', 'g6', 'the clothing sheet, take g6, wh
    'and one on the young man in yellow (first on the left); remove every other animal patch, from the clothes and the bags. No letters or words. Everything else stays as it is.',
    'Nate: some people more street (take 4); animals on about half the girls and an occasional guy, never many.')
 
+# ---- Round 13: iterations on Garance's two pictures (Nate, 3 December: "Garance made a more futuristic clothing style.
+# And did a change of pants color. Maybe you can do some iterations of all of these?") ---------------------------------
+# Her pictures are kept locally in images-out/ep1-design-pass-2/sent/ (not in git); each recipe names them as hers.
+G1 = {'file': 'images-out/ep1-design-pass-2/sent/garance-dzego-look-2.png', 'what': "Garance's clothing sheet 'Dzego look 2' (made by Garance; sent by Nate, 2026-12-03)"}
+G2 = {'file': 'images-out/ep1-design-pass-2/sent/garance-minpentai-contest-2.png', 'what': "Garance's picture 'Minpentai contest 2', the four on the platform with new trouser colours (made by Garance; sent by Nate, 2026-12-03)"}
+G1_KEEP = ('Picture {n} is a clothing design sheet: keep its eight people, faces, skin tones, hair, poses, layout, background and drawing style, and its futuristic touches: '
+           'the embroidered leaves, the thin cyan glowing tech seams and the small cyan wearable devices.')
+r6('X19-clothes', 'g8', [G1, d('X19-clothes', 'g7', "the clothing sheet, take g7 (Nate's mix)")], [G1_KEEP, 'Picture {n} is the same eight people in an earlier sheet.'],
+   "Change only this, following Nate's rules: the young man in red (third from the left) and the young woman in purple (fourth from the left) wear more street clothes, as they do in Picture 2 "
+   "(a cropped hooded jacket, cargo trousers with straps, chunky boots), with Picture 1's leaves and cyan seams on them too. Exactly three small cartoon-animal patches in the whole sheet, each the size of a palm: "
+   "one on the young woman in teal, one on the young woman in purple, one on the young man in yellow. Everything else stays as in Picture 1.",
+   "Iteration A: Garance's look with Nate's mix (two people more street, three small patches).")
+r6('X19-clothes', 'g9', [G1, d('X19-clothes', 'g1', "the clothing sheet, take g1 (Nate: \"feels good for young people\")"), F_FIN],
+   [G1_KEEP, "Picture {n} is an earlier sheet: take from it only its young people's street clothes, never their faces, skin or hair.", "Picture {n} is the stocky young man's card: take only the glowing yellow seams of his poncho."],
+   "Dress the six young people in the street style of Picture 2's young people: cropped hooded ponchos and short capes edged with thin glowing seams like Picture 3's, layered tops, cargo trousers with "
+   "straps and buckles, chunky street boots, some with a glowing trim; each in their own colours, keeping Picture 1's embroidered leaves and cyan tech details. The bearded man in green and the bald old "
+   "man with the cane keep their clothes exactly as in Picture 1. At most two small cartoon-animal patches in the whole sheet.",
+   "Iteration B: Garance's look with take 1's young street style and Fin's glowing seams.")
+r6('X19-clothes', 'g10', [G1], [G1_KEEP],
+   'Push the clothes one step further into the future, still cloth, practical and lived-in, never armour or costume: fine light-emitting threads woven into the fabric in soft patterns, '
+   'living plant accents (a small sprig of real leaves tucked in a buttonhole or a hat band), slim wrist devices and ear pieces, clasps of polished wood and green glass. Each person keeps the '
+   'cut and colours of their clothes. No cartoon-animal patches.',
+   "Iteration C: Garance's look, a step further into a solarpunk future.")
+r6('Q03b', 'g2', [G2, G1], ["Picture {n} is Garance's picture of the four players on the risen platform: keep its camera, composition, the four people, their poses, faces and trouser colours exactly.",
+                            'Picture {n} is the clothing sheet of this world: its embroidered leaves, cyan glowing seams and small wearable devices.'],
+   "Change only this. The two other players (the young man in blue on the left and the young woman in yellow on the right) wear clothes in the look of Picture 2, with its leaves and cyan seams. "
+   "The slim young man in orange and the young woman in the lime vest keep their own clothes, with Picture 1's trousers. The arena is clean and well kept: no rust, no stains, no grime; a little old at most.",
+   "Iteration D: Garance's platform picture; the other two players in her new look; the arena not grimy (Nate).")
+SHOTS_TEXT = json.load(open(os.path.join(HERE, '..', '..', '..', 'images-out', 'ep1-arena-design', 'previs', 'shots.json')))
+r6('Q03b', 'g3', [{'file': 'images-out/ep1-arena-design/previs/rise-low.png', 'what': 'the blocking render "rise-low", version 2 (arena-design/arena3d.ts)'}, G2,
+                  {'file': 'images-out/ep1-arena-design/raw/P1-pod-sheet-g2.png', 'what': 'the pod design sheet, take g2'}],
+   ['Picture {n} is a plain 3D blocking render of the arena from this exact camera. Follow it exactly: the same viewpoint, height, lens, horizon and perspective, the lift, the pod and which way it opens '
+    '(a pod showing only plain stone is turned away from us), the spinning hologram head above it, the people where they stand. Replace its plain shapes with the finished arena; never copy its flat colours or dots.',
+    "Picture {n} is Garance's picture of the four players: copy the four people, their faces, clothes and trouser colours, and its drawing style.",
+    'Picture {n} is the design of the pod: copy its shell, materials and glowing rim; never its sheet layout.'],
+   'Low-angle wide shot (LA, WS) from the arena floor: the round lift platform has risen out of the floor, carrying the four young players standing together, as in Picture 1. '
+   'Where everything is: ' + SHOTS_TEXT['rise-low']['text'] + ' The spinning head is a see-through hologram made of light, in that player\'s colours. '
+   'The hall: a clean, well-kept arena of pale stone, steep tiers with warm lights and hanging banners, the crowd cheering; a little old, never grimy.',
+   "Iteration E: Garance's four over the v2 blocking render, so the pod and spinning head match the arena design.", edit=False)
+
 # The cap: $10, raised to $12 by Nate, 2 December ("$12 cap is ok"), then to $20 ("I'm fine with going up to 20").
 plan = {'about': "DRAFT. Episode 1 design pass 2 (owner's notes of 1-2 December 2026): designs (round 1, takes g1 and g2) and frames (round 2, take g1 from the g1 designs, g2 from the g2 designs). Written by the coding agent (Claude, a closed model by Anthropic).",
         'model': 'gpt-image-2.5-sunburst', 'images_out': 'images-out/ep1-design-pass-2', 'cap_usd': 20, 'jobs': jobs}

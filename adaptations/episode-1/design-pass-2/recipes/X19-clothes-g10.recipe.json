@@ -1,0 +1,128 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-03T18:40:30.225Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "X19-clothes",
+ "frame": null,
+ "stage": "design",
+ "take": "g10",
+ "prompt": "Picture 1 is a clothing design sheet: keep its eight people, faces, skin tones, hair, poses, layout, background and drawing style, and its futuristic touches: the embroidered leaves, the thin cyan glowing tech seams and the small cyan wearable devices. Push the clothes one step further into the future, still cloth, practical and lived-in, never armour or costume: fine light-emitting threads woven into the fabric in soft patterns, living plant accents (a small sprig of real leaves tucked in a buttonhole or a hat band), slim wrist devices and ear pieces, clasps of polished wood and green glass. Each person keeps the cut and colours of their clothes. No cartoon-animal patches. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from Nate's notes.",
+ "references": [
+  {
+   "file": "images-out/ep1-design-pass-2/sent/garance-dzego-look-2.png",
+   "sha256": "86332067645596701be2202f305cb98b0f26b06d71c23904eae63d6e76108415",
+   "what": "Garance's clothing sheet 'Dzego look 2' (made by Garance; sent by Nate, 2026-12-03)"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-03T18:39:52.374Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8YK9C4BH64RV7YB2FX5JRZQ",
+ "response_meta": {
+  "created": 1796323229,
+  "usage": {
+   "total_tokens": 3112,
+   "input_tokens": 1740,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 204,
+    "image_tokens": 1536
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 1536,
+      "textTokens": 204,
+      "created": 1796323229,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796323193522,
+         "endTime": 1796323229299,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.054468",
+    "marketCost": "0.054468",
+    "surchargeCost": "0",
+    "gatewayCost": "0.054468",
+    "inferenceCost": "0.054468",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.054468",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8YK9C4BH64RV7YB2FX5JRZQ"
+   }
+  }
+ },
+ "cost_usd": 0.054468,
+ "output": {
+  "file": "images-out/ep1-design-pass-2/raw/X19-clothes-g10.png",
+  "sha256": "85e9b1cfbc231dc72f1a0665410bbf6ad7a4724b2260683a80162438d253993d",
+  "bytes": 2746014
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": "Nate: \"we need to figure out a clothing system… take a look at Zei, Bai and Fin's clothing… styles that are more unique and fitting.\"",
+ "ms": 38032
+}

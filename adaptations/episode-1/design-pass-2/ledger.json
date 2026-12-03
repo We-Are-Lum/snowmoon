@@ -1,7 +1,7 @@
 {
  "about": "DRAFT. Every model call of this pass (adaptations/episode-1/design-pass-2) and its reported cost (coding agent, 2026-12-02).",
  "cap_usd": 20,
- "spent_usd": 13.829464,
+ "spent_usd": 14.177264,
  "calls": [
   {
    "id": "X2-du-entrance-g1",
@@ -1558,6 +1558,41 @@
    "cost_usd": 0.066951,
    "at": "2026-12-03T17:51:36.408Z",
    "request_id": "gen_01M8YGFVAXB055JNXF5APW44R7"
+  },
+  {
+   "id": "X19-clothes-g8",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.067046,
+   "at": "2026-12-03T18:38:51.249Z",
+   "request_id": "gen_01M8YK5S9G792N40G5G6KQH4RD"
+  },
+  {
+   "id": "X19-clothes-g9",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.079499,
+   "at": "2026-12-03T18:39:51.494Z",
+   "request_id": "gen_01M8YK7JBDE8HQ5DFVQ1BF6XGN"
+  },
+  {
+   "id": "X19-clothes-g10",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054468,
+   "at": "2026-12-03T18:40:30.224Z",
+   "request_id": "gen_01M8YK9C4BH64RV7YB2FX5JRZQ"
+  },
+  {
+   "id": "Q03b-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.066742,
+   "at": "2026-12-03T18:41:29.869Z",
+   "request_id": "gen_01M8YKAKEDVFFY6NYAKBJWNC4Q"
+  },
+  {
+   "id": "Q03b-g3",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.080045,
+   "at": "2026-12-03T18:42:25.054Z",
+   "request_id": "gen_01M8YKCDHY2JGEXCTH1ZGBNSW0"
   }
  ],
  "cap_note": "Raised from $10 to $12 by Nate, 2 December (\"$12 cap is ok\"). Raised to $20 by Nate, 2026-12-02 night: \"I'm fine with going up to 20\"."
