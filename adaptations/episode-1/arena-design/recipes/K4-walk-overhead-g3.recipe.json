@@ -1,0 +1,143 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-03T18:06:08.897Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "K4-walk-overhead",
+ "frame": null,
+ "stage": "frame",
+ "take": "g3",
+ "prompt": "Picture 1 is a plain 3D blocking render of the arena from this exact camera. Follow it exactly: the same viewpoint, height, lens, horizon and perspective; every pod where it stands, and which way it opens: an open pod shows its warm lit inside and its glowing orange rim; a pod showing only plain stone is turned away from us. The people, each in their own colours, stand and face as their eyes show. Replace its plain shapes with the finished arena; never copy its flat colours, its dots or its plainness. Picture 2 is the design of the pod: copy its shell, materials, glowing rim, chair, low console and screen, glasses and headset, and the emitter ring on top; never its sheet layout. Picture 3 is the slim young man (Zei): copy only his face, hair, skin and clothes, never the picture's pose, background or light. His head is upright and level. Picture 4 is the young woman (Bai): copy only her face, hair, skin and clothes, never the sheet's layout or background. High-angle wide shot (HA, WS) from high above the middle of the arena, looking down: the four players walk out from the round lift platform in the middle along the four lit paths, each straight toward their own pod at a corner of the floor. Zei (Picture 3) and Bai (Picture 4) are two of them. Above each pod, the spinning hologram of that player's head. No battlefield yet. Where everything is: At the lower left of the picture: Bai's pod; it shows us only its closed, rounded back; its opening faces away from us; above it, Bai's spinning hologram head, facing us. At the upper left of the picture: Pan's pod; it shows us only its closed, rounded back; its opening faces away from us; above it, Pan's spinning hologram head, facing us. At the upper right of the picture: Dza's pod; it shows us only its closed, rounded back; its opening faces away from us; above it, Dza's spinning hologram head, facing us. At the lower right of the picture: Zei's pod; it shows us only its closed, rounded back; its opening faces away from us; above it, Zei's spinning hologram head, facing us. Zei walks away from the middle, toward the lower middle of the picture (down and right), to Zei's own pod. Bai walks away from the middle, toward the lower middle of the picture (down and left), to Bai's own pod. Dza walks away from the middle, toward the upper middle of the picture (up and right), to Dza's own pod. Pan walks away from the middle, toward the upper middle of the picture (up and left), to Pan's own pod. Each pod is the design of Picture 2, about twice a person's height; the people are at real human size. The hall: a clean, well-kept arena of pale stone, steep tiers of seats with warm lights and hanging banners, a few tidy plants; a little old, never grimy, no dirt, no stains. Detailed comic art: inked outlines, flat painted colour, clear shapes; a lived-in far future, built, patched and kept clean. Faces stay soft and natural: smiles are closed-mouthed, no teeth showing. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers, no labels, no measurement lines, no arrows.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02 night, from Nate's notes; references drawn in code.",
+ "references": [
+  {
+   "file": "images-out/ep1-arena-design/previs/walk-overhead.png",
+   "sha256": "f836555a3b994f5f73d4a0c3ed577e465ba227c32ee8039dcfbc1212327cc423",
+   "what": "the blocking render \"walk-overhead\", version 2 (arena3d.ts)"
+  },
+  {
+   "file": "images-out/ep1-arena-design/raw/P1-pod-sheet-g2.png",
+   "sha256": "acd0ba5db0c0d0dd9002852e4ff79df3d510340ec316340d03a1d3f2d9763b3c",
+   "what": "the pod design sheet, take g2 (Nate: \"the new one looks the best\")"
+  },
+  {
+   "file": "adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
+   "sha256": "bdafd4f02ae5d3ed6b4d00a47dc71d08a82c338435fab1baf2225d68340300f0",
+   "what": "Zei at the railing (the owner's Midjourney picture, 2026-11-27)"
+  },
+  {
+   "file": "images-out/ep1-after-cold-open/raw/D8-bai-g3.png",
+   "sha256": "752399060811d0495d4969b8e74bcdb0cec4264848c9e9f082c5cc2f4726dd64",
+   "what": "Bai's card (D8-bai take g3, Nate: \"the right design\")"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-03T18:05:25.767Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8YHAC6D9NZ29PEF6RN3TQDY",
+ "response_meta": {
+  "created": 1796321164,
+  "usage": {
+   "total_tokens": 7812,
+   "input_tokens": 6440,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 808,
+    "image_tokens": 5632
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 5632,
+      "textTokens": 808,
+      "created": 1796321164,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796321129260,
+         "endTime": 1796321164745,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.090256",
+    "marketCost": "0.090256",
+    "surchargeCost": "0",
+    "gatewayCost": "0.090256",
+    "inferenceCost": "0.090256",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.090256",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8YHAC6D9NZ29PEF6RN3TQDY"
+   }
+  }
+ },
+ "cost_usd": 0.090256,
+ "output": {
+  "file": "images-out/ep1-arena-design/raw/K4-walk-overhead-g3.png",
+  "sha256": "8281c15804391765a60ac85af81846394ffafe02c997ddbb1de28c51bd688b7b",
+  "bytes": 2993894
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": "Q07: walking out to the pods.",
+ "ms": 43368
+}

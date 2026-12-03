@@ -126,7 +126,23 @@
    "lettering": null,
    "book": [],
    "notes": "The layout picture every arena shot follows (X20).",
-   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02 night, from Nate's notes; references drawn in code."
+   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02 night, from Nate's notes; references drawn in code.",
+   "takes": {
+    "g3": {
+     "refs": [
+      {
+       "file": "images-out/ep1-arena-design/previs/wide-play.png",
+       "what": "the blocking render \"wide-play\", version 2 (arena3d.ts)"
+      },
+      {
+       "file": "images-out/ep1-arena-design/raw/P1-pod-sheet-g2.png",
+       "what": "the pod design sheet, take g2 (Nate: \"the new one looks the best\")"
+      }
+     ],
+     "why": "Third take: v2 blocking render, layout written from the geometry, fewer pictures.",
+     "prompt": "Picture 1 is a plain 3D blocking render of the arena from this exact camera. Follow it exactly: the same viewpoint, height, lens, horizon and perspective; every pod where it stands, and which way it opens: an open pod shows its warm lit inside and its glowing orange rim; a pod showing only plain stone is turned away from us. The people, each in their own colours, stand and face as their eyes show. Replace its plain shapes with the finished arena; never copy its flat colours, its dots or its plainness. Picture 2 is the design of the pod: copy its shell, materials, glowing rim, chair, low console and screen, glasses and headset, and the emitter ring on top; never its sheet layout. Extreme wide shot (EWS) of the Minpentai arena during play, from the back row of the tiers, looking down across the whole floor. The battlefield hologram lies over the floor between the pods, hovering a hand's breadth above it: one continuous dark land, faintly gridded, see-through; in each player's colour, walls of many shapes (broken rings round the home bases, L-shapes, zigzags, arcs); clusters of crystal rocks; small dot-pattern symbols; gliders as points of light with short trails; one larger spaceship; soft pools of each player's colour where that player can see. Every hologram is made of light: see-through, glowing softly, with faint scan lines, in the colours of the person it shows; each player's hologram floats above that player's own pod with clear empty space between, beamed up from the glowing ring on the pod's top. Zei and Bai are two of the four players; Dza and Pan are two other young players, and their holograms show them, not Zei or Bai. Where everything is: We are among the crowd, in the tiers, high above the floor: the heads in the foreground are spectators; the pods stand on the arena floor below the barrier wall, never among the spectators. At the left of the picture: Bai's pod; we see it from the side: its opening faces to the left of the picture; above it, Bai's hologram is seen in profile, facing to the left. At the upper middle of the picture: Pan's pod; it shows us only its closed, rounded back; its opening faces away from us; above it, we see the back of Pan's hologram's head. At the upper middle of the picture: Dza's pod; it shows us only its closed, rounded back; its opening faces away from us; above it, we see the back of Dza's hologram's head. At the right of the picture: Zei's pod; we see it from the side: its opening faces to the right of the picture; above it, Zei's hologram is seen in profile, facing to the right. Each pod is the design of Picture 2, about twice a person's height; the people are at real human size. The hall: a clean, well-kept arena of pale stone, steep tiers of seats with warm lights and hanging banners, a few tidy plants; a little old, never grimy, no dirt, no stains. Detailed comic art: inked outlines, flat painted colour, clear shapes; a lived-in far future, built, patched and kept clean. Faces stay soft and natural: smiles are closed-mouthed, no teeth showing. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers, no labels, no measurement lines, no arrows."
+    }
+   }
   },
   {
    "id": "K2-wide-rise",
@@ -162,7 +178,31 @@
    "lettering": null,
    "book": [],
    "notes": "X22 / Q03: the four rise.",
-   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02 night, from Nate's notes; references drawn in code."
+   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02 night, from Nate's notes; references drawn in code.",
+   "takes": {
+    "g3": {
+     "refs": [
+      {
+       "file": "images-out/ep1-arena-design/previs/wide-rise.png",
+       "what": "the blocking render \"wide-rise\", version 2 (arena3d.ts)"
+      },
+      {
+       "file": "images-out/ep1-arena-design/raw/P1-pod-sheet-g2.png",
+       "what": "the pod design sheet, take g2 (Nate: \"the new one looks the best\")"
+      },
+      {
+       "file": "adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
+       "what": "Zei at the railing (the owner's Midjourney picture, 2026-11-27)"
+      },
+      {
+       "file": "images-out/ep1-after-cold-open/raw/D8-bai-g3.png",
+       "what": "Bai's card (D8-bai take g3, Nate: \"the right design\")"
+      }
+     ],
+     "why": "Third take: v2 blocking render, layout written from the geometry, fewer pictures.",
+     "prompt": "Picture 1 is a plain 3D blocking render of the arena from this exact camera. Follow it exactly: the same viewpoint, height, lens, horizon and perspective; every pod where it stands, and which way it opens: an open pod shows its warm lit inside and its glowing orange rim; a pod showing only plain stone is turned away from us. The people, each in their own colours, stand and face as their eyes show. Replace its plain shapes with the finished arena; never copy its flat colours, its dots or its plainness. Picture 2 is the design of the pod: copy its shell, materials, glowing rim, chair, low console and screen, glasses and headset, and the emitter ring on top; never its sheet layout. Picture 3 is the slim young man (Zei): copy only his face, hair, skin and clothes, never the picture's pose, background or light. His head is upright and level. Picture 4 is the young woman (Bai): copy only her face, hair, skin and clothes, never the sheet's layout or background. Extreme wide shot (EWS) of the arena a few minutes before play, from the back row of the tiers. In the middle of the bare floor the round lift platform has just risen, carrying the four young players standing together, among them the slim young man of Picture 3 (Zei) and the young woman of Picture 4 (Bai). Lit paths run from the lift out to the four empty pods. Above each pod, a large see-through hologram of that player's head, slowly spinning, caught facing us, so the whole crowd sees whose pod it is; no flat cards, no frames. No battlefield yet. The crowd cheering. Where everything is: We are among the crowd, in the tiers, high above the floor: the heads in the foreground are spectators; the pods stand on the arena floor below the barrier wall, never among the spectators. At the left of the picture: Bai's pod; we see it from the side: its opening faces to the left of the picture; above it, Bai's spinning hologram head, facing us. At the upper middle of the picture: Pan's pod; it shows us only its closed, rounded back; its opening faces away from us; above it, Pan's spinning hologram head, facing us. At the upper middle of the picture: Dza's pod; it shows us only its closed, rounded back; its opening faces away from us; above it, Dza's spinning hologram head, facing us. At the right of the picture: Zei's pod; we see it from the side: its opening faces to the right of the picture; above it, Zei's spinning hologram head, facing us. On the lift, from left to right: Bai, Pan, Dza, Zei, all four facing us. Each pod is the design of Picture 2, about twice a person's height; the people are at real human size. The hall: a clean, well-kept arena of pale stone, steep tiers of seats with warm lights and hanging banners, a few tidy plants; a little old, never grimy, no dirt, no stains. Detailed comic art: inked outlines, flat painted colour, clear shapes; a lived-in far future, built, patched and kept clean. Faces stay soft and natural: smiles are closed-mouthed, no teeth showing. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers, no labels, no measurement lines, no arrows."
+    }
+   }
   },
   {
    "id": "K3-rise-low",
@@ -254,7 +294,31 @@
    "lettering": null,
    "book": [],
    "notes": "Q07: walking out to the pods.",
-   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02 night, from Nate's notes; references drawn in code."
+   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02 night, from Nate's notes; references drawn in code.",
+   "takes": {
+    "g3": {
+     "refs": [
+      {
+       "file": "images-out/ep1-arena-design/previs/walk-overhead.png",
+       "what": "the blocking render \"walk-overhead\", version 2 (arena3d.ts)"
+      },
+      {
+       "file": "images-out/ep1-arena-design/raw/P1-pod-sheet-g2.png",
+       "what": "the pod design sheet, take g2 (Nate: \"the new one looks the best\")"
+      },
+      {
+       "file": "adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
+       "what": "Zei at the railing (the owner's Midjourney picture, 2026-11-27)"
+      },
+      {
+       "file": "images-out/ep1-after-cold-open/raw/D8-bai-g3.png",
+       "what": "Bai's card (D8-bai take g3, Nate: \"the right design\")"
+      }
+     ],
+     "why": "Third take: v2 blocking render, layout written from the geometry, fewer pictures.",
+     "prompt": "Picture 1 is a plain 3D blocking render of the arena from this exact camera. Follow it exactly: the same viewpoint, height, lens, horizon and perspective; every pod where it stands, and which way it opens: an open pod shows its warm lit inside and its glowing orange rim; a pod showing only plain stone is turned away from us. The people, each in their own colours, stand and face as their eyes show. Replace its plain shapes with the finished arena; never copy its flat colours, its dots or its plainness. Picture 2 is the design of the pod: copy its shell, materials, glowing rim, chair, low console and screen, glasses and headset, and the emitter ring on top; never its sheet layout. Picture 3 is the slim young man (Zei): copy only his face, hair, skin and clothes, never the picture's pose, background or light. His head is upright and level. Picture 4 is the young woman (Bai): copy only her face, hair, skin and clothes, never the sheet's layout or background. High-angle wide shot (HA, WS) from high above the middle of the arena, looking down: the four players walk out from the round lift platform in the middle along the four lit paths, each straight toward their own pod at a corner of the floor. Zei (Picture 3) and Bai (Picture 4) are two of them. Above each pod, the spinning hologram of that player's head. No battlefield yet. Where everything is: At the lower left of the picture: Bai's pod; it shows us only its closed, rounded back; its opening faces away from us; above it, Bai's spinning hologram head, facing us. At the upper left of the picture: Pan's pod; it shows us only its closed, rounded back; its opening faces away from us; above it, Pan's spinning hologram head, facing us. At the upper right of the picture: Dza's pod; it shows us only its closed, rounded back; its opening faces away from us; above it, Dza's spinning hologram head, facing us. At the lower right of the picture: Zei's pod; it shows us only its closed, rounded back; its opening faces away from us; above it, Zei's spinning hologram head, facing us. Zei walks away from the middle, toward the lower middle of the picture (down and right), to Zei's own pod. Bai walks away from the middle, toward the lower middle of the picture (down and left), to Bai's own pod. Dza walks away from the middle, toward the upper middle of the picture (up and right), to Dza's own pod. Pan walks away from the middle, toward the upper middle of the picture (up and left), to Pan's own pod. Each pod is the design of Picture 2, about twice a person's height; the people are at real human size. The hall: a clean, well-kept arena of pale stone, steep tiers of seats with warm lights and hanging banners, a few tidy plants; a little old, never grimy, no dirt, no stains. Detailed comic art: inked outlines, flat painted colour, clear shapes; a lived-in far future, built, patched and kept clean. Faces stay soft and natural: smiles are closed-mouthed, no teeth showing. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers, no labels, no measurement lines, no arrows."
+    }
+   }
   },
   {
    "id": "K5-zei-pod-front",
@@ -342,7 +406,27 @@
    "lettering": null,
    "book": [],
    "notes": "Q10: the game from the crowd.",
-   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02 night, from Nate's notes; references drawn in code."
+   "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02 night, from Nate's notes; references drawn in code.",
+   "takes": {
+    "g3": {
+     "refs": [
+      {
+       "file": "images-out/ep1-arena-design/previs/zei-front-row.png",
+       "what": "the blocking render \"zei-front-row\", version 2 (arena3d.ts)"
+      },
+      {
+       "file": "images-out/ep1-arena-design/raw/P1-pod-sheet-g2.png",
+       "what": "the pod design sheet, take g2 (Nate: \"the new one looks the best\")"
+      },
+      {
+       "file": "adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
+       "what": "Zei at the railing (the owner's Midjourney picture, 2026-11-27)"
+      }
+     ],
+     "why": "Third take: v2 blocking render, layout written from the geometry, fewer pictures.",
+     "prompt": "Picture 1 is a plain 3D blocking render of the arena from this exact camera. Follow it exactly: the same viewpoint, height, lens, horizon and perspective; every pod where it stands, and which way it opens: an open pod shows its warm lit inside and its glowing orange rim; a pod showing only plain stone is turned away from us. The people, each in their own colours, stand and face as their eyes show. Replace its plain shapes with the finished arena; never copy its flat colours, its dots or its plainness. Picture 2 is the design of the pod: copy its shell, materials, glowing rim, chair, low console and screen, glasses and headset, and the emitter ring on top; never its sheet layout. Picture 3 is the slim young man (Zei): copy only his face, hair, skin and clothes, never the picture's pose, background or light. His head is upright and level. Wide shot (WS) from high in the tiers, over the heads of the spectators, looking down onto the arena floor: below us, at the foot of the tiers, Zei's pod opens toward us, Zei (Picture 3) seated inside facing us and the crowd, lit by his low screen; his head-and-shoulders hologram floats above his pod. Beyond, over the floor, the game. The battlefield hologram lies over the floor between the pods, hovering a hand's breadth above it: one continuous dark land, faintly gridded, see-through; in each player's colour, walls of many shapes (broken rings round the home bases, L-shapes, zigzags, arcs); clusters of crystal rocks; small dot-pattern symbols; gliders as points of light with short trails; one larger spaceship; soft pools of each player's colour where that player can see. Every hologram is made of light: see-through, glowing softly, with faint scan lines, in the colours of the person it shows; each player's hologram floats above that player's own pod with clear empty space between, beamed up from the glowing ring on the pod's top. Zei and Bai are two of the four players; Dza and Pan are two other young players, and their holograms show them, not Zei or Bai. Where everything is: We are among the crowd, in the tiers, high above the floor: the heads in the foreground are spectators; the pods stand on the arena floor below the barrier wall, never among the spectators. At the left of the picture: Bai's pod; it shows us only its closed, rounded back; its opening faces away from us; above it, we see the back of Bai's hologram's head. At the upper middle of the picture: Pan's pod; it shows us only its closed, rounded back; its opening faces away from us; above it, we see the back of Pan's hologram's head. At the lower middle of the picture: Zei's pod; its opening faces us: we see Zei inside, facing us; above it, Zei's hologram faces us. At the right of the picture: Dza's pod; it shows us only its closed, rounded back; its opening faces away from us; above it, we see the back of Dza's hologram's head. Each pod is the design of Picture 2, about twice a person's height; the people are at real human size. The hall: a clean, well-kept arena of pale stone, steep tiers of seats with warm lights and hanging banners, a few tidy plants; a little old, never grimy, no dirt, no stains. Detailed comic art: inked outlines, flat painted colour, clear shapes; a lived-in far future, built, patched and kept clean. Faces stay soft and natural: smiles are closed-mouthed, no teeth showing. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers, no labels, no measurement lines, no arrows."
+    }
+   }
   },
   {
    "id": "K7-bai-pod-front",
@@ -405,6 +489,28 @@
      ],
      "why": "Second try: g1 drew the blocking's round lens as a glowing disc.",
      "prompt": "Picture 1 is a plain grey 3D blocking render of the arena from this exact camera. Follow its camera exactly: the same viewpoint, height, lens, horizon and perspective, and the same position, size and direction of everything in it: the floor, the tiers, every pod and which way it opens, the people, the holograms. Replace its grey shapes with the finished arena; never copy its flat colours, its dots or its plainness. Picture 2 shows the look of the pod: its egg-shaped shell, materials, glowing rim and built-in controls. Picture 3 shows how a hologram looks in this world: see-through, glowing softly, made of light. Picture 4 is the young woman (Bai): copy only her face, hair, skin and clothes, never the sheet's layout or background. Picture 5 is the slim young man (Zei): copy only his face, hair, skin and clothes, never the picture's pose, background or light. His head is upright and level. Medium shot (MS) from the front row of the crowd, looking at the young woman of Picture 4 in her pod right in front of us, as in Picture 1: she sits inside the open egg-shaped shell facing us, behind her low console, its screen at lap height tilted up to her, wearing sleek glasses on a long cable and a slim headset, a sharp, pleased closed-mouth smile; just above her screen a fist-sized see-through hologram of the slim young man of Picture 5's head, facing her, so we see the back of his head. Above the pod, with clear space between, her own head-and-shoulders hologram, see-through, glowing, in colour, showing the crowd the same smile. Behind the pod, the floor and the far side of the arena. The hologram is a bust, head and shoulders, never a ring or a disc. Detailed comic art: inked outlines, flat painted colour, clear shapes; a lived-in far future, built, patched and kept clean. Faces stay soft and natural: smiles are closed-mouthed, no teeth showing. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers, no labels, no measurement lines, no arrows."
+    },
+    "g3": {
+     "refs": [
+      {
+       "file": "images-out/ep1-arena-design/previs/bai-pod-front.png",
+       "what": "the blocking render \"bai-pod-front\", version 2 (arena3d.ts)"
+      },
+      {
+       "file": "images-out/ep1-arena-design/raw/P1-pod-sheet-g2.png",
+       "what": "the pod design sheet, take g2 (Nate: \"the new one looks the best\")"
+      },
+      {
+       "file": "images-out/ep1-after-cold-open/raw/D8-bai-g3.png",
+       "what": "Bai's card (D8-bai take g3, Nate: \"the right design\")"
+      },
+      {
+       "file": "adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
+       "what": "Zei at the railing (the owner's Midjourney picture, 2026-11-27)"
+      }
+     ],
+     "why": "Third take: v2 blocking render, layout written from the geometry, fewer pictures.",
+     "prompt": "Picture 1 is a plain 3D blocking render of the arena from this exact camera. Follow it exactly: the same viewpoint, height, lens, horizon and perspective; every pod where it stands, and which way it opens: an open pod shows its warm lit inside and its glowing orange rim; a pod showing only plain stone is turned away from us. The people, each in their own colours, stand and face as their eyes show. Replace its plain shapes with the finished arena; never copy its flat colours, its dots or its plainness. Picture 2 is the design of the pod: copy its shell, materials, glowing rim, chair, low console and screen, glasses and headset, and the emitter ring on top; never its sheet layout. Picture 3 is the young woman (Bai): copy only her face, hair, skin and clothes, never the sheet's layout or background. Picture 4 is the slim young man (Zei): copy only his face, hair, skin and clothes, never the picture's pose, background or light. His head is upright and level. Medium wide shot (MWS) from the second row of the crowd, looking down at Bai (Picture 3) in her pod in front of us: she sits inside, facing us, behind her low console, wearing sleek glasses on a long cable and a slim headset, a sharp, pleased closed-mouth smile. A tiny see-through hologram of Zei's head (Picture 4), no bigger than a fist, floats above and to the side of her screen, facing her, not in front of her face. Above her pod, with clear space between, her own head-and-shoulders hologram, showing the crowd the same smile. Beyond, the floor and the game. The battlefield hologram lies over the floor between the pods, hovering a hand's breadth above it: one continuous dark land, faintly gridded, see-through; in each player's colour, walls of many shapes (broken rings round the home bases, L-shapes, zigzags, arcs); clusters of crystal rocks; small dot-pattern symbols; gliders as points of light with short trails; one larger spaceship; soft pools of each player's colour where that player can see. Every hologram is made of light: see-through, glowing softly, with faint scan lines, in the colours of the person it shows; each player's hologram floats above that player's own pod with clear empty space between, beamed up from the glowing ring on the pod's top. Zei and Bai are two of the four players; Dza and Pan are two other young players, and their holograms show them, not Zei or Bai. Where everything is: We are among the crowd, in the tiers, just above the floor: the heads in the foreground are spectators; the pods stand on the arena floor below the barrier wall, never among the spectators. At the upper left of the picture: Pan's pod; it shows us only its closed, rounded back; its opening faces away from us; above it, we see the back of Pan's hologram's head. At the lower middle of the picture: Bai's pod; its opening faces us: we see Bai inside, facing us; above it, Bai's hologram faces us. At the upper middle of the picture: Dza's pod; it shows us only its closed, rounded back; its opening faces away from us; above it, we see the back of Dza's hologram's head. At the upper right of the picture: Zei's pod; it shows us only its closed, rounded back; its opening faces away from us; above it, we see the back of Zei's hologram's head. Each pod is the design of Picture 2, about twice a person's height; the people are at real human size. The hall: a clean, well-kept arena of pale stone, steep tiers of seats with warm lights and hanging banners, a few tidy plants; a little old, never grimy, no dirt, no stains. Detailed comic art: inked outlines, flat painted colour, clear shapes; a lived-in far future, built, patched and kept clean. Faces stay soft and natural: smiles are closed-mouthed, no teeth showing. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers, no labels, no measurement lines, no arrows."
     }
    }
   }

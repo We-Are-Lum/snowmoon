@@ -111,26 +111,26 @@ function podSide(cx: number, ground: number, labels: boolean) {
 }
 
 function podTop(cx: number, cy: number, labels: boolean) {
-  // From above: the C of the shell, open toward the crowd (LEFT); seat, player, console; the hologram above (dashed).
+  // From above (Nate, 3 December): the shell's hood covers the player, so we see the top of the pod, the emitter ring and
+  // the see-through hologram above it, not his head. Only the console's front edge shows past the hood, on the crowd side.
   const r = 1.1 * S;
   const p: string[] = [];
-  p.push(`<path d="M ${cx - r * Math.cos(1.08)} ${cy - r * Math.sin(1.08)} A ${r} ${r} 0 1 1 ${cx - r * Math.cos(1.08)} ${cy + r * Math.sin(1.08)}" fill="none" stroke="${SHELL}" stroke-width="16" stroke-linecap="round"/>`);
-  p.push(`<path d="M ${cx - r * Math.cos(1.08)} ${cy - r * Math.sin(1.08)} A ${r} ${r} 0 1 1 ${cx - r * Math.cos(1.08)} ${cy + r * Math.sin(1.08)}" fill="none" stroke="${RIM}" stroke-width="3" stroke-dasharray="0" opacity="0.6"/>`);
-  p.push(`<rect x="${cx + 0.15 * S}" y="${cy - 0.35 * S}" width="${0.3 * S}" height="${0.7 * S}" rx="8" fill="#4b4038"/>`);
-  p.push(`<ellipse cx="${cx + 0.05 * S}" cy="${cy}" rx="${0.22 * S}" ry="${0.28 * S}" fill="${JACKET}"/><circle cx="${cx}" cy="${cy}" r="${0.12 * S}" fill="#222"/>`);
-  p.push(`<rect x="${cx - 0.7 * S}" y="${cy - 0.42 * S}" width="${0.22 * S}" height="${0.84 * S}" fill="#5c5046"/><line x1="${cx - 0.47 * S}" y1="${cy - 0.4 * S}" x2="${cx - 0.47 * S}" y2="${cy + 0.4 * S}" stroke="${SCREEN}" stroke-width="5"/>`);
-  p.push(`<ellipse cx="${cx}" cy="${cy}" rx="${0.75 * S}" ry="${0.6 * S}" fill="${HOLO}" fill-opacity="0.12" stroke="${HOLO}" stroke-width="2.5" stroke-dasharray="6 5"/>`);
-  p.push(`<line x1="${cx - 0.2 * S}" y1="${cy}" x2="${cx - 1.6 * S}" y2="${cy}" stroke="${RIM}" stroke-width="4"/><polygon points="${cx - 1.6 * S},${cy} ${cx - 1.5 * S},${cy - 8} ${cx - 1.5 * S},${cy + 8}" fill="${RIM}"/>`);
-  if (labels) p.push(T(cx - 1.65 * S, cy - 14, 'the crowd', 14), T(cx + 0.3 * S, cy + 1.3 * S, 'the middle →', 14));
+  p.push(`<rect x="${cx - 0.78 * S}" y="${cy - 0.42 * S}" width="${0.2 * S}" height="${0.84 * S}" fill="#5c5046"/>`);
+  p.push(`<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r * 0.95}" fill="${SHELL}" stroke="#8f7d60" stroke-width="3"/>`);
+  p.push(`<path d="M ${cx - r * Math.cos(1.08)} ${cy - r * 0.95 * Math.sin(1.08)} A ${r} ${r * 0.95} 0 0 0 ${cx - r * Math.cos(1.08)} ${cy + r * 0.95 * Math.sin(1.08)}" fill="none" stroke="${RIM}" stroke-width="5"/>`);
+  p.push(`<ellipse cx="${cx}" cy="${cy}" rx="${0.35 * S}" ry="${0.33 * S}" fill="${HOLO}" fill-opacity="0.85"/>`);
+  p.push(`<ellipse cx="${cx}" cy="${cy}" rx="${0.78 * S}" ry="${0.45 * S}" fill="${HOLO}" fill-opacity="0.14" stroke="${HOLO}" stroke-width="2.5" stroke-dasharray="6 5"/>`);
+  p.push(`<line x1="${cx - r - 6}" y1="${cy}" x2="${cx - 1.45 * S}" y2="${cy}" stroke="${RIM}" stroke-width="4"/><polygon points="${cx - 1.45 * S},${cy} ${cx - 1.35 * S},${cy - 8} ${cx - 1.35 * S},${cy + 8}" fill="${RIM}"/>`);
+  if (labels) p.push(T(cx - 1.45 * S, cy - 14, 'the crowd', 14), T(cx + 0.3 * S, cy + 1.3 * S, 'the middle →', 14), T(cx - 0.1 * S, cy + 1.55 * S, 'The hood hides him; his hologram floats above the ring.', 13, 'middle'));
   return p.join('');
 }
 
 function podSheet(labels: boolean) {
-  const parts = [`<rect width="${W}" height="${H}" fill="#f4f1ea"/>`, DEFS, podFront(330, 820, labels), podSide(860, 820, labels), podTop(1290, 560, labels)];
+  const parts = [`<rect width="${W}" height="${H}" fill="#f4f1ea"/>`, DEFS, podFront(330, 820, labels), podSide(860, 820, labels), podTop(1375, 560, labels)];
   if (labels) {
     parts.push(T(40, 48, 'The player pod: front, side and top (this edition’s invention, on the book’s console and chair) · DRAFT', 26, 'start', 'bold'));
     parts.push(T(40, 76, 'Drawn in code by the coding agent (Claude, by Anthropic), 2 December 2026, from Nate’s notes. Measures are a proposal.', 15));
-    parts.push(T(330, 130, 'Front (as the crowd sees it)', 19, 'middle', 'bold'), T(860, 130, 'Side', 19, 'middle', 'bold'), T(1290, 380, 'From above', 19, 'middle', 'bold'));
+    parts.push(T(330, 130, 'Front (as the crowd sees it)', 19, 'middle', 'bold'), T(860, 130, 'Side', 19, 'middle', 'bold'), T(1375, 380, 'From above', 19, 'middle', 'bold'));
     const key = [
       '1  His hologram: head and shoulders, about twice life size, see-through, copying him live; faces the crowd. (invented)',
       '2  The emitter ring on top of the shell that projects it. (invented)',

@@ -1,7 +1,7 @@
 {
  "about": "DRAFT. Every model call of this pass (adaptations/episode-1/arena-design) and its reported cost (coding agent, 2026-12-03).",
  "cap_usd": 10,
- "spent_usd": 1.22513,
+ "spent_usd": 1.644862,
  "calls": [
   {
    "id": "P1-pod-sheet-g1",
@@ -93,6 +93,41 @@
    "cost_usd": 0.089056,
    "at": "2026-12-03T08:03:38.994Z",
    "request_id": "gen_01M8XETGYXXN9KTMSWCB85MY80"
+  },
+  {
+   "id": "K1-wide-play-g3",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.069711,
+   "at": "2026-12-03T18:06:05.377Z",
+   "request_id": "gen_01M8YHAAPKA776HVVWFB222QHP"
+  },
+  {
+   "id": "K4-walk-overhead-g3",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.090256,
+   "at": "2026-12-03T18:06:08.896Z",
+   "request_id": "gen_01M8YHAC6D9NZ29PEF6RN3TQDY"
+  },
+  {
+   "id": "K2-wide-rise-g3",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.090266,
+   "at": "2026-12-03T18:06:27.974Z",
+   "request_id": "gen_01M8YHABV22YCMX9WSW1X59B0M"
+  },
+  {
+   "id": "K6-zei-front-row-g3",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.078368,
+   "at": "2026-12-03T18:07:07.761Z",
+   "request_id": "gen_01M8YHC82BE3JS4M2RWAP4E280"
+  },
+  {
+   "id": "K7-bai-pod-front-g3",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.091131,
+   "at": "2026-12-03T18:07:40.126Z",
+   "request_id": "gen_01M8YHC870CS5TS97ANEVNXVNQ"
   }
  ]
 }

@@ -151,6 +151,48 @@ take('K3-rise-low', 'g2', [previs('rise-low', 'the lift rising, from the floor')
      'Low-angle wide shot (LA, WS)' + BY['K3-rise-low']['prompt'].split('Low-angle wide shot (LA, WS)')[1].split(INK)[0].rstrip() + ' The pod is EMPTY: no one sits in it yet.',
      'Second try: g1 put a player in the pod before play.')
 
+# ---- Third takes (3 December, Nate's notes on the overnight page) ------------------------------------------------------
+# The model still turned pods, put Zei in the crowd and walked people the wrong way. Now: the v2 blocking render (lit pod
+# interiors, glowing rims, players and holograms in their colours with eyes, spinning heads at the rise, one fixed
+# board); the layout written from the geometry (previs/shots.json); fewer pictures (no older arena picture: its pods were
+# copied); the hall's look in words (clean, a little old, never grimy).
+SHOTS_TEXT = json.load(open(os.path.join(HERE, '..', '..', '..', 'images-out', 'ep1-arena-design', 'previs', 'shots.json')))
+POD_SHEET = (f('images-out/ep1-arena-design/raw/P1-pod-sheet-g2.png', 'the pod design sheet, take g2 (Nate: "the new one looks the best")'),
+             'Picture {n} is the design of the pod: copy its shell, materials, glowing rim, chair, low console and screen, glasses and headset, and the emitter ring on top; never its sheet layout.')
+def previs2(shot):
+    return (f(PV + shot + '.png', f'the blocking render "{shot}", version 2 (arena3d.ts)'),
+            'Picture {n} is a plain 3D blocking render of the arena from this exact camera. Follow it exactly: the same viewpoint, height, lens, horizon and perspective; every pod where it stands, '
+            'and which way it opens: an open pod shows its warm lit inside and its glowing orange rim; a pod showing only plain stone is turned away from us. The people, each in their own colours, '
+            'stand and face as their eyes show. Replace its plain shapes with the finished arena; never copy its flat colours, its dots or its plainness.')
+HALL = ('The hall: a clean, well-kept arena of pale stone, steep tiers of seats with warm lights and hanging banners, a few tidy plants; a little old, never grimy, no dirt, no stains.')
+HOLO2 = ('Every hologram is made of light: see-through, glowing softly, with faint scan lines, in the colours of the person it shows; each player\'s hologram floats above that player\'s own pod with '
+         'clear empty space between, beamed up from the glowing ring on the pod\'s top. Zei and Bai are two of the four players; Dza and Pan are two other young players, and their holograms show them, not Zei or Bai.')
+BOARD2 = ('The battlefield hologram lies over the floor between the pods, hovering a hand\'s breadth above it: one continuous dark land, faintly gridded, see-through; in each player\'s colour, walls of many '
+          'shapes (broken rings round the home bases, L-shapes, zigzags, arcs); clusters of crystal rocks; small dot-pattern symbols; gliders as points of light with short trails; one larger spaceship; '
+          'soft pools of each player\'s colour where that player can see.')
+SIZE = 'Each pod is the design of Picture 2, about twice a person\'s height; the people are at real human size.'
+def take3(id, shot, refs_extra, body):
+    refs = [previs2(shot), POD_SHEET] + refs_extra
+    sents = [s.format(n=i + 1) for i, (_, s) in enumerate(refs)]
+    BY[id].setdefault('takes', {})['g3'] = {'refs': [r for r, _ in refs], 'why': 'Third take: v2 blocking render, layout written from the geometry, fewer pictures.',
+        'prompt': ' '.join(sents + [body, 'Where everything is: ' + SHOTS_TEXT[shot]['text'], SIZE, HALL, INK, FACES, HUMAN, NOTEXT])}
+take3('K1-wide-play', 'wide-play', [],
+      'Extreme wide shot (EWS) of the Minpentai arena during play, from the back row of the tiers, looking down across the whole floor. ' + BOARD2 + ' ' + HOLO2)
+take3('K2-wide-rise', 'wide-rise', [ZEI, BAI],
+      'Extreme wide shot (EWS) of the arena a few minutes before play, from the back row of the tiers. In the middle of the bare floor the round lift platform has just risen, carrying the four young players '
+      'standing together, among them the slim young man of Picture 3 (Zei) and the young woman of Picture 4 (Bai). Lit paths run from the lift out to the four empty pods. Above each pod, a large '
+      'see-through hologram of that player\'s head, slowly spinning, caught facing us, so the whole crowd sees whose pod it is; no flat cards, no frames. No battlefield yet. The crowd cheering.')
+take3('K4-walk-overhead', 'walk-overhead', [ZEI, BAI],
+      'High-angle wide shot (HA, WS) from high above the middle of the arena, looking down: the four players walk out from the round lift platform in the middle along the four lit paths, each '
+      'straight toward their own pod at a corner of the floor. Zei (Picture 3) and Bai (Picture 4) are two of them. Above each pod, the spinning hologram of that player\'s head. No battlefield yet.')
+take3('K6-zei-front-row', 'zei-front-row', [ZEI],
+      'Wide shot (WS) from high in the tiers, over the heads of the spectators, looking down onto the arena floor: below us, at the foot of the tiers, Zei\'s pod opens toward us, Zei (Picture 3) seated '
+      'inside facing us and the crowd, lit by his low screen; his head-and-shoulders hologram floats above his pod. Beyond, over the floor, the game. ' + BOARD2 + ' ' + HOLO2)
+take3('K7-bai-pod-front', 'bai-pod-front', [BAI, ZEI],
+      'Medium wide shot (MWS) from the second row of the crowd, looking down at Bai (Picture 3) in her pod in front of us: she sits inside, facing us, behind her low console, wearing sleek glasses on a long '
+      'cable and a slim headset, a sharp, pleased closed-mouth smile. A tiny see-through hologram of Zei\'s head (Picture 4), no bigger than a fist, floats above and to the side of her screen, facing '
+      'her, not in front of her face. Above her pod, with clear space between, her own head-and-shoulders hologram, showing the crowd the same smile. Beyond, the floor and the game. ' + BOARD2 + ' ' + HOLO2)
+
 plan = {'about': "DRAFT. The Minpentai arena design pass (Episode 1), overnight 2-3 December 2026: design sheets drawn over code-drawn schematics, and key shots drawn over grey-box "
                  "blocking renders. Written by the coding agent (Claude, a closed model by Anthropic). Pictures kept whole (no crop).",
         'model': 'gpt-image-2.5-sunburst', 'images_out': 'images-out/ep1-arena-design', 'cap_usd': 10, 'jobs': jobs}

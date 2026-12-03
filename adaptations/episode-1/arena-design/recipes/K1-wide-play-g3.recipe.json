@@ -1,0 +1,133 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-03T18:06:05.384Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "K1-wide-play",
+ "frame": null,
+ "stage": "frame",
+ "take": "g3",
+ "prompt": "Picture 1 is a plain 3D blocking render of the arena from this exact camera. Follow it exactly: the same viewpoint, height, lens, horizon and perspective; every pod where it stands, and which way it opens: an open pod shows its warm lit inside and its glowing orange rim; a pod showing only plain stone is turned away from us. The people, each in their own colours, stand and face as their eyes show. Replace its plain shapes with the finished arena; never copy its flat colours, its dots or its plainness. Picture 2 is the design of the pod: copy its shell, materials, glowing rim, chair, low console and screen, glasses and headset, and the emitter ring on top; never its sheet layout. Extreme wide shot (EWS) of the Minpentai arena during play, from the back row of the tiers, looking down across the whole floor. The battlefield hologram lies over the floor between the pods, hovering a hand's breadth above it: one continuous dark land, faintly gridded, see-through; in each player's colour, walls of many shapes (broken rings round the home bases, L-shapes, zigzags, arcs); clusters of crystal rocks; small dot-pattern symbols; gliders as points of light with short trails; one larger spaceship; soft pools of each player's colour where that player can see. Every hologram is made of light: see-through, glowing softly, with faint scan lines, in the colours of the person it shows; each player's hologram floats above that player's own pod with clear empty space between, beamed up from the glowing ring on the pod's top. Zei and Bai are two of the four players; Dza and Pan are two other young players, and their holograms show them, not Zei or Bai. Where everything is: We are among the crowd, in the tiers, high above the floor: the heads in the foreground are spectators; the pods stand on the arena floor below the barrier wall, never among the spectators. At the left of the picture: Bai's pod; we see it from the side: its opening faces to the left of the picture; above it, Bai's hologram is seen in profile, facing to the left. At the upper middle of the picture: Pan's pod; it shows us only its closed, rounded back; its opening faces away from us; above it, we see the back of Pan's hologram's head. At the upper middle of the picture: Dza's pod; it shows us only its closed, rounded back; its opening faces away from us; above it, we see the back of Dza's hologram's head. At the right of the picture: Zei's pod; we see it from the side: its opening faces to the right of the picture; above it, Zei's hologram is seen in profile, facing to the right. Each pod is the design of Picture 2, about twice a person's height; the people are at real human size. The hall: a clean, well-kept arena of pale stone, steep tiers of seats with warm lights and hanging banners, a few tidy plants; a little old, never grimy, no dirt, no stains. Detailed comic art: inked outlines, flat painted colour, clear shapes; a lived-in far future, built, patched and kept clean. Faces stay soft and natural: smiles are closed-mouthed, no teeth showing. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers, no labels, no measurement lines, no arrows.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02 night, from Nate's notes; references drawn in code.",
+ "references": [
+  {
+   "file": "images-out/ep1-arena-design/previs/wide-play.png",
+   "sha256": "0aba78aaa2923d77d092de1f6c6398cd2a754a7d0c022efde803d08420bfb998",
+   "what": "the blocking render \"wide-play\", version 2 (arena3d.ts)"
+  },
+  {
+   "file": "images-out/ep1-arena-design/raw/P1-pod-sheet-g2.png",
+   "sha256": "acd0ba5db0c0d0dd9002852e4ff79df3d510340ec316340d03a1d3f2d9763b3c",
+   "what": "the pod design sheet, take g2 (Nate: \"the new one looks the best\")"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-03T18:05:25.709Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8YHAAPKA776HVVWFB222QHP",
+ "response_meta": {
+  "created": 1796321164,
+  "usage": {
+   "total_tokens": 5239,
+   "input_tokens": 3867,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 795,
+    "image_tokens": 3072
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 3072,
+      "textTokens": 795,
+      "created": 1796321164,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796321127705,
+         "endTime": 1796321164499,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.069711",
+    "marketCost": "0.069711",
+    "surchargeCost": "0",
+    "gatewayCost": "0.069711",
+    "inferenceCost": "0.069711",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.069711",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8YHAAPKA776HVVWFB222QHP"
+   }
+  }
+ },
+ "cost_usd": 0.069711,
+ "output": {
+  "file": "images-out/ep1-arena-design/raw/K1-wide-play-g3.png",
+  "sha256": "3584a3aa1062dc2474edb441ba2909344f8a0c5eb8d2a56e1b18f0e25e511c5a",
+  "bytes": 2850641
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": "The layout picture every arena shot follows (X20).",
+ "ms": 39891
+}
