@@ -1,11 +1,17 @@
 {
   "about": "DRAFT. Nate's picks for Episode 1 after the cold open: job id -> take tag. make.ts refuses a frame whose design isn't picked here.",
-  "picks": { "D6-medics": "g1", "D7-vehicle": "g1", "D9-hall": "g1", "D8-bai": "g2", "D5-min": "g2" },
+  "picks": {
+    "D6-medics": "g1",
+    "D7-vehicle": "g1",
+    "D9-hall": "g1",
+    "D8-bai": "g3",
+    "D5-min": "g7"
+  },
   "why": {
     "D6-medics": "Nate, 2026-12-01: \"I think the medics, medvans, even the minpentai arrangement looks pretty cool.\"",
     "D7-vehicle": "the same message",
     "D9-hall": "the same message (\"the minpentai arrangement\": the book's consoles in the hall, not sealed pods)",
-    "D8-bai": "Nate: \"I like both of those and want to show both to people\"; the frames use g2 (his Midjourney Bai), and Q05 is made in both looks",
-    "D5-min": "Nate: \"Mother looks too young … overall, the look seems reasonable\"; g2 is g1 older, made first in this run"
+    "D8-bai": "Nate, 2026-12-02 evening, on g3: \"this seems like the right design… darker skin, not as cut, the boots look better.\" (g2 before)",
+    "D5-min": "Nate, 2026-12-02 night, on g7: \"This mom looks great… I'm happy with this… let's leave mom at this for now.\" (g2 before)"
   }
 }
