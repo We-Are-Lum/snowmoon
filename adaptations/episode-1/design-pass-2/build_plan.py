@@ -522,6 +522,30 @@ r6('Q10', 'g6', [d('Q10', 'g5', 'Q10 take g5')], [R3_KEEP.replace('changing only
    TURN + ' From among the audience: the two pods nearest us open toward us and we see the players inside; the two far pods open toward the far tiers, so we see only their smooth, closed, rounded backs, the players inside hidden from us. Everything else stays as it is: the battlefield hologram, the big player holograms above the pods, the crowd.',
    'Fix: g5\'s far pods opened toward the middle.')
 
+# Round 7 (Nate, 2 December, night): "Let's just have the holograms only showing their head and shoulders only" (no hand
+# gestures); "the front pods are facing inward still when they should be facing straight out towards the audience".
+# Edits of the last take; nothing deleted. Designs first; Q03, Q08 and Q10 wait for a cap above $12.
+HEADS = ('The big hologram above each pod shows only the player\'s head and shoulders, large, in full colour, glowing: '
+         'no arms, no hands, no gestures.')
+FRONT = ('The two pods nearest us face straight out toward the audience in front of them: each opening points directly at us, '
+         'or turned slightly away from the centre circle, never toward it; we look straight into each of them.')
+ONLY = lambda what: [R3_KEEP.replace('changing only what follows', 'changing only ' + what)]
+r6('X21-pod', 'g3', [d('X21-pod', 'g2', 'the player pod, take g2')], ONLY('the big hologram above the pod'),
+   HEADS + ' Everything else stays as it is: the pod, the young man in it, his glasses and headset, the small hologram by his screen.',
+   'Nate: holograms "only showing their like head and shoulders only".')
+r6('X22-arena', 'g4', [d('X22-arena', 'g3', 'the arena, take g3')], ONLY('the two pods nearest us'),
+   FRONT + ' The two far pods stay as they are, their closed backs to us. Everything else stays as it is.',
+   'Nate: "the front pods are facing inward still when they should be facing straight out towards the audience."')
+r6('Q03', 'g7', [d('Q03', 'g6', 'Q03 take g6')], ONLY('the two pods nearest us'),
+   FRONT + ' The two far pods stay as they are, their closed backs to us. Everything else stays as it is.',
+   'Nate: front pods straight out toward the audience.')
+r6('Q08', 'g5', [d('Q08', 'g4', 'Q08 take g4')], ONLY('the big hologram above the pod'),
+   HEADS + ' It shows the same frozen face, eyes wide. Everything else stays as it is.',
+   'Nate: holograms head and shoulders only.')
+r6('Q10', 'g7', [d('Q10', 'g6', 'Q10 take g6')], ONLY('the two pods nearest us and the big holograms above the pods'),
+   FRONT + ' ' + HEADS + ' The far pods stay as they are, their closed backs to us. Everything else stays as it is: the battlefield hologram and the crowd.',
+   'Nate: front pods straight out; holograms head and shoulders only.')
+
 # The cap: $10, raised to $12 by Nate, 2 December ("$12 cap is ok").
 plan = {'about': "DRAFT. Episode 1 design pass 2 (owner's notes of 1-2 December 2026): designs (round 1, takes g1 and g2) and frames (round 2, take g1 from the g1 designs, g2 from the g2 designs). Written by the coding agent (Claude, a closed model by Anthropic).",
         'model': 'gpt-image-2.5-sunburst', 'images_out': 'images-out/ep1-design-pass-2', 'cap_usd': 12, 'jobs': jobs}

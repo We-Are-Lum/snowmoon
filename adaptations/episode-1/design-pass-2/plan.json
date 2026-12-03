@@ -1818,6 +1818,17 @@
      ],
      "why": "Fix: g5's pods opened toward the middle.",
      "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only the pods. Each pod is turned around where it stands, so its opening faces away from the centre circle, toward the tiers behind it, and its smooth, closed back faces the centre circle. We look down from the back tiers: the two pods nearest us, at the bottom of the picture, open toward us and the tiers below us, and we see their empty seats; the two far pods open toward the far tiers, so we see only their smooth, closed, rounded backs. Everything else stays as it is. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
+    },
+    "g7": {
+     "refs": [
+      {
+       "job": "Q03",
+       "take": "g6",
+       "what": "Q03 take g6"
+      }
+     ],
+     "why": "Nate: front pods straight out toward the audience.",
+     "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only the two pods nearest us. The two pods nearest us face straight out toward the audience in front of them: each opening points directly at us, or turned slightly away from the centre circle, never toward it; we look straight into each of them. The two far pods stay as they are, their closed backs to us. Everything else stays as it is. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
     }
    }
   },
@@ -2092,6 +2103,17 @@
      ],
      "why": "Nate: \"a hologram of each face appears above the pods… that's where they're announced on the same team.\"",
      "prompt": "Picture 1 is the slim young man with spiky black hair with one blue streak and dark brown eyes, in an orange cropped zip jacket over a black top, with wide grey trousers: copy only that person's face, hair, skin and clothes, never the picture's pose, head tilt, grin, background or light. His head is held upright and level, not tilted to the side, and his expression is only what this shot describes. Picture 2 is the player pod: copy its egg-shaped shell, the low front panel over the knees, the built-in screen, the glasses and headset, and its holograms. Medium shot (MS) from in front of his pod, from the audience's side: the slim young man of Picture 1 sits inside his egg-shaped pod, encased, its low front panel over his knees, the cabled glasses in his hands, frozen, eyes wide, mouth closed, as he hears the teams announced; above the pod his big hologram in full colour, head, torso and hands, shows the same frozen face to the crowd. Around, the dark hall and the faint lights of the tiers. Detailed comic art in the storyboard's drawing style: inked outlines, flat painted colour, clear shapes. Faces stay soft and natural: smiles are closed-mouthed, no teeth showing. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
+    },
+    "g5": {
+     "refs": [
+      {
+       "job": "Q08",
+       "take": "g4",
+       "what": "Q08 take g4"
+      }
+     ],
+     "why": "Nate: holograms head and shoulders only.",
+     "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only the big hologram above the pod. The big hologram above each pod shows only the player's head and shoulders, large, in full colour, glowing: no arms, no hands, no gestures. It shows the same frozen face, eyes wide. Everything else stays as it is. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
     }
    }
   },
@@ -2229,6 +2251,17 @@
      ],
      "why": "Fix: g5's far pods opened toward the middle.",
      "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only the pods. Each pod is turned around where it stands, so its opening faces away from the centre circle, toward the tiers behind it, and its smooth, closed back faces the centre circle. From among the audience: the two pods nearest us open toward us and we see the players inside; the two far pods open toward the far tiers, so we see only their smooth, closed, rounded backs, the players inside hidden from us. Everything else stays as it is: the battlefield hologram, the big player holograms above the pods, the crowd. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
+    },
+    "g7": {
+     "refs": [
+      {
+       "job": "Q10",
+       "take": "g6",
+       "what": "Q10 take g6"
+      }
+     ],
+     "why": "Nate: front pods straight out; holograms head and shoulders only.",
+     "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only the two pods nearest us and the big holograms above the pods. The two pods nearest us face straight out toward the audience in front of them: each opening points directly at us, or turned slightly away from the centre circle, never toward it; we look straight into each of them. The big hologram above each pod shows only the player's head and shoulders, large, in full colour, glowing: no arms, no hands, no gestures. The far pods stay as they are, their closed backs to us. Everything else stays as it is: the battlefield hologram and the crowd. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
     }
    }
   },
@@ -2463,6 +2496,17 @@
      ],
      "why": "Nate: \"I like the pod shape… some he has wall in front of his knees, and some he doesn't… hologram above his head to be in color… bigger… a big face and his whole torso, including his hands… the little hologram of Bai and Zei… little… floating above the screen… I'd like to see Zei in this.\"",
      "prompt": "Picture 1 is the design sheet of the player pod as drawn before. Keep its egg-shaped shell, materials, glowing rim, seat, the built-in controls and screen, and its three views: from the front, from the side and from above. Draw the front view largest, on the left. Picture 2 is the slim young man with spiky black hair with one blue streak and dark brown eyes, in an orange cropped zip jacket over a black top, with wide grey trousers: copy only that person's face, hair, skin and clothes, never the picture's pose, head tilt, grin, background or light. His head is held upright and level, not tilted to the side, and his expression is only what this shot describes. Picture 3 is the young woman's card (Bai): copy only her face, hair, skin and clothes, never the sheet's layout, poses or background. Change only this. The same pod in every view: a low curved front panel of the shell always closes over the player's knees and legs, in the front, side and top views alike; only his upper body shows in the opening. The player in the pod is the slim young man of Picture 2, in his own clothes, with sleek electronic glasses, a faint glow in their lenses, and a slim headset with a microphone. Above the pod, his big hologram for the audience is in full natural colour, not blue: his head, shoulders, torso and both hands, large, taller than the pod, showing his expression and his gestures. The teammate's hologram is small and in colour: the head of the young woman of Picture 3, the size of a fist, floating just above the top edge of his screen, in front of him. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers."
+    },
+    "g3": {
+     "refs": [
+      {
+       "job": "X21-pod",
+       "take": "g2",
+       "what": "the player pod, take g2"
+      }
+     ],
+     "why": "Nate: holograms \"only showing their like head and shoulders only\".",
+     "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only the big hologram above the pod. The big hologram above each pod shows only the player's head and shoulders, large, in full colour, glowing: no arms, no hands, no gestures. Everything else stays as it is: the pod, the young man in it, his glasses and headset, the small hologram by his screen. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers."
     }
    }
   },
@@ -2511,6 +2555,17 @@
      ],
      "why": "Fix: g2's pods still opened toward the middle (Nate: \"the pods should be opening towards the audience, not towards the middle\").",
      "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only the four pods. Each pod is turned around where it stands, so its opening faces away from the centre circle, toward the tiers behind it, and its smooth, closed back faces the centre circle. From where we look: the two pods nearest us open toward us and we see their empty seats; the two pods on the far side of the floor open toward the far tiers, away from us, so we see only their smooth, closed, rounded backs: no opening, no seat and no light inside visible. Everything else stays as it is: the four players on the risen platform, the player cards, the crowd, no battlefield hologram. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
+    },
+    "g4": {
+     "refs": [
+      {
+       "job": "X22-arena",
+       "take": "g3",
+       "what": "the arena, take g3"
+      }
+     ],
+     "why": "Nate: \"the front pods are facing inward still when they should be facing straight out towards the audience.\"",
+     "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only the two pods nearest us. The two pods nearest us face straight out toward the audience in front of them: each opening points directly at us, or turned slightly away from the centre circle, never toward it; we look straight into each of them. The two far pods stay as they are, their closed backs to us. Everything else stays as it is. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
     }
    }
   },

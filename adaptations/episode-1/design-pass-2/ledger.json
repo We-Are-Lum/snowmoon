@@ -1,7 +1,7 @@
 {
  "about": "DRAFT. Every model call of this pass (adaptations/episode-1/design-pass-2) and its reported cost (coding agent, 2026-12-02).",
  "cap_usd": 12,
- "spent_usd": 11.810611,
+ "spent_usd": 11.917347,
  "calls": [
   {
    "id": "X2-du-entrance-g1",
@@ -1339,6 +1339,20 @@
    "cost_usd": 0.052673,
    "at": "2026-12-03T00:02:32.419Z",
    "request_id": "gen_01M8WK9TBFGD3833E5QSEBMR7Z"
+  },
+  {
+   "id": "X21-pod-g3",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054268,
+   "at": "2026-12-03T00:05:42.080Z",
+   "request_id": "gen_01M8WKFNY8Y4NBHR5X7QM058KP"
+  },
+  {
+   "id": "X22-arena-g4",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.052468,
+   "at": "2026-12-03T00:06:14.316Z",
+   "request_id": "gen_01M8WKH9NHSEYRHG80Y0CRMVJC"
   }
  ],
  "cap_note": "Raised from $10 to $12 by Nate, 2 December (\"$12 cap is ok\")."
