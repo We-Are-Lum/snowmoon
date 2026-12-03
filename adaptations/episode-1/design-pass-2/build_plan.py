@@ -744,6 +744,23 @@ r6('X19-clothes', 'g4', [d('X19-clothes', 'g2', 'the clothing sheet, take g2, wh
    'Change only the five young people\'s clothes, leaning further into the street: each now wears mostly modern street clothes, in the spirit of Picture 2 and of ' + STREET_WORDS + ' Each still keeps one piece from Picture 1, a hood, a short cape, a wrapped panel or a sash, so they belong with the older people.',
    'The same note; a stronger street lean, to compare with g3.')
 
+# ---- Round 11: the clothing sheet, take 1's street look for the young (Nate, 3 December morning) ------------------------
+# On X19 g1: "This feels good for young people. And it's ok if the street style has some small animals. But not so many as
+# the last take." Take 2's people (skin tones, neat hair) in take 1's young street clothes; animals few and small (c2-b38).
+r6('X19-clothes', 'g5', [d('X19-clothes', 'g2', 'the clothing sheet, take g2: its people'), d('X19-clothes', 'g1', "the clothing sheet, take g1: its young people's clothes")],
+   ['Picture {n} is this design sheet: keep its eight people exactly, their faces, skin tones, neat hair, poses, layout, background and drawing style; '
+    'the bearded man in green and the bald old man with the cane keep their clothes exactly.',
+    "Picture {n} is an earlier sheet: take from it only the young people's clothes, never their faces, skin or hair."],
+   'Dress everyone else, the young people, in the style of the young people of Picture 2: cropped hooded ponchos and short capes with thin glowing seams, layered tops, '
+   'cargo trousers with straps and buckles, shoulder bags and satchels, chunky street boots, some with a glowing trim and some plain. Each young person\'s outfit is different, '
+   'in their own colours. In the whole sheet, only two or three small patches in the classic Dzego style of cute cartoon animals playing with gadgets and lab equipment: small, '
+   'few, no letters or words.',
+   'Nate on take 1: "This feels good for young people… ok if the street style has some small animals. But not so many as the last take."')
+r6('X19-clothes', 'g6', [d('X19-clothes', 'g5', 'the clothing sheet, take g5')], [R3_KEEP.replace('changing only what follows', 'changing only the animals')],
+   'Remove the two cartoon animals standing on the floor: no animals on the floor at all, only the plain background. Instead, on the clothes, put two or three small embroidered patches, '
+   'each the size of a palm, on a sleeve, a bag or a hood: in the classic Dzego style of a cute cartoon animal holding a little gadget or a lab flask; no letters or words. Everything else stays as it is.',
+   'Fix (coding agent): g5 drew the animals as animals on the floor, not as patches.')
+
 # The cap: $10, raised to $12 by Nate, 2 December ("$12 cap is ok"), then to $20 ("I'm fine with going up to 20").
 plan = {'about': "DRAFT. Episode 1 design pass 2 (owner's notes of 1-2 December 2026): designs (round 1, takes g1 and g2) and frames (round 2, take g1 from the g1 designs, g2 from the g2 designs). Written by the coding agent (Claude, a closed model by Anthropic).",
         'model': 'gpt-image-2.5-sunburst', 'images_out': 'images-out/ep1-design-pass-2', 'cap_usd': 20, 'jobs': jobs}

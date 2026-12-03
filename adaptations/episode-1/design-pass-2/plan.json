@@ -2611,6 +2611,33 @@
      ],
      "why": "The same note; a stronger street lean, to compare with g3.",
      "prompt": "Picture 1 is this design sheet as drawn before. Redraw it with the same eight people, faces, skin tones, hair, poses, layout, background and drawing style. The older people (the bearded man in green, the bald old man with the cane) and the young mother keep their clothes exactly. Picture 2 shows the slim young man's cropped orange zip jacket with its hood over a dark top: the modern street touch to take from, never his face. Change only the five young people's clothes, leaning further into the street: each now wears mostly modern street clothes, in the spirit of Picture 2 and of Dzego street fashion: cropped zip jackets with hoods, hoodies cut short or worn under a short cape, layered tees under ponchos, utility straps, soft chunky street shoes of this world, patches and small prints in the classic Dzego style of cute cartoon animals playing with gadgets and lab equipment (no letters or words on them); bright accents in their own colours. Each still keeps one piece from Picture 1, a hood, a short cape, a wrapped panel or a sash, so they belong with the older people. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers."
+    },
+    "g5": {
+     "refs": [
+      {
+       "job": "X19-clothes",
+       "take": "g2",
+       "what": "the clothing sheet, take g2: its people"
+      },
+      {
+       "job": "X19-clothes",
+       "take": "g1",
+       "what": "the clothing sheet, take g1: its young people's clothes"
+      }
+     ],
+     "why": "Nate on take 1: \"This feels good for young people… ok if the street style has some small animals. But not so many as the last take.\"",
+     "prompt": "Picture 1 is this design sheet: keep its eight people exactly, their faces, skin tones, neat hair, poses, layout, background and drawing style; the bearded man in green and the bald old man with the cane keep their clothes exactly. Picture 2 is an earlier sheet: take from it only the young people's clothes, never their faces, skin or hair. Dress everyone else, the young people, in the style of the young people of Picture 2: cropped hooded ponchos and short capes with thin glowing seams, layered tops, cargo trousers with straps and buckles, shoulder bags and satchels, chunky street boots, some with a glowing trim and some plain. Each young person's outfit is different, in their own colours. In the whole sheet, only two or three small patches in the classic Dzego style of cute cartoon animals playing with gadgets and lab equipment: small, few, no letters or words. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers."
+    },
+    "g6": {
+     "refs": [
+      {
+       "job": "X19-clothes",
+       "take": "g5",
+       "what": "the clothing sheet, take g5"
+      }
+     ],
+     "why": "Fix (coding agent): g5 drew the animals as animals on the floor, not as patches.",
+     "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only the animals. Remove the two cartoon animals standing on the floor: no animals on the floor at all, only the plain background. Instead, on the clothes, put two or three small embroidered patches, each the size of a palm, on a sleeve, a bag or a hood: in the classic Dzego style of a cute cartoon animal holding a little gadget or a lab flask; no letters or words. Everything else stays as it is. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers."
     }
    }
   },
