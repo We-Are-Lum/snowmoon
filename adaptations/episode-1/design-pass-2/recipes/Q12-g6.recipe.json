@@ -1,0 +1,135 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-03T00:23:01.401Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "Q12",
+ "frame": null,
+ "stage": "frame",
+ "take": "g6",
+ "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only the small hologram of the young man's head. It is translucent, faintly glowing and see-through, and it faces her, looking at her across the top of her screen: from where we look, we see the back of his head and his spiky hair, not his face. Everything else stays as it is. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block.",
+ "references": [
+  {
+   "file": "images-out/ep1-design-pass-2/frames/Q12-g5.png",
+   "sha256": "b24466c5e7875cb8f528d899b514625bfe99b8ba7b6e331934932a7a27ba337e",
+   "what": "Q12 take g5, which Nate called good"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-03T00:22:09.933Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8WMFDGJ1DTBSMDDEVG5NY60",
+ "response_meta": {
+  "created": 1796257377,
+  "usage": {
+   "total_tokens": 2849,
+   "input_tokens": 1477,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 181,
+    "image_tokens": 1296
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 1296,
+      "textTokens": 181,
+      "created": 1796257377,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796257331079,
+         "endTime": 1796257377206,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.052433",
+    "marketCost": "0.052433",
+    "surchargeCost": "0",
+    "gatewayCost": "0.052433",
+    "inferenceCost": "0.052433",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.052433",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8WMFDGJ1DTBSMDDEVG5NY60"
+   }
+  }
+ },
+ "cost_usd": 0.052433,
+ "output": {
+  "file": "images-out/ep1-design-pass-2/raw/Q12-g6.png",
+  "sha256": "e698a54e964eee173161e530b245b1b9e8163ddacceea618030538ada32fcca6",
+  "bytes": 2430242
+ },
+ "frame_file": {
+  "file": "images-out/ep1-design-pass-2/frames/Q12-g6.png",
+  "sha256": "9f9f487d7b0e197ef9d194edd4dd5555a8ab9804deafc3c532e3dd17fd466368",
+  "crop": "middle 1536x864 of 1536x1024 (top 80)"
+ },
+ "lettering": null,
+ "book": [
+  "c4-b82",
+  "c4-b135"
+ ],
+ "notes": null,
+ "ms": 51635
+}

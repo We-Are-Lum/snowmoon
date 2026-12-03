@@ -2,7 +2,7 @@
  "about": "DRAFT. Episode 1 design pass 2 (owner's notes of 1-2 December 2026): designs (round 1, takes g1 and g2) and frames (round 2, take g1 from the g1 designs, g2 from the g2 designs). Written by the coding agent (Claude, a closed model by Anthropic).",
  "model": "gpt-image-2.5-sunburst",
  "images_out": "images-out/ep1-design-pass-2",
- "cap_usd": 12,
+ "cap_usd": 20,
  "jobs": [
   {
    "id": "X1-street",
@@ -1873,13 +1873,16 @@
        "what": "the arena during play, take g3 (the layout)"
       },
       {
-       "job": "X22-arena",
-       "take": "g5",
-       "what": "the arena, take g5, its cards"
+       "file": "adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
+       "what": "Zei at the railing (the owner's Midjourney picture, 2026-11-27; version 69026c8f)"
+      },
+      {
+       "file": "images-out/ep1-after-cold-open/raw/D8-bai-g3.png",
+       "what": "Bai's card (D8-bai take g3: darker, softer; Nate: \"the right design\")"
       }
      ],
      "why": "Nate: front pods \"turned facing straight out at the audience… I want to see Bai and Zei in those pictures.\"",
-     "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only the pods and the player cards. Picture 2 shows the arena's layout: the four pods at the corners of the floor, each opening facing straight out to the tiers, the battlefield flat on the floor between them. Picture 3 shows the player cards. The four pods stand at the four corners of the floor as in Picture 2, each opening facing straight out to the tiers behind it: the two nearest us face us and are empty; the two far ones show their closed backs. The cards above the pods are the cards of Picture 3, two of them the slim young man and the young woman. No battlefield yet. Everything else stays as it is. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
+     "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only the pods and the player cards. Picture 2 shows the arena's layout: the four pods at the corners of the floor, each opening facing straight out to the tiers, the battlefield flat on the floor between them. Picture 3 is the slim young man with spiky black hair with one blue streak and dark brown eyes, in an orange cropped zip jacket over a black top, with wide grey trousers: copy only that person's face, hair, skin and clothes, never the picture's pose, head tilt, grin, background or light. His head is held upright and level, not tilted to the side, and his expression is only what this shot describes. Picture 4 is the young woman's card (Bai): copy only her face, hair, skin and clothes, never the sheet's layout, poses or background. The four pods stand at the four corners of the floor as in Picture 2, each opening facing straight out to the tiers behind it: the two nearest us face us and are empty; the two far ones show their closed backs. Of the glowing player cards above the pods, two show the faces of the slim young man of Picture 3 and the young woman of Picture 4. No battlefield yet. Everything else stays as it is. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
     }
    }
   },
@@ -2129,13 +2132,16 @@
        "what": "the arena during play, take g3 (the layout)"
       },
       {
-       "job": "X22-arena",
-       "take": "g5",
-       "what": "the arena, take g5, its cards"
+       "file": "adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
+       "what": "Zei at the railing (the owner's Midjourney picture, 2026-11-27; version 69026c8f)"
+      },
+      {
+       "file": "images-out/ep1-after-cold-open/raw/D8-bai-g3.png",
+       "what": "Bai's card (D8-bai take g3: darker, softer; Nate: \"the right design\")"
       }
      ],
      "why": "Nate: \"all walking outward from the center elevator to their 4 pods… Zei and Bai should be on the picture of 2 of them… the pods should be open outward towards the audience.\"",
-     "prompt": "Picture 1 shows the arena's layout: the four pods at the corners of the floor, each opening facing straight out to the tiers, the battlefield flat on the floor between them. Picture 2 shows the arena as the four rise, with the player cards. High wide shot (HA, WS) from above the centre circle, looking down: the four players walk outward from the round platform in the middle along the lit paths, each toward their own pod at a corner of the floor; every pod opens straight out to the tiers behind it, so the players walk toward its closed back and will go around it; above the pods the player cards of Picture 2, two of them the slim young man and the young woman, above the pods those two walk to. No battlefield yet. The crowd cheering in the high tiers. Detailed comic art in the storyboard's drawing style: inked outlines, flat painted colour, clear shapes. Faces stay soft and natural: smiles are closed-mouthed, no teeth showing. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
+     "prompt": "Picture 1 shows the arena's layout: the four pods at the corners of the floor, each opening facing straight out to the tiers, the battlefield flat on the floor between them. Picture 2 is the slim young man with spiky black hair with one blue streak and dark brown eyes, in an orange cropped zip jacket over a black top, with wide grey trousers: copy only that person's face, hair, skin and clothes, never the picture's pose, head tilt, grin, background or light. His head is held upright and level, not tilted to the side, and his expression is only what this shot describes. Picture 3 is the young woman's card (Bai): copy only her face, hair, skin and clothes, never the sheet's layout, poses or background. High wide shot (HA, WS) from above the centre circle, looking down: the four players walk outward from the round platform in the middle along the lit paths, each toward their own pod at a corner of the floor; every pod opens straight out to the tiers behind it, so the players walk toward its closed back and will go around it; above each pod a glowing player card with a face; the two cards above the pods the slim young man of Picture 2 and the young woman of Picture 3 walk to show their faces; the two of them are among the four walking. No battlefield yet. The crowd cheering in the high tiers. Detailed comic art in the storyboard's drawing style: inked outlines, flat painted colour, clear shapes. Faces stay soft and natural: smiles are closed-mouthed, no teeth showing. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame."
     }
    }
   },

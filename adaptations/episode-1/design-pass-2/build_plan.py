@@ -636,14 +636,15 @@ r6('A07', 'g5', [{'file': 'images-out/ep1-design-pass-2/frames/A07-g4-top.png', 
 
 # Step 2 (after Nate looks at X20 g3): on the one layout.
 LAYOUT = (d('X20-map', 'g3', 'the arena during play, take g3 (the layout)'), 'Picture {n} shows the arena\'s layout: the four pods at the corners of the floor, each opening facing straight out to the tiers, the battlefield flat on the floor between them.')
-r6('Q03', 'g7', [d('Q03', 'g6', 'Q03 take g6'), LAYOUT[0], d('X22-arena', 'g5', 'the arena, take g5, its cards')],
-   [R3_KEEP.replace('changing only what follows', 'changing only the pods and the player cards'), LAYOUT[1], 'Picture {n} shows the player cards.'],
+# X22 g5 came out wrong (cards inside the pods, far pods cut off), so step 2 takes the cards' faces from the characters' own cards.
+r6('Q03', 'g7', [d('Q03', 'g6', 'Q03 take g6'), LAYOUT[0], ZEI_C[0], BAI_C[0]],
+   [R3_KEEP.replace('changing only what follows', 'changing only the pods and the player cards'), LAYOUT[1], ZEI_C[1], BAI_C[1]],
    'The four pods stand at the four corners of the floor as in Picture 2, each opening facing straight out to the tiers behind it: the two nearest us face us and are empty; the two far ones show their closed backs. '
-   'The cards above the pods are the cards of Picture 3, two of them the slim young man and the young woman. No battlefield yet. Everything else stays as it is.',
+   'Of the glowing player cards above the pods, two show the faces of the slim young man of Picture 3 and the young woman of Picture 4. No battlefield yet. Everything else stays as it is.',
    'Nate: front pods "turned facing straight out at the audience… I want to see Bai and Zei in those pictures."')
-r6('Q07', 'g6', [LAYOUT[0], d('X22-arena', 'g5', 'the arena, take g5, its cards')], [LAYOUT[1], 'Picture {n} shows the arena as the four rise, with the player cards.'],
+r6('Q07', 'g6', [LAYOUT[0], ZEI_C[0], BAI_C[0]], [LAYOUT[1], ZEI_C[1], BAI_C[1]],
    'High wide shot (HA, WS) from above the centre circle, looking down: the four players walk outward from the round platform in the middle along the lit paths, each toward their own pod at a corner of the floor; '
-   'every pod opens straight out to the tiers behind it, so the players walk toward its closed back and will go around it; above the pods the player cards of Picture 2, two of them the slim young man and the young woman, above the pods those two walk to. '
+   'every pod opens straight out to the tiers behind it, so the players walk toward its closed back and will go around it; above each pod a glowing player card with a face; the two cards above the pods the slim young man of Picture 2 and the young woman of Picture 3 walk to show their faces; the two of them are among the four walking. '
    'No battlefield yet. The crowd cheering in the high tiers.',
    'Nate: "all walking outward from the center elevator to their 4 pods… Zei and Bai should be on the picture of 2 of them… the pods should be open outward towards the audience."', edit=False)
 r6('Q10', 'g7', [LAYOUT[0]], ['Picture {n} is the arena during play: copy its layout exactly: the four pods at the corners, each opening straight out, the battlefield flat on the floor between them, the holograms above the pods.'],
@@ -651,8 +652,8 @@ r6('Q10', 'g7', [LAYOUT[0]], ['Picture {n} is the arena during play: copy its la
    'gliders streaming across it, colour pools spreading; the four pods at the corners facing out, the two nearest us open toward us with the players inside, each with a translucent head-and-shoulders hologram above it mirroring the player.',
    'Nate: "the whole crowd is looking out on the flat ground, which has the gameplay that they\'re looking down on."', edit=False)
 
-# The cap: $10, raised to $12 by Nate, 2 December ("$12 cap is ok").
+# The cap: $10, raised to $12 by Nate, 2 December ("$12 cap is ok"), then to $20 ("I'm fine with going up to 20").
 plan = {'about': "DRAFT. Episode 1 design pass 2 (owner's notes of 1-2 December 2026): designs (round 1, takes g1 and g2) and frames (round 2, take g1 from the g1 designs, g2 from the g2 designs). Written by the coding agent (Claude, a closed model by Anthropic).",
-        'model': 'gpt-image-2.5-sunburst', 'images_out': 'images-out/ep1-design-pass-2', 'cap_usd': 12, 'jobs': jobs}
+        'model': 'gpt-image-2.5-sunburst', 'images_out': 'images-out/ep1-design-pass-2', 'cap_usd': 20, 'jobs': jobs}
 json.dump(plan, open(os.path.join(HERE, 'plan.json'), 'w'), indent=1, ensure_ascii=False)
 print(len(jobs), 'jobs:', sum(1 for j in jobs if j['round'] == 1), 'designs,', sum(1 for j in jobs if j['round'] == 2), 'frames')

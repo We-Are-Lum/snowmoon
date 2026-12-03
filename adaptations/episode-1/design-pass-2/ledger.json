@@ -1,7 +1,7 @@
 {
  "about": "DRAFT. Every model call of this pass (adaptations/episode-1/design-pass-2) and its reported cost (coding agent, 2026-12-02).",
- "cap_usd": 12,
- "spent_usd": 11.917347,
+ "cap_usd": 20,
+ "spent_usd": 12.922415,
  "calls": [
   {
    "id": "X2-du-entrance-g1",
@@ -1353,7 +1353,119 @@
    "cost_usd": 0.052468,
    "at": "2026-12-03T00:06:14.316Z",
    "request_id": "gen_01M8WKH9NHSEYRHG80Y0CRMVJC"
+  },
+  {
+   "id": "X20-map-g3",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.063801,
+   "at": "2026-12-03T00:17:39.450Z",
+   "request_id": "gen_01M8WM61BYVCS22DCKQTGY30CW"
+  },
+  {
+   "id": "X21-pod-g4",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054598,
+   "at": "2026-12-03T00:18:13.270Z",
+   "request_id": "gen_01M8WM76C60NVJX155AQPZM590"
+  },
+  {
+   "id": "Q05-g4",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.052653,
+   "at": "2026-12-03T00:18:31.112Z",
+   "request_id": "gen_01M8WM773W8D5425MTTSSFG03P"
+  },
+  {
+   "id": "Q01-g4",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.052518,
+   "at": "2026-12-03T00:18:38.286Z",
+   "request_id": "gen_01M8WM76W3E7E9E06YTP97RKHG"
+  },
+  {
+   "id": "A07-g5",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.052553,
+   "at": "2026-12-03T00:19:10.643Z",
+   "request_id": "gen_01M8WM90MAEFGDS2BBVE1KV3EH"
+  },
+  {
+   "id": "Q04-g5",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.064796,
+   "at": "2026-12-03T00:19:14.633Z",
+   "request_id": "gen_01M8WM92N5KK02CFWRSM166AD6"
+  },
+  {
+   "id": "F18-g5",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.073734,
+   "at": "2026-12-03T00:19:40.337Z",
+   "request_id": "gen_01M8WM926JQKKB6BXKZP234Q0X"
+  },
+  {
+   "id": "Q08-g5",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.052523,
+   "at": "2026-12-03T00:20:09.221Z",
+   "request_id": "gen_01M8WMAVB4HHH4ACDN0MWCH496"
+  },
+  {
+   "id": "X22-arena-g5",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.073553,
+   "at": "2026-12-03T00:20:36.058Z",
+   "request_id": "gen_01M8WMAWR0A1AA5N8AM5BRTVK7"
+  },
+  {
+   "id": "Q03b-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.073813,
+   "at": "2026-12-03T00:21:34.443Z",
+   "request_id": "gen_01M8WMCMAZGDMAJ2BF099WAW4J"
+  },
+  {
+   "id": "Q12b-g1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.074288,
+   "at": "2026-12-03T00:21:37.311Z",
+   "request_id": "gen_01M8WMCMKA875JJKC9GP2JR3NG"
+  },
+  {
+   "id": "Q08b-g2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.052423,
+   "at": "2026-12-03T00:22:09.260Z",
+   "request_id": "gen_01M8WMEECEHB2HRDNDHG3EJH5C"
+  },
+  {
+   "id": "Q12-g6",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.052433,
+   "at": "2026-12-03T00:23:01.400Z",
+   "request_id": "gen_01M8WMFDGJ1DTBSMDDEVG5NY60"
+  },
+  {
+   "id": "Q10-g7",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.052833,
+   "at": "2026-12-03T00:24:11.154Z",
+   "request_id": "gen_01M8WMJ319H9SD11V24141GNMK"
+  },
+  {
+   "id": "Q03-g7",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.084381,
+   "at": "2026-12-03T00:24:35.983Z",
+   "request_id": "gen_01M8WMJ45JV64NC4YNS35DWFDK"
+  },
+  {
+   "id": "Q07-g6",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.074168,
+   "at": "2026-12-03T00:25:31.935Z",
+   "request_id": "gen_01M8WMKXG6F46PNZVGGBN1QKX0"
   }
  ],
- "cap_note": "Raised from $10 to $12 by Nate, 2 December (\"$12 cap is ok\")."
+ "cap_note": "Raised from $10 to $12 by Nate, 2 December (\"$12 cap is ok\"). Raised to $20 by Nate, 2026-12-02 night: \"I'm fine with going up to 20\"."
 }
