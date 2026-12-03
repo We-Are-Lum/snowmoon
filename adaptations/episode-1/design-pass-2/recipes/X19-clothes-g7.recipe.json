@@ -1,0 +1,133 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-03T17:51:36.410Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "X19-clothes",
+ "frame": null,
+ "stage": "design",
+ "take": "g7",
+ "prompt": "Picture 1 is this design sheet as drawn before: keep its eight people, faces, skin tones, hair, poses, layout, background, drawing style and clothes, changing only what follows. Picture 2 is the same eight people in more street clothes. The young man in red (third from the left) and the young woman in purple (fourth from the left) wear the more street clothes they wear in Picture 2 instead. Cartoon-animal patches: keep only three in the whole sheet, each small, the size of a palm: one on the young woman in teal (second from the left), one on the young woman in purple, and one on the young man in yellow (first on the left); remove every other animal patch, from the clothes and the bags. No letters or words. Everything else stays as it is. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from Nate's notes.",
+ "references": [
+  {
+   "file": "images-out/ep1-design-pass-2/raw/X19-clothes-g6.png",
+   "sha256": "e13a5a70253bcb12594717cee055552c8666885771bd8492dabb22972c21022c",
+   "what": "the clothing sheet, take g6, which Nate likes"
+  },
+  {
+   "file": "images-out/ep1-design-pass-2/raw/X19-clothes-g4.png",
+   "sha256": "26a3abd544de5cec2aa8a2c0dc8f4fbfe791a5f850a40a076698c3d8267a5770",
+   "what": "the clothing sheet, take g4, the more street one"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-03T17:50:58.503Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8YGFVAXB055JNXF5APW44R7",
+ "response_meta": {
+  "created": 1796320295,
+  "usage": {
+   "total_tokens": 4687,
+   "input_tokens": 3315,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 243,
+    "image_tokens": 3072
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 3072,
+      "textTokens": 243,
+      "created": 1796320295,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796320260000,
+         "endTime": 1796320295726,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.066951",
+    "marketCost": "0.066951",
+    "surchargeCost": "0",
+    "gatewayCost": "0.066951",
+    "inferenceCost": "0.066951",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.066951",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8YGFVAXB055JNXF5APW44R7"
+   }
+  }
+ },
+ "cost_usd": 0.066951,
+ "output": {
+  "file": "images-out/ep1-design-pass-2/raw/X19-clothes-g7.png",
+  "sha256": "b0a1a2989f582ae3e2328c34ffffa16971ff3a258d7d566ca64d8ea249c82c8b",
+  "bytes": 2268500
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": "Nate: \"we need to figure out a clothing system… take a look at Zei, Bai and Fin's clothing… styles that are more unique and fitting.\"",
+ "ms": 38083
+}

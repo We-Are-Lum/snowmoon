@@ -761,6 +761,17 @@ r6('X19-clothes', 'g6', [d('X19-clothes', 'g5', 'the clothing sheet, take g5')],
    'each the size of a palm, on a sleeve, a bag or a hood: in the classic Dzego style of a cute cartoon animal holding a little gadget or a lab flask; no letters or words. Everything else stays as it is.',
    'Fix (coding agent): g5 drew the animals as animals on the floor, not as patches.')
 
+# ---- Round 12: the clothing sheet as a mix (Nate, 3 December morning) ---------------------------------------------------
+# "The new one looks good. Take 4, the more street… some people can be more street like that. There's way too many
+# animals… It's okay if like half the girls have a little animal and an occasional guy has a little animal."
+r6('X19-clothes', 'g7', [d('X19-clothes', 'g6', 'the clothing sheet, take g6, which Nate likes'), d('X19-clothes', 'g4', 'the clothing sheet, take g4, the more street one')],
+   ['Picture {n} is this design sheet as drawn before: keep its eight people, faces, skin tones, hair, poses, layout, background, drawing style and clothes, changing only what follows.',
+    'Picture {n} is the same eight people in more street clothes.'],
+   'The young man in red (third from the left) and the young woman in purple (fourth from the left) wear the more street clothes they wear in Picture 2 instead. '
+   'Cartoon-animal patches: keep only three in the whole sheet, each small, the size of a palm: one on the young woman in teal (second from the left), one on the young woman in purple, '
+   'and one on the young man in yellow (first on the left); remove every other animal patch, from the clothes and the bags. No letters or words. Everything else stays as it is.',
+   'Nate: some people more street (take 4); animals on about half the girls and an occasional guy, never many.')
+
 # The cap: $10, raised to $12 by Nate, 2 December ("$12 cap is ok"), then to $20 ("I'm fine with going up to 20").
 plan = {'about': "DRAFT. Episode 1 design pass 2 (owner's notes of 1-2 December 2026): designs (round 1, takes g1 and g2) and frames (round 2, take g1 from the g1 designs, g2 from the g2 designs). Written by the coding agent (Claude, a closed model by Anthropic).",
         'model': 'gpt-image-2.5-sunburst', 'images_out': 'images-out/ep1-design-pass-2', 'cap_usd': 20, 'jobs': jobs}

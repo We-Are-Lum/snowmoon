@@ -2638,6 +2638,22 @@
      ],
      "why": "Fix (coding agent): g5 drew the animals as animals on the floor, not as patches.",
      "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only the animals. Remove the two cartoon animals standing on the floor: no animals on the floor at all, only the plain background. Instead, on the clothes, put two or three small embroidered patches, each the size of a palm, on a sleeve, a bag or a hood: in the classic Dzego style of a cute cartoon animal holding a little gadget or a lab flask; no letters or words. Everything else stays as it is. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers."
+    },
+    "g7": {
+     "refs": [
+      {
+       "job": "X19-clothes",
+       "take": "g6",
+       "what": "the clothing sheet, take g6, which Nate likes"
+      },
+      {
+       "job": "X19-clothes",
+       "take": "g4",
+       "what": "the clothing sheet, take g4, the more street one"
+      }
+     ],
+     "why": "Nate: some people more street (take 4); animals on about half the girls and an occasional guy, never many.",
+     "prompt": "Picture 1 is this design sheet as drawn before: keep its eight people, faces, skin tones, hair, poses, layout, background, drawing style and clothes, changing only what follows. Picture 2 is the same eight people in more street clothes. The young man in red (third from the left) and the young woman in purple (fourth from the left) wear the more street clothes they wear in Picture 2 instead. Cartoon-animal patches: keep only three in the whole sheet, each small, the size of a palm: one on the young woman in teal (second from the left), one on the young woman in purple, and one on the young man in yellow (first on the left); remove every other animal patch, from the clothes and the bags. No letters or words. Everything else stays as it is. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers."
     }
    }
   },
