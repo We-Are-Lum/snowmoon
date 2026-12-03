@@ -21,7 +21,7 @@ const [itemsPath, outDir] = process.argv.slice(2);
 const unsureArg = process.argv.find((a) => a.startsWith('--unsure='))?.slice(9);
 if (!itemsPath || !outDir) { console.log('Usage: build-changed.ts <items.json> <out-dir> [--unsure=<unsure.json>]'); process.exit(2); }
 mkdirSync(outDir, { recursive: true });
-type Item = { id: string; what: string; new: string; before: [string, string][]; said: [string, string, string][] };
+type Item = { id: string; what: string; new: string; before: [string, string][]; said: [string, string, string][]; label?: string }; // label: the main picture's button (default 'New')
 const spec = JSON.parse(readFileSync(itemsPath, 'utf8')) as { title: string; about: string; items: Item[] };
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const CROPS = process.argv.includes('--crops');
@@ -45,7 +45,7 @@ const missing: string[] = [];
 for (const it of spec.items) {
   const n = await jpg(it.new);
   if (!n) { missing.push(it.id); continue; }
-  const vs: [string, string][] = [['New', n]];
+  const vs: [string, string][] = [[it.label ?? 'New', n]];
   for (const [label, rel] of it.before) { const f = await jpg(rel); if (f) vs.push([label, f]); }
   slides.push(`<div class="pic"><img loading="lazy" src="${n}" alt="${esc(it.id)}"></div>
 <div class="cap"><div class="n">${esc(it.id)}</div><div class="v">${vs.map(([l, f], k) => `<button data-src="${f}"${k ? '' : ' class="on"'}>${esc(l)}</button>`).join('')}</div>
