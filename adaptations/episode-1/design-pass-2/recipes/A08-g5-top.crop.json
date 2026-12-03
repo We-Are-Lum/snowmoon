@@ -1,0 +1,11 @@
+{
+ "draft": true,
+ "file": "images-out/ep1-design-pass-2/frames/A08-g5-top.png",
+ "sha256": "412e67357380f16524635930b8a200788963f428d803a32aff2c8dfa37dacef4",
+ "from": "images-out/ep1-design-pass-2/raw/A08-g5.png",
+ "from_sha256": "c172b73804158886e15e6abcda277dbfdb23ee18c2802413f51de83feb5c0ec1",
+ "crop": "top 1536x864 of 1536x1024 (top 0)",
+ "model_call": "none (a crop of the same picture)",
+ "why": "The middle crop cut off the slim young man's face.",
+ "by": "coding agent (Claude, a closed model by Anthropic), 2026-12-02"
+}

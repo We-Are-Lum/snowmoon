@@ -386,6 +386,142 @@ X('X23-classroom-lit', [{'job': 'F21', 'take': 'g4', 'what': 'F21 take g4, the l
   'The same classroom, empty, seen from the back toward the front: at the front, the pull-down screen; around it, the walls are covered with a thick, hastily applied layer of shimmering anti-transmission foil, with colourful posters of cute cartoon animals playing with electronic gadgets and chemistry lab equipment against green trees and blue skies stuck on top of the foil; at the front, an inflated cartoon-style pig on the left and a hamster on the right, together holding up a blank banner. No people.',
   crop='16:9', notes='Nate: the lit classroom "also needs the animal posters and the privacy foil". The book: foil with cartoon animals; an inflated pig and hamster holding a poster with the university\'s motto (c2-b38); the motto is not drawn (no text in pictures).')
 
+# ---- Round 6 (Nate's notes on the round 5 designs, 2 December, night; ~/snowmoon-notes/ep1-notes-round5-dec2.md) -------
+# Second takes of four designs, and the frames restaged with them (his new quarterfinal staging). New takes only; nothing
+# deleted. X23 (lit classroom) is set aside: Nate, "I don't like this classroom… stick more of the ones you've done before".
+# Coding agent, 2026-12-02.
+BYJ = {j['id']: j for j in jobs}
+FACES6 = 'Faces stay soft and natural: smiles are closed-mouthed, no teeth showing.'
+ZEI6 = ZEI
+BAI6 = "Picture {n} is the young woman's card (Bai): copy only her face, hair, skin and clothes, never the sheet's layout, poses or background."
+WORLD = ("clothes of this world in the style of Picture {n}'s design sheet: cloaks, hoods and short capes of different cuts, wrapped panels, "
+         "asymmetric jackets, varied trousers and shoes, varied colours; neat hair; a wide range of skin tones; no hoodies, no jeans, no T-shirts, no modern backpacks")
+
+
+def d(id, tag, what):
+    return {'job': id, 'take': tag, 'what': what}
+
+
+X19b, X20b, X21b, X22b = (d('X19-clothes', 'g2', 'the clothing sheet, take g2'), d('X20-map', 'g2', 'the audience map, take g2'),
+                          d('X21-pod', 'g2', 'the player pod, take g2'), d('X22-arena', 'g2', 'the arena, take g2 (the moment the four rise)'))
+
+
+def r6(fid, tag, refs, sents, change, why, edit=True):
+    """A take: refs and their sentences ({n} is the picture's number), then the change. edit=False adds the drawing style."""
+    out = [s.format(n=i + 1) for i, s in enumerate(sents)]
+    tail = [change] + ([] if edit else [INK, FACES6]) + [R3_HUMAN, R3_TAIL if BYJ[fid]['crop'] else 'No text, no lettering, no writing, no logos, no numbers.']
+    BYJ[fid].setdefault('takes', {})[tag] = {'refs': refs, 'why': why, 'prompt': ' '.join(out + tail)}
+
+
+# Designs, take g2 (edits of g1)
+r6('X19-clothes', 'g2', [d('X19-clothes', 'g1', 'the clothing sheet, take g1')],
+   ['Picture {n} is this design sheet as drawn before. Redraw it with the same layout of eight people side by side, the same background and drawing style, and the same kinds of clothes: cloaks, hoods, ponchos and short capes in different styles, asymmetric cuts, wrapped panels.'],
+   'Change only this. A wide range of skin tones: most of the eight are brown or dark-skinned, from deep dark brown to olive and tan, a few lighter, with faces and features of many different backgrounds. Neat, clean hair: tidy, well-groomed styles, some short and close-cropped, some tied back, braids, a neat bun, a shaved head; no messy or windswept hair. Varied shoes: soft wrapped cloth shoes, low woven slippers, sandals with ankle wraps, soft leather boots, plain low boots; only one or two pairs have a thin glowing seam, the rest have no light at all. Varied trousers: not all baggy cargo trousers; some slim wrapped trousers, a long wrapped skirt, loose straight trousers, a long tunic over leggings.',
+   'Nate: "more color… not so many white people… hair all really messy… not all their shoes need to be light up… more variety… cloaked, hooded in different styles."')
+r6('X20-map', 'g2', [d('X20-map', 'g1', 'the audience map, take g1')],
+   ["Picture {n} shows the battlefield's land as drawn before: keep its look: one continuous dark land faintly gridded in squares, clusters of glowing crystal rock outcrops, glowing walls, gliders as moving points of light with short trails, one larger spaceship, and the four players' colours, blue, violet, amber and red."],
+   "Change the setting and the pieces. The setting: no table, no room, no one standing around it: the battlefield is a huge hologram of light floating high above the middle of a dark arena, seen from the tiers, at a slight angle, with the heads of the crowd dark in the foreground, looking up at it. The pieces: each player has several symbols, small glowing dot patterns, spread across their part of the land, not just one; some symbols are ringed by walls, some half-walled, some open; wall lines of different shapes and lengths; streams of gliders heading out from several places; rocks scattered between. Each player's colour glows in soft pools over exactly the parts of the land that player can see, around their symbols; everything no one can see stays dark.",
+   'Nate: "more options… multiple places where your symbol is… this can be kind of like what the hologram floating over the crowd looks like"; the table setting "doesn\'t seem right". The book: sight within thirty squares of each symbol (c4-b93); the hologram is this edition\'s.')
+r6('X21-pod', 'g2', [d('X21-pod', 'g1', 'the player pod, take g1, its shape Nate likes'), F_ZEI, F_BAI3],
+   ['Picture {n} is the design sheet of the player pod as drawn before. Keep its egg-shaped shell, materials, glowing rim, seat, the built-in controls and screen, and its three views: from the front, from the side and from above. Draw the front view largest, on the left.',
+    ZEI6, BAI6],
+   "Change only this. The same pod in every view: a low curved front panel of the shell always closes over the player's knees and legs, in the front, side and top views alike; only his upper body shows in the opening. The player in the pod is the slim young man of Picture 2, in his own clothes, with sleek electronic glasses, a faint glow in their lenses, and a slim headset with a microphone. Above the pod, his big hologram for the audience is in full natural colour, not blue: his head, shoulders, torso and both hands, large, taller than the pod, showing his expression and his gestures. The teammate's hologram is small and in colour: the head of the young woman of Picture 3, the size of a fist, floating just above the top edge of his screen, in front of him.",
+   'Nate: "I like the pod shape… some he has wall in front of his knees, and some he doesn\'t… hologram above his head to be in color… bigger… a big face and his whole torso, including his hands… the little hologram of Bai and Zei… little… floating above the screen… I\'d like to see Zei in this."')
+r6('X22-arena', 'g2', [d('X22-arena', 'g1', 'the arena, take g1, which Nate likes'), d('X21-pod', 'g1', "the pod's shape")],
+   ['Picture {n} is the arena as drawn before. Keep the hall, its stone, tiers, banners, tidy plants and light, the cheering crowd, the round centre circle with lit paths running out from it, the round platform risen from the floor carrying four young players standing together, and the large colour player cards with faces glowing above each pod.',
+    "Picture {n} shows the pods' egg shape."],
+   "Change only this. No battlefield hologram anywhere: the game has not started, the air above the centre circle is empty. The four pods are empty: no people in them, no desks. Each pod is the egg-shaped shell of Picture 2, its opening facing OUTWARD, away from the centre, toward the tiers right behind it: the two near pods open toward us and we see into them, empty; the two far pods show us only their closed, rounded backs. A lit path runs from the centre circle out to each pod.",
+   'Nate: "I like… the 4 coming up in the center platform… we shouldn\'t actually see the hologram… there also shouldn\'t be people sitting in the booths yet… pods should be opening towards the audience… the colored faces… pop up as they\'re like a card."')
+
+# Frames
+SEE = {'zei': (F_ZEI, ZEI6), 'bai': (F_BAI3, BAI6)}
+ARENA6 = (X22b, 'Picture {n} is the arena at this moment: take its hall, light, crowd, pods and player cards.')
+POD6 = (X21b, "Picture {n} is the player pod: copy its egg-shaped shell, the low front panel over the knees, the built-in screen, the glasses and headset, and its holograms.")
+MAP6 = (X20b, 'Picture {n} is the battlefield hologram: copy its land, symbols, walls, gliders and colour pools.')
+CLOTHES6 = (X19b, "Picture {n} is the design sheet for this world's clothes.")
+
+
+def frame6(fid, tag, pairs, change, why, edit=False):
+    r6(fid, tag, [p[0] for p in pairs], [p[1] for p in pairs], change, why, edit)
+
+
+frame6('Q03', 'g5', [ARENA6, POD6],
+       'Extreme wide shot (EWS) of the same moment from high in the dark tiers at the back, looking down across the hall: in the foreground the backs and heads of the crowd in the upper tiers, cheering, arms raised; far below, the round platform risen in the centre circle with the four small players standing on it; the four empty egg-shaped pods around the floor, each opening facing outward toward the tiers nearest it; above each pod a large glowing colour player card with a face. No battlefield hologram yet.',
+       'Nate\'s new staging: "all four contestants come up in the middle… cheering crowds"; the player cards pop up as they rise.')
+frame6('Q04', 'g4', [SEE['zei'], ARENA6],
+       'Close-up (CU): the slim young man of Picture 1 stands on the risen platform in the centre circle, opening and closing the fingers of his LEFT hand, healed, no brace, testing it, eyes on it, quiet focus and anticipation; behind him, out of focus, the cheering crowd in the tiers, the hall\'s lights and a glowing colour player card. The moment before the match, tense.',
+       'Nate: the moment "when he\'s getting ready to play, with anticipation"; new staging, "Zei flexing his hand" in the centre circle.')
+frame6('Q05', 'g3', [SEE['zei'], SEE['bai'], ARENA6],
+       'Medium two-shot (MS) on the risen platform in the centre circle: the young woman of Picture 2 steps up close beside the slim young man of Picture 1 and puts her hand on his shoulder, teasing him, a sly closed-mouth smile; he frowns, fists clenched at his sides, not looking at her. Behind them the two other players on the platform, the crowd cheering in the tiers, colour player cards glowing above the pods.',
+       'Nate\'s new staging: "Bai messing with him about the compute box and his mom" in the centre circle; replaces Q05 and Q06 in the waiting room.')
+frame6('Q07', 'g4', [SEE['zei'], ARENA6, POD6],
+       'Wide shot (WS) of the arena floor from the centre circle: the four players walk out along the lit paths, each toward their own pod; in the foreground, seen from behind, the slim young man of Picture 1 walks toward his pod, whose opening faces away from the centre, toward the tiers beyond it, so we see its closed rounded back and he walks around to its front; the other three walk to theirs; the crowd cheering; colour player cards above the pods. No battlefield hologram yet.',
+       'Nate: "then they walk to their pods, all facing away into the audience."')
+frame6('Q08', 'g4', [SEE['zei'], POD6],
+       'Medium shot (MS) from in front of his pod, from the audience\'s side: the slim young man of Picture 1 sits inside his egg-shaped pod, encased, its low front panel over his knees, the cabled glasses in his hands, frozen, eyes wide, mouth closed, as he hears the teams announced; above the pod his big hologram in full colour, head, torso and hands, shows the same frozen face to the crowd. Around, the dark hall and the faint lights of the tiers.',
+       'Nate: "a hologram of each face appears above the pods… that\'s where they\'re announced on the same team."')
+frame6('Q10', 'g5', [MAP6, ARENA6, POD6],
+       'Wide shot (WS), the spectacle, from among the audience in the tiers: in the foreground the backs and heads of the crowd, looking up; above the middle of the arena floats the battlefield hologram of Picture 1, big and bright; around the floor the four egg-shaped pods, each opening facing outward toward the tiers, a player encased in each, and above each pod that player\'s big colour hologram, head, torso and hands. The battlefield hangs where none of the players can see it; only the audience can.',
+       'Nate: "the hologram of the board appears in between, where none of the players can see"; the board is the round 5 map.')
+frame6('Q12', 'g5', [SEE['bai'], POD6, SEE['zei']],
+       'Close-up (CU) from in front of her pod: the young woman of Picture 1 sits in her own egg-shaped pod, encased, its low front panel over her knees, wearing sleek electronic glasses on a long cable with a faint glow in their lenses and a slim headset with a microphone, the glow of her screen on her face, a sharp, pleased closed-mouth smile; just above her screen floats a small colour hologram of the head of the slim young man of Picture 3, the size of a fist. Around her the curved inner shell; no one beside her.',
+       'Nate: "separate pods… talking over intercoms… electronic glasses… the new Bai: darker skin, less cut… rounded pods."')
+
+# Q08b, a new frame: the teammates see each other (Nate's new staging).
+jobs.append({'id': 'Q08b', 'frame': None, 'stage': 'frame', 'round': 6, 'crop': '16:9', 'refs': [F_ZEI, F_BAI3, X21b], 'draft': True, 'invented': True, 'lettering': None, 'book': [],
+             'prompt': ' '.join([ZEI6.format(n=1), BAI6.format(n=2), POD6[1].format(n=3),
+                                 "Close-up (CU) inside the pod, over the slim young man's shoulder: he wears the electronic glasses, a faint glow in their lenses, and a slim headset with a microphone; just above the top edge of his screen floats a small hologram of the young woman of Picture 2's head, in colour, the size of a fist, smiling slyly at him; he looks at it, wary. The curved inner wall of the pod around them.",
+                                 INK, FACES6, R3_HUMAN, R3_TAIL]),
+             'assist': "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from Nate's notes.",
+             'notes': 'Nate: "they talk through headsets, and a little hologram of each other appears for them to look at." This edition\'s staging.'})
+BYJ['Q08b'] = jobs[-1]
+
+# The other frames: edits of the version discussed.
+r6('F21', 'g5', [d('F21', 'g4', 'F21 take g4, which Nate called pretty good'), X19b], [R3_KEEP, CLOTHES6[1]],
+   'Change only the students\' clothes: ' + WORLD.format(n=2) + '. Keep the instructor, the room, the screen and the projector; the slim young man and the stocky young man, where they appear, keep their own faces and clothes.',
+   'Nate: "the students\' clothes look modern, of our world."')
+r6('A04', 'g4', [d('A04', 'g3', 'A04 take g3'), d('A05', 'g3', 'A05 take g3, whose medics have the right gear'), X19b],
+   [R3_KEEP, "Picture {n} shows the medics' full gear.", CLOTHES6[1]],
+   'Change the medics: every medic wears the full gear of the medics in Picture 2, the same suits and equipment, not ordinary face masks, not backpacks of different colours. Change everyone else, the students being helped, the people watching and those on the steps, to ' + WORLD.format(n=3) + '. Keep the university building, its steps, the vans, the street and where everyone is.',
+   'Nate: the medics "don\'t have the full gear"; everyone else wears modern Earth clothes.')
+r6('A05', 'g4', [d('A05', 'g3', 'A05 take g3'), X19b], [R3_KEEP, CLOTHES6[1]],
+   'Keep the medics, their gear and the van exactly as they are. Change only the students\' and bystanders\' clothes to ' + WORLD.format(n=2) + '.',
+   'Nate: "students again in hoodies and modern backpacks."')
+r6('A07', 'g4', [d('A07', 'g3', 'A07 take g3'), d('X8-instructor', 'g2', "direction B's instructor, for his trench coat and boots"), X19b],
+   [R3_KEEP, 'Picture {n} shows a long trench coat and boots.', CLOTHES6[1]],
+   "Change the instructor's clothes: a long trench coat and boots like the man's in Picture 2, but clean and well kept, well cut, no patches, no stains, nothing stuffed in the pockets; he keeps his own face from Picture 1. Frame the shot so his whole head is in the picture, nothing cut off at the top. Change the students' clothes to " + WORLD.format(n=3) + '. Keep the street behind and the van.',
+   'Nate: "something like direction B\'s trench coat and boots, but cleaner… show his head… students need different clothes."')
+r6('Q02', 'g4', [d('Q02', 'g3', 'Q02 take g3, the scanning bots Nate likes'), {'file': AC4 + 'Q02-g1.png', 'what': "the first pass's Q02, its cleanness"}],
+   [R3_KEEP, 'Picture {n} is the first version: take its cleanliness and calm order.'],
+   'Change this: clean and orderly like Picture 2, no grime. He sets his hand device and watch into a drawer-tray on a clean counter while the small robot drones hover around him, scanning him with thin beams of light. The people in the background clearly have something to do: two attendants at a counter checking in another player, a player waiting on a bench. The plants are neat and tidy in planters, trimmed, not growing everywhere.',
+   'Nate: "too dirty… more like the first pass… unclear what the people in the background are doing… plants… neat and tidy."')
+r6('F18', 'g4', [d('F18', 'g3', 'F18 take g3')], [R3_KEEP],
+   'Change only this: the plants are neat and tidy, trimmed, in planters and beds, nothing growing wild; no weeds in the cracks of the pavement; no exposed pipes, cables or wiring on the outsides of buildings, the walls clean. Keep the street, the shops, the people, the two running boys and the stairway down.',
+   'Nate: "if you have robots cleaning up all the plants… pipes and wiring inside walls."')
+r6('H01', 'g4', [d('H01', 'g3', 'H01 take g3')], [R3_KEEP],
+   'Change only the distant buildings rising from the water on the right: make them varied and distinct, not all the same spires: towers of different shapes, heights and materials, some stepped, some rounded, some with gardens on their terraces, some of old stone, some of glass and metal, still striking as they rise from the water. Keep everything else as it is: the house, the gardens, the gardener, the laundry, the path, the people, the sunset and the water.',
+   'Nate: "the buildings rising from the water should feel more unique… not all the same, but still cool."')
+r6('A08', 'g5', [d('A08', 'g4', 'A08 take g4'), F_FIN], [R3_KEEP, "Picture {n} is the stocky young man's card."],
+   "Change only the stocky young man's face, so he looks clearly different from the slim young man: a broader, rounder face, a wider, rounder nose, freckles, a heavier jaw, sandy brown hair, as in Picture 2; keep his age (about nineteen), his clothes and his pose. The slim young man stays as he is, the splint on his LEFT forearm.",
+   'Nate: Fin "a little too similar to Zei".')
+
+# Round 6 fix (coding agent, my miss): the pods still opened toward the middle in X22 g2 and Q07 g4 (and Q03 g5, Q10 g5).
+# Edits of those pictures that turn each pod around; nothing deleted.
+TURN = ('Each pod is turned around where it stands, so its opening faces away from the centre circle, toward the tiers behind it, '
+        'and its smooth, closed back faces the centre circle.')
+r6('X22-arena', 'g3', [d('X22-arena', 'g2', 'the arena, take g2')], [R3_KEEP.replace('changing only what follows', 'changing only the four pods')],
+   TURN + ' From where we look: the two pods nearest us open toward us and we see their empty seats; the two pods on the far side of the floor open toward the far tiers, away from us, so we see only their smooth, closed, rounded backs: no opening, no seat and no light inside visible. Everything else stays as it is: the four players on the risen platform, the player cards, the crowd, no battlefield hologram.',
+   'Fix: g2\'s pods still opened toward the middle (Nate: "the pods should be opening towards the audience, not towards the middle").')
+r6('Q07', 'g5', [d('Q07', 'g4', 'Q07 take g4')], [R3_KEEP.replace('changing only what follows', 'changing only the pods')],
+   TURN + ' We look out from the centre circle, so we see only the smooth, closed, rounded backs of the pods: no opening, no seat and no light inside visible on any of them. Each player walks toward the side of their pod, to go around it to the opening on its far side. Everything else stays as it is.',
+   'Fix: g4\'s pods opened toward the middle.')
+r6('Q03', 'g6', [d('Q03', 'g5', 'Q03 take g5')], [R3_KEEP.replace('changing only what follows', 'changing only the pods')],
+   TURN + ' We look down from the back tiers: the two pods nearest us, at the bottom of the picture, open toward us and the tiers below us, and we see their empty seats; the two far pods open toward the far tiers, so we see only their smooth, closed, rounded backs. Everything else stays as it is.',
+   'Fix: g5\'s pods opened toward the middle.')
+r6('Q10', 'g6', [d('Q10', 'g5', 'Q10 take g5')], [R3_KEEP.replace('changing only what follows', 'changing only the pods')],
+   TURN + ' From among the audience: the two pods nearest us open toward us and we see the players inside; the two far pods open toward the far tiers, so we see only their smooth, closed, rounded backs, the players inside hidden from us. Everything else stays as it is: the battlefield hologram, the big player holograms above the pods, the crowd.',
+   'Fix: g5\'s far pods opened toward the middle.')
+
 # The cap: $10, raised to $12 by Nate, 2 December ("$12 cap is ok").
 plan = {'about': "DRAFT. Episode 1 design pass 2 (owner's notes of 1-2 December 2026): designs (round 1, takes g1 and g2) and frames (round 2, take g1 from the g1 designs, g2 from the g2 designs). Written by the coding agent (Claude, a closed model by Anthropic).",
         'model': 'gpt-image-2.5-sunburst', 'images_out': 'images-out/ep1-design-pass-2', 'cap_usd': 12, 'jobs': jobs}

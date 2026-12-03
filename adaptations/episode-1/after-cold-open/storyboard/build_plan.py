@@ -316,6 +316,16 @@ for take, look in (('g4', 'Her clothes: a long, soft knitted cardigan over a sim
     BY['D5-min']['takes'][take] = {'refs': [{'job': 'D5-min', 'take': 'g3', 'what': 'Min, take g3'}], 'why': 'Nate: cozy, comfortable, a little stylish, tidy; try different things.',
                                    'prompt': MIN_BASE + look + ' ' + S['no_text']}
 
+# Round 6 (Nate on the three Mins, 2 December, night): g6, the wrap, is his favourite so far ("this might be right… her eyes
+# still seem kind of dark, but maybe that's okay"); g4 and g5 "look like Earth… make it a little otherworldly, a little
+# solarpunk". One light touch on g6; g6 stays.
+BY['D5-min']['takes']['g7'] = {'refs': [{'job': 'D5-min', 'take': 'g6', 'what': 'Min, take g6 (the wrap), Nate\'s favourite'}],
+    'why': 'Nate: g6 "might be right"; eyes still a little dark; the clothes a little otherworldly, solarpunk.',
+    'prompt': ('Picture 1 is this woman\'s reference sheet. Redraw it with the same three views, layout, background and drawing style, the same face, hair and braid, '
+               'and the same clothes and warm colours, changing only this: her eyes bright and rested, no dark shadows under or around them; and give her clothes a quiet touch '
+               'of a far-future world, so they belong to no culture of today\'s Earth: the wrap top\'s edges and the shawl woven with a fine pattern of tiny leaves and circles, '
+               'a hand-made clasp of polished wood and green glass holding the wrap, a softly asymmetric hem. Keep it understated. ' + S['no_text'])}
+
 for j in jobs:
     j['draft'] = True
     j.setdefault('frame', None)

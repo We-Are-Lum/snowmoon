@@ -1,0 +1,145 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-02T23:53:07.908Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "A07",
+ "frame": null,
+ "stage": "frame",
+ "take": "g4",
+ "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only what follows. Picture 2 shows a long trench coat and boots. Picture 3 is the design sheet for this world's clothes. Change the instructor's clothes: a long trench coat and boots like the man's in Picture 2, but clean and well kept, well cut, no patches, no stains, nothing stuffed in the pockets; he keeps his own face from Picture 1. Frame the shot so his whole head is in the picture, nothing cut off at the top. Change the students' clothes to clothes of this world in the style of Picture 3's design sheet: cloaks, hoods and short capes of different cuts, wrapped panels, asymmetric jackets, varied trousers and shoes, varied colours; neat hair; a wide range of skin tones; no hoodies, no jeans, no T-shirts, no modern backpacks. Keep the street behind and the van. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block.",
+ "references": [
+  {
+   "file": "images-out/ep1-design-pass-2/frames/A07-g3.png",
+   "sha256": "22b4bf8cfae055d0133f0b38aaa6231707d1489dd4f42b949aa2eb1e983373d7",
+   "what": "A07 take g3"
+  },
+  {
+   "file": "images-out/ep1-design-pass-2/raw/X8-instructor-g2.png",
+   "sha256": "a86297070108a50fc4862c9d7d7e5e90a6d74fc9703d9c4b76e64b573cb7e786",
+   "what": "direction B's instructor, for his trench coat and boots"
+  },
+  {
+   "file": "images-out/ep1-design-pass-2/raw/X19-clothes-g2.png",
+   "sha256": "735468bbfaef82e70374eb5dcf76330ed008074641eb4cdd1d6c861eb7b5b40a",
+   "what": "the clothing sheet, take g2"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-02T23:52:16.245Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8WJRQCYKWF0SXA2JHKCTTKJ",
+ "response_meta": {
+  "created": 1796255587,
+  "usage": {
+   "total_tokens": 6053,
+   "input_tokens": 4681,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 313,
+    "image_tokens": 4368
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 4368,
+      "textTokens": 313,
+      "created": 1796255586,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796255539126,
+         "endTime": 1796255587103,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.077669",
+    "marketCost": "0.077669",
+    "surchargeCost": "0",
+    "gatewayCost": "0.077669",
+    "inferenceCost": "0.077669",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.077669",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8WJRQCYKWF0SXA2JHKCTTKJ"
+   }
+  }
+ },
+ "cost_usd": 0.077669,
+ "output": {
+  "file": "images-out/ep1-design-pass-2/raw/A07-g4.png",
+  "sha256": "66caf4ea3da1228e131be5f9d85ccf113cd7ab36666b4e9b3bf5cf5e47b85669",
+  "bytes": 2591047
+ },
+ "frame_file": {
+  "file": "images-out/ep1-design-pass-2/frames/A07-g4.png",
+  "sha256": "de90974f235c68c0998fe43e8f0f638d0830ef04fba7fa4c5bae93efbdb48b89",
+  "crop": "middle 1536x864 of 1536x1024 (top 80)"
+ },
+ "lettering": null,
+ "book": [
+  "c2-b127",
+  "c2-b128"
+ ],
+ "notes": null,
+ "ms": 51838
+}

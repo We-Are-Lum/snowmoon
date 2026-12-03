@@ -1,7 +1,7 @@
 {
  "about": "DRAFT. Every model call of this pass (adaptations/episode-1/after-cold-open/storyboard) and its reported cost (coding agent, 2026-12-02).",
  "cap_usd": 4,
- "spent_usd": 2.614529,
+ "spent_usd": 2.668837,
  "calls": [
   {
    "id": "D7-vehicle-g1",
@@ -303,6 +303,13 @@
    "cost_usd": 0.054248,
    "at": "2026-12-02T23:20:12.140Z",
    "request_id": "gen_01M8WGWFKX7N25SHTH21KDTSCH"
+  },
+  {
+   "id": "D5-min-g7",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054308,
+   "at": "2026-12-02T23:58:33.169Z",
+   "request_id": "gen_01M8WK2QF1FDQXJ8VSKS5KHPW1"
   }
  ]
 }

@@ -1,0 +1,132 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-02T23:50:31.721Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "X20-map",
+ "frame": null,
+ "stage": "design",
+ "take": "g2",
+ "prompt": "Picture 1 shows the battlefield's land as drawn before: keep its look: one continuous dark land faintly gridded in squares, clusters of glowing crystal rock outcrops, glowing walls, gliders as moving points of light with short trails, one larger spaceship, and the four players' colours, blue, violet, amber and red. Change the setting and the pieces. The setting: no table, no room, no one standing around it: the battlefield is a huge hologram of light floating high above the middle of a dark arena, seen from the tiers, at a slight angle, with the heads of the crowd dark in the foreground, looking up at it. The pieces: each player has several symbols, small glowing dot patterns, spread across their part of the land, not just one; some symbols are ringed by walls, some half-walled, some open; wall lines of different shapes and lengths; streams of gliders heading out from several places; rocks scattered between. Each player's colour glows in soft pools over exactly the parts of the land that player can see, around their symbols; everything no one can see stays dark. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from Nate's notes.",
+ "references": [
+  {
+   "file": "images-out/ep1-design-pass-2/frames/X20-map-g1.png",
+   "sha256": "e06786dbb9237def07ca9dfaceff9e46e6f72ae3f978f1df3aa5e2f0a3ebce45",
+   "what": "the audience map, take g1"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-02T23:49:36.253Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8WJKTN8S8NGK6G9TD23AFMZ",
+ "response_meta": {
+  "created": 1796255430,
+  "usage": {
+   "total_tokens": 2984,
+   "input_tokens": 1612,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 316,
+    "image_tokens": 1296
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 1296,
+      "textTokens": 316,
+      "created": 1796255429,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796255378412,
+         "endTime": 1796255430315,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.053108",
+    "marketCost": "0.053108",
+    "surchargeCost": "0",
+    "gatewayCost": "0.053108",
+    "inferenceCost": "0.053108",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.053108",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8WJKTN8S8NGK6G9TD23AFMZ"
+   }
+  }
+ },
+ "cost_usd": 0.053108,
+ "output": {
+  "file": "images-out/ep1-design-pass-2/raw/X20-map-g2.png",
+  "sha256": "c2d93f7d92e585a214ab99d71a7f1a0ff6c82db005eb91cfcf46a5a3a85edb0e",
+  "bytes": 2453742
+ },
+ "frame_file": {
+  "file": "images-out/ep1-design-pass-2/frames/X20-map-g2.png",
+  "sha256": "e4c8d5c6c4f6fb503f42a02c45a230e1c70ee88e5e39039e18465f6ca657d90e",
+  "crop": "middle 1536x864 of 1536x1024 (top 80)"
+ },
+ "lettering": null,
+ "book": [],
+ "notes": "Nate: \"continuous land with fortifications… each person's colour glowing over what part they see… research Minpentai.\" The book: a field black at first, sight within thirty squares of each symbol (c4-b93), rocks, walls, glider factories, gliders, spaceships, home bases (c4-b108, b121, b125); the audience sees \"a large detailed map\" (c4-b114). Its hologram form is this edition's.",
+ "ms": 56121
+}

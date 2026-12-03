@@ -75,6 +75,17 @@
      ],
      "why": "Nate: cozy, comfortable, a little stylish, tidy; try different things.",
      "prompt": "Picture 1 is this woman's reference sheet. Redraw it with the same three views, layout, background and drawing style, and the same face, about fifty, a little full in the face. Make her tidy and a little stylish, warm and comfortable, not dishevelled and not utilitarian: her eyes bright and rested, no dark circles; her hair neat, no loose strands. Her clothes: a soft wrap top in a warm colour, loose comfortable trousers, soft woven shoes, a thin bracelet; her hair in a neat braid over one shoulder. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character."
+    },
+    "g7": {
+     "refs": [
+      {
+       "job": "D5-min",
+       "take": "g6",
+       "what": "Min, take g6 (the wrap), Nate's favourite"
+      }
+     ],
+     "why": "Nate: g6 \"might be right\"; eyes still a little dark; the clothes a little otherworldly, solarpunk.",
+     "prompt": "Picture 1 is this woman's reference sheet. Redraw it with the same three views, layout, background and drawing style, the same face, hair and braid, and the same clothes and warm colours, changing only this: her eyes bright and rested, no dark shadows under or around them; and give her clothes a quiet touch of a far-future world, so they belong to no culture of today's Earth: the wrap top's edges and the shawl woven with a fine pattern of tiny leaves and circles, a hand-made clasp of polished wood and green glass holding the wrap, a softly asymmetric hem. Keep it understated. No text, no lettering, no writing, no logos, no numbers. No cartoon murals or cartoon animals, and nothing that resembles a known character."
     }
    },
    "draft": true,

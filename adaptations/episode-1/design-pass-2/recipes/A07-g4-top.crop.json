@@ -1,0 +1,11 @@
+{
+ "draft": true,
+ "file": "images-out/ep1-design-pass-2/frames/A07-g4-top.png",
+ "sha256": "55a809123b28d4ea11cfef2f51392ac174c53192f605988575adddcbe5711c63",
+ "from": "images-out/ep1-design-pass-2/raw/A07-g4.png",
+ "from_sha256": "66caf4ea3da1228e131be5f9d85ccf113cd7ab36666b4e9b3bf5cf5e47b85669",
+ "crop": "top 1536x864 of 1536x1024 (top 0)",
+ "model_call": "none (a crop of the same picture)",
+ "why": "The middle crop cut off the instructor's head; Nate: show his head, don't cut it off.",
+ "by": "coding agent (Claude, a closed model by Anthropic), 2026-12-02"
+}

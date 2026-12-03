@@ -1,0 +1,138 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-02T23:50:32.081Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "X21-pod",
+ "frame": null,
+ "stage": "design",
+ "take": "g2",
+ "prompt": "Picture 1 is the design sheet of the player pod as drawn before. Keep its egg-shaped shell, materials, glowing rim, seat, the built-in controls and screen, and its three views: from the front, from the side and from above. Draw the front view largest, on the left. Picture 2 is the slim young man with spiky black hair with one blue streak and dark brown eyes, in an orange cropped zip jacket over a black top, with wide grey trousers: copy only that person's face, hair, skin and clothes, never the picture's pose, head tilt, grin, background or light. His head is held upright and level, not tilted to the side, and his expression is only what this shot describes. Picture 3 is the young woman's card (Bai): copy only her face, hair, skin and clothes, never the sheet's layout, poses or background. Change only this. The same pod in every view: a low curved front panel of the shell always closes over the player's knees and legs, in the front, side and top views alike; only his upper body shows in the opening. The player in the pod is the slim young man of Picture 2, in his own clothes, with sleek electronic glasses, a faint glow in their lenses, and a slim headset with a microphone. Above the pod, his big hologram for the audience is in full natural colour, not blue: his head, shoulders, torso and both hands, large, taller than the pod, showing his expression and his gestures. The teammate's hologram is small and in colour: the head of the young woman of Picture 3, the size of a fist, floating just above the top edge of his screen, in front of him. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from Nate's notes.",
+ "references": [
+  {
+   "file": "images-out/ep1-design-pass-2/raw/X21-pod-g1.png",
+   "sha256": "498a8f2952014dd3de9615b0fb498be0d06582ccc43fabe5606148e59744e5ab",
+   "what": "the player pod, take g1, its shape Nate likes"
+  },
+  {
+   "file": "adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
+   "sha256": "bdafd4f02ae5d3ed6b4d00a47dc71d08a82c338435fab1baf2225d68340300f0",
+   "what": "Zei at the railing (the owner's Midjourney picture, 2026-11-27; version 69026c8f)"
+  },
+  {
+   "file": "images-out/ep1-after-cold-open/raw/D8-bai-g3.png",
+   "sha256": "752399060811d0495d4969b8e74bcdb0cec4264848c9e9f082c5cc2f4726dd64",
+   "what": "Bai's card (D8-bai take g3: darker, softer; Nate: \"the right design\")"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-02T23:49:36.220Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8WJKV7ZZ5TW9VN9AVJ1QDT7",
+ "response_meta": {
+  "created": 1796255430,
+  "usage": {
+   "total_tokens": 5907,
+   "input_tokens": 4535,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 439,
+    "image_tokens": 4096
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 4096,
+      "textTokens": 439,
+      "created": 1796255430,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796255379097,
+         "endTime": 1796255430587,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.076123",
+    "marketCost": "0.076123",
+    "surchargeCost": "0",
+    "gatewayCost": "0.076123",
+    "inferenceCost": "0.076123",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.076123",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8WJKV7ZZ5TW9VN9AVJ1QDT7"
+   }
+  }
+ },
+ "cost_usd": 0.076123,
+ "output": {
+  "file": "images-out/ep1-design-pass-2/raw/X21-pod-g2.png",
+  "sha256": "27458b824512e6b272ea99d84a842324580c9a9619730d12b92896d8de97d8dd",
+  "bytes": 2605720
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": "Nate: \"encased within the pod… openings facing outward towards the audience… electronic glasses… they talk to each other through headsets, and a little hologram of each other appears.\"",
+ "ms": 56468
+}

@@ -1,0 +1,140 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-02T23:53:09.454Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "Q02",
+ "frame": null,
+ "stage": "frame",
+ "take": "g4",
+ "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only what follows. Picture 2 is the first version: take its cleanliness and calm order. Change this: clean and orderly like Picture 2, no grime. He sets his hand device and watch into a drawer-tray on a clean counter while the small robot drones hover around him, scanning him with thin beams of light. The people in the background clearly have something to do: two attendants at a counter checking in another player, a player waiting on a bench. The plants are neat and tidy in planters, trimmed, not growing everywhere. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block.",
+ "references": [
+  {
+   "file": "images-out/ep1-design-pass-2/frames/Q02-g3.png",
+   "sha256": "4c4ff1e4656da501ecdd1f261efcb2e83fe46aa83afbd29399a9d700886db04f",
+   "what": "Q02 take g3, the scanning bots Nate likes"
+  },
+  {
+   "file": "images-out/ep1-after-cold-open/frames/Q02-g1.png",
+   "sha256": "0202318b169b078b4578fed9fc5a57baf718c37dc8099e3a75c79bb42e5dd7d6",
+   "what": "the first pass's Q02, its cleanness"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-02T23:52:16.125Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8WJRSEMPY86ASJRCY294SQE",
+ "response_meta": {
+  "created": 1796255588,
+  "usage": {
+   "total_tokens": 4199,
+   "input_tokens": 2827,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 235,
+    "image_tokens": 2592
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 2592,
+      "textTokens": 235,
+      "created": 1796255588,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796255541109,
+         "endTime": 1796255588268,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.063071",
+    "marketCost": "0.063071",
+    "surchargeCost": "0",
+    "gatewayCost": "0.063071",
+    "inferenceCost": "0.063071",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.063071",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8WJRSEMPY86ASJRCY294SQE"
+   }
+  }
+ },
+ "cost_usd": 0.063071,
+ "output": {
+  "file": "images-out/ep1-design-pass-2/raw/Q02-g4.png",
+  "sha256": "bdf1c4dfd24cbecebd6bc158f75b147d1fa016a454a5bb791ae2a4b38b6f681c",
+  "bytes": 2204598
+ },
+ "frame_file": {
+  "file": "images-out/ep1-design-pass-2/frames/Q02-g4.png",
+  "sha256": "4f3677cd16afd98f03c2f258b466f99001ca7c78754f8852797eb9752d85865d",
+  "crop": "middle 1536x864 of 1536x1024 (top 80)"
+ },
+ "lettering": null,
+ "book": [
+  "c4-b77",
+  "c4-b81"
+ ],
+ "notes": "The pat-down is invented (the book has a tray in the elevator and scanning drones at the console); the owner asked for an airport-like check.",
+ "ms": 53358
+}

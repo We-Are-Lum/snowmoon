@@ -1,0 +1,137 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-02T23:51:23.704Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "X22-arena",
+ "frame": null,
+ "stage": "design",
+ "take": "g2",
+ "prompt": "Picture 1 is the arena as drawn before. Keep the hall, its stone, tiers, banners, tidy plants and light, the cheering crowd, the round centre circle with lit paths running out from it, the round platform risen from the floor carrying four young players standing together, and the large colour player cards with faces glowing above each pod. Picture 2 shows the pods' egg shape. Change only this. No battlefield hologram anywhere: the game has not started, the air above the centre circle is empty. The four pods are empty: no people in them, no desks. Each pod is the egg-shaped shell of Picture 2, its opening facing OUTWARD, away from the centre, toward the tiers right behind it: the two near pods open toward us and we see into them, empty; the two far pods show us only their closed, rounded backs. A lit path runs from the centre circle out to each pod. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from Nate's notes.",
+ "references": [
+  {
+   "file": "images-out/ep1-design-pass-2/frames/X22-arena-g1.png",
+   "sha256": "7040cc67fad437223a4b6bc44174de75192cca394acdce869eb11b3ddc6d6f0f",
+   "what": "the arena, take g1, which Nate likes"
+  },
+  {
+   "file": "images-out/ep1-design-pass-2/raw/X21-pod-g1.png",
+   "sha256": "498a8f2952014dd3de9615b0fb498be0d06582ccc43fabe5606148e59744e5ab",
+   "what": "the pod's shape"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-02T23:50:32.115Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8WJNGNT4B6H5VH9F2ZY27CG",
+ "response_meta": {
+  "created": 1796255481,
+  "usage": {
+   "total_tokens": 4486,
+   "input_tokens": 3114,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 282,
+    "image_tokens": 2832
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 2832,
+      "textTokens": 282,
+      "created": 1796255481,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796255433836,
+         "endTime": 1796255481391,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.065226",
+    "marketCost": "0.065226",
+    "surchargeCost": "0",
+    "gatewayCost": "0.065226",
+    "inferenceCost": "0.065226",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.065226",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8WJNGNT4B6H5VH9F2ZY27CG"
+   }
+  }
+ },
+ "cost_usd": 0.065226,
+ "output": {
+  "file": "images-out/ep1-design-pass-2/raw/X22-arena-g2.png",
+  "sha256": "a707485336c1624249bd8982e4e084f382bf795b607d141edf5529a4c83ef033",
+  "bytes": 2681950
+ },
+ "frame_file": {
+  "file": "images-out/ep1-design-pass-2/frames/X22-arena-g2.png",
+  "sha256": "583c734fbd3936390c0b58a09fc6a430c354ab3caef8e4d8f40a0483e7d01a49",
+  "crop": "middle 1536x864 of 1536x1024 (top 80)"
+ },
+ "lettering": null,
+ "book": [],
+ "notes": "Nate's new staging: \"all four contestants come up in the middle… in the centre circle… they walk to their pods… facing away into the audience… a hologram of their face appears above… the hologram of the board appears in between, where none of the players can see.\" This edition's staging; in the book the players walk lit paths in the dark to their consoles (c4-b78 to b80).",
+ "ms": 51619
+}

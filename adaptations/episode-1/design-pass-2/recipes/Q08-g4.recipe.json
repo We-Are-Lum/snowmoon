@@ -1,0 +1,140 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-02T23:53:44.572Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "Q08",
+ "frame": null,
+ "stage": "frame",
+ "take": "g4",
+ "prompt": "Picture 1 is the slim young man with spiky black hair with one blue streak and dark brown eyes, in an orange cropped zip jacket over a black top, with wide grey trousers: copy only that person's face, hair, skin and clothes, never the picture's pose, head tilt, grin, background or light. His head is held upright and level, not tilted to the side, and his expression is only what this shot describes. Picture 2 is the player pod: copy its egg-shaped shell, the low front panel over the knees, the built-in screen, the glasses and headset, and its holograms. Medium shot (MS) from in front of his pod, from the audience's side: the slim young man of Picture 1 sits inside his egg-shaped pod, encased, its low front panel over his knees, the cabled glasses in his hands, frozen, eyes wide, mouth closed, as he hears the teams announced; above the pod his big hologram in full colour, head, torso and hands, shows the same frozen face to the crowd. Around, the dark hall and the faint lights of the tiers. Detailed comic art in the storyboard's drawing style: inked outlines, flat painted colour, clear shapes. Faces stay soft and natural: smiles are closed-mouthed, no teeth showing. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block.",
+ "references": [
+  {
+   "file": "adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
+   "sha256": "bdafd4f02ae5d3ed6b4d00a47dc71d08a82c338435fab1baf2225d68340300f0",
+   "what": "Zei at the railing (the owner's Midjourney picture, 2026-11-27; version 69026c8f)"
+  },
+  {
+   "file": "images-out/ep1-design-pass-2/raw/X21-pod-g2.png",
+   "sha256": "27458b824512e6b272ea99d84a842324580c9a9619730d12b92896d8de97d8dd",
+   "what": "the player pod, take g2"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-02T23:53:09.530Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8WJTBDSEPCY29Y296B2WP4E",
+ "response_meta": {
+  "created": 1796255623,
+  "usage": {
+   "total_tokens": 4296,
+   "input_tokens": 2924,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 364,
+    "image_tokens": 2560
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 2560,
+      "textTokens": 364,
+      "created": 1796255623,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796255592214,
+         "endTime": 1796255623469,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.06346",
+    "marketCost": "0.06346",
+    "surchargeCost": "0",
+    "gatewayCost": "0.06346",
+    "inferenceCost": "0.06346",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.06346",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8WJTBDSEPCY29Y296B2WP4E"
+   }
+  }
+ },
+ "cost_usd": 0.06346,
+ "output": {
+  "file": "images-out/ep1-design-pass-2/raw/Q08-g4.png",
+  "sha256": "695d9cf38dfa2b3663e8380bd0c666800037d56506d76964df7c080fd4af0137",
+  "bytes": 2524206
+ },
+ "frame_file": {
+  "file": "images-out/ep1-design-pass-2/frames/Q08-g4.png",
+  "sha256": "5b4db850a666ad4aa7fbf009e31a1c75812e8f9a48d72732655d324087c52570",
+  "crop": "middle 1536x864 of 1536x1024 (top 80)"
+ },
+ "lettering": null,
+ "book": [
+  "c4-b90",
+  "c4-b91"
+ ],
+ "notes": null,
+ "ms": 35107
+}

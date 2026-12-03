@@ -1,0 +1,132 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "name": "GPT Image 2.5 Sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-02T23:52:16.061Z",
+ "purpose": "Episode 1 cold open, draft 3: first storyboard pass, for the owner's review; not on the site",
+ "job": "F18",
+ "frame": 18,
+ "stage": "frame",
+ "take": "g4",
+ "prompt": "Picture 1 is this frame as drawn before. Redraw it with the same drawing style, colours, light, people, clothes, place and framing, changing only what follows. Change only this: the plants are neat and tidy, trimmed, in planters and beds, nothing growing wild; no weeds in the cracks of the pavement; no exposed pipes, cables or wiring on the outsides of buildings, the walls clean. Keep the street, the shops, the people, the two running boys and the stairway down. Every person is an ordinary human being: human skin tones only, no green, blue or grey skin, no horns, no pointed ears, no creatures. No text, no lettering, no writing, no logos, no numbers. The picture is 16:9, landscape: keep everything that matters inside the middle of the frame.",
+ "assist": "Prompt drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-02, from the owner's notes of 1-2 December and his script; staging invented, book facts cited by block.",
+ "references": [
+  {
+   "file": "images-out/ep1-design-pass-2/frames/F18-g3.png",
+   "sha256": "a2f2ba4d119d05eb50c72f2d2dc9d58ab57240575e34f1968414fed7b358467c",
+   "what": "F18 take g3"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-02T23:51:26.585Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M8WJQ6B7EXCF4WBZ24Q1RXCA",
+ "response_meta": {
+  "created": 1796255533,
+  "usage": {
+   "total_tokens": 2857,
+   "input_tokens": 1485,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 189,
+    "image_tokens": 1296
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 1296,
+      "textTokens": 189,
+      "created": 1796255533,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796255488849,
+         "endTime": 1796255533460,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.052473",
+    "marketCost": "0.052473",
+    "surchargeCost": "0",
+    "gatewayCost": "0.052473",
+    "inferenceCost": "0.052473",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.052473",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M8WJQ6B7EXCF4WBZ24Q1RXCA"
+   }
+  }
+ },
+ "cost_usd": 0.052473,
+ "output": {
+  "file": "images-out/ep1-design-pass-2/raw/F18-g4.png",
+  "sha256": "4669b58cc27592d578df56d6cabbe573a7ef4aee0242d362a87ab251ecf60563",
+  "bytes": 3036022
+ },
+ "frame_file": {
+  "file": "images-out/ep1-design-pass-2/frames/F18-g4.png",
+  "sha256": "c8a383e0a27fac945fcd7408631b5c8203c9bd454c3d2ecb422efe031880e71f",
+  "crop": "middle 1536x864 of 1536x1024 (top 80)"
+ },
+ "lettering": null,
+ "book": [],
+ "notes": null,
+ "ms": 49711
+}
