@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { finishBlueskySignIn, SocialError, SOCIAL_WORDING } from '~/lib/social/client';
+import { finishBlueskySignIn, SocialError, SOCIAL_WORDING, takeBlueskyReturn } from '~/lib/social/client';
 import { SignInChoices } from '~/components/sign-in-choices';
 
 /**
@@ -50,7 +50,12 @@ export function BlueskyFinish() {
     // The code leaves the address bar at once (it is single-use, but needn't sit in history).
     window.history.replaceState(null, '', window.location.pathname);
     finishBlueskySignIn(params).then(
-      (handle) => setState({ kind: 'done', name: handle ?? 'your Bluesky account' }),
+      (handle) => {
+        // Back to the page the sign-in started from, when there is one (Nate, 2026-12-04); else the links below.
+        const back = takeBlueskyReturn();
+        if (back) return void window.location.replace(back);
+        setState({ kind: 'done', name: handle ?? 'your Bluesky account' });
+      },
       (e) => setState({ kind: 'error', message: e instanceof SocialError ? e.message : SOCIAL_WORDING.server }),
     );
   }, []);
