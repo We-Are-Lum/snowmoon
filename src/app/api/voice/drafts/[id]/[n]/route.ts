@@ -5,7 +5,7 @@ import { draftAudio } from '~/lib/voice/drafts';
 
 /** One audio file of one of this person's own drafts, or of a shared ready-made reading (anyone else's reads as missing). */
 export async function GET(request: Request, ctx: { params: Promise<{ id: string; n: string }> }) {
-  const who = await voicePerson(request);
+  const who = await voicePerson(request, 'record');
   if (who instanceof NextResponse) return who;
   const sql = db();
   if (!sql) return NextResponse.json({ error: 'Not available right now' }, { status: 503 });

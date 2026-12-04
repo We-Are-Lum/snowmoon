@@ -13,6 +13,9 @@ import { refusal, refusalExtra, reserve } from '~/lib/voice/costs';
 import { convertTake, CONVERTED_ALREADY, estimateConvertCredits, FlowError, type CostEntry, type Scope } from '~/lib/voice/take-flow';
 import { keepConvertedTake } from '~/lib/voice/keep-converted';
 import { convertedBefore } from '~/lib/voice/converted-before';
+import { voiceInsider } from '~/lib/voice/flag';
+import { freeTryLeft, giveBackFreeTry, passesFreeCheck, usedRefusal, useFreeTry, type Part } from '~/lib/voice/free-try';
+import { submissionsClosed, CLOSED_WORDING } from '~/lib/voice/closes';
 
 const mmssLimit = (s: number) => (s % 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : `${s / 60} minute${s === 60 ? '' : 's'}`);
 
@@ -25,8 +28,10 @@ export const maxDuration = 300;
  * transcribed and kept as the person's private draft before the reply (keep-converted.ts), which gives its id.
  */
 export async function POST(request: Request) {
-  const who = await voicePerson(request);
+  const who = await voicePerson(request, 'record');
   if (who instanceof NextResponse) return who;
+  // Submissions close (Nate, 2026-12-04: 11 December): nothing more is converted, but by admins and testers.
+  if (submissionsClosed() && !voiceInsider(who.fid)) return NextResponse.json({ error: CLOSED_WORDING.closed, reason: 'closed' }, { status: 403 });
   const sql = db();
   if (!sql || !voiceReady()) return NextResponse.json({ error: 'Not available right now' }, { status: 503 });
   let form: FormData;
@@ -70,10 +75,23 @@ export async function POST(request: Request) {
   // The limits, the hold and the once-only rule are checked when the take's sha256 is known (in convertTake, before
   // anything is sent), so a refused second conversion of the same recording counts nothing, not even a take.
   let settle: Awaited<ReturnType<typeof reserve>> | null = null;
+  // The free try (0059_voice_every_signin.sql): everyone but admins and testers converts within it, once ever, if they
+  // pass the site's free check. A part used here is given back if nothing was charged (the catch below).
+  let freeUsed: Part | null = null;
   const admit = async (takeSha256: string) => {
     if (scope.kind === 'whole' && !again && (await convertedBefore(sql, who.fid, takeSha256))) throw new FlowError(409, CONVERTED_ALREADY, 'converted');
     const no = await refusal(sql, who.fid, estimatedCredits, scope.kind === 'whole');
     if (no) throw new FlowError(429, no);
+    if (!voiceInsider(who.fid)) {
+      const chk = await passesFreeCheck(sql, who.fid);
+      if (!chk.ok) throw new FlowError(chk.status, chk.error, chk.reason);
+      const part: Part = scope.kind === 'whole' ? 'whole' : 'sentence';
+      if (!(await useFreeTry(sql, who.fid, part))) {
+        const left = await freeTryLeft(sql, who.fid);
+        throw new FlowError(429, usedRefusal(part, left ? !left.whole : true), 'free-try-used');
+      }
+      freeUsed = part;
+    }
     settle = await reserve(sql, who.fid, VOICE.models.convert, estimatedCredits, scope.kind === 'whole');
   };
   let costed = false;
@@ -121,6 +139,9 @@ export async function POST(request: Request) {
   } catch (e) {
     const s = settle as Awaited<ReturnType<typeof reserve>> | null;
     if (!costed && s) await s(null).catch(() => {});
+    // Nothing was charged: the free try's part comes back.
+    const f = freeUsed as Part | null;
+    if (!costed && f) await giveBackFreeTry(sql, who.fid, f).catch(() => {});
     // A day's limit (429) carries the allowance's reason code and the reset instant (refusalExtra, Nate 2026-11-23).
     if (e instanceof FlowError) return NextResponse.json({ error: e.message, ...(e.reason ? { reason: e.reason } : {}), ...(e.status === 429 ? refusalExtra(e.message) : {}) }, { status: e.status });
     return NextResponse.json({ error: 'Something went wrong. Your recording was not kept.' }, { status: 500 });

@@ -77,7 +77,9 @@ export async function takesSection(o: {
   const pubOf = async (id: string) => (await sql`select kind, speech_id, picture, files, taken_down_at, hidden_at from studio.voice_publications where id = ${id}`)[0];
 
   // The gate: someone the voice switch doesn't let in.
-  check('TK. the gate: someone not let in gets 404 on the takes and the free picture', (await takes.GET(as(STRANGER))).status === 404 && (await scene.POST(as(STRANGER, { method: 'POST', body: '{}' }))).status === 404);
+  // The recording challenge is open to everyone signed in (VOICE.recordingOpen, Nate 2026-12-04): a stranger gets past the
+  // gate on the takes and the free picture (refused later for what they send, not who they are).
+  check('TK. the gate: someone who isn\'t an admin or a tester gets past it on the takes and the free picture', (await takes.GET(as(STRANGER))).status === 200 && (await scene.POST(as(STRANGER, { method: 'POST', body: '{}' }))).status !== 404);
   // People's own pictures are off (Nate, 2026-12-04: only the new look): none offered, "Your pictures" gone, and 'own'
   // refused by the server, even NATE's own published picture of him.
   {

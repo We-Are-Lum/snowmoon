@@ -14,7 +14,7 @@ export const maxDuration = 300;
  * POST: an admin makes the missing samples (testers get 404, as if the route weren't there).
  */
 export async function GET(request: Request) {
-  const who = await voicePerson(request);
+  const who = await voicePerson(request, 'record');
   if (who instanceof NextResponse) return who;
   const q = new URL(request.url).searchParams;
   const speech = q.get('speech');
@@ -28,7 +28,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const who = await voicePerson(request);
+  const who = await voicePerson(request, 'record');
   if (who instanceof NextResponse) return who;
   if (!isAdmin(who.fid)) return NextResponse.json({ error: 'Not found' }, { status: 404 });
   const sql = db();

@@ -16,7 +16,7 @@ const deps = { verify: (s: string) => verifyTicket<never>(s), now: () => Date.no
  * transcription made (src/lib/voice/keep-converted.ts).
  */
 export async function POST(request: Request) {
-  const who = await voicePerson(request);
+  const who = await voicePerson(request, 'record');
   if (who instanceof NextResponse) return who;
   const sql = db();
   if (!sql || !voiceReady()) return NextResponse.json({ error: 'Not available right now' }, { status: 503 });

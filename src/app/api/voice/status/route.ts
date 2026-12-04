@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import { freeTryLeft } from '~/lib/voice/free-try';
+import { submissionsClosed } from '~/lib/voice/closes';
 import { isImprovised, spokenSentences, takeLabel, takeMaxSeconds, type Spoken } from '~/lib/voice/spoken';
 import { db } from '~/lib/db';
 import { VOICE } from '~/lib/config';
@@ -16,7 +18,7 @@ export const dynamic = 'force-dynamic';
 
 /** What the voice page needs: the speech, the voices, the consent, today's allowance, this person's drafts. */
 export async function GET(request: Request) {
-  const who = await voicePerson(request);
+  const who = await voicePerson(request, 'record');
   if (who instanceof NextResponse) return who;
   const sql = db();
   const speech = speeches()[0];
@@ -55,6 +57,11 @@ export async function GET(request: Request) {
       readings,
       // The speech card's "Make the AI reading" (admins only, Nate 2026-11-26); the reading route decides it again.
       canMakeReadings: isAdmin(who.fid),
+      // The free try (0059_voice_every_signin.sql): what's left of it, or null for admins and testers (their daily
+      // allowance applies); and when submissions close (VOICE.closes).
+      freeTry: sql ? await freeTryLeft(sql, who.fid).catch(() => null) : null,
+      closes: VOICE.closes,
+      closed: submissionsClosed(),
       // People's takes on the challenge cards (PR 6): one a person a speech, newest first.
       takes: sql && takesOn() ? await cardTakes(sql).catch(() => ({})) : {},
     },
