@@ -16,8 +16,7 @@ import { hintsFor, linkedFiles, linkedPages, readRules, type LinkedPicture } fro
 import { basescanAddress, blueskyProfile, farcasterProfile, lensProfile, poidhAccount, tokenUriHref } from './links';
 import { isSocialPerson, isWalletPerson, socialAccountOf, walletAccountOf } from '../people';
 import { ARCHIVE_REASON_MAX, isKind, isLabel, LABELS, type ClaimCard, type EntryCard, type InlineView, type Kind, type LabelKey, type Marks, type NotEnteredCard, type PostSlot, type PublishedCard, type ReviewView } from './types';
-import { linkedText, postRefsIn, postView, profilesByAddress, storedRef, textRefsIn } from './inline';
-import type { Getter } from './remote-image';
+import { postRefsIn, postView, profilesByAddress, storedRef } from './inline';
 
 /**
  * /admin/bounty's answers (owner, 2026-11-23; branch bounty-review). Admins only: everyone else gets 404 before
@@ -447,7 +446,7 @@ async function inBatches<T, R>(items: T[], n: number, fn: (item: T) => Promise<R
  * from their networks now (src/lib/review/inline.ts; 5 minutes in memory, never stored). 404 unless an admin, before
  * anything is read.
  */
-export async function inlineView(sql: Sql | null, fid: number | null, opts: { reader?: Reader; entriesOf?: EntriesOf; fetcher?: typeof fetch; getter?: Getter } = {}): Promise<Answer<InlineView>> {
+export async function inlineView(sql: Sql | null, fid: number | null, opts: { reader?: Reader; entriesOf?: EntriesOf; fetcher?: typeof fetch } = {}): Promise<Answer<InlineView>> {
   if (!isAdmin(fid)) return { status: 404, body: { error: 'Not found' } };
   if (!sql) return { status: 503, body: { error: 'Not available here' } };
   const f = opts.fetcher ?? fetch;
@@ -463,9 +462,8 @@ export async function inlineView(sql: Sql | null, fid: number | null, opts: { re
     const { profiles, note } = await profilesByAddress(chainRead.claims.map((c) => c.issuer), f);
     farcasterNote = note;
     const posts = await inBatches(chainRead.claims, 4, async (c) => inBatches(postRefsIn(c.description), 2, (ref) => postView(ref, f)));
-    const texts = await inBatches(chainRead.claims, 4, async (c) => inBatches(textRefsIn(c.description), 2, (u) => linkedText(u, opts.getter)));
     chainRead.claims.forEach((c, i) => {
-      claims[claimSubject(c.id, chainRead!.bounty.id)] = { profile: profiles.get(c.issuer) ?? null, posts: posts[i], texts: texts[i] };
+      claims[claimSubject(c.id, chainRead!.bounty.id)] = { profile: profiles.get(c.issuer) ?? null, posts: posts[i] };
     });
   }
   const st = await (opts.entriesOf ?? standing)(sql);

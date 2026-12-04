@@ -2,8 +2,7 @@ import 'server-only';
 import { API_HOSTS, POST_APIS, bskyPostsRequest, castFromHash, firstRequest, parseBskyPosts, parseLensPost, parseNeynarCast, parseResolveHandle, readPostAddress, type PostRef } from '../challenge/post-links';
 import { blueskyProfile, farcasterProfile, lensProfile, linkParts, safeHttp } from './links';
 import { signMedia } from './media';
-import { cappedFetch, type Getter } from './remote-image';
-import type { InlineNetwork, PostSlot, PostView, ProfileView, TextSlot } from './types';
+import type { InlineNetwork, PostSlot, PostView, ProfileView } from './types';
 
 /**
  * Posts and profiles read live for /admin/bounty (owner, 2026-11-27; branch bounty-inline; the principle 6 exception
@@ -197,44 +196,3 @@ export async function profilesByAddress(addresses: string[], f: Fetch = fetch): 
 /** Network names shown on the page. */
 export const NETWORK_LABEL: Record<InlineNetwork, string> = { farcaster: 'Farcaster', bluesky: 'Bluesky', lens: 'Lens' };
 export const postLink = (p: PostView) => safeHttp(p.url);
-
-/**
- * Text files a claim links on GitHub (owner, 2026-12-04: "only those who link to the text file, the longer description").
- * Only raw.githubusercontent.com and gist.githubusercontent.com, only a Markdown or plain-text file (by its name and by
- * the type GitHub serves), at most TEXT_MAX_BYTES, through the guarded connection (src/lib/review/remote-image.ts:
- * private addresses refused at the connection, redirects re-checked). Shown as plain text: Markdown is not rendered, so
- * nothing in it runs. Kept 5 minutes in memory, never stored. Images and web pages linked elsewhere stay links.
- */
-export const TEXT_HOSTS = ['raw.githubusercontent.com', 'gist.githubusercontent.com'] as const;
-export const TEXT_MAX_BYTES = 50_000;
-const TEXT_FILE = /\.(md|markdown|txt)$/i;
-
-export function textRefsIn(description: string): string[] {
-  const out: string[] = [];
-  for (const part of linkParts(description)) {
-    if (!('href' in part)) continue;
-    const u = new URL(part.href);
-    if (u.protocol !== 'https:' || !(TEXT_HOSTS as readonly string[]).includes(u.hostname) || !TEXT_FILE.test(u.pathname)) continue;
-    if (!out.includes(u.href)) out.push(u.href);
-    if (out.length >= 2) break;
-  }
-  return out;
-}
-
-export async function linkedText(url: string, getter?: Getter): Promise<TextSlot> {
-  const host = new URL(url).hostname;
-  return cached(`text:${url}`, async () => {
-    try {
-      const got = await cappedFetch(url, { getter, maxBytes: TEXT_MAX_BYTES });
-      // Still on GitHub after any redirect, and served as text.
-      if (!(TEXT_HOSTS as readonly string[]).includes(new URL(got.url).hostname)) return { ok: false as const, url, host, why: 'The file moved off GitHub.' };
-      if (!/^text\/(plain|markdown)\b/i.test(got.contentType)) return { ok: false as const, url, host, why: 'That link isn’t a text file.' };
-      const text = got.body.toString('utf8');
-      if (text.includes('\u0000')) return { ok: false as const, url, host, why: 'That link isn’t a text file.' };
-      return { ok: true as const, url, host, text: text.replace(/\r\n?/g, '\n').trim().slice(0, 20_000) };
-    } catch (e) {
-      const why = (e as Error).message === 'too large' ? `The file is over ${TEXT_MAX_BYTES / 1000} KB.` : 'GitHub didn’t answer just now.';
-      return { ok: false as const, url, host, why };
-    }
-  }, (v) => v.ok || !/didn’t answer/.test(v.why));
-}
