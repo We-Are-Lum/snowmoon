@@ -179,13 +179,15 @@ create index if not exists group_runs_group on studio.group_runs (group_key, mad
 create or replace view studio.group_current_picks as
   select distinct on (item_id) item_id, version_id, picked_by, picked_at
   from studio.group_picks order by item_id, picked_at desc, id desc;
--- "Made with an earlier pick": a Version that used another Version which is no longer its Shot's or Design's pick.
+-- "Made with an earlier pick": a Version that used a Version of ANOTHER Shot or Design which is no longer that one's pick
+-- (a Version's own earlier Versions, the ones it changes, don't count).
 create or replace view studio.group_earlier_picks as
   select r.version_id, r.ref_version_id, rv.item_id as ref_item_id, cp.version_id as current_version_id
   from studio.group_version_refs r
+  join studio.group_versions v on v.id = r.version_id
   join studio.group_versions rv on rv.id = r.ref_version_id
   join studio.group_current_picks cp on cp.item_id = rv.item_id
-  where r.kind = 'version' and cp.version_id <> r.ref_version_id;
+  where r.kind = 'version' and rv.item_id <> v.item_id and cp.version_id <> r.ref_version_id;
 
 -- The only way to add a Version: numbered next under a lock on its Shot or Design, with its references and the notes it
 -- answers, all at once. p_refs: [{"kind": "version"|"upload"|"sheet", "id": …, "what": "…"}…] in order (Picture 1 first).
@@ -432,13 +434,15 @@ create index if not exists group_runs_group on studio.group_runs (group_key, mad
 create or replace view studio.group_current_picks as
   select distinct on (item_id) item_id, version_id, picked_by, picked_at
   from studio.group_picks order by item_id, picked_at desc, id desc;
--- "Made with an earlier pick": a Version that used another Version which is no longer its Shot's or Design's pick.
+-- "Made with an earlier pick": a Version that used a Version of ANOTHER Shot or Design which is no longer that one's pick
+-- (a Version's own earlier Versions, the ones it changes, don't count).
 create or replace view studio.group_earlier_picks as
   select r.version_id, r.ref_version_id, rv.item_id as ref_item_id, cp.version_id as current_version_id
   from studio.group_version_refs r
+  join studio.group_versions v on v.id = r.version_id
   join studio.group_versions rv on rv.id = r.ref_version_id
   join studio.group_current_picks cp on cp.item_id = rv.item_id
-  where r.kind = 'version' and cp.version_id <> r.ref_version_id;
+  where r.kind = 'version' and rv.item_id <> v.item_id and cp.version_id <> r.ref_version_id;
 
 -- The only way to add a Version: numbered next under a lock on its Shot or Design, with its references and the notes it
 -- answers, all at once. p_refs: [{"kind": "version"|"upload"|"sheet", "id": …, "what": "…"}…] in order (Picture 1 first).
@@ -591,7 +595,8 @@ begin
   d1 := v.id;
   if v.n <> 1 then raise exception 'READ-BACK FAILED: the first Version is %', v.n; end if;
   select * into v from studio.group_add_version(i_design, run1, d1, 'model', 'groups/versions/ep1/22222222222222222222222222222222.png', repeat('d', 64), 1536, 1024,
-    '{"model": "gpt-image-2.5-sunburst", "maker": "OpenAI", "prompt": "the same, take 2"}', 0.0650, 6786, null, 'Claude', '[]', null);
+    '{"model": "gpt-image-2.5-sunburst", "maker": "OpenAI", "prompt": "the same, version 2"}', 0.0650, 6786, null, 'Claude',
+    jsonb_build_array(jsonb_build_object('kind', 'version', 'id', d1, 'what', 'the sheet it changes')), null);
   d2 := v.id;
   if v.n <> 2 then raise exception 'READ-BACK FAILED: the second Version is %', v.n; end if;
   insert into studio.group_picks (item_id, version_id, picked_by) values (i_design, d1, 6786);
@@ -606,6 +611,8 @@ begin
   if (select version_id from studio.group_current_picks where item_id = i_design) <> d2 then raise exception 'READ-BACK FAILED: the current pick is not the latest'; end if;
   if not exists (select 1 from studio.group_earlier_picks where version_id = s1 and ref_version_id = d1 and current_version_id = d2) then
     raise exception 'READ-BACK FAILED: no "made with an earlier pick" mark'; end if;
+  if exists (select 1 from studio.group_earlier_picks where version_id = d2) then
+    raise exception 'READ-BACK FAILED: marked for using its own Design''s earlier Version'; end if;
   begin
     insert into studio.group_picks (item_id, version_id, picked_by) values (i_shot, d1, 6786);
     raise exception 'READ-BACK FAILED: a Shot picked a Version of another Design';

@@ -358,9 +358,11 @@ function VersionView({ group, v, label, picked, lead, me, onChange }: { group: s
           {v.earlierPicks.length > 0 && <span className="gr-tag" data-kind="earlier">Made with an earlier pick</span>}
         </div>
         <p className="gr-stamp">Directed by {who(v.directedBy)}; {made}.{v.runId ? <> <Link href={`/groups/${group}/run/${v.runId}`}>Run {v.runId}</Link>.</> : null}</p>
-        {v.earlierPicks.map((e) => (
-          <p key={e.refVersionId} className="gr-note">Made with an earlier pick: it used a Version that is no longer picked; <Link href={`/groups/${group}/item/${e.refItemId}`}>v{e.currentN} is picked now</Link>.</p>
-        ))}
+        {v.earlierPicks.map((e) => {
+          const used = v.refs.find((r) => r.version?.id === e.refVersionId)?.version;
+          const name = used?.itemLabel ?? 'a Design';
+          return <p key={e.refVersionId} className="gr-note">Made with an earlier pick: it used {name} v{used?.n ?? '?'}; <Link href={`/groups/${group}/item/${e.refItemId}`}>{name} v{e.currentN} is picked now</Link>.</p>;
+        })}
         {v.answers.length > 0 && (
           <div><p className="gr-note gr-muted">Answers these notes:</p><ul className="gr-notes">{v.answers.map((a) => <li key={a.noteId}><p>{a.body}</p></li>)}</ul></div>
         )}

@@ -186,6 +186,7 @@ cv = await S.itemView(W, 'ep1', clothes);
 check('R19 "made with an earlier pick" once another Version is picked, naming the pick now', cv!.versions[0].earlierPicks.length === 1 && cv!.versions[0].earlierPicks[0].currentN === 3);
 const pv = await S.itemView(W, 'ep1', pod);
 check('R20 the item shows every Version, newest first, the current pick, what each used and the notes it answers', pv!.pick === v3.id && pv!.versions.map((v) => v.n).join() === '3,2,1' && pv!.versions[0].refs[0]?.version?.n === 2 && pv!.versions[0].answers[0]?.noteId === n1 && pv!.versions[1].notes.length === 2);
+check('R20b a Version that changes its own earlier Version is not marked', pv!.versions.every((v) => v.earlierPicks.length === 0));
 check('R21 another group can\'t read this item', (await S.itemView(W, 'other', pod)) === null);
 const ov1 = await S.overview(W, 'ep1');
 const podCard = ov1.boards.find((b) => b.id === study)!.items.find((i) => i.id === pod)!;
