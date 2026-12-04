@@ -2,7 +2,7 @@
 
 **DRAFT, not approved.** Written by the coding agent (Claude, a closed model by Anthropic) on 3 December 2026, from Nate's request and from the Episode 1 storyboard session of 30 November – 3 December 2026 (branch `ep1-cold-open-storyboard`).
 
-**Version 2 (3 December):** Nate's answers for phase 1 are folded in (Part 6 lists them). Phase 0 has started; phase 1 waits for his go. Words on screen: **Scene** and **Study**, **Shot** and **Design**, **Version**, **Run** (never "take").
+**Version 3 (3 December):** Nate's answers for phase 1 are folded in (Part 6 lists them), with the publishing rule for Uploads and Discord Notes through interactions only. Phase 0 is in PR #272 (merge waits for his word); phase 1 has started. Words on screen: **Scene** and **Study**, **Shot** and **Design**, **Version**, **Run** (never "take").
 
 Nate, 3 December: "This back and forth we've been doing in this session, working on the storyboard for ep 1, but then doing detailed studies of what the arena could look like, or what dzego style could be, feels really interesting. How you do a run and give me new images to compare with the old. And we iterate and move forward not only with the scene but with foundational designs and references. I want to work on incorporating this in the snow moon site, just for working groups to build privately in this way."
 
@@ -111,6 +111,8 @@ A **working group** is a private space on snowmoon.party where a few people, wit
 
 Members add pictures made elsewhere: private to the group, credited to the member, each saying how it was made ("Midjourney", "drawn by hand", "made with …").
 
+**The publishing rule.** Every picture a work uses is stored, because a published recipe must be complete: when a work is published, every reference picture is published with it. So uploading carries an agreement: whoever uploads a picture agrees that if a work using it is published, the picture is published with the work, with its credit and the full recipe, and uploads only what they have the right to publish that way. Publishing a work is refused, in the database, if any of its references lacks that agreement. (A Terms line for this is drafted with phase 1, for Nate's reread.) Site pictures (group Versions and Picks, published sheets) are already stored and need no agreement; pictures from outside are always Uploads.
+
 **What the open scanner decision means.** The site already has one way in for other people's pictures, the agents' `bring_in_image`, and it is built to **scan every picture before anything is stored** and to fail closed (`src/lib/agents/images.ts`; decision D1: Arachnid Shield and/or PhotoDNA). While `AGENTS.scanner` is `'none'`, bringing in pictures is closed, and counsel question 3 (`docs/legal/counsel-questions.md`: the scanner, reporting, what counsel must confirm first) is still open. A private group doesn't change that: the site would still be storing pictures that people brought in. So phase 1 builds Uploads on the same gate: the screen, the credit and "how it was made", all working, and **closed until D1 is decided and counsel has answered**. Until then, members' outside pictures stay as now, off the site.
 
 **Versions made by Runs are not Uploads.** They are the site's own model outputs: allowlisted models through the AI Gateway on Nate's account, each with its recipe and the gateway's request id, like the Fifteen Days pre-production pictures. Phase 1 brings them in through a group-only agent tool for Nate's agent keys. (Question for Nate: confirm this line between Runs and Uploads.)
@@ -138,11 +140,12 @@ Nate, 3 December: "what would be even cooler is if this integrated with a discor
 
 - **Where:** a private forum channel per Scene or Study, one forum post per Shot or Design, so each picture's Versions and Notes stay in one thread.
 - **A Run in Discord:** the change list with each note quoted, the cap, Go; then each new Version posted into its thread with Compare (shown only to whoever asked), Pick (lead) and "Ask for a change" (a box for a Note); then a summary with the cost and the link.
-- **The catch with ordinary messages.** The `x-posts` branch's Discord app (`src/app/api/discord/interactions/route.ts`) receives **interactions only**: slash commands, button clicks and the boxes they open. Discord doesn't send ordinary messages to an interactions endpoint. To treat thread messages as Notes, the site needs either:
-  - **a Gateway connection:** a long-running bot process holding Discord's websocket. A Vercel Function can't hold it; it needs a long-running host (Vercel's Daemons, in beta, or a small server elsewhere);
-  - **or polling:** a scheduled job reading new messages in the group's threads through Discord's REST API. Reading message text needs the privileged **Message Content** intent.
-
-  Until then, "Ask for a change" (a button that opens a box) is the way to leave a Note from Discord.
+- **Notes come only through interactions (Nate, 3 December): no polling and no Gateway bot.** The `x-posts` branch's Discord app (`src/app/api/discord/interactions/route.ts`) receives interactions only (slash commands, buttons, the boxes they open, and message apps), and that is all Discord working groups use. Ordinary messages in a thread are conversation between people; they never become Notes by themselves. A Note comes in one of three ways:
+  - **`/note`**: typed in a Shot's or Design's thread, it becomes a Note on that picture's current Version (elsewhere, the command asks which Shot or Design).
+  - **"Ask for a change"**: the button under each Version the bot posts; it opens a text box, and the text becomes a Note on that Version.
+  - **"Add as note"**: a message app (long-press a message, then Apps). It attaches that message's text to a Shot or Design, the one whose thread it's in or one the person picks, with its author and time. Discord sends the chosen message's text with the interaction itself, so no privileged intent is needed.
+- **Attachments are Uploads.** A picture attached to `/note` is an Upload: private to the group, credited, saying how it was made, and **closed until the scanner (D1) and counsel question 3 are settled**, like any Upload.
+- **The rest, as planned:** Pick (lead), Go (a Run's cap), `/board`, `/budget` and `/share`. The bot posts the pictures and cards itself through Discord's API. Posting needs no Gateway connection; the site sends each message when there is something to show.
 - **Privacy:** Discord is a third party; pictures and notes posted there are kept by Discord under its own terms, so the group agrees when it turns Discord on, and the Privacy page names Discord.
 
 ---
@@ -224,7 +227,7 @@ My estimate: about a day more of work than widening, in exchange for zero change
 - **Later, each when Nate asks:**
   - runs and estimates on the site;
   - group budgets;
-  - Discord (with a Gateway connection or Message Content polling for Notes);
+  - Discord (Notes only through interactions: `/note`, "Ask for a change", the "Add as note" message app; no polling, no Gateway bot; attachments are Uploads);
   - voice notes typed out;
   - roles beyond lead and member;
   - more groups.
@@ -237,20 +240,29 @@ Each phase: its own branch and worktree, `NEXT_<topic>.sql` migrations confirmed
 
 **Answered:**
 1. Start phase 0 now: the studio kit, with `scripts/lib/batch-model.ts` brought to `main`.
-2. Site first, Discord later; the brief now says why Discord Notes need a Gateway connection or polling.
+2. Site first, Discord later. In Discord, Notes come only through interactions (`/note`, "Ask for a change", the "Add as note" message app); no polling and no Gateway bot; a picture attached to `/note` is an Upload (Part 2).
 3. Nate pays, through the gateway as now, with a cap per Run he approves in chat; no group balances in phase 1.
 4. Members: Nate and Garance, in config like `IMAGES.invited`; no invite screen.
 5. Phase 1 includes Uploads (private, credited, saying how they were made; closed until the scanner decision) and Review pages (unlisted, DRAFT, view only, revocable, never publishing).
 6. Not in phase 1: runs and estimates on the site, group budgets, Discord, voice transcription, roles beyond lead and member.
 7. Words on screen: Scene and Study, Shot and Design, Version, Run; not "take".
 8. A "made with an earlier pick" mark on Versions whose reference is no longer a Study's current pick.
-9. New group tables rather than widening `piece_versions`: about a day more, recommended (Part 3).
+9. New group tables rather than widening `piece_versions`: yes, worth the extra day.
+
+**Answered later the same day:**
+
+10. **Every reference picture is stored.** A published recipe must be complete, so every picture a work used is published with it.
+11. **References split in two:**
+    - **site pictures** (group Versions and Picks, and published sheets) are already stored and can be used now;
+    - **pictures from outside** (Midjourney, drawings, Garance's) are Uploads, and wait for the scanner like any Upload.
+12. **The publishing rule (a Terms line, drafted for Nate's reread):** whoever uploads a picture agrees that if a work using it is published, the picture is published with the work, with its credit and the full recipe. Only upload what you have the right to publish that way. Publishing a work is refused if any of its references lacks that agreement (enforced in the database, not only on the screen).
+13. Phase 1 ships with Uploads built but closed until the scanner (D1) and counsel question 3 are settled.
+14. Publishing a Study: later.
+15. Garance's person number is 193912: her Farcaster ID; the config also maps her wallet (garance.eth) to it (read from `src/lib/people.ts` and `src/lib/config.ts`).
+16. Discord, later: Notes only through interactions, as above.
 
 **Still open:**
 1. **The line between Runs and Uploads:** confirm that Versions made by the kit (allowlisted models through the gateway on your account, each with its recipe and request id) come in through a group agent tool and are not Uploads, so they don't wait for the scanner.
-2. **The scanner (D1) and counsel question 3:** Uploads stay closed until both are settled. Do you want to pick D1 now, or ship phase 1 with Uploads closed?
-3. **Publishing from a Study:** what "publish" means for a design study (for example a public page for the clothing of Dzego). Not needed for phase 1.
-4. **Garance's person number** for the config, from you or from her own sign-in.
 
 ---
 
