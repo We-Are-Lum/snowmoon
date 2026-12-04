@@ -1,7 +1,7 @@
--- NEXT_voice_every_signin.sql: the Ephelion challenge opens to every way to sign in (Nate, 2026-12-04), with one free try
+-- 0059_voice_every_signin.sql: the Ephelion challenge opens to every way to sign in (Nate, 2026-12-04), with one free try
 -- ever for those who pass the site's free check. Branch ephelion-open-all. APPLIED by Nate in production on 2026-12-04
--- (A, B and C: the read-back succeeded). Numbered at merge (the next free
--- number, checked against origin/main and production). Drafted by the coding agent (Claude, a closed model by
+-- (A, B and C: the read-back succeeded). Numbered at merge on 2026-12-04 (was NEXT_voice_every_signin.sql),
+-- after main's 0058. Drafted by the coding agent (Claude, a closed model by
 -- Anthropic). Tested on in-memory PGlite against every numbered migration (npm run test:voice-every-signin-sql).
 --
 -- MUST RUN AS postgres (the role that owns the `studio` schema), in the Supabase SQL Editor. Four parts, in order:
