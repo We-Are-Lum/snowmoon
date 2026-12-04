@@ -123,7 +123,7 @@ export interface ReviewView {
   published: PublishedCard[];
   /** The tables aren't on this database yet: labels can't be saved. */
   labelsReady: boolean;
-  /** Archiving needs NEXT_review_archive.sql (the reason column); false until it is applied. */
+  /** Archiving needs 0058_review_archive.sql (the reason column); false until it is applied. */
   archiveReady: boolean;
 }
 

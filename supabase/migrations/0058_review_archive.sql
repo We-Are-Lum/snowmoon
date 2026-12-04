@@ -1,6 +1,8 @@
--- NEXT_review_archive.sql: "Archive" on /admin/bounty (owner, 2026-12-04; branch review-archive). NOT APPLIED. Takes the
--- next free number at merge (CLAUDE.md), checked against origin/main and production. DRAFT, drafted by the coding agent
--- (Claude, a closed model by Anthropic). Tested on in-memory PGlite against main's migrations (npm run test:bounty-review).
+-- 0058_review_archive.sql: "Archive" on /admin/bounty (owner, 2026-12-04; branch review-archive, PR #275). Numbered at
+-- merge on 2026-12-04 (was NEXT_review_archive.sql), the next free number after main's 0001-0057 (no unmerged branch holds
+-- a later number). APPLIED by the owner in production on 2026-12-04 (A, B, C: the read-back passed). Drafted by the coding
+-- agent (Claude, a closed model by Anthropic). Tested on in-memory PGlite against main's migrations
+-- (npm run test:bounty-review).
 -- Requires 0050_bounty_review.sql (studio.review_labels, studio.review_log).
 --
 -- MUST RUN AS postgres (the role that owns the `studio` schema), in the Supabase SQL Editor. Four parts, in order:

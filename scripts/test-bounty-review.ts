@@ -131,9 +131,9 @@ check('D removes the three tables', !/review_labels/.test(await snapshot()));
 await pg.exec(mig);
 check('B applies again after D', /review_labels/.test(await snapshot()));
 
-// --- NEXT_review_archive.sql (owner, 2026-12-04): Archive, with a reason ---------------------------------------
+// --- 0058_review_archive.sql (owner, 2026-12-04): Archive, with a reason ---------------------------------------
 {
-  const AFILE = 'supabase/migrations/NEXT_review_archive.sql';
+  const AFILE = 'supabase/migrations/0058_review_archive.sql';
   const atext = read(AFILE);
   const aat = (h: string) => atext.indexOf(`\n-- ${h}`);
   const abetween = (a: string, b: string | null) => atext.slice(atext.indexOf('\n', aat(a) + 1) + 1, b ? aat(b) : atext.length);
@@ -141,7 +141,7 @@ check('B applies again after D', /review_labels/.test(await snapshot()));
   const amig = strip(abetween('B. MIGRATION', 'C. READ-BACK'));
   const aread = uncomment(abetween('C. READ-BACK', 'D. UNDO'));
   const aundo = uncomment(abetween('D. UNDO', null));
-  check('archive SQL: who runs it, not applied, A is B word for word, C ends READ-BACK PASSED in a rolled-back transaction', /MUST RUN AS postgres/.test(atext) && /NOT APPLIED/.test(atext) && adry.slice(0, -'rollback;'.length) === amig.slice(0, -'commit;'.length) && aread.startsWith('begin;') && aread.trim().endsWith('rollback;') && /READ-BACK PASSED/.test(aread));
+  check('archive SQL: who runs it, applied by the owner, A is B word for word, C ends READ-BACK PASSED in a rolled-back transaction', /MUST RUN AS postgres/.test(atext) && /APPLIED by the owner/.test(atext) && adry.slice(0, -'rollback;'.length) === amig.slice(0, -'commit;'.length) && aread.startsWith('begin;') && aread.trim().endsWith('rollback;') && /READ-BACK PASSED/.test(aread));
   check('archive SQL: the read-back inserts and deletes realistic rows, and sets no role', /insert into studio\.review_labels/.test(aread) && /delete from studio\.review_labels/.test(aread) && !/set role/i.test(aread));
   const shape = async () => JSON.stringify((await pg.query(`select conrelid::regclass::text as t, conname, pg_get_constraintdef(oid) as d from pg_constraint where conrelid in ('studio.review_labels'::regclass, 'studio.review_log'::regclass) order by 1, 2`)).rows) + JSON.stringify((await pg.query(`select column_name from information_schema.columns where table_schema = 'studio' and table_name = 'review_labels' order by 1`)).rows);
   const before = await shape();
@@ -427,7 +427,7 @@ check('nothing was asked of Base but reads', writes.length === 0);
   check('archive: the quick picks are the four agreed (owner, 2026-12-04)', JSON.stringify(T.ARCHIVE_REASONS) === JSON.stringify(['Several addresses, likely one person', 'Written by AI', 'Off-topic or spam', 'Didn’t follow directions']));
   const comp = read('src/components/admin-bounty-review.tsx');
   check('archive: the reason box is AdminNoteField (P1f: private, never published), and archived cards show Unarchive', /<AdminNoteField id="ab-archive-why"/.test(comp) && /change\(\{ archive: false \}\)/.test(comp) && !/<textarea/.test(comp));
-  // Before NEXT_review_archive.sql: the reason column isn't there; labels still read, archiving says it isn't available.
+  // Before 0058_review_archive.sql: the reason column isn't there; labels still read, archiving says it isn't available.
   const noCol = new Proxy(S as unknown as (...a: unknown[]) => unknown, {
     apply: (fn, self, args) => (Array.isArray(args[0]) && (args[0] as string[]).join('').includes("column_name = 'reason'") ? Promise.resolve([{ here: false }]) : Reflect.apply(fn, self, args)),
     get: (o, k) => (k === 'begin' ? async () => { throw Object.assign(new Error('column does not exist'), { code: '42703' }); } : Reflect.get(o, k)),

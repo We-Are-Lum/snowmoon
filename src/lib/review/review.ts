@@ -76,14 +76,14 @@ async function fidsOfAddresses(sql: Sql, addresses: string[]): Promise<Map<strin
 }
 
 /** The labels and notes on these subjects, with who set each. */
-/** A column that isn't on this database yet (NEXT_review_archive.sql's `reason`), when an archive is written. */
+/** A column that isn't on this database yet (0058_review_archive.sql's `reason`), when an archive is written. */
 const noColumn = (e: unknown) => (e as { code?: string })?.code === '42703';
 
 async function marksOf(sql: Sql, kind: Kind): Promise<{ ready: boolean; archiveReady: boolean; marks: Map<string, Marks>; fids: number[] }> {
   const marks = new Map<string, Marks>();
   const get = (s: string) => marks.get(s) ?? (marks.set(s, { labels: [], note: null, archived: null }), marks.get(s)!);
   try {
-    // With the archive's reason (owner, 2026-12-04). to_jsonb reads `reason` whether or not NEXT_review_archive.sql has
+    // With the archive's reason (owner, 2026-12-04). to_jsonb reads `reason` whether or not 0058_review_archive.sql has
     // added the column (no error, so nothing in a transaction is spoiled); whether it is there decides archiveReady.
     const [col] = await sql<{ here: boolean }[]>`
       select exists (select 1 from information_schema.columns where table_schema = 'studio' and table_name = 'review_labels' and column_name = 'reason') as here`;
