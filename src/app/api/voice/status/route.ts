@@ -59,6 +59,9 @@ export async function GET(request: Request) {
       canMakeReadings: isAdmin(who.fid),
       // The free try (0059_voice_every_signin.sql): what's left of it, or null for admins and testers (their daily
       // allowance applies); and when submissions close (VOICE.closes).
+      // The person number the server signed in (a FID, or a wallet, Lens or Bluesky person): the pages key this device's
+      // takes by it (any sign-in, 2026-12-04).
+      person: who.fid,
       freeTry: sql ? await freeTryLeft(sql, who.fid).catch(() => null) : null,
       closes: VOICE.closes,
       closed: submissionsClosed(),

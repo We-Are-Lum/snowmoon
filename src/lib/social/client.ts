@@ -3,6 +3,7 @@
 import { createWalletClient, custom, type EIP1193Provider } from 'viem';
 import { saveSocialLinkSession, saveSocialSession } from '../client-auth';
 import { lensMessageProblem } from './lens-message';
+import { safeReturn } from './return-path';
 
 /**
  * Lens and Bluesky sign-in in the browser (branch signin-lens-bluesky). The server does the checking
@@ -107,12 +108,28 @@ export async function startBlueskySignIn(handle: string | null, opts: { forLink?
   if (!res?.ok || !out.url || !out.sealed) throw new SocialError(out.error ?? SOCIAL_WORDING.server);
   try {
     sessionStorage.setItem(PENDING, out.sealed);
+    // The page to come back to once signed in (Nate, 2026-12-04: "it doesn't navigate back to the page I was on").
+    const here = `${location.pathname}${location.search}`;
+    if (safeReturn(here)) sessionStorage.setItem(RETURN_TO, here);
+    else sessionStorage.removeItem(RETURN_TO);
     if (opts.forLink) sessionStorage.setItem(FOR_LINK, '1');
     else sessionStorage.removeItem(FOR_LINK);
   } catch {
     throw new SocialError(SOCIAL_WORDING.server);
   }
   location.assign(out.url);
+}
+
+const RETURN_TO = 'snowmoon.bluesky.return';
+/** The page the sign-in started from (read once; null when none or not ours). */
+export function takeBlueskyReturn(): string | null {
+  try {
+    const p = sessionStorage.getItem(RETURN_TO);
+    sessionStorage.removeItem(RETURN_TO);
+    return safeReturn(p) ? p : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Finish it, on /sign-in/bluesky, with what the authorization server put in the address. */

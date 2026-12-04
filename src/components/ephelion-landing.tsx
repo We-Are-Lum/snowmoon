@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { FREE_TRY_LINES as FT } from '~/lib/voice/free-try-wording';
 import Link from 'next/link';
-import { authFetch, useAuth } from '~/lib/client-auth';
+import { authFetch, useAnySignIn } from '~/lib/client-auth';
 import { LearnMoreParts } from '~/components/challenge-learn-more';
 import type { LearnMoreView } from '~/lib/challenge/learn-more-view';
 import { EphelionIntroLead } from '~/components/ephelion-intro';
@@ -178,7 +178,7 @@ function SpeechCard({ s, reading, voice, make, takes }: { s: Speech; reading: Re
 }
 
 export function EphelionLanding({ fallback, signedOut, learn }: { fallback: React.ReactNode; signedOut: React.ReactNode; learn: LearnMoreView | null }) {
-  const auth = useAuth();
+  const auth = useAnySignIn();
   const [status, setStatus] = useState<Status | 'none' | null>(null);
   const [learnOpen, setLearnOpen] = useState(false);
   const speechesRef = useRef<HTMLElement>(null);

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { FREE_TRY_LINES as FT } from '~/lib/voice/free-try-wording';
 import Link from 'next/link';
 import { sdk } from '@farcaster/miniapp-sdk';
-import { authFetch, inMiniApp, useAuth } from '~/lib/client-auth';
+import { authFetch, inMiniApp, useAnySignIn } from '~/lib/client-auth';
 import { HOST_CHECK_MS, withTimeout } from '~/lib/host-timeout';
 import { loadTake, removeTake, saveTake, type DeviceTake } from '~/lib/voice/device-takes';
 import { CONVERT_AGAIN } from '~/lib/voice/convert-again';
@@ -53,6 +53,8 @@ interface Status {
   today: { funded: string; credits: number; capCredits: number; conversionsLeft: number } | null;
   /** The free try (0059_voice_every_signin.sql): null for admins and testers. */
   freeTry?: { whole: boolean; sentences: number } | null;
+  /** The signed-in person's number (a FID, or a wallet, Lens or Bluesky person). */
+  person?: number;
   closed?: boolean;
   drafts: { id: string; kind: string; speechId: string; presetId: string; madeAt: string; recipe: Record<string, unknown> }[];
 }
@@ -139,10 +141,12 @@ function SamplePlay({ speechId, presetId, ready, label }: { speechId: string; pr
 }
 
 export function EphelionRecorder({ fallback, signedOut }: { fallback: React.ReactNode; signedOut: React.ReactNode }) {
-  const auth = useAuth();
+  const auth = useAnySignIn();
   const signedIn = auth.kind === 'signed-in';
-  const fid = signedIn ? auth.fid : null;
   const [status, setStatus] = useState<Status | 'none' | null>(null);
+  // The person this device's takes are kept under: the FID, or the server's person number for a wallet, Lens or
+  // Bluesky sign-in (any sign-in, 2026-12-04).
+  const fid = signedIn ? (auth.fid ?? (status && status !== 'none' ? (status.person ?? null) : null)) : null;
   const [samples, setSamples] = useState<Samples | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
