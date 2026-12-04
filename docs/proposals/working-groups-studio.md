@@ -1,10 +1,12 @@
 # Working groups: a private studio for building with an agent (proposal, DRAFT)
 
-**DRAFT, not approved.** Written by the coding agent (Claude, a closed model by Anthropic) on 3 December 2026, from Nate's request and from the Episode 1 storyboard session of 30 November – 3 December 2026 (branch `ep1-cold-open-storyboard`). Nothing here is built yet.
+**DRAFT, not approved.** Written by the coding agent (Claude, a closed model by Anthropic) on 3 December 2026, from Nate's request and from the Episode 1 storyboard session of 30 November – 3 December 2026 (branch `ep1-cold-open-storyboard`).
+
+**Version 2 (3 December):** Nate's answers for phase 1 are folded in (Part 6 lists them). Phase 0 has started; phase 1 waits for his go. Words on screen: **Scene** and **Study**, **Shot** and **Design**, **Version**, **Run** (never "take").
 
 Nate, 3 December: "This back and forth we've been doing in this session, working on the storyboard for ep 1, but then doing detailed studies of what the arena could look like, or what dzego style could be, feels really interesting. How you do a run and give me new images to compare with the old. And we iterate and move forward not only with the scene but with foundational designs and references. I want to work on incorporating this in the snow moon site, just for working groups to build privately in this way."
 
-Part 1 describes how the session actually worked, with its numbers, so the feature keeps what made it good. Part 2 proposes the feature. Part 3 maps it onto what the site already has. Parts 4–6 cover principles and legal, phases, and the questions only Nate can answer. Part 7 is a prompt for a second opinion.
+Part 1 describes how the session actually worked, with its numbers, so the feature keeps what made it good. Part 2 proposes the feature, with phase 1 as Nate set it. Part 3 maps it onto what the site already has. Parts 4–6 cover principles and legal, phases, and Nate's answers with what's still open. Part 7 is a prompt for a second opinion.
 
 ---
 
@@ -34,7 +36,7 @@ Each round went the same way:
 
 The scene work kept branching into **foundational studies**, and the studies fed back into the scenes:
 
-- Characters: Min (seven takes, from "looks too young" to "this mom looks great"), Bai (between two looks, then darker and softer), Fin (older, less like Zei).
+- Characters: Min (seven versions, from "looks too young" to "this mom looks great"), Bai (between two looks, then darker and softer), Fin (older, less like Zei).
 - Things and places: the drone, the guard, the medics and their van, the game case, the lit classroom, the pyramid.
 - **The clothing of Dzego:** a sheet of eight ordinary people, taken through skin tones, neat hair, shoe variety, a street touch, the book's own Dzego aesthetic ("cute cartoon animals playing with electronic gadgets and chemistry lab equipment", c2-b38), Nate's rule for the animal patches, and three iterations on Garance's "Dzego look 2".
 - **The Minpentai arena:** the hardest one. Pods kept opening the wrong way, holograms floated over the wrong pods, and Zei ended up in the crowd. The fix was to stop asking the model to imagine the layout:
@@ -51,8 +53,8 @@ The scene work kept branching into **foundational studies**, and the studies fed
 
 ### What made it work
 
-1. **Nothing is deleted.** Every change is a new take kept beside the old; comparing is one tap.
-2. **The person's words travel with the picture.** Each new take shows the note that asked for it.
+1. **Nothing is deleted.** Every change is a new version kept beside the old; comparing is one tap.
+2. **The person's words travel with the picture.** Each new version shows the note that asked for it.
 3. **Cost is known before spending,** and every pass has a cap the person set.
 4. **The agent checks its own work** and owns its misses in the report.
 5. **Foundations are first-class.** Designs are studied on their own, picked, and then used as references, so the scenes stay consistent.
@@ -63,7 +65,7 @@ The scene work kept branching into **foundational studies**, and the studies fed
 ### What was painful (to design out)
 
 1. **Notes arrive as long voice-typed paragraphs** ("slide 17 of 22… I want them in the elevator") and had to be mapped to pictures by hand. Notes should be left on the picture itself.
-2. **Takes, picks and "before" lists live in files** (`g1`…`g10`, `picks.json`, hand-curated page lists). They should be data.
+2. **Versions, picks and "before" lists live in files** (`g1`…`g10`, `picks.json`, hand-curated page lists). They should be data.
 3. **Ledgers per pass on one laptop;** two runs at once overwrote each other's ledger line once. Spend should be one ledger per group, safe under concurrent runs.
 4. **Every review page is a new static upload with a new link,** and it can't take comments. The team pages were curated by hand.
 5. **Some references exist only on one laptop** (the `images-out` folder, Garance's pictures, the Zoom stills).
@@ -76,83 +78,113 @@ The scene work kept branching into **foundational studies**, and the studies fed
 
 ### What a working group is
 
-A **working group** is a private space on snowmoon.party where a few people (for example Nate and Garance), with their agents, build pieces before anything is public: a scene's storyboard, and the foundations it stands on.
+A **working group** is a private space on snowmoon.party where a few people, with their agents, build pieces before anything is public: a scene's storyboard, and the studies it stands on. In phase 1 there is one group: Nate (lead) and Garance (member), named in config like `IMAGES.invited`; no invite screen.
 
-### The pieces
+### The words on screen
 
-| Piece | What it is | From this session |
+| Word | What it is | From this session |
 |---|---|---|
-| **Group** | members with roles (lead, member, viewer); a budget | Nate (lead), Garance |
-| **Board** | a scene's storyboard, or a foundation study | the cold open; "the clothing of Dzego"; "the Minpentai arena" |
-| **Slot** | one frame or one design on a board | Q08; the clothing sheet; the pod |
-| **Take** | one version of a slot, with its recipe, its parent take and its round | X19 take 1 to take 10 |
-| **Round** | a batch of takes made from a set of notes: the change list, the estimate, the approval, the actual cost | round 6, the overnight arena run |
-| **Note** | a member's comment on a take (typed or voice-typed), kind: change, keep, question, answer | "That diversity of students looks great…" |
-| **Pick** | a lead marks a take as current for its slot; a picked foundation becomes a reference | Min take 7; the pod sheet take 2 |
-| **Reference** | a picked take, a member's credited upload, or a code-made reference (schematic, 3D blocking render, layout sentence) | Garance's sheet; the arena's blocking renders |
-| **Share page** | a curated, unlisted view of a board for people outside the group | the two team pages |
+| **Group** | its members (lead or member) | Nate, Garance |
+| **Scene** | a scene's storyboard, made of Shots | the cold open; the next scenes |
+| **Study** | a foundation, made of Designs | "the clothing of Dzego"; "the Minpentai arena" |
+| **Shot** / **Design** | one frame of a Scene / one design in a Study | Q08 / the clothing sheet, the pod |
+| **Version** | one picture of a Shot or Design: its recipe, who directed it, the Version it came from, the Run that made it, the references it used | the clothing sheet's versions 1 to 10 |
+| **Run** | a batch of Versions made from a set of notes: the change list, the cap Nate approved, the actual cost | the overnight arena run |
+| **Note** | a member's comment on a Version | "That diversity of students looks great…" |
+| **Pick** | the lead marks a Version as current for its Shot or Design; a picked Design becomes a reference | Min version 7; the pod sheet version 2 |
+| **Reference** | a picked Design, an Upload, or a code-made reference (schematic, 3D blocking render, layout sentence) | the arena's blocking renders |
+| **Upload** | a picture made elsewhere, brought in by a member, private to the group, credited, saying how it was made | Garance's "Dzego look 2" |
+| **Review page** | an unlisted link to a Scene, a Study or a Run for people outside the group | the two team pages |
 
-### The loop on the site
+**Made with an earlier pick.** Each Version records the Versions it used as references. When a Study's pick moves on (Min version 2 → version 7), every Version made with the earlier pick shows a mark: "made with an earlier pick of Min", with a link to the current one. Nothing is redrawn by itself; the mark says what may need redoing.
 
-1. A member starts a board (or the agent proposes boards from a script: "designs first").
-2. Members leave notes on takes, from the phone, on the picture itself.
-3. The agent turns the open notes into a **change list** (each change quotes its note), with an **estimate**; a member approves it, within the group's budget.
-4. The agent runs the round. Takes appear beside the old ones; the agent checks them and flags its own misses.
-5. Members compare (new version first, earlier ones one tap away, the note that asked for it shown with it), leave more notes, pick.
-6. Picked foundations become references that later rounds use; the board records which references each take used.
-7. A lead makes a **share page** for the team; anything public goes through the site's normal publishing, by a person, with its recipe.
+### The loop on the site (phase 1)
+
+1. Members leave Notes on Versions, from the phone, on the picture itself.
+2. The agent (working for Nate, off the site, as in this session) reads the open notes, writes the change list, and asks Nate in chat for a cap; he approves the Run there.
+3. The agent makes the Run with the studio kit (phase 0) through the AI Gateway, on Nate's account as now, checks every picture, and adds the Versions to the group with their recipes, the Run, and the notes each answers.
+4. Members compare (the current Version full size, earlier ones one tap away, the note that asked for each), leave more Notes, and the lead Picks.
+5. Picked Designs become references for later Runs; Versions made with an earlier pick get the mark.
+6. The lead makes Review pages for people outside the group. Anything public goes through the site's normal publishing, by a person, with its recipe.
+
+### Uploads (phase 1, but closed until a scanner is chosen)
+
+Members add pictures made elsewhere: private to the group, credited to the member, each saying how it was made ("Midjourney", "drawn by hand", "made with …").
+
+**What the open scanner decision means.** The site already has one way in for other people's pictures, the agents' `bring_in_image`, and it is built to **scan every picture before anything is stored** and to fail closed (`src/lib/agents/images.ts`; decision D1: Arachnid Shield and/or PhotoDNA). While `AGENTS.scanner` is `'none'`, bringing in pictures is closed, and counsel question 3 (`docs/legal/counsel-questions.md`: the scanner, reporting, what counsel must confirm first) is still open. A private group doesn't change that: the site would still be storing pictures that people brought in. So phase 1 builds Uploads on the same gate: the screen, the credit and "how it was made", all working, and **closed until D1 is decided and counsel has answered**. Until then, members' outside pictures stay as now, off the site.
+
+**Versions made by Runs are not Uploads.** They are the site's own model outputs: allowlisted models through the AI Gateway on Nate's account, each with its recipe and the gateway's request id, like the Fifteen Days pre-production pictures. Phase 1 brings them in through a group-only agent tool for Nate's agent keys. (Question for Nate: confirm this line between Runs and Uploads.)
+
+### Review pages (phase 1)
+
+An unlisted link to a Scene, a Study or a Run, for people outside the group: marked DRAFT, view only (no notes, no picks), `noindex`, revocable by the lead at any time (the link then shows "no longer shared"), and **never counted as publishing** (P4): nothing on a Review page reaches the site's public lists, profiles or recipes pages. It shows who did what (directions, uploads with their credit, the model and the agent) like today's review pages.
 
 ### What the agent does, and doesn't
 
 - **Does the work:** reads notes, drafts change lists and prompts, estimates, runs, checks, draws code-made references, writes the report.
-- **Doesn't decide:** members approve spend, pick, publish. Story words stay human (the book's, or the members' own). Every take says what people did (notes, picks, uploads) and what AI did.
-
-### Working in Discord (Nate, 3 December: "what would be even cooler is if this integrated with a discord bot, so we can actually do all of our teams private work in discord")
-
-Discord becomes the place the team works day to day; the site stays the record (every take, recipe, note, pick and ledger line is stored on the site, and the site's board page shows the same thing).
-
-- **Where:** one private channel (or category) per group, visible only to the group's Discord role and the app. A **forum channel per board**, with **one forum post per slot** ("Q08", "The clothing sheet"), so each picture's takes and notes stay in one thread.
-- **A round, in Discord:**
-  1. The bot posts the **change list** in the board's channel: each change quotes the note it answers, with the estimate (expected, at most) and the group's balance. Buttons: **Go**, **Edit**, **Not now**.
-  2. On Go, the bot answers at once ("running, about 3 minutes") and posts each new take into its slot's thread when it's made: the picture in full, a line on what changed, and buttons **Compare** (earlier takes, shown only to the person who asked), **Pick** (leads only) and **Ask for a change** (a box for a note).
-  3. It ends with a summary card: what was made, what went wrong, the actual cost, and the link to the board page.
-- **Notes:** any message in a slot's thread is a note on its current take, kept with the member's name and time. Replies to a specific take's message attach to that take. **Voice messages** can be typed out (only with the group's agreement, by a named speech-to-text model on the allowlist), and the typed text is what's kept.
-- **Commands:** `/board` (start a board or a study), `/round` (draft a change list from the open notes), `/budget`, `/share` (make an unlisted share page), `/pick` (the current picks).
-- **Built on what exists:** the `x-posts` branch already has a Discord app with a signed interactions endpoint (`src/app/api/discord/interactions/route.ts`), signature checks, the team role checked by the site on every click, cards with buttons, private replies to the clicker, and the "answer Discord within 3 seconds, update the card later" pattern. Working groups would add their own commands to the same app.
-- **Who runs the agent:** at first, as now: an agent working for a member (for example Claude Code) reads the open notes and approved rounds through the site's agent tools and writes takes back; the bot only carries messages. Later, rounds could run as jobs inside the site.
-- **Privacy:** Discord is a third party. Pictures and notes posted there are kept by Discord under its own terms, so the group agrees to that when it turns Discord on, and the Privacy page names Discord. Recordings of people stay out, as now.
+- **Doesn't decide:** Nate approves every Run's cap; the lead picks; people publish. Story words stay human (the book's, or the members' own). Every Version says what people did (notes, picks, uploads) and what AI did.
 
 ### Phone-first screens (sketch)
 
-- **Board:** a grid of slots, each showing its current take, with a dot for new takes and open notes.
-- **Slot:** the take full size; earlier takes as buttons; the notes thread; "Pick", "Ask for a change", and voice-typed notes.
-- **Round:** the change list with quotes, the estimate, "Go", then the results.
-- **References:** the group's picked designs and uploads, each with credit and where it's used.
-- **Ledger:** spend by round, against the budget.
+- **Group:** its Scenes and Studies.
+- **Scene / Study:** a grid of Shots or Designs, each showing its current Version, with a dot for new Versions, open notes, and the "earlier pick" mark.
+- **Shot / Design:** the current Version full size; earlier Versions as buttons; the Notes; "Pick" (lead); the recipe behind "Recipe".
+- **Run:** what it changed and why (each change with its note), the cap, the cost, its Versions.
+- **References:** the picked Designs, Uploads and code-made references, each with credit and where it's used.
+
+### Later: working in Discord (not phase 1)
+
+Nate, 3 December: "what would be even cooler is if this integrated with a discord bot, so we can actually do all of our teams private work in discord." Site first; Discord later, as a front door onto the same group, with the site as the record.
+
+- **Where:** a private forum channel per Scene or Study, one forum post per Shot or Design, so each picture's Versions and Notes stay in one thread.
+- **A Run in Discord:** the change list with each note quoted, the cap, Go; then each new Version posted into its thread with Compare (shown only to whoever asked), Pick (lead) and "Ask for a change" (a box for a Note); then a summary with the cost and the link.
+- **The catch with ordinary messages.** The `x-posts` branch's Discord app (`src/app/api/discord/interactions/route.ts`) receives **interactions only**: slash commands, button clicks and the boxes they open. Discord doesn't send ordinary messages to an interactions endpoint. To treat thread messages as Notes, the site needs either:
+  - **a Gateway connection:** a long-running bot process holding Discord's websocket. A Vercel Function can't hold it; it needs a long-running host (Vercel's Daemons, in beta, or a small server elsewhere);
+  - **or polling:** a scheduled job reading new messages in the group's threads through Discord's REST API. Reading message text needs the privileged **Message Content** intent.
+
+  Until then, "Ask for a change" (a button that opens a box) is the way to leave a Note from Discord.
+- **Privacy:** Discord is a third party; pictures and notes posted there are kept by Discord under its own terms, so the group agrees when it turns Discord on, and the Privacy page names Discord.
 
 ---
 
 ## Part 3. How it fits what the site already has
 
-From a read-only survey of `main` (fd632855). The short version: **there is no group, team or collaborator concept anywhere**; every draft, note and pick belongs to one person. Almost everything else has a close relative to build on.
+From a read-only survey of the code (the main checkout at fd632855, which is behind `origin/main` at 9842f4b4; re-checked on `origin/main` where it mattered). The short version: **there is no group, team or collaborator concept anywhere**; every draft, note and pick belongs to one person. Almost everything else has a close relative to build on.
 
-| Working groups needs | Closest thing that exists | Gap |
+| Working groups needs | Closest thing that exists | Phase 1 |
 |---|---|---|
-| **Group, members, roles** | allowlists in `src/lib/config.ts` (`ADMINS`, `AGENTS.people`, `IMAGES.invited`); person numbers in `src/lib/people.ts` | new tables `groups` and `group_members (person, role)`, with row security; every "only you" check becomes "only the group" |
-| **Board** (a scene or a study) | scenes: `adaptations`, `adaptation_versions` (0012); design studies: `entities` of kind style, character, location with `elements(design)` (`src/lib/images/designs.ts`); agent `pieces` of kind storyboard, frames, character, image (0019) | a board that points at one scene version or one design entity and belongs to a group |
-| **Slot** (a frame or a design) | shots live in files (`public/editor/<a>/v<n>/data.json`); remix `storyboards.items` per shot (0013) | slots as rows, so notes and picks can point at them |
-| **Take** (a version, kept beside the old) | `piece_versions` (0019): numbered, `status` draft, published or discarded, private `image_key`, `made` (the recipe), `spent_usd`, `agent_id`, the stamp; `element_versions` for designs | reuse `piece_versions` (a take is a piece version on a slot) rather than a new table; **avoid the name `takes`**: the table `takes` (0001) is a reader's curated chapter, and voice takes are another thing again |
-| **Round** | nothing in the database; this session's rounds were JSON files with a ledger and `cap_usd` (as in `adaptations/fifteen-days/preprod/pass3-*.json`); one-draft approval in `runApproved` (`src/lib/agents/approve.ts`) | a `rounds` table: the change list (each change pointing at its notes), estimate, who approved, status, actual cost; "Make all" (proposed in `docs/proposals/agents-paid-tools.md` §2.3–2.4) |
-| **Note on a take** | `notes` (0019) are allowed **only on published versions** (`src/lib/agents/pieces.ts:290`); `requests` (0019, 0024) are a person's private notes to their own agent, with `target_version` and `target_moment`; `illustration_reviews` (0028): keep, regenerate with a note, or drop, per picture | group notes on draft takes, readable by the group and its agents: either a new `board_notes` or `requests` widened to a group |
-| **Pick** | `picks (fid, entity_id, version_id)` (0002), private per person; `admin_picks` (0030), labelled as picks; personal picks already become references (`/references/picks`, `IMAGES.designs.maxCharacters` 3) | a group's pick per slot, labelled "the group's pick" (P5), feeding the group's references |
-| **Reference** | design sheets and their versions; `links` of kind `uses` and `remixed_from` (0001); **`element_type = 'render'`** for code-drawn set pieces (0001); `bring_in_image` for outside pictures, closed while `AGENTS.scanner = 'none'` | the group's reference library; members' uploads (needs the scanner decision); code-made references (schematics, 3D blocking renders) stored as `render` elements |
-| **Spend and approval** | estimates in `body.change.estimate_usd`; the /you "Make it (up to $x)" button (`src/components/agents/agents-you.tsx`) → `POST /api/drafts` → `runApproved` under an advisory lock, each draft made at most once; caps per person per day (20 frames, 5 videos, $2; `AGENTS.spend`); agent keys capped at $10 (0021); prepaid wallet balances (0011, 0022, 0027) | a group budget and a round-sized cap (a single round in this session cost $0.40 to $1.40, above the $2-a-day cap after two rounds); spend that can't double-count when two runs overlap (this session's ledger collision) |
-| **Models** | allowlist `config/models.json`: Z-Image Turbo, FLUX.2 [klein] 4B edit (up to 3 references), and the closed GPT Image 2.5 Sunburst and Gemini 3.1 Flash Image listed; `CHALLENGE.closedBasesAllowed = false` | this session needed up to 5 references and a closed model (GPT Image 2.5 Sunburst) for consistency; working groups would need it enabled for groups, named in Terms and Privacy (the closed-model rule). `scripts/lib/batch-model.ts`, the gateway route CLAUDE.md names for batch calls, is on the storyboard branch, not yet on `main` |
-| **Compare** | moment pages (one shot across every version, `src/lib/moments.ts`); piece versions with Keep / Try again / Say more and a "Revised from" chain (`src/components/agents/piece-version.tsx`); `/you/illustrations` (the closest to a per-picture review round); `was`/`from` → `to` on edit drafts | a slot view: the current take full size, earlier takes one tap away, the note that asked for each |
-| **Share pages** | unlisted pages: `/storyboard/[id]` and `/remix/[id]` (public by link, `noindex`, not on profiles) | a share page for a board, revocable, clearly DRAFT; never counted as publishing (P4) |
-| **Agent tools** | the MCP connector `src/app/mcp/route.ts` and REST `/api/agent/v1/[tool]`; write tools in `src/lib/agents/tools.ts` (`try_frame`, `swap_take`, `leave_note`, `read_requests`…); every agent request checked against `AGENTS.people`; agents never publish, spend or pay (check P4a, `scripts/lib/p4a.ts`) | group tools: list a board, read its open notes, propose a round (estimate), add takes to slots after approval; edits today work only on the person's **own published** versions (`ownShot`), so group drafts need their own rule |
-| **Discord** | the unmerged `x-posts` branch: a signed interactions endpoint, the team role checked on every click, cards with buttons, private replies | working groups' commands and forum threads in the same app (Part 2) |
-| **Legal** | Terms §6b "Agents" (`src/lib/legal.ts:173`), Privacy §4 agent line (:217); drafts in `docs/legal/` (`agents-owner-draft.md`, `picks-draft.md`, `privacy-you-page-draft.md`, `privacy-designs-gap.md`) | lines for groups, members' uploads, share links, group spend, Discord, and the closed image model |
+| **Group and members** | allowlists in `src/lib/config.ts` (`ADMINS`, `AGENTS.people`, `IMAGES.invited`); person numbers in `src/lib/people.ts` | one group in config: Nate (lead), Garance (member), by person number; no invite screen |
+| **Scene / Study** | scenes: `adaptations`, `adaptation_versions` (0012); design studies: `entities` of kind style, character, location with `elements(design)` (`src/lib/images/designs.ts`); agent `pieces` (0019) | new group tables (below); a Scene may point at an adaptation version, a Study at nothing yet |
+| **Shot / Design** | shots live in files (`public/editor/<a>/v<n>/data.json`); remix `storyboards.items` per shot (0013) | rows in a group table, so Notes and Picks can point at them |
+| **Version** | `piece_versions` (0019): numbered, draft / published / discarded, private `image_key`, `made` (the recipe), `spent_usd`, `agent_id`, the stamp | **a new group table**, not wider `piece_versions` (below); same recipe shape as `made`, so the recipe view can show both |
+| **Run** | nothing in the database; this session's runs were JSON files with a ledger and a cap; one-draft approval in `runApproved` (`src/lib/agents/approve.ts`) | a record of each Run made off the site: its change list (each change pointing at its notes), the cap Nate approved in chat, the actual cost, its Versions. No runs or estimates on the site yet |
+| **Note** | `notes` (0019), allowed only on published versions (`src/lib/agents/pieces.ts:290`); `requests` (0019, 0024), a person's private notes to their own agent; `illustration_reviews` (0028) | a group table: Notes on any Version, readable by the group and Nate's agent |
+| **Pick** | `picks (fid, entity_id, version_id)` (0002), private per person; `admin_picks` (0030), labelled as picks | a group table: the lead's pick per Shot or Design, labelled "the group's pick" (P5), with its history (for the "earlier pick" mark) |
+| **Reference** | design sheets; `links` of kind `uses` (0001); **`element_type = 'render'`** for code-drawn pieces (0001); `bring_in_image`, closed while `AGENTS.scanner = 'none'` | each Version lists the Versions, Uploads and code-made references it used; Uploads behind the scanner gate (Part 2) |
+| **Spend** | estimates and the /you "Make it" button → `runApproved`; caps per person per day (20 frames, 5 videos, $2); agent keys capped at $10; prepaid balances | none on the site in phase 1: Nate pays through the gateway, with a cap per Run approved in chat; no group balances |
+| **Models** | allowlist `config/models.json`, including the closed GPT Image 2.5 Sunburst (OpenAI) and Gemini 3.1 Flash Image (Google); `scripts/lib/batch-model.ts` on `main`, the one route for batch model calls | the storyboard branch's change to `batch-model.ts` (several reference pictures per call) comes to `main` with phase 0; Terms and Privacy name the provider before any group Version made with a closed model is shown to people outside the group |
+| **Compare** | moment pages (`src/lib/moments.ts`); piece versions with Keep / Try again / Say more and a "Revised from" chain (`src/components/agents/piece-version.tsx`); `/you/illustrations` | a Shot / Design view built from these patterns |
+| **Review pages** | unlisted `/storyboard/[id]` and `/remix/[id]` (public by link, `noindex`, not on profiles) | `/review/[token]` for a Scene, Study or Run: DRAFT, view only, revocable, never publishing |
+| **Agent tools** | MCP `src/app/mcp/route.ts`, REST `/api/agent/v1/[tool]`; write tools in `src/lib/agents/tools.ts`; agents never publish, spend or pay (check P4a, `scripts/lib/p4a.ts`) | group-only tools for Nate's agent keys: read the group, read open Notes, add a Run with its Versions; no tool picks, shares or publishes |
+| **Discord** | the unmerged `x-posts` branch: an interactions endpoint (commands and buttons only) | later (Part 2) |
+| **Legal** | Terms §6b "Agents" (`src/lib/legal.ts:173`), Privacy §4 (:217); drafts in `docs/legal/` | lines for the group's private content, Uploads (when they open), Review pages, and the closed image models, in the phase 1 branch, reread by Nate before merge |
+
+### New group tables, not wider `piece_versions` (Nate's preference): what it costs
+
+**Widening `piece_versions`** (a group owner on `pieces`) would mean fewer new tables but touching every path that today assumes one owner. Each of these would need a group rule and a test that a non-member can't see a group's draft:
+- the /you pages and the agent's `list_my_work`, `get_piece`, `read_requests`;
+- the private image route `/api/pieces/image/[version]` and `/p/[id]`;
+- the notes rule (`pieces.ts:290`);
+- `ownShot`, check P4a, and hiding.
+
+One missed check leaks a draft.
+
+**New group tables** (Scenes and Studies, Shots and Designs, Versions, Runs, Notes, Picks, Uploads, Review links) leave all of that untouched. The extra cost is:
+- one larger migration, with row security, grants, a dry run, and a read-back that inserts and deletes a realistic row in each table;
+- a group image route mirroring `/api/pieces/image` (member check, private storage);
+- a small adapter so the existing recipe and compare components can show a group Version.
+
+My estimate: about a day more of work than widening, in exchange for zero changes to today's "only you" paths. **Not much more; recommended.**
 
 **Docs to read alongside this one:** `docs/agents/design.md` (stamps, Keep / Try again / Say more, guardrails, the owner's decisions 1–8), `docs/proposals/agents-paid-tools.md` (spending from a balance, caps, "Make all"), `docs/proposals/favourites.md` (pinned designs as default references), `docs/proposals/style-guides-and-sheets.md` (styles, sheets, forks and picks), `docs/proposals/storyboard-scene.md`.
 
@@ -162,45 +194,63 @@ From a read-only survey of `main` (fd632855). The short version: **there is no g
 
 | Principle | What working groups must do |
 |---|---|
-| P1 recipes public on publish | every take keeps its full recipe; private while in the group; public when a person publishes it |
-| P2 AI declared; book never altered; words are people's | every take shows who directed it and what AI did; the book quoted word for word with block ids; story words human |
-| P3 model allowlist; closed models reported | only allowlisted models; closed ones named on every take |
-| P4 no output published without a person | nothing leaves the group without a member's action; share pages are unlisted, revocable, and not "published" |
-| P5 nothing canon or featured | a pick is "the group's pick", never canon |
-| P6 no third-party requests on production pages | media served from the site's own storage |
-| P7 payments | spend only from prepaid balances; no scoring by payment |
-| P8 Minpentai and in-world screens match the source | design studies of in-world things keep the Book / Invented / Draft labels |
+| P1 recipes public on publish | every Version keeps its full recipe; private while in the group (and on Review pages, behind "Recipe"); public when a person publishes it |
+| P2 AI declared; book never altered; words are people's | every Version shows who directed it and what AI did; Uploads say how they were made; the book quoted word for word with block ids; story words human |
+| P3 model allowlist; closed models reported | only allowlisted models, through `batch-model.ts`; closed ones named on every Version |
+| P4 no output published without a person | nothing leaves the group without a member's action; Review pages are unlisted, view only, revocable, and never publishing |
+| P5 nothing canon or featured | a Pick is "the group's pick", never canon |
+| P6 no third-party requests on production pages | group pages and Review pages serve media from the site's own storage |
+| P7 payments | no payments in phase 1 (Nate pays the gateway directly) |
+| P8 Minpentai and in-world screens match the source | Studies of in-world things keep the Book / Invented / Draft labels |
 
-**Legal (drafted in the feature's own branch, shipped with it, reread by Nate first):** Terms and Privacy will need lines on private group content (who can see it, how long it is kept, how to delete it), members' uploads (rights to upload, credit), share links, the models and providers that see group content, and spend from a group's balance. Shortest true sentences, describing only what ships.
+**Legal (drafted in the phase 1 branch, shipped with it, reread by Nate first):** Terms and Privacy lines for the group's private content (who can see it, how long it's kept, how to delete it), Review pages (unlisted, revocable), the closed image models that make group Versions, and, when they open, Uploads (rights to upload, credit). Shortest true sentences, describing only what ships.
 
-**Privacy specifically:** group content is private by default; members can delete their own notes and uploads; recordings of people (like the Zoom call) are never stored on the site unless everyone in them agrees; share links can be revoked.
+**Privacy specifically:** group content is private by default; members can delete their own Notes; Review pages can be revoked; recordings of people (like the Zoom call) are never stored on the site unless everyone in them agrees.
 
 ---
 
 ## Part 5. Phases
 
-- **Phase 0, now, no new tables:** turn this session's scripts into a reusable studio kit in the repo (runner, ledger, compare-page builder, code references, layout sentences), so any agent working for the owner can run the loop the same way.
-- **Phase 1, owner-only:** groups, boards, slots, takes, notes and picks as tables; a private board page with compare and notes; agents write takes through the existing agent tools. Members: Nate and Garance. If Discord comes first (question 8), phase 1 also has the bot: the forum threads, notes from messages, Pick and Ask for a change; rounds still approved in chat.
-- **Phase 2:** rounds with change lists, estimates and approval inside the site, spend from a group's balance; the agent reads notes from the board instead of from chat.
-- **Phase 3:** the reference library (picked designs, uploads, code-made references) and share pages; publishing a board's results through the normal publishing path.
-- **Phase 4:** open working groups to more people.
+- **Phase 0 (started 3 December): the studio kit.** This session's scripts become a reusable kit in the repo (`scripts/studio/`): the runner, a ledger that's safe when two runs overlap, the compare-page builder (full pictures, versions on buttons, the notes they answer), the Review-page uploader, and the code-reference tools (the 3D blocking renderer and the layout sentences written from its geometry). The storyboard branch's change to `scripts/lib/batch-model.ts` (several reference pictures per call) comes to `main` with it. No new tables, no site pages.
+- **Phase 1 (waits for Nate's go): the private group on the site.**
+  - One group in config: Nate (lead) and Garance (member).
+  - New group tables: Scenes, Studies, Shots, Designs, Versions, Runs, Notes, Picks, Uploads and Review links.
+  - The Scene / Study / Shot / Design / Version screens: compare, Notes, Pick, and the "made with an earlier pick" mark.
+  - Group-only agent tools for Nate's agent: read open Notes, add a Run with its Versions.
+  - Uploads, built and closed until the scanner decision (D1) and counsel question 3.
+  - Review pages for a Scene, Study or Run.
+  - The Terms and Privacy lines.
+  - Runs are still made off the site by the kit, each with a cap Nate approves in chat.
+- **Later, each when Nate asks:**
+  - runs and estimates on the site;
+  - group budgets;
+  - Discord (with a Gateway connection or Message Content polling for Notes);
+  - voice notes typed out;
+  - roles beyond lead and member;
+  - more groups.
 
 Each phase: its own branch and worktree, `NEXT_<topic>.sql` migrations confirmed by Nate before merge, legal lines in the same release, `check:principles` against a named target.
 
 ---
 
-## Part 6. Questions only Nate can answer
+## Part 6. Nate's answers (3 December) and what's still open
 
-1. **Who is in the first group?** Nate and Garance only, or others?
-2. **Who pays?** A group balance topped up by its lead, each member's own balance, or the owner?
-3. **How private?** Fully private, or private with unlisted share links like today's pages? May members invite others?
-4. **Uploads:** may members upload pictures made elsewhere (Midjourney, their own drawings), and how are they credited?
-5. **Voice notes:** keep only the typed text, or the audio too?
-6. **Where does the agent run?** As now (an agent such as Claude Code working through the site's agent tools), or as a job inside the site?
-7. **Publishing a foundation:** what does "publish" mean for a design study, for example a public page for the clothing of Dzego?
-8. **Discord first or site first?** Build the Discord bot as the main way in from phase 1 (with a plain board page on the site as the record), or the site's board page first and Discord after?
-9. **Discord details:** one forum channel per board with a post per slot, as proposed? Who may press Go (leads only, or any member within a per-round limit)? Type out voice messages, or text only?
-10. **The `x-posts` branch:** merge it first, so working groups extend the same Discord app?
+**Answered:**
+1. Start phase 0 now: the studio kit, with `scripts/lib/batch-model.ts` brought to `main`.
+2. Site first, Discord later; the brief now says why Discord Notes need a Gateway connection or polling.
+3. Nate pays, through the gateway as now, with a cap per Run he approves in chat; no group balances in phase 1.
+4. Members: Nate and Garance, in config like `IMAGES.invited`; no invite screen.
+5. Phase 1 includes Uploads (private, credited, saying how they were made; closed until the scanner decision) and Review pages (unlisted, DRAFT, view only, revocable, never publishing).
+6. Not in phase 1: runs and estimates on the site, group budgets, Discord, voice transcription, roles beyond lead and member.
+7. Words on screen: Scene and Study, Shot and Design, Version, Run; not "take".
+8. A "made with an earlier pick" mark on Versions whose reference is no longer a Study's current pick.
+9. New group tables rather than widening `piece_versions`: about a day more, recommended (Part 3).
+
+**Still open:**
+1. **The line between Runs and Uploads:** confirm that Versions made by the kit (allowlisted models through the gateway on your account, each with its recipe and request id) come in through a group agent tool and are not Uploads, so they don't wait for the scanner.
+2. **The scanner (D1) and counsel question 3:** Uploads stay closed until both are settled. Do you want to pick D1 now, or ship phase 1 with Uploads closed?
+3. **Publishing from a Study:** what "publish" means for a design study (for example a public page for the clothing of Dzego). Not needed for phase 1.
+4. **Garance's person number** for the config, from you or from her own sign-in.
 
 ---
 
