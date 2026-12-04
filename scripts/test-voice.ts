@@ -1539,6 +1539,29 @@ for (const id of Object.values(VOICE.models)) {
   check('FT. the close is 11:59 pm Pacific on 11 December 2026 (the first instant after it)', VOICE.closes === '2026-12-12T08:00:00Z');
 }
 
+// AS. Every sign-in in the browser (Nate, 2026-12-04: "Signed in with wearelum on bluesky, and when i go to /ephelion it
+// still gives me the sign in options only. Also, if I sign in it doesn't navigate back to the page I was on").
+{
+  const src = (f: string) => readFileSync(path.join(ROOT, f), 'utf8');
+  const ca = src('src/lib/client-auth.ts');
+  const routes = ca.slice(ca.indexOf('const WALLET_ROUTES = ['), ca.indexOf('];', ca.indexOf('const WALLET_ROUTES = [')));
+  check('AS. a wallet, Lens or Bluesky sign-in\'s token goes to the voice routes (authFetch)', routes.includes("'/api/voice/'"));
+  const pages = ['src/components/ephelion-landing.tsx', 'src/components/ephelion-recorder.tsx', 'src/components/ephelion-take.tsx', 'src/components/voice-report.tsx'];
+  const any = (f: string, t = src(f)) => /useAnySignIn\(\)/.test(t) && !/\buseAuth\(\)/.test(t);
+  check('AS. the Ephelion pages (landing, recorder, take, report) take any sign-in, not Farcaster only', pages.every((f) => any(f)), pages.filter((f) => !any(f)).join(', '));
+  check('AS. proof: a page back on useAuth() is caught', !any(pages[0], src(pages[0]).replace('useAnySignIn()', 'useAuth()')));
+  check('AS. useAnySignIn: Farcaster first, then a wallet, then Lens or Bluesky; loading until both are read', /if \(auth\.kind === 'signed-in'\) return \{ kind: 'signed-in', via: 'farcaster'/.test(ca) && /if \(auth\.kind === 'loading' \|\| other === undefined\) return \{ kind: 'loading' \}/.test(ca) && /readWallet\(\) \? 'wallet' : \(readSocial\(\)\?\.kind \?\? null\)/.test(ca));
+  const rec = src('src/components/ephelion-recorder.tsx');
+  check('AS. the recorder keeps a non-Farcaster person\'s takes under the server\'s person number (status.person)', /auth\.fid \?\? \(status && status !== 'none' \? \(status\.person \?\? null\) : null\)/.test(rec) && /person: who\.fid,/.test(src('src/app/api/voice/status/route.ts')));
+  const st = (await (await status.GET(as(STRANGER))).json()) as { person?: number };
+  check('AS. status names the signed-in person', st.person === STRANGER);
+  // The way back after a Bluesky sign-in: only a path on this site, never another site or a sign-in page.
+  const { safeReturn } = await import('../src/lib/social/return-path');
+  check('AS. Bluesky comes back to the page it started from: our paths only', safeReturn('/ephelion') && safeReturn('/ephelion/record?speech=doing-fine-v2') && !safeReturn('//evil.example/x') && !safeReturn('https://evil.example/') && !safeReturn('/sign-in/bluesky') && !safeReturn('/\\evil') && !safeReturn(null));
+  const fin = src('src/app/sign-in/bluesky/finish.tsx');
+  check('AS. ... the finish page goes back there once signed in (else its links, as before)', /const back = takeBlueskyReturn\(\);\s*if \(back\) return void window\.location\.replace\(back\);/.test(fin) && /if \(safeReturn\(here\)\) sessionStorage\.setItem\(RETURN_TO, here\);/.test(src('src/lib/social/client.ts')) && /from '\.\/return-path'/.test(src('src/lib/social/client.ts')));
+}
+
 check('T. every transcript made in this run was deleted at ElevenLabs (none left)', stub.kept().length === 0 && stub.deletedTranscripts.length >= 2, `kept ${stub.kept().length}`);
 // P. P1h.
 const proof = await voiceProof(ROOT);

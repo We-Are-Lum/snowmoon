@@ -22,7 +22,9 @@ const EVENT = 'snowmoon:signin';
 const WALLET_KEY = 'snowmoon.wallet';
 // /api/challenge/make: the remix screen's Make takes a Lens or Bluesky sign-in (getPerson), as Make an image does
 // (pre-flight 2026-11-07: without it a Lens or Bluesky person's Make went unsigned and was answered "Sign in to make it").
-const WALLET_ROUTES = ['/api/images/status', '/api/images/generate', '/api/images/publish', '/api/consent', '/api/wallet/', '/api/remix/', '/api/you', '/api/scenes/', '/api/make/', '/api/oauth/approve', '/api/agents', '/api/direction', '/api/drafts', '/api/notes', '/api/requests', '/api/designs/picks', '/api/challenge/make', '/api/chat/status', '/api/chat/ask', '/api/minpentai/m/'];
+// '/api/voice/' (2026-12-04): the Ephelion challenge takes every sign-in (0059_voice_every_signin.sql); its routes answer
+// 404, never 401, to a sign-in they don't let in, so a wallet or Lens/Bluesky token sent there is never signed out.
+const WALLET_ROUTES = ['/api/images/status', '/api/images/generate', '/api/images/publish', '/api/consent', '/api/wallet/', '/api/remix/', '/api/you', '/api/scenes/', '/api/make/', '/api/oauth/approve', '/api/agents', '/api/direction', '/api/drafts', '/api/notes', '/api/requests', '/api/designs/picks', '/api/challenge/make', '/api/chat/status', '/api/chat/ask', '/api/minpentai/m/', '/api/voice/'];
 /**
  * Routes matched exactly rather than by prefix: hiding one's own picture (the You page, owner 2026-10-18).
  * Not every /api/images/<id>/… route: like and report take a Farcaster sign-in only, and a wallet
@@ -377,6 +379,31 @@ export async function authFetch(url: string, init?: RequestInit): Promise<Respon
 }
 
 /** Who is signed in, kept current across components and tabs. */
+/**
+ * Any sign-in on this device (2026-12-04, for the pages open to every sign-in, like the Ephelion challenge): Farcaster
+ * (as useAuth), else a wallet, else a Lens or Bluesky account. `fid` is known for Farcaster only; the others' person
+ * number comes from the server (e.g. /api/voice/status's `person`).
+ */
+export type AnySignIn = { kind: 'loading' } | { kind: 'signed-out'; inApp: boolean } | { kind: 'signed-in'; via: 'farcaster' | 'wallet' | 'lens' | 'bluesky'; fid: number | null };
+export function useAnySignIn(): AnySignIn {
+  const auth = useAuth();
+  const [other, setOther] = useState<'wallet' | 'lens' | 'bluesky' | null | undefined>(undefined);
+  useEffect(() => {
+    const check = () => setOther(readWallet() ? 'wallet' : (readSocial()?.kind ?? null));
+    check();
+    window.addEventListener(EVENT, check);
+    window.addEventListener('storage', check);
+    return () => {
+      window.removeEventListener(EVENT, check);
+      window.removeEventListener('storage', check);
+    };
+  }, []);
+  if (auth.kind === 'signed-in') return { kind: 'signed-in', via: 'farcaster', fid: auth.fid };
+  if (auth.kind === 'loading' || other === undefined) return { kind: 'loading' };
+  if (other && !auth.inApp) return { kind: 'signed-in', via: other, fid: null };
+  return auth;
+}
+
 export function useAuth(): AuthState {
   const [state, setState] = useState<AuthState>({ kind: 'loading' });
   useEffect(() => {

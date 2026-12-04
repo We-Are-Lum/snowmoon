@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { authFetch, useAuth } from '~/lib/client-auth';
+import { authFetch, useAnySignIn } from '~/lib/client-auth';
 import { REASONS, REASON_LABELS } from '~/lib/images/reasons';
 import { PrivateNoteField } from './private-note-field';
 import { SignInButton } from './sign-in';
@@ -13,7 +13,8 @@ import { SignInButton } from './sign-in';
  */
 /** Whether the signed-in person made this storyboard, and why it was hidden: asked by their own browser, never in the page. */
 function useMine(id: string) {
-  const auth = useAuth();
+  // Any sign-in may report (the report route takes a wallet, Lens or Bluesky person too, 2026-12-04).
+  const auth = useAnySignIn();
   const [mine, setMine] = useState<{ mine: boolean; hiddenReason?: string | null } | null>(null);
   useEffect(() => {
     if (auth.kind !== 'signed-in') return;
