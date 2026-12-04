@@ -173,7 +173,8 @@ const otherRun = await S.startRun(W, 'other', { changes: [{ change: 'x', notes: 
 const img1 = await F.saveVersionImage('ep1', await png(96, 64, '#335'));
 check('R5 a Version\'s picture is kept privately, under its group, re-encoded', F.VERSION_KEY.test(img1.key) && img1.key.startsWith('groups/versions/ep1/') && existsSync(path.join(STORE, 'private', img1.key)) && img1.width === 96 && img1.height === 64);
 check('R6 anything that isn\'t a PNG, JPEG or WebP is refused', await throws(() => F.saveVersionImage('ep1', Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>'))));
-const recipe = (p: string) => ({ model: 'openai/gpt-image-2.5-sunburst', maker: 'OpenAI', prompt: p });
+const recipe = (p: string) => ({ model: 'openai/gpt-image-2.5-sunburst', model_version: 'gpt-image-2.5-sunburst (test)', maker: 'OpenAI', prompt: p, rerun: S.CLOSE_MATCH });
+const codeRecipe = { code: 'scripts/studio/blocking.ts', commit: 'a0da9941', inputs: { view: 'overhead' } };
 const v1 = await S.addVersion(W, 'ep1', { itemId: pod, runId: run, parentId: null, source: 'model', image: img1, recipe: recipe('a pod, v1'), costUsd: 0.067, directedBy: NATE, agentId: null, agentName: 'Claude', refs: [], answers: [] });
 const v2 = await S.addVersion(W, 'ep1', { itemId: pod, runId: run, parentId: v1.id, source: 'model', image: await F.saveVersionImage('ep1', await png(96, 64, '#353')), recipe: recipe('a pod, v2'), costUsd: 0.067, directedBy: NATE, agentId: null, agentName: 'Claude', refs: [], answers: [] });
 check('R7 Versions are numbered 1, 2 per Shot or Design', v1.n === 1 && v2.n === 2);
@@ -217,13 +218,28 @@ const link = await S.createReviewLink(W, 'ep1', { kind: 'board', id: study }, NA
 check('R25 only the token\'s hash is kept', (await sql`select count(*)::int as n from studio.group_review_links where token_sha256 = ${link.token}`)[0].n === 0 && /^[A-Za-z0-9_-]{32}$/.test(link.token));
 const rv = await S.review(W, link.token);
 check('R26 a Review link shows its Study, its pictures and nothing else', rv?.kind === 'board' && rv.board.id === study && !JSON.stringify(rv).includes('knee wall') && !JSON.stringify(rv).includes(String(GARANCE)));
-check('R27 its pictures: the Study\'s, not another board\'s', (await S.reviewShows(W, link.token, v3.id)) && !(await S.reviewShows(W, link.token, (await S.addVersion(W, 'ep1', { itemId: shot, runId: run, parentId: null, source: 'code', image: await F.saveVersionImage('ep1', await png(32, 18, '#777')), recipe: { code: 'scripts/studio/blocking.ts@abc' }, costUsd: 0, directedBy: NATE, agentId: null, agentName: null, refs: [], answers: [] })).id)));
+check('R27 its pictures: the Study\'s, not another board\'s', (await S.reviewShows(W, link.token, v3.id)) && !(await S.reviewShows(W, link.token, (await S.addVersion(W, 'ep1', { itemId: shot, runId: run, parentId: null, source: 'code', image: await F.saveVersionImage('ep1', await png(32, 18, '#777')), recipe: codeRecipe, costUsd: 0, directedBy: NATE, agentId: null, agentName: null, refs: [], answers: [] })).id)));
 check('R28 a link to another group\'s board can\'t be made', await throws(() => S.createReviewLink(W, 'ep1', { kind: 'board', id: otherStudy }, NATE), /no such/));
 await S.revokeReviewLink(W, 'ep1', link.id, NATE);
 check('R29 a revoked link shows nothing and serves no picture', (await S.review(W, link.token)) === null && !(await S.reviewShows(W, link.token, v3.id)));
 check('R30 a made-up token shows nothing', (await S.review(W, 'x'.repeat(32))) === null && (await S.review(W, '../../etc')) === null);
 check('R31 a code-drawn Version costs nothing and needs its code in the recipe', await throws(async () => S.addVersion(W, 'ep1', { itemId: shot, runId: null, parentId: null, source: 'code', image: await F.saveVersionImage('ep1', await png(8, 8, '#010')), recipe: { prompt: 'x' }, costUsd: 0, directedBy: NATE, agentId: null, agentName: null, refs: [], answers: [] })));
 check('R32 a model\'s Version needs its Run', await throws(async () => S.addVersion(W, 'ep1', { itemId: shot, runId: null, parentId: null, source: 'model', image: await F.saveVersionImage('ep1', await png(8, 8, '#020')), recipe: recipe('x'), costUsd: 0, directedBy: NATE, agentId: null, agentName: null, refs: [], answers: [] })));
+
+// Every Version's recipe can be published later (Nate, 2026-12-04): refused without these.
+const addWith = async (source: 'model' | 'code', r: Record<string, unknown>, cost = 0) => S.addVersion(W, 'ep1', { itemId: shot, runId: source === 'model' ? run : null, parentId: null, source,
+  image: await F.saveVersionImage('ep1', await png(8, 8, '#' + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0'))), recipe: r, costUsd: cost, directedBy: NATE, agentId: null, agentName: null, refs: [], answers: [] });
+const { model_version: _mv, ...noVersion } = recipe('p');
+const { rerun: _rr, ...noRerun } = recipe('p');
+check('V1 a model\'s Version without its exact model version is refused', await throws(() => addWith('model', noVersion), /model_version/));
+check('V2 … without a seed and without the "close match" line', await throws(() => addWith('model', noRerun), /recipe\.seed, or/));
+check('V3 … with other words in place of the "close match" line', await throws(() => addWith('model', { ...noRerun, rerun: 'close enough' }), /recipe\.seed, or/));
+check('V4 … with a seed that isn\'t a whole number', await throws(() => addWith('model', { ...noRerun, seed: 1.5 }), /whole number/));
+check('V5 a seed in place of the line is taken', !(await throws(() => addWith('model', { ...noRerun, seed: 42 }))));
+check('V6 a code-drawn Version without its commit is refused', await throws(() => addWith('code', { code: 'scripts/studio/blocking.ts', inputs: {} }), /recipe\.commit/));
+check('V7 … without its inputs', await throws(() => addWith('code', { code: 'scripts/studio/blocking.ts', commit: 'a0da9941' }), /recipe\.inputs/));
+check('V8 with its script, commit and inputs ({} when it reads none) it is taken', !(await throws(() => addWith('code', { ...codeRecipe, inputs: {} }))));
+check('V9 the line is word for word: "a re-run gives a close match, not the same picture"', S.CLOSE_MATCH === 'a re-run gives a close match, not the same picture');
 
 // The function itself refuses another group's rows (it is security definer), whatever the site checks first.
 const oItem = await S.createItem(W, 'other', otherStudy, 'Their design', OTHER_LEAD);
@@ -380,10 +396,17 @@ check('T7 a cap over $100 is refused', await throws(() => tool('group_start_run'
 const b64 = (await png(64, 48, '#246')).toString('base64');
 check('T8 a model outside the group\'s list is refused: its picture would be an Upload', await throws(() => tool('group_add_version').run(agent(NATE), { group: 'ep1', item: pod, run: tr.run, source: 'model', image_base64: b64, recipe: { model: 'midjourney', prompt: 'x' }, cost_usd: 0.05 }), /Upload/));
 check('T9 a code drawing with a cost is refused', await throws(() => tool('group_add_version').run(agent(NATE), { group: 'ep1', item: pod, source: 'code', image_base64: b64, recipe: { code: 'x' }, cost_usd: 0.01 }), /costs nothing/));
-const tv = (await tool('group_add_version').run(agent(NATE), { group: 'ep1', item: pod, run: tr.run, parent: v3.id, source: 'model', image_base64: b64, recipe: { model: 'openai/gpt-image-2.5-sunburst', prompt: 'the pod, thicker rail' }, cost_usd: 0.067, refs: [{ kind: 'version', id: v3.id, what: 'the pod, version 3' }], answers: [n1] })) as { n: number; version: number };
+const tv = (await tool('group_add_version').run(agent(NATE), { group: 'ep1', item: pod, run: tr.run, parent: v3.id, source: 'model', image_base64: b64, recipe: { model: 'openai/gpt-image-2.5-sunburst', model_version: 'gpt-image-2.5-sunburst (test)', prompt: 'the pod, thicker rail', rerun: S.CLOSE_MATCH }, cost_usd: 0.067, refs: [{ kind: 'version', id: v3.id, what: 'the pod, version 3' }], answers: [n1] })) as { n: number; version: number };
 check('T10 the lead\'s agent adds the next Version, with its references and the agent\'s name', tv.n === 4 && (await sql`select agent_name, agent_id from studio.group_versions where id = ${tv.version}`)[0].agent_name === 'Claude');
 check('T12 the lead\'s agent records a paid call that made no Version; a member\'s can\'t', ((await tool('group_record_call').run(agent(NATE), { group: 'ep1', run: tr.run, cost_usd: 0.067, what: 'K5, failed the check' })) as { call: number }).call > 0
   && Number((await sql`select cost_usd from studio.group_runs where id = ${tr.run}`)[0].cost_usd) === 0.134 && await throws(() => tool('group_record_call').run(agent(GARANCE), { group: 'ep1', run: tr.run, cost_usd: 0.01, what: 'x' }), /lead/));
+{
+  const dir = path.join(STORE, 'private', 'groups', 'versions', 'ep1');
+  const files = () => readdirSync(dir).length;
+  const before2 = files();
+  const refusedTool = await throws(() => tool('group_add_version').run(agent(NATE), { group: 'ep1', item: pod, run: tr.run, source: 'model', image_base64: b64, recipe: { model: 'openai/gpt-image-2.5-sunburst', prompt: 'no version' }, cost_usd: 0.05 }), /model_version/);
+  check('T13 the tool refuses a recipe without its exact model version, before storing the picture', refusedTool && files() === before2);
+}
 check('T11 an unknown argument is refused', await throws(() => tool('group_read_notes').run(agent(NATE), { group: 'ep1', publish: true })));
 
 // --- Principles ---------------------------------------------------------------------------------------------------

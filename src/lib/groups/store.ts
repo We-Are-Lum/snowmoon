@@ -195,9 +195,39 @@ export async function recordCall(sql: Sql, group: string, runId: number, costUsd
 
 export type RefIn = { kind: 'version' | 'upload' | 'sheet'; id: string | number; what: string };
 
+/** What a recipe says when its model takes no seed (Nate, 2026-12-04), word for word. */
+export const CLOSE_MATCH = 'a re-run gives a close match, not the same picture';
+
+/**
+ * What a Version's recipe must carry, so a work using it can be published later with every step recreatable (brief v6;
+ * Nate, 2026-12-04: "from #273 on, refuse a Version that lacks" these):
+ * - a model's picture: the model, its exact version (as its maker reports it), the prompt, and its seed, or, where the
+ *   model takes no seed, `rerun` set to CLOSE_MATCH;
+ * - a code-drawn picture: the script, the commit it ran at, and its inputs (an object or a list; `{}` when it reads none).
+ * Returns what is missing, or null.
+ */
+export function recipeProblem(source: 'model' | 'code', r: Record<string, unknown>): string | null {
+  const text = (v: unknown) => typeof v === 'string' && v.trim().length > 0;
+  if (source === 'model') {
+    if (!text(r.model)) return 'recipe.model: the model';
+    if (!text(r.model_version)) return 'recipe.model_version: the model\'s exact version, as its maker reports it';
+    if (!text(r.prompt)) return 'recipe.prompt: the prompt, word for word';
+    const hasSeed = r.seed !== undefined && r.seed !== null;
+    if (hasSeed && !((typeof r.seed === 'number' && Number.isSafeInteger(r.seed) && r.seed >= 0) || (typeof r.seed === 'string' && /^\d{1,30}$/.test(r.seed)))) return 'recipe.seed: a whole number';
+    if (!hasSeed && r.rerun !== CLOSE_MATCH) return `recipe.seed, or, for a model that takes no seed, recipe.rerun: "${CLOSE_MATCH}"`;
+    return null;
+  }
+  if (!text(r.code)) return 'recipe.code: the script that drew it';
+  if (typeof r.commit !== 'string' || !/^[0-9a-f]{7,40}$/.test(r.commit)) return 'recipe.commit: the commit the script ran at';
+  if (r.inputs === undefined || r.inputs === null || typeof r.inputs !== 'object') return 'recipe.inputs: what it read (its parameters and files; {} if none)';
+  return null;
+}
+
 /** Adds a Version through studio.group_add_version, after checking that its Shot or Design, Run, parent and references are the group's own. */
 export async function addVersion(sql: Sql, group: string, a: { itemId: number; runId: number | null; parentId: number | null; source: 'model' | 'code'; image: { key: string; sha256: string; width: number; height: number };
   recipe: Record<string, unknown>; costUsd: number; directedBy: number; agentId: string | null; agentName: string | null; refs: RefIn[]; answers: number[] }) {
+  const missing = recipeProblem(a.source, a.recipe);
+  if (missing) throw new GroupError(`refused, the recipe needs ${missing}`);
   const [item] = await sql`select i.id from studio.group_items i join studio.group_boards b on b.id = i.board_id where i.id = ${a.itemId} and b.group_key = ${group}`;
   if (!item) throw new GroupError('no such Shot or Design in this group', 404);
   if (a.runId !== null) {

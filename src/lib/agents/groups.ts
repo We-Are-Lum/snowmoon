@@ -5,7 +5,7 @@ import { sql, type Agent } from './core';
 import type { AgentTool } from './tools';
 import { groupsOf, isLead, isMember } from '../groups/access';
 import { saveVersionImage } from '../groups/files';
-import { addVersion, GroupError, openNotes, overview, recordCall, startRun, type RefIn } from '../groups/store';
+import { addVersion, CLOSE_MATCH, GroupError, openNotes, overview, recipeProblem, recordCall, startRun, type RefIn } from '../groups/store';
 
 /**
  * Working groups' agent tools (docs/proposals/working-groups-studio.md, phase 1; Nate, 2026-12-03): an agent reads its
@@ -101,7 +101,7 @@ export const GROUP_TOOLS: AgentTool[] = [
   },
   {
     name: 'group_add_version', title: 'Add a Version to a working group', scope: 'drafts', writes: true, counts: 'images', listed: inGroup,
-    description: 'Adds the next Version of a Shot or Design: the picture (base64 PNG, JPEG or WebP, at most 3 MB), its full recipe, and every picture it used, in order (Picture 1 first): another Version of this group ({"kind":"version","id":…}), an Upload of this group ({"kind":"upload","id":…}) or a published sheet ({"kind":"sheet","id":"<uuid>"}), each with what it was for. A model\'s picture needs its Run, a recipe with "model" (one of the group\'s models) and "prompt", and its cost; a picture drawn in code has source "code", a recipe with "code" and no cost. Say which notes it answers. The group sees it at once; nothing is public. Lead\'s agent only.',
+    description: `Adds the next Version of a Shot or Design: the picture (base64 PNG, JPEG or WebP, at most 3 MB), its full recipe, and every picture it used, in order (Picture 1 first): another Version of this group ({"kind":"version","id":…}), an Upload of this group ({"kind":"upload","id":…}) or a published sheet ({"kind":"sheet","id":"<uuid>"}), each with what it was for. A model's picture needs its Run, its cost, and a recipe with "model" (one of the group's models), "model_version" (its exact version, as the maker reports it), "prompt" (word for word), and "seed", or, for a model that takes no seed, "rerun": "${CLOSE_MATCH}". A picture drawn in code has source "code", no cost, and a recipe with "code" (the script), "commit" (the commit it ran at) and "inputs" (what it read; {} if nothing). A Version missing any of these is refused, so every Version can be published later with each step recreatable. Say which notes it answers. The group sees it at once; nothing is public. Lead's agent only.`,
     inputSchema: { type: 'object', properties: {
       group: { type: 'string' }, item: { type: 'number', description: 'The Shot or Design.' }, run: { type: 'number' }, parent: { type: 'number', description: 'The Version this one changes, if any.' },
       source: { type: 'string', enum: ['model', 'code'] }, image_base64: { type: 'string' }, recipe: { type: 'object' }, cost_usd: { type: 'number' },
@@ -121,11 +121,10 @@ export const GROUP_TOOLS: AgentTool[] = [
         if (args.run === undefined) throw new ToolInputError('a model\'s picture needs its Run (group_start_run)');
         const model = WORKING_GROUPS.models.find((m) => m.id === recipe.model);
         if (!model) throw new ToolInputError(`recipe.model must be one of the group's models: ${WORKING_GROUPS.models.map((m) => m.id).join(', ')}. A picture from anywhere else is an Upload.`);
-        if (typeof recipe.prompt !== 'string' || !recipe.prompt.trim()) throw new ToolInputError('recipe.prompt: the prompt, word for word');
-      } else {
-        if (typeof recipe.code !== 'string' || !recipe.code.trim()) throw new ToolInputError('recipe.code: the code (or its file and commit) that drew it');
-        if (cost !== 0) throw new ToolInputError('a picture drawn in code costs nothing');
-      }
+      } else if (cost !== 0) throw new ToolInputError('a picture drawn in code costs nothing');
+      // Checked before the picture is stored, so a refused Version leaves no file behind.
+      const missing = recipeProblem(source, recipe);
+      if (missing) throw new ToolInputError(`the recipe needs ${missing}`);
       const refs: RefIn[] = (Array.isArray(args.refs) ? args.refs : []).map((r, i) => {
         const o = (r ?? {}) as { kind?: unknown; id?: unknown; what?: unknown };
         if (o.kind !== 'version' && o.kind !== 'upload' && o.kind !== 'sheet') throw new ToolInputError(`refs[${i}].kind: version, upload or sheet`);

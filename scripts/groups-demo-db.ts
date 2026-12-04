@@ -37,7 +37,9 @@ const run = async (changes: string[], cap: number, words: string) => (await one<
 const MODEL = 'openai/gpt-image-2.5-sunburst';
 async function version(itemId: number, file: string, o: { run?: number; parent?: number; code?: string; prompt?: string; refs?: { kind: string; id: number; what: string }[]; answers?: number[] }) {
   const img = await F.saveVersionImage('ep1', readFileSync(path.join(pics!, file)));
-  const recipe = o.code ? { code: o.code } : { model: MODEL, maker: 'OpenAI', prompt: o.prompt ?? '(demo) the prompt, word for word' };
+  // Complete recipes, as the site requires of a Version (store.ts recipeProblem): stand-in values, marked (demo).
+  const recipe = o.code ? { code: o.code, commit: 'a0da9941', inputs: { view: '(demo) overhead' } }
+    : { model: MODEL, model_version: '(demo) the maker\'s exact version', maker: 'OpenAI', prompt: o.prompt ?? '(demo) the prompt, word for word', rerun: 'a re-run gives a close match, not the same picture' };
   const r = await one<{ id: number; n: number }>(`select * from studio.group_add_version($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, ${NATE}, null, 'Claude', $11, $12)`, [
     itemId, o.code ? null : o.run, o.parent ?? null, o.code ? 'code' : 'model', img.key, img.sha256, img.width, img.height, JSON.stringify(recipe), o.code ? 0 : 0.067, JSON.stringify(o.refs ?? []), o.answers ?? [],
   ]);
