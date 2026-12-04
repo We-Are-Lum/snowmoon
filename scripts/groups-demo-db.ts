@@ -5,7 +5,7 @@
  * Review link. Pictures go to GROUPS_TEST_STORE (--store), never to a bucket. Nothing in it is real; it is gone when
  * this stops. Notes and the Run's words are stand-ins, marked "(demo)".
  *
- *   tsx --conditions=react-server scripts/groups-demo-db.ts --port=54391 --store=/abs/dir --pictures=/abs/images-out --out=/abs/demo.json
+ *   tsx --conditions=react-server scripts/groups-demo-db.ts --port=55791 --store=/abs/dir --pictures=/abs/images-out --out=/abs/demo.json
  */
 import path from 'node:path';
 import { createHash, randomBytes } from 'node:crypto';
@@ -15,7 +15,8 @@ import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 
 const arg = (k: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.split('=').slice(1).join('=');
 const ROOT = path.resolve(import.meta.dirname, '..');
-const port = Number(arg('port') ?? 54391);
+// 55791, outside the 543xx–546xx ports the test suites use (54391 is test:voice's; the demo held it on 2026-12-04).
+const port = Number(arg('port') ?? 55791);
 const store = arg('store'), pics = arg('pictures'), out = arg('out');
 if (!store || !path.isAbsolute(store) || !pics || !out) throw new Error('--store (absolute), --pictures and --out are needed');
 process.env.GROUPS_TEST_STORE = store;
