@@ -80,12 +80,17 @@ const kk5 = await version(k5, 'ep1-arena-design/raw/K5-zei-pod-front-g2.png', { 
 await note(kk5, NATE, '(demo) Zei\'s torso and hands bigger in the frame.');
 const kk7 = await version(k7, 'ep1-arena-design/raw/K7-bai-pod-front-g3.png', { run: r2, refs: [{ kind: 'version', id: pod2, what: 'the pod' }] });
 await pick(k1, kk1);
+await pg.query(`select studio.group_record_call('ep1', $1, 0.067, '(demo) K7, first try, set aside', null, 'Claude')`, [r2]);
 // A newer pod answers both notes and is picked: K5 and K7 now carry "made with an earlier pick".
-const r3 = await run(['(demo) Pod: one knee wall; colour hologram'], 0.5, '(demo) Yes, $0.50.');
+const r3 = await run(['(demo) Pod: one knee wall; colour hologram'], 0.1, '(demo) Yes, ten cents.');
 const pod3 = await version(pod, 'ep1-design-pass-2/raw/X21-pod-g3.png', { run: r3, parent: pod2, refs: [{ kind: 'version', id: pod2, what: 'the pod, version 2' }, { kind: 'version', id: h1, what: 'the hologram sheet' }], answers: [n1, n2] });
 await pick(pod, pod3);
+// A second try that failed its check: recorded against the Run, which goes over its cap (marked, not refused).
+await pg.query(`select studio.group_record_call('ep1', $1, 0.067, '(demo) Pod, second try, failed the check', null, 'Claude')`, [r3]);
 const token = randomBytes(24).toString('base64url');
 await pg.query(`insert into studio.group_review_links (group_key, token_sha256, target_kind, board_id, created_by) values ('ep1', $1, 'study', $2, ${NATE})`, [createHash('sha256').update(token).digest('hex'), arena]);
-writeFileSync(out, JSON.stringify({ port, items: { pod, map, k5, k7, street }, runs: [r1, r2, r3], versions: { pod3, kk5, kk7 }, review: token }, null, 2));
+const runToken = randomBytes(24).toString('base64url');
+await pg.query(`insert into studio.group_review_links (group_key, token_sha256, target_kind, run_id, created_by) values ('ep1', $1, 'run', $2, ${NATE})`, [createHash('sha256').update(runToken).digest('hex'), r2]);
+writeFileSync(out, JSON.stringify({ port, items: { pod, map, k5, k7, street }, runs: [r1, r2, r3], versions: { pod3, kk5, kk7 }, review: token, reviewRun: runToken }, null, 2));
 await new PGLiteSocketServer({ db: pg, port, host: '127.0.0.1' }).start();
 console.log(`groups demo database on 127.0.0.1:${port}; ${out}`);
