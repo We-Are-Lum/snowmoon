@@ -6,7 +6,7 @@ import { isImprovised, takeLabel, type Spoken } from './spoken';
 import { recipePassageLabel } from './passage';
 import { publicUrl } from './public-store';
 import { sha256Hex, verifyTicket } from './ticket';
-import { TAKE_PICTURES, sceneById, scenePlaceholder, setById } from './take-pictures';
+import { ownPicturesOffered, TAKE_PICTURES, sceneById, scenePlaceholder, setById } from './take-pictures';
 import { TAKES_WORDING as W } from './takes-wording';
 
 /**
@@ -57,7 +57,8 @@ export async function takeOptions(sql: Sql, fid: number) {
     set: TAKE_PICTURES.set.map((s) => ({ id: s.id, scene: s.scene, framing: s.framing, title: s.title, by: s.by, placeholder: s.placeholder, url: setRows.find((r) => r.id === s.versionId)?.url ?? null })),
     scenes: TAKE_PICTURES.scenes.map((s) => ({ id: s.id, title: s.title, placeholder: s.placeholder, url: `/api/voice/takes/scene-picture?id=${s.id}` })),
     // The ready pictures aren't listed again under the person's own (Nate published them: 2026-12-02).
-    own: (await ownPictures(sql, fid)).filter((p) => !ids.includes(p.versionId)).map((p) => ({ id: p.versionId, url: p.url, at: p.at })),
+    ownOffered: ownPicturesOffered(),
+    own: !ownPicturesOffered() ? [] : (await ownPictures(sql, fid)).filter((p) => !ids.includes(p.versionId)).map((p) => ({ id: p.versionId, url: p.url, at: p.at })),
     freeSceneMade: Boolean(scene?.made),
   };
 }
@@ -74,6 +75,8 @@ async function chosenPicture(sql: Sql, fid: number, raw: Record<string, unknown>
     if (!s || !bytes) return no(400, W.noSuchPicture);
     return { source, bytes, ext: 'jpg', record: { source, scene: s.id, title: s.title, by: 'this edition', labels: [W.labelScene, ...(s.placeholder ? [W.labelPlaceholder] : [])], placeholder: s.placeholder, model: s.placeholder ? null : 'the images session' } };
   }
+  // People's own pictures aren't offered (OWN_PICTURES_OFFERED): refused here too, not only hidden on screen.
+  if (source === 'own' && !ownPicturesOffered()) return no(400, W.noSuchPicture);
   if (source === 'set' || source === 'own') {
     const set = source === 'set' ? setById(id) : null;
     const versionId = set ? set.versionId : id;

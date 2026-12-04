@@ -56,7 +56,9 @@ const PIC_DIR = mkdtempSync(path.join(os.tmpdir(), 'ephelion-screens-pics-'));
   const front = await get('7711f664ea3e06c07bdbec2d5b30f225');
   const eph = (await pg.query<{ id: string }>(`insert into studio.entities (work_id, kind, name) values ('snowmoon', 'character', 'Lord Ephelion') returning id`)).rows[0].id;
   const sheet = (await pg.query<{ id: string }>(`insert into studio.elements (work_id, element_type, created_by_fid, entity_id, status) values ('snowmoon', 'design', ${NATE}, $1, 'published') returning id`, [eph])).rows[0].id;
-  const sheetV = (await pg.query<{ id: string }>(`insert into studio.element_versions (element_id, version_no, body) values ($1, 1, $2) returning id`, [sheet, JSON.stringify({ title: 'Lord Ephelion, on camera', text: 'Lord Ephelion.', samples: [], views: { front }, by_name: 'naaate', by_name_source: 'farcaster' })])).rows[0].id;
+  // The sheet "Describe your own" is pinned to (FREE_SCENE_SHEET in take-pictures.ts), by its id.
+  const pinned = readFileSync(path.join(ROOT, 'src/lib/voice/take-pictures.ts'), 'utf8').match(/FREE_SCENE_SHEET = '([0-9a-f-]{36})'/)![1];
+  const sheetV = (await pg.query<{ id: string }>(`insert into studio.element_versions (id, element_id, version_no, body) values ($3, $1, 1, $2) returning id`, [sheet, JSON.stringify({ title: 'Lord Ephelion, on camera', text: 'Lord Ephelion.', samples: [], views: { front }, by_name: 'naaate', by_name_source: 'farcaster' }), pinned])).rows[0].id;
   for (const id of ids.filter((x) => FILES[x])) {
     const f = await get(FILES[id]);
     const e = (await pg.query<{ id: string }>(`insert into studio.elements (work_id, element_type, created_by_fid, status) values ('snowmoon', 'image', ${NATE}, 'published') returning id`)).rows[0].id;
@@ -115,6 +117,8 @@ try {
     await page.goto(`${url}/ephelion`);
     await page.locator('.eph-card').first().waitFor({ timeout: 30_000 });
     await page.waitForTimeout(800);
+    // The top picture fully loaded first (it's about 1 MB), so the crop is what's shot.
+    await page.waitForFunction(() => { const i = document.querySelector('.eph-image img') as HTMLImageElement | null; return !!i && i.complete && i.naturalWidth > 0; }, null, { timeout: 30_000 }).catch(() => console.log(w, 'the top picture did NOT load'));
     const name = (s: string) => path.join(out, `${s}-${w}.png`);
     await page.screenshot({ path: name('01-landing'), fullPage: w === 390 });
     if (w === 390) { await page.screenshot({ path: name('00-landing-first-screen') }); shots.push(name('00-landing-first-screen')); }
@@ -300,6 +304,7 @@ try {
     await page.goto(`${url}${href}`);
     await page.locator('.eph-take').waitFor({ timeout: 20_000 });
     await shot('27-take-page', w === 390);
+    console.log(w, 'take page Record your own:', await page.getByRole('link', { name: 'Record your own' }).first().getAttribute('href').catch(() => null));
     const embed = await page.locator('meta[name="fc:miniapp"]').getAttribute('content');
     if (w === 1440 && embed) {
       const e = JSON.parse(embed) as { imageUrl: string; button: { title: string } };

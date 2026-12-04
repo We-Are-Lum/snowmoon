@@ -1464,6 +1464,24 @@ for (const id of Object.values(VOICE.models)) {
   await passageSection({ ROOT, STORE, sql, check, route, as, takeForm, stubCalls: () => stub.calls.length, GARANCE });
 }
 
+// RL. A take page's "Record your own" opens the take's own speech (Nate, 2026-12-04).
+{
+  const { recordHref, recordSpeechFor } = await import('../src/lib/voice/record-link');
+  const offered = [{ id: 'ephelion-c13-b64', version: 1 }, { id: 'doing-fine-v2', version: 2 }, { id: 'last-five-years-v3', version: 3 }];
+  check('RL. a take of an offered speech links to that speech', recordHref('doing-fine-v2', offered) === '/ephelion/record?speech=doing-fine-v2' && recordHref('ephelion-c13-b64', offered) === '/ephelion/record?speech=ephelion-c13-b64');
+  check('RL. a take of an older version (doing-fine, last-five-years-v2) links to the newest offered version of that speech', recordSpeechFor('doing-fine', offered) === 'doing-fine-v2' && recordSpeechFor('last-five-years-v2', [...offered, { id: 'last-five-years-v4', version: 4 }]) === 'last-five-years-v4');
+  check('RL. a take of a speech with no offered version links to the speech list, never the last-chosen or first speech', recordHref('gone-speech-v1', offered) === '/ephelion/record?speeches=1' && recordHref(null, offered) === '/ephelion/record?speeches=1');
+  // With the site's real speeches: last-five-years-v2 is retired, so its takes open v3.
+  const { offeredSpeeches } = await import('../src/lib/voice/speech');
+  check('RL. with the site\'s speeches, a take of the retired last-five-years-v2 opens last-five-years-v3', recordSpeechFor('last-five-years-v2', offeredSpeeches()) === 'last-five-years-v3');
+  const page = readFileSync(path.join(ROOT, 'src/app/ephelion/take/[id]/page.tsx'), 'utf8');
+  const uses = (src: string) => /href=\{recordHref\(t\.speechId, offeredSpeeches\(\)\)\}/.test(src) && !/href="\/ephelion\/record"/.test(src);
+  check('RL. the take page\'s "Record your own" uses the take\'s speech', uses(page));
+  check('RL. proof: the old bare link (/ephelion/record, no speech) is caught', !uses(page.replace('href={recordHref(t.speechId, offeredSpeeches())}', 'href="/ephelion/record"')));
+  const rec = readFileSync(path.join(ROOT, 'src/components/ephelion-recorder.tsx'), 'utf8');
+  check('RL. the recorder opens the speech list for ?speeches=1, before the speech last chosen on this device', rec.indexOf("q.get('speeches') === '1'") > 0 && rec.indexOf("q.get('speeches') === '1'") < rec.indexOf('if (kept && status.speeches.some'));
+}
+
 check('T. every transcript made in this run was deleted at ElevenLabs (none left)', stub.kept().length === 0 && stub.deletedTranscripts.length >= 2, `kept ${stub.kept().length}`);
 // P. P1h.
 const proof = await voiceProof(ROOT);

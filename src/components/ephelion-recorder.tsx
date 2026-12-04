@@ -189,7 +189,13 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
   useEffect(() => {
     if (!status || status === 'none' || fromLink.current) return;
     fromLink.current = true;
-    const id = new URLSearchParams(window.location.search).get('speech');
+    const q = new URLSearchParams(window.location.search);
+    const id = q.get('speech');
+    // ?speeches=1 (a take page whose speech has no offered version): the speech list, nothing chosen (Nate, 2026-12-04).
+    if (q.get('speeches') === '1') {
+      setViewing(status.speeches[0]?.id ?? null);
+      return;
+    }
     // The speech and voice this person last chose here (kept on this device, a setting), for after a reload.
     const kept = fid === null ? null : readChoice(fid);
     const keptVoice = (sid: string) => (kept && kept.speechId === sid && kept.voiceKey && status.choices.some((c) => c.saved && `${c.presetId}#${c.candidate}` === kept.voiceKey) ? kept.voiceKey : '');

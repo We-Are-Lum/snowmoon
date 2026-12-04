@@ -57,7 +57,8 @@ export const LEGAL: {
   // MERGE DAY: the day the storyboard pictures' allowance (PR #229) merges and goes live, 2026-11-26 (PT). If the merge
   // moves, this moves with it. (Before: 2026-11-26, PR #225, storyboard moderation; 2026-11-26, PR #249, the four-step recorder; 2026-11-24, PR #235, the guided storyboard's fixes; 2026-11-24, PR #230, 30-day sign-ins; 2026-11-23, PR #224, the storyboard guide; 2026-11-22, PR #215;
   // 2026-11-21, the Ephelion voice; 2026-11-21, PR #204; 2026-11-20, PR #196; 2026-11-19, PR #191.)
-  effective: '2026-11-28',
+  // #274: the merge day, 2026-12-04 (PT).
+  effective: '2026-12-04',
   // The owner said "Reread" on 2026-10-10 (words 3iuvyo, 1r2aajz), and on 2026-10-18 of the drafted
   // changes ("I've read the drafted Terms and Privacy changes and approve them: this is my 'reread'"),
   // covering both pages at these words.
@@ -406,7 +407,11 @@ export const LEGAL: {
     // and the passage wording, as listed." §4's drafts item ends "…with any corrections you make to them, and, for a
     // passage, which sentences you recorded)"; the takes item reads "…the speech (or the passage of it you recorded), …".
     // The words before were 1rtkpxm.
-    privacy: { words: '1smcn0p', on: '2026-11-28', by: 'FID 6786' },
+    // 2026-12-04, owner's reread for #274 (only the new look), typed in his session: "Privacy §3 change: OK." The takes
+    // item's picture now reads "…and its picture: a ready-made picture of Lord Ephelion (an approved one or a ready-made
+    // scene) or the one you described, with its labels, credit and recipe." (it drops ", one of your own published
+    // pictures of him"). The words before were 1smcn0p.
+    privacy: { words: '19fv6m9', on: '2026-12-04', by: 'FID 6786' },
   },
 };
 
@@ -461,7 +466,7 @@ export const PRIVACY: LegalDoc = {
           'Frames you make in Remix, each with your words, the full prompt sent, the camera and people you set, the pictures sent with it, what it cost and your name. Anyone with a frame\'s link can see it, with your words and name. You can hide your own frames at any time.',
           'Storyboards you save: the frames in order, how long each is shown and the voice takes you chose. Anyone with a storyboard\'s link can see it, with your name. You can hide it.',
           'Speeches you record: each converted speech, in the character\'s voice, kept as your draft as soon as it comes back, until you remove it or publish it, with its recipe (the voice, the model, its settings, a fingerprint of your recording, and the words of your take as transcribed, with any corrections you make to them, and, for a passage, which sentences you recorded). Never your recording. You can remove a draft you haven\'t published; it is deleted, audio and all.',
-          'If you enter a take in the Ephelion challenge: the converted speech, with your name, the speech (or the passage of it you recorded), the voice, the words of your take as transcribed (with any corrections), and its picture: a ready-made picture of Lord Ephelion (an approved one or a ready-made scene), one of your own published pictures of him, or the one you described, with its labels, credit and recipe. These are public until you take the take down. Never your recording.',
+          'If you enter a take in the Ephelion challenge: the converted speech, with your name, the speech (or the passage of it you recorded), the voice, the words of your take as transcribed (with any corrections), and its picture: a ready-made picture of Lord Ephelion (an approved one or a ready-made scene) or the one you described, with its labels, credit and recipe. These are public until you take the take down. Never your recording.',
           'If you describe your own scene for the Ephelion challenge, your description is checked against the published rules and sent, with Lord Ephelion\'s published sheet, to the model that makes the picture. Each account can make one free picture; we keep that you made it. A refused or failed one doesn\'t count.',
           'Your conversation with the storyboard guide: what you asked and what it drafted, kept with your storyboard until you remove it. When you publish the storyboard, each picture\'s request and the prompt it was made with are published with it.',
           'The styles and character sheets you choose to use in your pictures ("My picks"), kept until you clear them and seen only by you. An image you publish shows the ones it used, in its recipe.',
