@@ -170,7 +170,12 @@ export const LEGAL: {
     // docs/legal/voice-takes-draft.md). Terms: a new §6f, "The Ephelion challenge.". Privacy: §4's two new items (a take
     // entered, the free picture), §6's added sentences, §7's ntfy item ("an image, a storyboard or a take") and the free
     // picture's OpenAI line, word for word. The words before were 1tjanx5 (terms) and 1tzkmtl (privacy).
-    terms: { words: 'cfj30e', on: '2026-11-27', by: 'FID 6786' },
+    // 2026-12-04, owner's "Reread" for #276 (the Ephelion challenge open to every sign-in), typed in his session. 6f now
+    // reads: "The challenge page sets out its speeches, when entries close and what happens after. Anyone signed in whose
+    // account, or an account linked to it, passes the site's check can enter, free: one take's conversion and a few
+    // redone sentences, once per person, as the recording page says; a conversion that fails doesn't count. …"
+    // The words before were cfj30e.
+    terms: { words: 'zrm50x', on: '2026-12-04', by: 'FID 6786' },
     // Plus one sentence the drafted list missed (Privacy §4, images): "your name (Farcaster name or wallet
     // address)", the owner's own words for tonight's publish (2026-10-18), so the page stays true for wallet accounts.
     // 2026-10-19, the owner's "Reread is done" for push 3, at these words: My picks in §4 (the owner's own sentence),
@@ -411,7 +416,11 @@ export const LEGAL: {
     // item's picture now reads "…and its picture: a ready-made picture of Lord Ephelion (an approved one or a ready-made
     // scene) or the one you described, with its labels, credit and recipe." (it drops ", one of your own published
     // pictures of him"). The words before were 1smcn0p.
-    privacy: { words: '19fv6m9', on: '2026-12-04', by: 'FID 6786' },
+    // 2026-12-04, owner's "Reread" for #276, typed in his session: §3 adds "If you use your free take in the Ephelion
+    // challenge: how much of it you have used, and when."; the Farcaster, Lens and Bluesky check lines add "and the
+    // Ephelion challenge's free take"; the described scene's lines (§3 and §7) name "the challenge's emblem" (#274's
+    // second reference). The words before were 19fv6m9.
+    privacy: { words: 'vhnern', on: '2026-12-04', by: 'FID 6786' },
   },
 };
 
