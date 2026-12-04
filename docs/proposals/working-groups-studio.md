@@ -2,7 +2,7 @@
 
 **DRAFT, not approved.** Written by the coding agent (Claude, a closed model by Anthropic) on 3 December 2026, from Nate's request and from the Episode 1 storyboard session of 30 November – 3 December 2026 (branch `ep1-cold-open-storyboard`).
 
-**Version 3 (3 December):** Nate's answers for phase 1 are folded in (Part 6 lists them), with the publishing rule for Uploads and Discord Notes through interactions only. Phase 0 is in PR #272 (merge waits for his word); phase 1 has started. Words on screen: **Scene** and **Study**, **Shot** and **Design**, **Version**, **Run** (never "take").
+**Version 4 (3 December):** Nate's answers for phase 1 are folded in (Part 6 lists them): the publishing rule for Uploads, Discord Notes through interactions only, and Uploads open for groups he approves, scanned for now by Cloudflare's CSAM Scanning Tool, with D1 before any other group. Phase 0 is in PR #272 (merge waits for his word); phase 1 has started.
 
 Nate, 3 December: "This back and forth we've been doing in this session, working on the storyboard for ep 1, but then doing detailed studies of what the arena could look like, or what dzego style could be, feels really interesting. How you do a run and give me new images to compare with the old. And we iterate and move forward not only with the scene but with foundational designs and references. I want to work on incorporating this in the snow moon site, just for working groups to build privately in this way."
 
@@ -107,13 +107,30 @@ A **working group** is a private space on snowmoon.party where a few people, wit
 5. Picked Designs become references for later Runs; Versions made with an earlier pick get the mark.
 6. The lead makes Review pages for people outside the group. Anything public goes through the site's normal publishing, by a person, with its recipe.
 
-### Uploads (phase 1, but closed until a scanner is chosen)
+### Uploads (phase 1: open for groups Nate approves, scanned by Cloudflare's tool)
 
-Members add pictures made elsewhere: private to the group, credited to the member, each saying how it was made ("Midjourney", "drawn by hand", "made with …").
+Members add pictures made elsewhere: unlisted, shown only on the group's pages, credited to the member, each saying how it was made ("Midjourney", "drawn by hand", "made with …").
 
 **The publishing rule.** Every picture a work uses is stored, because a published recipe must be complete: when a work is published, every reference picture is published with it. So uploading carries an agreement: whoever uploads a picture agrees that if a work using it is published, the picture is published with the work, with its credit and the full recipe, and uploads only what they have the right to publish that way. Publishing a work is refused, in the database, if any of its references lacks that agreement. (A Terms line for this is drafted with phase 1, for Nate's reread.) Site pictures (group Versions and Picks, published sheets) are already stored and need no agreement; pictures from outside are always Uploads.
 
-**What the open scanner decision means.** The site already has one way in for other people's pictures, the agents' `bring_in_image`, and it is built to **scan every picture before anything is stored** and to fail closed (`src/lib/agents/images.ts`; decision D1: Arachnid Shield and/or PhotoDNA). While `AGENTS.scanner` is `'none'`, bringing in pictures is closed, and counsel question 3 (`docs/legal/counsel-questions.md`: the scanner, reporting, what counsel must confirm first) is still open. A private group doesn't change that: the site would still be storing pictures that people brought in. So phase 1 builds Uploads on the same gate: the screen, the credit and "how it was made", all working, and **closed until D1 is decided and counsel has answered**. Until then, members' outside pictures stay as now, off the site.
+**The scanner, for now (Nate's decision, 3 December).** Cloudflare's CSAM Scanning Tool is the scanner while Nate approves every group by hand (today, just ours). **Before any group opens to people he hasn't approved, a scanner that checks before storing is required (decision D1: Arachnid Shield and/or PhotoDNA, on the bytes before anything is stored, failing closed, as `src/lib/agents/images.ts` is built for).** The agents' `bring_in_image` stays closed (`AGENTS.scanner = 'none'`) until then.
+
+- **Phase 1 opens Uploads for approved groups only:** a group is approved in config, by Nate; nothing else can open them.
+- **Every uploaded picture is served only through `media.snowmoon.party`,** never the bucket's `r2.dev` address and never a private route, so that Cloudflare's tool sees it. Right after storing a picture, the site requests it once through `media.snowmoon.party`, so it passes through Cloudflare's cache even if nobody opens it. Files keep picture extensions (`.jpg`, `.png`, `.webp`), which Cloudflare caches by default.
+- **What Cloudflare's docs say, and don't (read 3 December 2026):**
+  - The tool compares "content served for your website through the Cloudflare cache to known lists of CSAM" (developers.cloudflare.com/cache/reference/csam-scanning/). R2 serves through the cache only behind a custom domain: "To use features like … caching … you must configure your bucket behind a custom domain" (developers.cloudflare.com/r2/buckets/public-buckets/). So pictures served from `media.snowmoon.party` should be covered, but **the docs never name R2 or custom domains**: coverage is likely, not confirmed. A written confirmation from Cloudflare (a support ticket) is the way to settle it; the site can't test it.
+  - It scans when content is served, so **after storing**, not before. The docs don't say whether a picture nobody requests is ever scanned, hence the one request right after storing.
+  - The docs don't list which file formats are scanned.
+  - On a match, Cloudflare blocks further serving "if possible" and sends an email **once a day** with the matched paths, to the address entered when the tool is turned on (per zone, under Caching > Configuration). Reporting is left to the site: "You likely have an obligation to report apparent CSAM to the appropriate authorities."
+- **What "unlisted" means here.** `media.snowmoon.party` is public. An Upload's address is long and random and appears only on the group's pages (and on a Review page the lead makes), but anyone holding the address can open it. That is what "unlisted" means, here and on the Privacy page; Uploads are not access-controlled the way the group's own pages are.
+
+**If the tool finds a match** (a procedure, written now; reporting stays counsel question 3):
+1. **Block.** The daily email goes to Nate. He marks the Upload blocked on the site, an admin action. A blocked Upload is shown nowhere, can't be used as a reference, and blocks publishing of any work that used it. The uploader's Uploads, and the group's, are paused until he decides. Cloudflare's own block already stops `media.snowmoon.party` serving the file, if it could place one.
+2. **Keep what's needed, and nothing more.** The file stays stored but is moved out of the public bucket into the private, access-restricted store, never deleted, never viewed, forwarded or copied, together with the Upload's record: who uploaded it, when, to which group, its hash, and the Cloudflare email. Only Nate can reach it. How long it is kept, and whether anyone should look at it, is for counsel (the research points to one year, 18 U.S.C. §2258A, and to the open question of viewing before reporting).
+3. **Report.** Cloudflare doesn't report for us. Whether, how and when the site reports to NCMEC's CyberTipline, and the provider registration that goes with it, is **counsel question 3**, to be settled before the first group outside Nate's own opens. The research says a provider with actual knowledge must report as soon as reasonably possible.
+4. **Lift a block only for a false positive,** through Cloudflare's Blocked Content review, with the representation Cloudflare asks for; never by moving the file back by hand.
+
+**A tension for Nate.** The D1 note in `docs/agents/design.md` (decision 2) said NCMEC registration and a written reporting procedure, made with counsel, come "before uploads open". Phase 1 opens Uploads for our own group with the procedure above, while the reporting part waits for counsel. That is a change to that decision, so it is recorded there too.
 
 **Versions made by Runs are not Uploads.** They are the site's own model outputs: allowlisted models through the AI Gateway on Nate's account, each with its recipe and the gateway's request id, like the Fifteen Days pre-production pictures. Phase 1 brings them in through a group-only agent tool for Nate's agent keys. (Question for Nate: confirm this line between Runs and Uploads.)
 
@@ -144,7 +161,7 @@ Nate, 3 December: "what would be even cooler is if this integrated with a discor
   - **`/note`**: typed in a Shot's or Design's thread, it becomes a Note on that picture's current Version (elsewhere, the command asks which Shot or Design).
   - **"Ask for a change"**: the button under each Version the bot posts; it opens a text box, and the text becomes a Note on that Version.
   - **"Add as note"**: a message app (long-press a message, then Apps). It attaches that message's text to a Shot or Design, the one whose thread it's in or one the person picks, with its author and time. Discord sends the chosen message's text with the interaction itself, so no privileged intent is needed.
-- **Attachments are Uploads.** A picture attached to `/note` is an Upload: private to the group, credited, saying how it was made, and **closed until the scanner (D1) and counsel question 3 are settled**, like any Upload.
+- **Attachments are Uploads.** A picture attached to `/note` is an Upload like any other: credited, saying how it was made, taken in only for an approved group, stored and served through `media.snowmoon.party` for Cloudflare's tool, and under the uploader's publishing agreement.
 - **The rest, as planned:** Pick (lead), Go (a Run's cap), `/board`, `/budget` and `/share`. The bot posts the pictures and cards itself through Discord's API. Posting needs no Gateway connection; the site sends each message when there is something to show.
 - **Privacy:** Discord is a third party; pictures and notes posted there are kept by Discord under its own terms, so the group agrees when it turns Discord on, and the Privacy page names Discord.
 
@@ -170,7 +187,7 @@ From a read-only survey of the code (the main checkout at fd632855, which is beh
 | **Review pages** | unlisted `/storyboard/[id]` and `/remix/[id]` (public by link, `noindex`, not on profiles) | `/review/[token]` for a Scene, Study or Run: DRAFT, view only, revocable, never publishing |
 | **Agent tools** | MCP `src/app/mcp/route.ts`, REST `/api/agent/v1/[tool]`; write tools in `src/lib/agents/tools.ts`; agents never publish, spend or pay (check P4a, `scripts/lib/p4a.ts`) | group-only tools for Nate's agent keys: read the group, read open Notes, add a Run with its Versions; no tool picks, shares or publishes |
 | **Discord** | the unmerged `x-posts` branch: an interactions endpoint (commands and buttons only) | later (Part 2) |
-| **Legal** | Terms §6b "Agents" (`src/lib/legal.ts:173`), Privacy §4 (:217); drafts in `docs/legal/` | lines for the group's private content, Uploads (when they open), Review pages, and the closed image models, in the phase 1 branch, reread by Nate before merge |
+| **Legal** | Terms §6b "Agents" (`src/lib/legal.ts:173`), Privacy §4 (:217); drafts in `docs/legal/` | lines for the group's content, Uploads (the publishing agreement; the check against known child sexual abuse material), Review pages, and the closed image models, in the phase 1 branch, reread by Nate before merge |
 
 ### New group tables, not wider `piece_versions` (Nate's preference): what it costs
 
@@ -206,7 +223,13 @@ My estimate: about a day more of work than widening, in exchange for zero change
 | P7 payments | no payments in phase 1 (Nate pays the gateway directly) |
 | P8 Minpentai and in-world screens match the source | Studies of in-world things keep the Book / Invented / Draft labels |
 
-**Legal (drafted in the phase 1 branch, shipped with it, reread by Nate first):** Terms and Privacy lines for the group's private content (who can see it, how long it's kept, how to delete it), Review pages (unlisted, revocable), the closed image models that make group Versions, and, when they open, Uploads (rights to upload, credit). Shortest true sentences, describing only what ships.
+**Legal (drafted in the phase 1 branch, shipped with it, reread by Nate first):** Terms and Privacy lines for the group's content (who can see it, how long it's kept, how to delete it), Review pages (unlisted, revocable), the closed image models that make group Versions, and Uploads (the publishing agreement, credit, the check). Shortest true sentences, describing only what ships. Two drafts, for the reread:
+
+> **Privacy, §7 (Outside services), after the Cloudflare line (draft):** Pictures uploaded to a working group are checked by Cloudflare against lists of known child sexual abuse material.
+
+> **Terms, working groups (draft):** If a work that uses a picture you uploaded is published, the picture is published with it, with your credit and the work's full recipe. Upload only pictures you have the right to publish this way.
+
+The Privacy draft names Cloudflare because its tool does the check, and it says "known": the tool matches lists of known material, not anything new.
 
 **Privacy specifically:** group content is private by default; members can delete their own Notes; Review pages can be revoked; recordings of people (like the Zoom call) are never stored on the site unless everyone in them agrees.
 
@@ -220,7 +243,7 @@ My estimate: about a day more of work than widening, in exchange for zero change
   - New group tables: Scenes, Studies, Shots, Designs, Versions, Runs, Notes, Picks, Uploads and Review links.
   - The Scene / Study / Shot / Design / Version screens: compare, Notes, Pick, and the "made with an earlier pick" mark.
   - Group-only agent tools for Nate's agent: read open Notes, add a Run with its Versions.
-  - Uploads, built and closed until the scanner decision (D1) and counsel question 3.
+  - Uploads, open for groups Nate approves (today, ours), served through `media.snowmoon.party` for Cloudflare's CSAM Scanning Tool, with the match procedure (Part 2); D1 before any unapproved group.
   - Review pages for a Scene, Study or Run.
   - The Terms and Privacy lines.
   - Runs are still made off the site by the kit, each with a cap Nate approves in chat.
@@ -243,7 +266,7 @@ Each phase: its own branch and worktree, `NEXT_<topic>.sql` migrations confirmed
 2. Site first, Discord later. In Discord, Notes come only through interactions (`/note`, "Ask for a change", the "Add as note" message app); no polling and no Gateway bot; a picture attached to `/note` is an Upload (Part 2).
 3. Nate pays, through the gateway as now, with a cap per Run he approves in chat; no group balances in phase 1.
 4. Members: Nate and Garance, in config like `IMAGES.invited`; no invite screen.
-5. Phase 1 includes Uploads (private, credited, saying how they were made; closed until the scanner decision) and Review pages (unlisted, DRAFT, view only, revocable, never publishing).
+5. Phase 1 includes Uploads (credited, saying how they were made; see 17 for the scanner) and Review pages (unlisted, DRAFT, view only, revocable, never publishing).
 6. Not in phase 1: runs and estimates on the site, group budgets, Discord, voice transcription, roles beyond lead and member.
 7. Words on screen: Scene and Study, Shot and Design, Version, Run; not "take".
 8. A "made with an earlier pick" mark on Versions whose reference is no longer a Study's current pick.
@@ -254,12 +277,13 @@ Each phase: its own branch and worktree, `NEXT_<topic>.sql` migrations confirmed
 10. **Every reference picture is stored.** A published recipe must be complete, so every picture a work used is published with it.
 11. **References split in two:**
     - **site pictures** (group Versions and Picks, and published sheets) are already stored and can be used now;
-    - **pictures from outside** (Midjourney, drawings, Garance's) are Uploads, and wait for the scanner like any Upload.
+    - **pictures from outside** (Midjourney, drawings, Garance's) are Uploads, and go through the scanner like any Upload (17).
 12. **The publishing rule (a Terms line, drafted for Nate's reread):** whoever uploads a picture agrees that if a work using it is published, the picture is published with the work, with its credit and the full recipe. Only upload what you have the right to publish that way. Publishing a work is refused if any of its references lacks that agreement (enforced in the database, not only on the screen).
-13. Phase 1 ships with Uploads built but closed until the scanner (D1) and counsel question 3 are settled.
+13. ~~Phase 1 ships with Uploads built but closed until the scanner (D1) and counsel question 3 are settled.~~ Replaced by 17.
 14. Publishing a Study: later.
 15. Garance's person number is 193912: her Farcaster ID; the config also maps her wallet (garance.eth) to it (read from `src/lib/people.ts` and `src/lib/config.ts`).
 16. Discord, later: Notes only through interactions, as above.
+17. **The scanner, for now (Nate, 3 December):** Cloudflare's CSAM Scanning Tool, while Nate approves every group by hand (today, just ours). Phase 1 opens Uploads for approved groups. Every uploaded picture is served through `media.snowmoon.party`, so the tool sees it. A Privacy line says pictures are checked against lists of known child sexual abuse material (drafted in Part 4, for his reread). The match procedure is in Part 2: block, keep what's needed, report, with reporting still counsel question 3. **Before any group opens to people he hasn't approved: D1, a scanner that checks before storing.**
 
 **Still open:**
 1. **The line between Runs and Uploads:** confirm that Versions made by the kit (allowlisted models through the gateway on your account, each with its recipe and request id) come in through a group agent tool and are not Uploads, so they don't wait for the scanner.
