@@ -74,3 +74,13 @@
 .ab-post-pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
 .ab-post-pic { width: 100%; border-radius: 8px; object-fit: cover; max-height: 320px; display: block; }
 .ab-post-pic.ab-pic-none { aspect-ratio: 4 / 3; display: grid; place-items: center; font-size: 13px; }
+/* Archive (owner, 2026-12-04). */
+.ab-archive-open { font: inherit; font-size: 15px; min-height: 44px; padding: 8px 14px; border: 1px dashed var(--rule); background: transparent; color: var(--ink); border-radius: 10px; align-self: flex-start; }
+.ab-picks { display: flex; flex-wrap: wrap; gap: 6px; }
+.ab-picks button { font: inherit; font-size: 14px; min-height: 40px; padding: 6px 12px; border: 1px solid var(--rule); background: transparent; color: var(--ink); border-radius: 999px; }
+.ab-picks button[aria-pressed='true'] { border-color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.ab-archived { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid var(--rule); border-left: 3px solid var(--ink); border-radius: 8px; }
+.ab-archived-why { margin: 0; font-size: 16px; color: var(--ink); }
+/* Entries and their bounty claims (owner, 2026-12-04). */
+.ab-xlinks { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 8px; }
+.ab-xlink { font: inherit; font-size: 15px; text-align: left; min-height: 44px; padding: 8px 10px; border: 1px solid var(--rule); background: transparent; color: var(--ink); border-radius: 8px; overflow-wrap: anywhere; }

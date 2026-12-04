@@ -15,13 +15,29 @@ export const isLabel = (x: unknown): x is LabelKey => LABELS.some((l) => l.key =
 export type Kind = 'bounty_claim' | 'challenge_entry';
 export const isKind = (x: unknown): x is Kind => x === 'bounty_claim' || x === 'challenge_entry';
 
-/** Filters: all, unlabelled, or one label. */
-export const FILTERS = ['all', 'unlabelled', 'followed_directions', 'good', 'top'] as const;
+/** Filters: all, unlabelled, one label, or the archived ones (owner, 2026-12-04). */
+export const FILTERS = ['all', 'unlabelled', 'followed_directions', 'good', 'top', 'archived'] as const;
 export type Filter = (typeof FILTERS)[number];
+
+/**
+ * Archive (owner, 2026-12-04): an admin puts away a claim or an entry they don't want to look at again, with a short
+ * reason (required, at most ARCHIVE_REASON_MAX characters). These quick picks fill the reason in; it can be edited.
+ */
+export const ARCHIVE_REASON_MAX = 140;
+export const ARCHIVE_REASONS = ['Several addresses, likely one person', 'Written by AI', 'Off-topic or spam', 'Didn\u2019t follow directions'] as const;
+
+/** Whether a card shows under a filter: archived ones only under "Archived", and nowhere else. */
+export function matchesFilter(c: { marks: Marks }, f: Filter): boolean {
+  if (f === 'archived') return c.marks.archived !== null;
+  if (c.marks.archived) return false;
+  return f === 'all' ? true : f === 'unlabelled' ? c.marks.labels.length === 0 : c.marks.labels.some((l) => l.label === f);
+}
 
 export interface Marks {
   labels: { label: LabelKey; by: string; at: string }[];
   note: { text: string; by: string; at: string } | null;
+  /** Archived (owner, 2026-12-04): why, who and when; null when not archived. */
+  archived: { reason: string; by: string; at: string } | null;
 }
 
 export interface ClaimCard {
@@ -41,6 +57,8 @@ export interface ClaimCard {
   hasPicture: boolean;
   hints: Hint[];
   linked: LinkedPicture[];
+  /** Challenge entries whose picture this claim links (its page, or the picture's own file) (owner, 2026-12-04). */
+  entries: { subject: string; title: string; characterName: string; entered: boolean }[];
   marks: Marks;
 }
 
@@ -57,6 +75,8 @@ export interface EntryCard {
   image: string | null;
   href: string;
   backstory: string | null;
+  /** Bounty claims that link this entry's picture (owner, 2026-12-04), newest first. */
+  claims: { subject: string; id: number; title: string; createdAt: string; claimer: string }[];
   marks: Marks;
 }
 
@@ -99,8 +119,12 @@ export interface ReviewView {
   entries: EntryCard[];
   /** "Published, not entered", newest first; its length is the count shown at the top of the list. */
   notEntered: NotEnteredCard[];
+  /** Published, not entered, and linked by a bounty claim (owner, 2026-12-04): reviewed on their own tab. */
+  published: PublishedCard[];
   /** The tables aren't on this database yet: labels can't be saved. */
   labelsReady: boolean;
+  /** Archiving needs 0058_review_archive.sql (the reason column); false until it is applied. */
+  archiveReady: boolean;
 }
 
 /**
@@ -142,3 +166,10 @@ export interface InlineView {
   farcasterNote: string | null;
   readAt: string;
 }
+
+/**
+ * A challenge picture published but not entered, that a bounty claim links (owner, 2026-12-04: "review those who
+ * published and went to poidh"): reviewed like an entry, with the same labels, note and archive (kind 'challenge_entry',
+ * subject its version id). Admins' pictures and the owner's first remixes are never here.
+ */
+export type PublishedCard = EntryCard & { published: true; eligible: boolean; eligibility: string; tags: string[] };
