@@ -58,7 +58,7 @@ export interface ClaimCard {
   hints: Hint[];
   linked: LinkedPicture[];
   /** Challenge entries whose picture this claim links (its page, or the picture's own file) (owner, 2026-12-04). */
-  entries: { subject: string; title: string; characterName: string }[];
+  entries: { subject: string; title: string; characterName: string; entered: boolean }[];
   marks: Marks;
 }
 
@@ -119,6 +119,8 @@ export interface ReviewView {
   entries: EntryCard[];
   /** "Published, not entered", newest first; its length is the count shown at the top of the list. */
   notEntered: NotEnteredCard[];
+  /** Published, not entered, and linked by a bounty claim (owner, 2026-12-04): reviewed on their own tab. */
+  published: PublishedCard[];
   /** The tables aren't on this database yet: labels can't be saved. */
   labelsReady: boolean;
   /** Archiving needs NEXT_review_archive.sql (the reason column); false until it is applied. */
@@ -166,3 +168,10 @@ export interface InlineView {
   farcasterNote: string | null;
   readAt: string;
 }
+
+/**
+ * A challenge picture published but not entered, that a bounty claim links (owner, 2026-12-04: "review those who
+ * published and went to poidh"): reviewed like an entry, with the same labels, note and archive (kind 'challenge_entry',
+ * subject its version id). Admins' pictures and the owner's first remixes are never here.
+ */
+export type PublishedCard = EntryCard & { published: true; eligible: boolean; eligibility: string; tags: string[] };

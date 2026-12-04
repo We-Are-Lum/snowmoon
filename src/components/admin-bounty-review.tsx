@@ -6,7 +6,7 @@ import { isAdmin } from '~/lib/admins';
 import { AdminNoteField } from './admin-note-field';
 import { LINK_REL, linkParts } from '~/lib/review/links';
 import { paragraphsOf } from '~/lib/review/rules';
-import { ARCHIVE_REASON_MAX, ARCHIVE_REASONS, FILTERS, LABELS, matchesFilter, type ClaimCard, type EntryCard, type Filter, type InlineView, type Kind, type LabelKey, type NotEnteredCard, type PostSlot, type ProfileView, type ReviewView } from '~/lib/review/types';
+import { ARCHIVE_REASON_MAX, ARCHIVE_REASONS, FILTERS, LABELS, matchesFilter, type ClaimCard, type EntryCard, type Filter, type InlineView, type Kind, type LabelKey, type NotEnteredCard, type PostSlot, type ProfileView, type PublishedCard, type ReviewView } from '~/lib/review/types';
 import '../styles/admin-bounty.css';
 
 /**
@@ -15,7 +15,9 @@ import '../styles/admin-bounty.css';
  * Next at the bottom, three big label buttons and a short note. Labels are private to admins; hints are only hints.
  * Two tabs: the poidh bounty's claims (read on Base) and the challenge's entries.
  */
-type Card = ClaimCard | EntryCard;
+type Card = ClaimCard | EntryCard | PublishedCard;
+/** The tabs: the bounty's claims, the challenge's entries, and pictures published, not entered, and taken to poidh (owner, 2026-12-04). */
+type Tab = Kind | 'published';
 const FILTER_NAMES: Record<Filter, string> = { all: 'All', unlabelled: 'Unlabelled', followed_directions: 'Followed directions', good: 'Good', top: 'Top', archived: 'Archived' };
 const KEY = 'snowmoon.admin-bounty.v1';
 const when = (iso: string) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
@@ -29,7 +31,7 @@ export function AdminBountyReview({ fallback }: { fallback: React.ReactNode }) {
   const [view, setView] = useState<ReviewView | null>(null);
   // The live part (owner, 2026-11-27): posts and profiles read from their networks when the page opens.
   const [inline, setInline] = useState<InlineView | 'loading' | 'failed'>('loading');
-  const [tab, setTab] = useState<Kind>('bounty_claim');
+  const [tab, setTab] = useState<Tab>('bounty_claim');
   const [filter, setFilter] = useState<Filter>('all');
   // The list for this tab and filter, fixed when the filter is chosen, so a claim labelled under "Unlabelled" stays on
   // screen until the filter is tapped again.
@@ -51,8 +53,8 @@ export function AdminBountyReview({ fallback }: { fallback: React.ReactNode }) {
   useEffect(() => {
     if (!admin) return;
     try {
-      const s = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as { tab?: Kind; filter?: Filter; subject?: string } | null;
-      if (s?.tab === 'bounty_claim' || s?.tab === 'challenge_entry') setTab(s.tab);
+      const s = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as { tab?: Tab; filter?: Filter; subject?: string } | null;
+      if (s?.tab === 'bounty_claim' || s?.tab === 'challenge_entry' || s?.tab === 'published') setTab(s.tab);
       if (s?.filter && (FILTERS as readonly string[]).includes(s.filter)) setFilter(s.filter);
       if (s?.subject) restoreTo.current = s.subject;
     } catch {}
@@ -63,7 +65,8 @@ export function AdminBountyReview({ fallback }: { fallback: React.ReactNode }) {
       .catch(() => setInline('failed'));
   }, [admin, load]);
 
-  const cards: Card[] = useMemo(() => (view ? (tab === 'bounty_claim' ? view.claims : view.entries) : []), [view, tab]);
+  const cardsOf = (v: ReviewView, t: Tab): Card[] => (t === 'bounty_claim' ? v.claims : t === 'challenge_entry' ? v.entries : (v.published ?? []));
+  const cards: Card[] = useMemo(() => (view ? cardsOf(view, tab) : []), [view, tab]);
   const bySubject = useMemo(() => new Map(cards.map((c) => [c.subject, c])), [cards]);
   // A new list when the tab or filter changes (or the first answer arrives).
   useEffect(() => {
@@ -84,9 +87,9 @@ export function AdminBountyReview({ fallback }: { fallback: React.ReactNode }) {
   }, [card, tab, filter]);
 
   // Open a claim or an entry on its own tab (owner, 2026-12-04): under "Archived" if it is archived, else under All.
-  const jump = (k: Kind, subject: string) => {
+  const jump = (k: Tab, subject: string) => {
     if (!view) return;
-    const target = (k === 'bounty_claim' ? view.claims : view.entries).find((c) => c.subject === subject);
+    const target = cardsOf(view, k).find((c) => c.subject === subject);
     restoreTo.current = subject;
     setTab(k);
     setFilter(target?.marks.archived ? 'archived' : 'all');
@@ -115,7 +118,7 @@ export function AdminBountyReview({ fallback }: { fallback: React.ReactNode }) {
   };
 
   if (!admin || !view) return <>{fallback}</>;
-  const counts = (k: Kind) => Object.fromEntries(FILTERS.map((f) => [f, (k === 'bounty_claim' ? view.claims : view.entries).filter((c) => matches(c, f)).length])) as Record<Filter, number>;
+  const counts = (k: Tab) => Object.fromEntries(FILTERS.map((f) => [f, cardsOf(view, k).filter((c) => matches(c, f)).length])) as Record<Filter, number>;
   const n = counts(tab);
   return (
     <main className="ab">
@@ -124,6 +127,7 @@ export function AdminBountyReview({ fallback }: { fallback: React.ReactNode }) {
       <div className="ab-tabs" role="tablist">
         <button type="button" role="tab" aria-selected={tab === 'bounty_claim'} onClick={() => { setTab('bounty_claim'); setFilter('all'); }}>Bounty claims <span>{view.claims.length}</span></button>
         <button type="button" role="tab" aria-selected={tab === 'challenge_entry'} onClick={() => { setTab('challenge_entry'); setFilter('all'); }}>Challenge entries <span>{view.entries.length}</span></button>
+        <button type="button" role="tab" aria-selected={tab === 'published'} onClick={() => { setTab('published'); setFilter('all'); }}>Published + poidh <span>{(view.published ?? []).length}</span></button>
       </div>
       <div className="ab-filters" aria-label="Show">
         {FILTERS.map((f) => (
@@ -135,6 +139,7 @@ export function AdminBountyReview({ fallback }: { fallback: React.ReactNode }) {
       {!view.labelsReady && <p className="ab-warn">Labels can’t be saved yet: the review tables aren’t on this database.</p>}
       {tab === 'bounty_claim' && <BountyRules view={view} onReload={() => void load(true)} />}
       {tab === 'challenge_entry' && <p className="ab-note">The challenge’s entries (not the admin examples), newest first. Same labels, for the deep-funding shortlist. Private to admins.</p>}
+      {tab === 'published' && <p className="ab-note">Challenge pictures published on the site but never submitted as entries, that a bounty claim on poidh links. Newest first. Same labels, note and archive. Private to admins. Admins’ pictures and first remixes are never here.</p>}
       {error && <p className="ab-warn" role="alert">{error}</p>}
       {!card && <p className="ab-note">{ids.length === 0 ? `Nothing under “${FILTER_NAMES[filter]}”.` : ''}</p>}
       {card && (
@@ -275,7 +280,7 @@ function LinkedText({ text }: { text: string }) {
   );
 }
 
-function Claim({ c, inline, jump }: { c: ClaimCard; inline: InlineView | 'loading' | 'failed'; jump: (k: Kind, subject: string) => void }) {
+function Claim({ c, inline, jump }: { c: ClaimCard; inline: InlineView | 'loading' | 'failed'; jump: (k: Tab, subject: string) => void }) {
   return (
     <article className="ab-card">
       {c.hasPicture ? <ClaimPicture id={c.id} /> : <div className="ab-pic ab-pic-none">No picture named</div>}
@@ -319,9 +324,9 @@ function Claim({ c, inline, jump }: { c: ClaimCard; inline: InlineView | 'loadin
       </ul>
       {c.entries.length > 0 && (
         <div className="ab-xlinks">
-          <p className="ab-live-label">Challenge entry</p>
+          <p className="ab-live-label">{c.entries.every((e) => e.entered) ? 'Challenge entry' : c.entries.some((e) => e.entered) ? 'Challenge pictures' : 'Challenge picture, published, not entered'}</p>
           {c.entries.map((e) => (
-            <button key={e.subject} type="button" className="ab-xlink" onClick={() => jump('challenge_entry', e.subject)}>{e.characterName} · {e.title} →</button>
+            <button key={e.subject} type="button" className="ab-xlink" onClick={() => jump(e.entered ? 'challenge_entry' : 'published', e.subject)}>{e.characterName} · {e.title}{e.entered ? '' : ' (not entered)'} →</button>
           ))}
         </div>
       )}
@@ -337,13 +342,19 @@ function Claim({ c, inline, jump }: { c: ClaimCard; inline: InlineView | 'loadin
   );
 }
 
-function Entry({ c, inline, jump }: { c: EntryCard; inline: InlineView | 'loading' | 'failed'; jump: (k: Kind, subject: string) => void }) {
+function Entry({ c, inline, jump }: { c: EntryCard | PublishedCard; inline: InlineView | 'loading' | 'failed'; jump: (k: Tab, subject: string) => void }) {
   return (
     <article className="ab-card">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {c.image ? <img className="ab-pic" src={c.image} alt={`${c.characterName}, the entry's picture`} /> : <div className="ab-pic ab-pic-none">No picture</div>}
       <h2>{c.title}</h2>
       <p className="ab-meta">{c.characterName} · by {c.byHref ? <Out href={c.byHref}>{c.by}</Out> : c.by} · {when(c.createdAt)} PT · <Out href={c.href}>Open its page</Out></p>
+      {'published' in c && (
+        <p className="ab-meta">
+          <span className="ab-ne-elig" data-eligible={c.eligible ? 'yes' : 'no'}>Not entered · {c.eligibility}</span>
+          {c.tags.map((t) => <span key={t} className="ab-ne-tag"> · {t}</span>)}
+        </p>
+      )}
       <div className="ab-xlinks">
         <p className="ab-live-label">{c.claims.length ? `Bounty claim${c.claims.length > 1 ? 's' : ''} made from it` : 'No bounty claim links this entry'}</p>
         {c.claims.map((x) => (
@@ -354,7 +365,7 @@ function Entry({ c, inline, jump }: { c: EntryCard; inline: InlineView | 'loadin
       <Live inline={inline}>
         {(v) => {
           const posts = v.entries[c.subject]?.posts ?? [];
-          return posts.length ? posts.map((slot, i) => <Post key={i} slot={slot} />) : <p className="ab-note ab-live">No post added to this entry.</p>;
+          return posts.length ? posts.map((slot, i) => <Post key={i} slot={slot} />) : <p className="ab-note ab-live">{'published' in c ? 'No post pasted back on the site.' : 'No post added to this entry.'}</p>;
         }}
       </Live>
     </article>

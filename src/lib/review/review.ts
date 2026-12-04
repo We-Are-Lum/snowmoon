@@ -15,7 +15,7 @@ import { onChain, type OnChain, type Reader } from './chain';
 import { hintsFor, linkedFiles, linkedPages, readRules, type LinkedPicture } from './rules';
 import { basescanAddress, blueskyProfile, farcasterProfile, lensProfile, poidhAccount, tokenUriHref } from './links';
 import { isSocialPerson, isWalletPerson, socialAccountOf, walletAccountOf } from '../people';
-import { ARCHIVE_REASON_MAX, isKind, isLabel, LABELS, type ClaimCard, type EntryCard, type InlineView, type Kind, type LabelKey, type Marks, type NotEnteredCard, type PostSlot, type ReviewView } from './types';
+import { ARCHIVE_REASON_MAX, isKind, isLabel, LABELS, type ClaimCard, type EntryCard, type InlineView, type Kind, type LabelKey, type Marks, type NotEnteredCard, type PostSlot, type PublishedCard, type ReviewView } from './types';
 import { linkedText, postRefsIn, postView, profilesByAddress, storedRef, textRefsIn } from './inline';
 import type { Getter } from './remote-image';
 
@@ -244,6 +244,34 @@ async function notEnteredCards(sql: Sql, entries: Pick<Standing, 'entries'>): Pr
   });
 }
 
+/** Not-entered pictures that could still count: never an admin's picture or the owner's first remix. */
+const reviewable = (r: NotEntered) => !r.firstRemix && r.eligibility.why !== 'admin';
+
+/**
+ * Published, not entered (owner, 2026-12-04): each such picture as a review card, like an entry (labels, note, archive
+ * under kind 'challenge_entry'), with its maker's eligibility as decided at publish. crossLink keeps those a bounty
+ * claim links.
+ */
+async function publishedCards(sql: Sql, entries: Pick<Standing, 'entries'>, marks: Map<string, Marks>, names: Map<number, string>): Promise<PublishedCard[]> {
+  const rows = (await notEnteredAll(sql, entries)).filter(reviewable);
+  if (!rows.length) return [];
+  const profiles = await profilesOf(sql, rows.map((r) => ({ person: r.maker, byName: r.byName })));
+  const bodies = new Map<string, unknown>();
+  for (const r of await sql<{ id: string; body: unknown }[]>`select id::text, body from studio.element_versions where id in ${sql(rows.map((r) => r.versionId))}`) bodies.set(r.id, r.body);
+  return rows.map((r) => {
+    const c = bookCharacter(r.character);
+    const name = callNameOf(c?.name ?? r.character);
+    const e = eligibilityWords(r);
+    const tags = [r.withdrawn ? 'Submitted, then withdrawn' : null, r.example ? 'Admin example' : null, r.forked ? null : 'Not a remix of a base'].filter((t): t is string => Boolean(t));
+    return {
+      kind: 'challenge_entry' as const, published: true as const, subject: r.versionId, title: r.title || name, characterName: name,
+      by: byline(r.byName, r.maker), byHref: profiles.get(r.maker) ?? null, createdAt: r.createdAt, image: r.thumb, href: entryHref(r.versionId),
+      backstory: backstoryOf(bodies.get(r.versionId))?.text ?? null, claims: [], marks: named(marks.get(r.versionId), names),
+      eligible: e.eligible, eligibility: e.words, tags,
+    };
+  });
+}
+
 /** Everything the page shows. 404 unless an admin, before anything is read. */
 export async function reviewView(sql: Sql | null, fid: number | null, opts: { reader?: Reader; fresh?: boolean; entriesOf?: EntriesOf } = {}): Promise<Answer<ReviewView>> {
   if (!isAdmin(fid)) return { status: 404, body: { error: 'Not found' } };
@@ -269,7 +297,7 @@ export async function reviewView(sql: Sql | null, fid: number | null, opts: { re
         steps: rules.steps, rules: rules.rules, readAt: chainRead.readAt, rpc: rpcInUse(),
       } : null,
       bountyError,
-      ...crossLink(chainRead ? claimCards(chainRead, pictures, fidOf, names, claimMarks.marks) : [], await entryCards(sql, entryMarks.marks, names, () => Promise.resolve(st))),
+      ...crossLink(chainRead ? claimCards(chainRead, pictures, fidOf, names, claimMarks.marks) : [], await entryCards(sql, entryMarks.marks, names, () => Promise.resolve(st)), await publishedCards(sql, st, entryMarks.marks, names)),
       notEntered: await notEnteredCards(sql, st),
       labelsReady: claimMarks.ready && entryMarks.ready,
       archiveReady: claimMarks.archiveReady && entryMarks.archiveReady,
@@ -282,16 +310,21 @@ export async function reviewView(sql: Sql | null, fid: number | null, opts: { re
  * entry's picture (its page on snowmoon.party, or the picture's own file), as the "links a published remix" hint reads it.
  * No outside lookup: the claims are already read on Base, and the pictures in the database.
  */
-export function crossLink(claims: ClaimCard[], entries: EntryCard[]): { claims: ClaimCard[]; entries: EntryCard[] } {
-  const bySubject = new Map(entries.map((e) => [e.subject, e]));
-  const out = entries.map((e) => ({ ...e, claims: [] as EntryCard['claims'] }));
-  const outBy = new Map(out.map((e) => [e.subject, e]));
+export function crossLink(claims: ClaimCard[], entries: EntryCard[], published: PublishedCard[] = []): { claims: ClaimCard[]; entries: EntryCard[]; published: PublishedCard[] } {
+  const all = [...entries.map((e) => ({ e, entered: true })), ...published.map((e) => ({ e, entered: false }))];
+  const bySubject = new Map(all.map((x) => [x.e.subject, x]));
+  const found = new Map<string, EntryCard['claims']>();
   const linkedClaims = claims.map((c) => {
     const hits = [...new Set(c.linked.map((p) => p.versionId))].filter((v) => bySubject.has(v));
-    for (const v of hits) outBy.get(v)!.claims.push({ subject: c.subject, id: c.id, title: c.title, createdAt: c.createdAt, claimer: c.claimer.name ?? `${c.claimer.address.slice(0, 6)}…${c.claimer.address.slice(-4)}` });
-    return { ...c, entries: hits.map((v) => ({ subject: v, title: bySubject.get(v)!.title, characterName: bySubject.get(v)!.characterName })) };
+    for (const v of hits) found.set(v, [...(found.get(v) ?? []), { subject: c.subject, id: c.id, title: c.title, createdAt: c.createdAt, claimer: c.claimer.name ?? `${c.claimer.address.slice(0, 6)}…${c.claimer.address.slice(-4)}` }]);
+    return { ...c, entries: hits.map((v) => ({ subject: v, title: bySubject.get(v)!.e.title, characterName: bySubject.get(v)!.e.characterName, entered: bySubject.get(v)!.entered })) };
   });
-  return { claims: linkedClaims, entries: out };
+  return {
+    claims: linkedClaims,
+    entries: entries.map((e) => ({ ...e, claims: found.get(e.subject) ?? [] })),
+    // Only the published pictures a bounty claim links: those whose makers went to poidh.
+    published: published.map((e) => ({ ...e, claims: found.get(e.subject) ?? [] })).filter((e) => e.claims.length > 0),
+  };
 }
 
 /** Whether a subject is one the page lists now: a claim on the bounty (read on Base), or a challenge entry. */
@@ -303,7 +336,10 @@ async function known(sql: Sql, kind: Kind, subject: string, reader: Reader | und
     return read.claims.some((c) => c.id === Number(m[2]));
   }
   if (!UUID.test(subject)) return false;
-  return (await entriesOf(sql)).entries.some((e) => e.versionId === subject);
+  const st = await entriesOf(sql);
+  if (st.entries.some((e) => e.versionId === subject)) return true;
+  // A picture published but not entered (owner, 2026-12-04): reviewable too (never an admin's or a first remix).
+  return (await notEnteredAll(sql, st).catch(() => [])).some((r) => r.versionId === subject && reviewable(r));
 }
 
 export type Change = { kind: unknown; subject: unknown; label?: unknown; on?: unknown; note?: unknown; archive?: unknown; reason?: unknown };

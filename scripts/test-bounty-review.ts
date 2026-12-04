@@ -373,7 +373,7 @@ check('the entry’s maker links to their Farcaster profile (owner, 2026-11-26)'
   check('an entry by a wallet account links to Basescan; by Lens to Hey; by Bluesky (no handle) to its DID on Bluesky', by[0] === `https://basescan.org/address/0x${'9a'.repeat(20)}` && by[1] === 'https://hey.xyz/u/zei-fan' && by[2] === `https://bsky.app/profile/did:plc:${'b'.repeat(24)}`, by.join(' | '));
 }
 check('an entry lists the bounty claim made from it (claim 4255 links its page), and only that one', v2.entries[0]?.claims.map((x) => x.id).join() === '4255' && v2.entries[0].claims[0].subject === '560:4255' && v2.entries[0].claims[0].claimer === '@zeimaker', JSON.stringify(v2.entries[0]?.claims));
-check('the claim names the entry it belongs to; a claim linking no entry names none', JSON.stringify(v2.claims.find((c) => c.id === 4255)!.entries) === JSON.stringify([{ subject: ENTRY, title: 'Bai at the board', characterName: 'Bai' }]) && v2.claims.filter((c) => c.id !== 4255).every((c) => c.entries.length === 0));
+check('the claim names the entry it belongs to; a claim linking no entry names none', JSON.stringify(v2.claims.find((c) => c.id === 4255)!.entries) === JSON.stringify([{ subject: ENTRY, title: 'Bai at the board', characterName: 'Bai', entered: true }]) && v2.claims.filter((c) => c.id !== 4255).every((c) => c.entries.length === 0));
 {
   const X = R.crossLink(
     [{ subject: '560:1', id: 1, title: 'A', createdAt: '2026-11-20T00:00:00Z', claimer: { address: '0x' + 'ab'.repeat(20), name: null }, linked: [{ versionId: 'v1' }, { versionId: 'v1' }, { versionId: 'v9' }] }, { subject: '560:2', id: 2, title: '', createdAt: '2026-11-21T00:00:00Z', claimer: { address: '0x' + 'cd'.repeat(20), name: '@b' }, linked: [{ versionId: 'v1' }] }] as never,
@@ -381,8 +381,23 @@ check('the claim names the entry it belongs to; a claim linking no entry names n
   );
   check('cross-links: two claims of one entry both listed, a repeated link counted once, a picture that is not an entry (v9) ignored, the shortened address when no name', X.entries[0].claims.map((c) => c.id).join() === '1,2' && X.entries[0].claims[0].claimer === '0xabab…abab' && X.entries[1].claims.length === 0 && X.claims[0].entries.map((e) => e.subject).join() === 'v1');
 }
+{
+  // Published, not entered, taken to poidh (owner, 2026-12-04): kept only when a claim links them; claims say which.
+  const pub = (subject: string) => ({ subject, title: subject, characterName: 'Mu', claims: [], published: true, eligible: true, eligibility: 'Eligible: passed the check at publish', tags: [] });
+  const X = R.crossLink(
+    [{ subject: '560:7', id: 7, title: 'Seven', createdAt: '2026-11-25T00:00:00Z', claimer: { address: '0x' + 'ef'.repeat(20), name: null }, linked: [{ versionId: 'p1' }, { versionId: 'e1' }] }] as never,
+    [{ subject: 'e1', title: 'E', characterName: 'Zei', claims: [] }] as never,
+    [pub('p1'), pub('p2')] as never,
+  );
+  check('published + poidh: a published picture a claim links is kept, with the claim; one no claim links is left out', X.published.length === 1 && X.published[0].subject === 'p1' && X.published[0].claims[0].id === 7);
+  check('the claim names both: the entry (entered) and the published picture (not entered)', JSON.stringify(X.claims[0].entries.map((e) => [e.subject, e.entered])) === JSON.stringify([['p1', false], ['e1', true]]));
+  const c = read('src/components/admin-bounty-review.tsx');
+  check('the page: a third tab, "Published + poidh", whose cards show "Not entered" with the eligibility; a claim opens the right tab', /Published \+ poidh <span>/.test(c) && /jump\(e\.entered \? 'challenge_entry' : 'published', e\.subject\)/.test(c) && /Not entered · \{c\.eligibility\}/.test(c));
+  const r = read('src/lib/review/review.ts');
+  check('published pictures: never an admin’s or a first remix; labels and archive save on them (known)', /const reviewable = \(r: NotEntered\) => !r\.firstRemix && r\.eligibility\.why !== 'admin';/.test(r) && /\.some\(\(r\) => r\.versionId === subject && reviewable\(r\)\)/.test(r));
+}
 const compX = read('src/components/admin-bounty-review.tsx');
-check('the page opens the other tab at the linked claim or entry (under Archived if it is archived)', /jump\('bounty_claim', x\.subject\)/.test(compX) && /jump\('challenge_entry', e\.subject\)/.test(compX) && /setFilter\(target\?\.marks\.archived \? 'archived' : 'all'\)/.test(compX));
+check('the page opens the other tab at the linked claim or entry (under Archived if it is archived)', /jump\('bounty_claim', x\.subject\)/.test(compX) && /jump\(e\.entered \? 'challenge_entry' : 'published', e\.subject\)/.test(compX) && /setFilter\(target\?\.marks\.archived \? 'archived' : 'all'\)/.test(compX));
 check('the entry tab lists the entry with its label', v2.entries.length === 1 && v2.entries[0].marks.labels[0]?.label === 'good' && v2.entries[0].characterName === 'Bai');
 check('clearing the note', (await ch(admin, { kind: 'bounty_claim', subject: '560:4255', note: '' })).status === 200 && Number((await pg.query<{ n: number }>(`select count(*)::int as n from studio.review_notes`)).rows[0].n) === 0);
 const log = (await pg.query<{ change: string; label: string | null; by_fid: string }>(`select change, label, by_fid::text from studio.review_log order by id`)).rows;
