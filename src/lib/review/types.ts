@@ -155,9 +155,11 @@ export interface PostView {
   author: ProfileView | null;
 }
 export type PostSlot = { ok: true; post: PostView } | { ok: false; why: string; url: string | null };
+/** A text file a claim links on GitHub (owner, 2026-12-04): its words, shown as plain text beside the description. */
+export type TextSlot = { ok: true; url: string; host: string; text: string } | { ok: false; url: string; host: string; why: string };
 export interface InlineView {
   /** By claim subject ("560:<id>"): the claimer's Farcaster profile (by their address) and the posts their description links. */
-  claims: Record<string, { profile: ProfileView | null; posts: PostSlot[] }>;
+  claims: Record<string, { profile: ProfileView | null; posts: PostSlot[]; texts: TextSlot[] }>;
   /** By entry (version id): the posts its maker added (the submitted one first). */
   entries: Record<string, { posts: PostSlot[] }>;
   /** Why Farcaster couldn't be read here (no Neynar key on this deployment), when that is so. */

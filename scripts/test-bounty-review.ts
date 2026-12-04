@@ -549,7 +549,14 @@ check('nothing was asked of Base but reads', writes.length === 0);
   process.env.NEYNAR_API_KEY = 'test-key-not-real';
   IN.forgetInline();
   // A claim whose description links a Bluesky post (and some non-post addresses); an entry with a stored cast.
-  CLAIMS.find((c) => c.id === 4258)!.description = 'One.\n\nhttps://bsky.app/profile/seila.bsky.social/post/3kabc and https://evil.example/x';
+  CLAIMS.find((c) => c.id === 4258)!.description = 'One.\n\nhttps://bsky.app/profile/seila.bsky.social/post/3kabc and https://evil.example/x\n\nFull story: https://raw.githubusercontent.com/someone/repo/main/ephelion_backstory.md and art https://raw.githubusercontent.com/someone/repo/main/art.png and https://example.com/story.md';
+  // GitHub, for the linked text files (owner, 2026-12-04): a stand-in for the guarded connection.
+  const ghAsked: string[] = [];
+  const ghGetter: import('../src/lib/review/remote-image').Getter = async (u) => {
+    ghAsked.push(u.href);
+    const body = u.pathname.endsWith('ephelion_backstory.md') ? Buffer.from('# Lord Ephelion\n\nBefore the posters, he was a clerk.\n\nHe kept the reels. See https://snowmoon.party/challenge') : Buffer.from('<html>');
+    return { status: 200, location: null, contentType: u.pathname.endsWith('.md') ? 'text/plain; charset=utf-8' : 'text/html', body: (async function* () { yield new Uint8Array(body); })(), cancel: () => {} };
+  };
   await pg.exec(`reset role; insert into studio.version_posts (version_id, network, post_id, handle, posted_at, url, fid) values ('${ENTRY}', 'farcaster', '${CAST}', 'zeimaker', '2026-11-20T10:00:00Z', 'https://farcaster.xyz/zeimaker/${CAST.slice(0, 10)}', 900001); set role studio_writer;`);
   const { onChain } = await import('../src/lib/review/chain');
   await onChain({ fresh: true, reader: stub }).catch(() => null);
@@ -557,7 +564,7 @@ check('nothing was asked of Base but reads', writes.length === 0);
   const spy = new Proxy(S as object, { get: (tt, k) => ((reads++, Reflect.get(tt, k))) }) as NonNullable<Sql>;
   asked.length = 0;
   check('the live part: 404 to signed out and a non-admin, and nothing asked of any network', (await R.inlineView(spy, null, { reader: stub, entriesOf: oneEntry, fetcher: stubFetch })).status === 404 && (await R.inlineView(spy, 501, { reader: stub, entriesOf: oneEntry, fetcher: stubFetch })).status === 404 && asked.length === 0 && reads === 0);
-  const a = await R.inlineView(S, admin, { reader: stub, entriesOf: oneEntry, fetcher: stubFetch });
+  const a = await R.inlineView(S, admin, { reader: stub, entriesOf: oneEntry, fetcher: stubFetch, getter: ghGetter });
   const live = (a as { body: import('../src/lib/review/types').InlineView }).body;
   check('the live part: 200 for an admin', a.status === 200);
   const prof = live.claims['560:4255']?.profile;
@@ -566,6 +573,10 @@ check('nothing was asked of Base but reads', writes.length === 0);
   const bpost = live.claims['560:4258']?.posts?.[0];
   check('a Bluesky post linked in a claim: its words, picture, date and writer (name, handle, bio, picture)', bpost?.ok === true && bpost.post.text === 'Seila, as I see her' && bpost.post.pictures.length === 1 && bpost.post.at === '2026-11-21T09:00:00.000Z' && bpost.post.author?.name === 'Seila fan' && bpost.post.author.bio === 'Bluesky bio' && bpost.post.author.handle === 'seila.bsky.social', JSON.stringify(bpost));
   check('the claim’s other addresses are not posts and are not read', live.claims['560:4258'].posts.length === 1 && !asked.some((u) => u.includes('evil.example')));
+  const tx = live.claims['560:4258'].texts;
+  check('a text file the claim links on GitHub: its words, as plain text', tx.length === 1 && tx[0].ok && tx[0].host === 'raw.githubusercontent.com' && tx[0].ok && tx[0].text.startsWith('# Lord Ephelion') && tx[0].text.includes('He kept the reels.'), JSON.stringify(tx));
+  check('only GitHub text files are read: not a picture on GitHub, not a .md elsewhere, not the other links', ghAsked.length === 1 && ghAsked[0].endsWith('ephelion_backstory.md') && !ghAsked.some((u) => u.includes('example.com') || u.endsWith('.png')));
+  check('claims with no text link have none', live.claims['560:4255'].texts.length === 0);
   const epost = live.entries[ENTRY]?.posts?.[0];
   check('an entry’s stored cast: words, its one picture (not the link), date, and the writer', epost?.ok === true && epost.post.network === 'farcaster' && epost.post.text.startsWith('My Bai entry') && epost.post.pictures.length === 1 && epost.post.author?.handle === 'zeimaker' && epost.post.url === `https://farcaster.xyz/zeimaker/${CAST.slice(0, 10)}`, JSON.stringify(epost));
   const all = JSON.stringify(live);
@@ -600,6 +611,23 @@ check('nothing was asked of Base but reads', writes.length === 0);
     check('principles.md carries the principle 6 exception, with the address lookup, word for word', read('docs/principles.md').replace(/\n/g, ' ').includes('server reads each challenge entry\'s or poidh claim\'s linked post and its writer\'s public profile, and the Farcaster profile of the address that made each claim, from the post\'s own network (Neynar for Farcaster, Bluesky\'s public API, Lens\'s API), and the pictures they name, to show them to the admin.'));
   }
   const comp = read('src/components/admin-bounty-review.tsx');
+  {
+    const IN2 = await import('../src/lib/review/inline');
+    IN2.forgetInline();
+    const page = async (u: URL) => ({ status: 200, location: null, contentType: 'text/html; charset=utf-8', body: (async function* () { yield new Uint8Array(Buffer.from('<script>alert(1)</script>')); })(), cancel: () => {} });
+    const r1 = await IN2.linkedText('https://raw.githubusercontent.com/a/b/main/x.md', page as never);
+    check('a "text file" GitHub serves as HTML is refused (shown: not a text file)', !r1.ok && /isn’t a text file/.test(r1.ok ? '' : r1.why));
+    const big = async () => ({ status: 200, location: null, contentType: 'text/plain', body: (async function* () { yield new Uint8Array(IN2.TEXT_MAX_BYTES + 1); })(), cancel: () => {} });
+    const r2 = await IN2.linkedText('https://raw.githubusercontent.com/a/b/main/big.md', big as never);
+    check('a text file over 50 KB is refused', !r2.ok && /over 50 KB/.test(r2.ok ? '' : r2.why));
+    const off = async () => ({ status: 302, location: 'https://evil.example/x.md', contentType: '', body: (async function* () {})(), cancel: () => {} });
+    const offSeq: string[] = [];
+    const r3 = await IN2.linkedText('https://raw.githubusercontent.com/a/b/main/moved.md', (async (u: URL) => (offSeq.push(u.href), offSeq.length === 1 ? off() : { status: 200, location: null, contentType: 'text/plain', body: (async function* () { yield new Uint8Array(Buffer.from('x')); })(), cancel: () => {} })) as never);
+    check('a text file that redirects off GitHub is refused', !r3.ok && /moved off GitHub/.test(r3.ok ? '' : r3.why), JSON.stringify(r3));
+    check('textRefsIn: only https GitHub raw or gist, .md/.markdown/.txt, at most two', JSON.stringify(IN2.textRefsIn('https://raw.githubusercontent.com/a/b/c/1.md https://gist.githubusercontent.com/a/b/raw/2.txt https://raw.githubusercontent.com/a/b/c/3.md http://raw.githubusercontent.com/a/b/c/4.md https://github.com/a/b/blob/c/5.md')) === JSON.stringify(['https://raw.githubusercontent.com/a/b/c/1.md', 'https://gist.githubusercontent.com/a/b/raw/2.txt']));
+    const compT = read('src/components/admin-bounty-review.tsx');
+    check('the linked text is shown as plain text (LinkedText), never as HTML', /\{t\.ok \? <LinkedText text=\{t\.text\} \/>/.test(compT) && !/dangerouslySetInnerHTML/.test(compT));
+  }
   check('the page never loads a network’s picture itself: every live picture goes through AuthImage (the media route)', !/<img[^>]+src=\{(p|x|slot)\./.test(comp) && /<AuthImage key=\{m\} src=\{m\}/.test(comp) && /<AuthImage src=\{p\.picture\}/.test(comp));
 }
 

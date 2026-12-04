@@ -98,7 +98,8 @@ export function httpsGetter(resolve: Resolve = resolveHost): Getter {
 }
 
 /** GET with checked, hand-followed redirects and a streamed byte cap. Throws on any breach. */
-export async function cappedFetch(raw: string, opts: { resolve?: Resolve; getter?: Getter } = {}): Promise<{ url: string; contentType: string; body: Buffer }> {
+export async function cappedFetch(raw: string, opts: { resolve?: Resolve; getter?: Getter; maxBytes?: number } = {}): Promise<{ url: string; contentType: string; body: Buffer }> {
+  const cap = Math.min(opts.maxBytes ?? MAX_BYTES, MAX_BYTES);
   const getter = opts.getter ?? httpsGetter(opts.resolve);
   const signal = AbortSignal.timeout(TIMEOUT_MS);
   let url = allowedUrl(raw);
@@ -119,7 +120,7 @@ export async function cappedFetch(raw: string, opts: { resolve?: Resolve; getter
     let n = 0;
     for await (const value of res.body) {
       n += value.byteLength;
-      if (n > MAX_BYTES) {
+      if (n > cap) {
         res.cancel();
         throw new Error('too large');
       }

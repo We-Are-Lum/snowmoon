@@ -5,6 +5,7 @@ import { authFetch, useAuth } from '~/lib/client-auth';
 import { isAdmin } from '~/lib/admins';
 import { AdminNoteField } from './admin-note-field';
 import { LINK_REL, linkParts } from '~/lib/review/links';
+import { paragraphsOf } from '~/lib/review/rules';
 import { ARCHIVE_REASON_MAX, ARCHIVE_REASONS, FILTERS, LABELS, matchesFilter, type ClaimCard, type EntryCard, type Filter, type InlineView, type Kind, type LabelKey, type NotEnteredCard, type PostSlot, type ProfileView, type ReviewView } from '~/lib/review/types';
 import '../styles/admin-bounty.css';
 
@@ -294,6 +295,13 @@ function Claim({ c, inline, jump }: { c: ClaimCard; inline: InlineView | 'loadin
             <>
               {x?.profile ? <Profile p={x.profile} label="Farcaster profile (by the claimer's address)" /> : v.farcasterNote ? <p className="ab-note ab-live">{v.farcasterNote}</p> : null}
               {(x?.posts ?? []).map((slot, i) => <Post key={i} slot={slot} />)}
+              {(x?.texts ?? []).map((t) => (
+                <div key={t.url} className="ab-live ab-post ab-linked-text">
+                  <p className="ab-live-label">Linked text, from {t.host}{t.ok ? ` · ${paragraphsOf(t.text).length} paragraph${paragraphsOf(t.text).length === 1 ? '' : 's'}` : ''}</p>
+                  {t.ok ? <LinkedText text={t.text} /> : <p className="ab-note">{t.why}</p>}
+                  <p className="ab-note"><Out href={t.url}>Open the file</Out></p>
+                </div>
+              ))}
             </>
           );
         }}
