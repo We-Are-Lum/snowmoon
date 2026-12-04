@@ -1,5 +1,6 @@
 import 'server-only';
 import sharp from 'sharp';
+import { voiceTestOn } from './flag';
 
 /**
  * The ready pictures a take can use (Nate, 2026-11-26: "Presets become ready-made pictures … listed under 'Choose' with
@@ -33,6 +34,19 @@ const SET: readonly SetPicture[] = [
 type Scene = { id: string; title: string; placeholder: boolean };
 const SCENES: readonly Scene[] = [];
 const offered = SET.filter((s): s is SetPicture & { versionId: string } => s.versionId !== null);
+/**
+ * People's own published pictures of Lord Ephelion are not offered (Nate, 2026-12-04: "we're only doing the new version
+ * of Ephelion"): they show his earlier looks. Off, the entry step has no "Your pictures" and the server refuses 'own'.
+ */
+export const OWN_PICTURES_OFFERED = false;
+/** Whether they are offered now: the switch, or test:voice's own-picture flows (the local voice test switch only, never on Vercel). */
+export const ownPicturesOffered = () => OWN_PICTURES_OFFERED || (voiceTestOn() && process.env.VOICE_TEST_OWN_PICTURES === '1');
+/**
+ * "Describe your own" draws from this sheet only (Nate, 2026-12-04: "only render based on the new Lord Ephelion
+ * reference pictures"): "Lord Ephelion, on camera" (83322960), its front the clean-shaven face. Pinned, so a newer
+ * sheet of him published by anyone never becomes the reference.
+ */
+export const FREE_SCENE_SHEET = '83322960-fde8-46ab-acab-4b83af9d1eb0';
 export const TAKE_PICTURES = {
   /** True while a ready picture isn't published yet: the entry step says so. */
   placeholder: offered.length < SET.length || SCENES.some((s) => s.placeholder),

@@ -4,7 +4,7 @@
  * database, routes and sign-ins. Drafted by the coding agent (Claude, a closed model by Anthropic).
  */
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import type postgres from 'postgres';
@@ -41,7 +41,9 @@ export async function takesSection(o: {
   const [eph] = await sql`insert into studio.entities (work_id, kind, name) values ('snowmoon', 'character', 'Lord Ephelion') returning id`;
   const [sheet] = await sql`insert into studio.elements (work_id, element_type, created_by_fid, entity_id, status) values ('snowmoon', 'design', ${NATE}, ${eph.id}, 'published') returning id`;
   const front = { url: url('set.jpg'), sha256: sha(pics['set.jpg']) };
-  const [sheetV] = await sql`insert into studio.element_versions (element_id, version_no, body) values (${sheet.id}, 1, ${sql.json({ title: 'Lord Ephelion', text: 'Lord Ephelion.', samples: [], views: { front }, by_name: 'naaate', by_name_source: 'relay', assist: null, role: null, style: null })}) returning id`;
+  // The sheet "Describe your own" is pinned to (FREE_SCENE_SHEET, "Lord Ephelion, on camera"), by its id.
+  const { FREE_SCENE_SHEET } = await import(path.join(ROOT, 'src/lib/voice/take-pictures.ts'));
+  const [sheetV] = await sql`insert into studio.element_versions (id, element_id, version_no, body) values (${FREE_SCENE_SHEET}, ${sheet.id}, 1, ${sql.json({ title: 'Lord Ephelion', text: 'Lord Ephelion.', samples: [], views: { front }, by_name: 'naaate', by_name_source: 'relay', assist: null, role: null, style: null })}) returning id`;
   const setVersion = TAKE_PICTURES.set[0].versionId as string;
   const picture = async (id: string | null, by: number, file: string, sheetVersion: string) => {
     const [e] = await sql`insert into studio.elements (work_id, element_type, created_by_fid, status) values ('snowmoon', 'image', ${by}, 'published') returning id`;
@@ -76,6 +78,19 @@ export async function takesSection(o: {
 
   // The gate: someone the voice switch doesn't let in.
   check('TK. the gate: someone not let in gets 404 on the takes and the free picture', (await takes.GET(as(STRANGER))).status === 404 && (await scene.POST(as(STRANGER, { method: 'POST', body: '{}' }))).status === 404);
+  // People's own pictures are off (Nate, 2026-12-04: only the new look): none offered, "Your pictures" gone, and 'own'
+  // refused by the server, even NATE's own published picture of him.
+  {
+    const off = (await (await takes.GET(as(NATE))).json()) as { ownOffered: boolean; own: unknown[] };
+    check('TK. people\'s own pictures aren\'t offered (only the new look): ownOffered false, none listed', off.ownOffered === false && off.own.length === 0, JSON.stringify(off));
+    const dOff = await draft(NATE, 'natural-way-v2');
+    const rOff = await enter(NATE, dOff, { source: 'own', id: ownPic.version });
+    check('TK. ... and the server refuses an own picture, even the person\'s own picture of him', rOff.status === 400 && (await rOff.json()).error === W.noSuchPicture && (await sql`select count(*)::int n from studio.voice_publications where draft_id = ${dOff}`)[0].n === 0);
+    const ent = readFileSync(path.join(ROOT, 'src/components/ephelion-entry.tsx'), 'utf8');
+    check('TK. ... the entry step draws "Your pictures" only when the server offers them', /opts\.ownOffered !== false && \(/.test(ent));
+  }
+  // The flows below still cover own pictures, with test:voice's override (VOICE_TEST_OWN_PICTURES, local test switch only).
+  process.env.VOICE_TEST_OWN_PICTURES = '1';
   const opts = (await (await takes.GET(as(NATE))).json()) as { set: { id: string; url: string | null; scene: string; framing: string }[]; scenes: unknown[]; own: { id: string }[]; placeholder: boolean };
   const scenesOf = [...new Set(opts.set.map((x) => x.scene))];
   check('TK. the entry step offers the three ready-made scenes as published pictures, each in its framings (the study 3, the commercial 2, the speech 3; Nate, 2026-12-02), no drawn cards, and NATE\'s own picture of him', !opts.placeholder && opts.set.length === 8 && opts.set.every((x) => x.url) && scenesOf.join() === 'study,commercial,crowd' && opts.set.filter((x) => x.scene === 'commercial').map((x) => x.framing).join() === 'medium,close' && opts.scenes.length === 0 && opts.own.length === 1 && opts.own[0].id === ownPic.version, JSON.stringify(opts));
@@ -121,9 +136,21 @@ export async function takesSection(o: {
   check('TK. ... refused by the rules: Nate\'s line, and the free picture isn\'t used', r.status === 422 && (await r.json()).error === W.refusedRules && !(await row(NATE)));
   r = await make(NATE, 'FAIL-ME a coat on a rooftop');
   check('TK. ... didn\'t come back: Nate\'s line, and the free picture isn\'t used', r.status === 502 && (await r.json()).error === W.failed && !(await row(NATE)));
+  // A newer published sheet of Lord Ephelion (another look) must never become the free picture's reference.
+  {
+    const [s2] = await sql`insert into studio.elements (work_id, element_type, created_by_fid, entity_id, status) values ('snowmoon', 'design', ${GARANCE}, ${eph.id}, 'published') returning id`;
+    await sql`insert into studio.element_versions (element_id, version_no, body, created_at) values (${s2.id}, 1, ${sql.json({ title: 'Lord Ephelion, older look', text: 'x', samples: [], views: { front: { url: url('other.jpg'), sha256: sha(pics['other.jpg']) } }, by_name: 'garance', by_name_source: 'farcaster' } as never)}, now() + interval '1 hour')`;
+  }
   r = await make(NATE, 'A grey overcoat, on a windy rooftop at night');
   const made = (await r.json()) as { image: string; ticket: string; sha256: string; recipe: { reference: { versionId: string } } };
-  check('TK. ... made: recorded for good with its sha256, his sheet as the reference, the picture and its record back to the device', r.status === 200 && (await row(NATE))?.picture_sha256 === made.sha256 && made.recipe.reference.versionId === String(sheetV.id) && /^data:image\//.test(made.image));
+  check('TK. ... made: recorded for good with its sha256, the pinned sheet "Lord Ephelion, on camera" as the reference (not a newer sheet of him), the picture and its record back to the device', r.status === 200 && (await row(NATE))?.picture_sha256 === made.sha256 && made.recipe.reference.versionId === FREE_SCENE_SHEET && String(sheetV.id) === FREE_SCENE_SHEET && /^data:image\//.test(made.image));
+  {
+    const { EMBLEM, emblemBytes } = await import(path.join(ROOT, 'src/lib/voice/free-scene.ts'));
+    const rec = made.recipe as unknown as { prompt: string; emblem?: { sha256: string; by: string; croppedFrom: string } };
+    check('TK. ... the Arctic Empire\'s emblem (@garance\'s, cropped from ge-podium-close) is its second reference: read and checked, named in the prompt and the recipe', emblemBytes() !== null && rec.emblem?.sha256 === EMBLEM.sha256 && rec.emblem?.by === '@garance' && rec.emblem?.croppedFrom === '4fb6bf5d-ee5a-45d2-b3b3-aee6113e2a0f' && /second reference picture is the Arctic Empire's emblem/.test(rec.prompt), JSON.stringify(rec.emblem));
+    const cfg = readFileSync(path.join(ROOT, 'next.config.ts'), 'utf8');
+    check('TK. ... and the emblem is shipped with the free picture\'s route (outputFileTracingIncludes)', /'\/api\/voice\/scene': \['\.\/content\/ephelion\/\*\*'\]/.test(cfg));
+  }
   r = await make(NATE, 'Another coat');
   check('TK. ... a second one: "You\'ve made your free picture." (Nate\'s line)', r.status === 409 && (await r.json()).error === W.used);
   const both = await Promise.all([make(GARANCE, 'A coat at dawn'), make(GARANCE, 'A coat at dusk')]);

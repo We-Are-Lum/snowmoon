@@ -1,5 +1,8 @@
 import 'server-only';
+import { FREE_SCENE_SHEET } from './take-pictures';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import type postgres from 'postgres';
 import { IMAGES } from '../config';
 import { challengeModel, reserveUsd, type ChallengeModel } from '../challenge/models';
@@ -35,15 +38,34 @@ export interface SceneDeps {
 export const QUOTES = /["“”„«»]/;
 export const GPT_IMAGE = 'gpt-image-2.5-sunburst';
 
-/** Lord Ephelion's newest published sheet's front view: the free picture's one reference. */
-export async function ephelionFront(sql: Sql): Promise<{ versionId: string; url: string; sha256: string } | null> {
+/**
+ * The free picture's one reference: the front view of the pinned sheet FREE_SCENE_SHEET ("Lord Ephelion, on camera",
+ * Nate 2026-12-04), only while it is a published sheet of Lord Ephelion. Never the newest sheet: a sheet of him anyone
+ * publishes later never becomes the reference. Not found (hidden, or not his), the free picture isn't made.
+ */
+export async function ephelionFront(sql: Sql, sheet: string = FREE_SCENE_SHEET): Promise<{ versionId: string; url: string; sha256: string } | null> {
   const [v] = await sql<{ id: string }[]>`
     select v.id::text from studio.element_versions v join studio.elements e on e.id = v.element_id join studio.entities en on en.id = e.entity_id
-    where e.element_type = 'design' and e.status = 'published' and en.kind = 'character' and en.name = 'Lord Ephelion'
-    order by v.created_at desc limit 1`;
+    where v.id = ${sheet} and e.element_type = 'design' and e.status = 'published' and en.kind = 'character' and en.name = 'Lord Ephelion'`;
   if (!v) return null;
   const front = (await designByVersion(sql, v.id).catch(() => null))?.shown.body.views.front;
   return front?.url && front.sha256 ? { versionId: v.id, url: front.url, sha256: front.sha256 } : null;
+}
+
+/**
+ * The Arctic Empire's emblem (Nate, 2026-12-04: "the Arctic logo that was the favorite … as a reference"): @garance's
+ * mark, cropped with no model from the banner in ge-podium-close (content/ephelion/arctic-empire-emblem.json says how),
+ * the free picture's second reference. Read from the repository and checked against its sha256; not found or changed,
+ * the free picture isn't made.
+ */
+export const EMBLEM = { file: 'content/ephelion/arctic-empire-emblem.png', sha256: 'b2214357cac3e4de854eb2496843284b831ba0fd10c2ed110e3fc3920198d3a3', by: '@garance', from: '4fb6bf5d-ee5a-45d2-b3b3-aee6113e2a0f' } as const;
+export function emblemBytes(): Buffer | null {
+  try {
+    const b = readFileSync(path.join(process.cwd(), EMBLEM.file));
+    return createHash('sha256').update(b).digest('hex') === EMBLEM.sha256 ? b : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function freeSceneState(sql: Sql, fid: number) {
@@ -66,14 +88,15 @@ export async function makeFreeScene(sql: Sql, fid: number, request: Request, raw
   try {
     const front = await ephelionFront(sql);
     const ref = front && (await deps.reference(front.url, front.sha256));
-    if (!front || !ref) {
+    const emblem = emblemBytes();
+    if (!front || !ref || !emblem) {
       await release();
       return { status: 503, json: { error: W.failed, reason: 'reference' } };
     }
-    const prompt = `${description}\n\nThe man in the reference picture is Lord Ephelion: keep his face and build; what he wears and where he is come from the words above.\n\n${IMAGES.suffix}`;
+    const prompt = `${description}\n\nThe man in the first reference picture is Lord Ephelion: keep his face and build; what he wears and where he is come from the words above. The second reference picture is the Arctic Empire's emblem: if an emblem, flag or insignia of his appears, draw it as this one.\n\n${IMAGES.suffix}`;
     const worst = reserveUsd(m, { width: IMAGES.viewSize.width, height: IMAGES.viewSize.height });
     // Only the site's free daily image budget (Nate, 2026-11-27): never the person's own daily count (pool 'scene').
-    const paid = await deps.paid(sql, fid, request, { checkText: prompt, spend: { model: { id: m.allowlistId, host: m.call.host }, reserveUsd: worst, pool: 'scene' }, maker: m.maker, make: () => deps.make(m, prompt, [ref], request, worst, description) });
+    const paid = await deps.paid(sql, fid, request, { checkText: prompt, spend: { model: { id: m.allowlistId, host: m.call.host }, reserveUsd: worst, pool: 'scene' }, maker: m.maker, make: () => deps.make(m, prompt, [ref, emblem], request, worst, description) });
     if (!paid.ok) {
       await release();
       const refused = paid.status === 422 || /refus|block|rule/i.test(String((paid.extra as { reason?: unknown } | undefined)?.reason ?? ''));
@@ -92,6 +115,8 @@ export async function makeFreeScene(sql: Sql, fid: number, request: Request, raw
       prompt,
       model: { id: m.allowlistId, name: m.name, maker: m.maker, open: m.open, host: m.call.host, standIn: !deps.real },
       reference: { role: 'his look', versionId: front.versionId, url: front.url, sha256: front.sha256 },
+      // The second reference (Nate, 2026-12-04): @garance's emblem of the Arctic Empire, cropped from a published picture.
+      emblem: { role: 'the Arctic Empire\'s emblem', file: EMBLEM.file, sha256: EMBLEM.sha256, by: EMBLEM.by, croppedFrom: EMBLEM.from },
       guard: { model: IMAGES.guardModel, verdict: 'ok' },
       madeAt: new Date().toISOString(),
     };
