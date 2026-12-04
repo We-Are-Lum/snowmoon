@@ -13,7 +13,7 @@ import { TAKES_WORDING as W } from '~/lib/voice/takes-wording';
  * before it replaces the person's live take of this speech); then Entered. The free picture and its signed record stay on
  * this device (the take-store, under the person) until a take uses it; the site keeps only that it was made.
  */
-type Option = { id: string; title: string; url: string | null; by?: string; placeholder?: boolean; at?: string };
+type Option = { id: string; title: string; url: string | null; by?: string; placeholder?: boolean; at?: string; scene?: string; framing?: 'wide' | 'medium' | 'close' };
 interface Options { placeholder: boolean; set: Option[]; scenes: Option[]; own: Option[]; freeSceneMade: boolean }
 type Choice = { source: 'set' | 'own' | 'preset' | 'own-scene'; id: string; url: string; title: string; labels: string[] } | null;
 const SCENE_SLOT = 'ephelion-own-scene';
@@ -103,13 +103,13 @@ export function EphelionEntry({ fid, draftId, speechTitle, voiceName, wide, take
       </section>
     );
 
-  const tile = (o: Option, source: 'set' | 'own' | 'preset', labels: string[], sub: string | null) => {
+  const tile = (o: Option, source: 'set' | 'own' | 'preset', labels: string[], sub: string | null, small = false) => {
     const on = choice?.source === source && choice.id === o.id;
     return (
       <button key={`${source}:${o.id}`} type="button" className={`er-pic${on ? ' er-on' : ''}`} aria-pressed={on} onClick={() => setChoice({ source, id: o.id, url: o.url ?? '', title: o.title, labels })}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {o.url ? <img src={o.url} alt="" /> : <span className="er-pic-empty">{W.placeholderNote}</span>}
-        <span className="er-pic-title">{o.title}</span>
+        {!small && <span className="er-pic-title">{o.title}</span>}
         {sub && <span className="er-kicker er-pic-sub">{sub}</span>}
       </button>
     );
@@ -126,10 +126,32 @@ export function EphelionEntry({ fid, draftId, speechTitle, voiceName, wide, take
       </div>
       {!opts ? null : tab === 'choose' ? (
         <div className="er-pick" data-slot="choose">
-          <p className="er-kicker">{W.approved}</p>
-          <div className="er-pics">{opts.set.map((o) => tile(o, 'set', [W.labelAi, o.placeholder ? W.labelPlaceholderSet : W.labelApproved], o.by ? `by ${o.by}` : null))}</div>
+          {/* The three ready-made scenes, each a published picture of him (Nate, 2026-12-02). */}
           <p className="er-kicker">{W.scenes}</p>
-          <div className="er-pics">{opts.scenes.map((o) => tile(o, 'preset', [W.labelScene, ...(o.placeholder ? [W.labelPlaceholder] : [])], W.labelScene))}</div>
+          {opts.set.length ? (
+            <>
+              <div className="er-pics" data-slot="ready-scenes">
+                {[...new Map(opts.set.map((o) => [o.scene ?? o.id, o])).values()].map((first) => {
+                  // A scene's tile shows its first framing; picking it chooses that one.
+                  const inScene = choice?.source === 'set' && opts.set.find((x) => x.id === choice.id)?.scene === first.scene;
+                  // Once a framing is picked, the scene's tile shows it.
+                  const shown = inScene ? { ...first, id: choice!.id, url: choice!.url } : first;
+                  return tile(shown, 'set', [W.labelAi, first.placeholder ? W.labelPlaceholderSet : W.labelApproved], first.by ? `by ${first.by}` : null);
+                })}
+              </div>
+              {(() => {
+                const picked = choice?.source === 'set' ? opts.set.find((x) => x.id === choice.id) : null;
+                const shots = picked ? opts.set.filter((x) => x.scene === picked.scene) : [];
+                return shots.length > 1 ? (
+                  <div className="er-framing" data-slot="framing">
+                    <p className="er-kicker">{W.framingHead}</p>
+                    <div className="er-pics er-pics-small">{shots.map((o) => tile(o, 'set', [W.labelAi, o.placeholder ? W.labelPlaceholderSet : W.labelApproved], W.framing[o.framing ?? 'medium'], true))}</div>
+                  </div>
+                ) : null;
+              })()}
+            </>
+          ) : <p className="er-note">{W.placeholderNote}</p>}
+          {opts.scenes.length > 0 && <div className="er-pics">{opts.scenes.map((o) => tile(o, 'preset', [W.labelScene, ...(o.placeholder ? [W.labelPlaceholder] : [])], W.labelScene))}</div>}
           <p className="er-kicker">{W.yours}</p>
           {opts.own.length ? <div className="er-pics">{opts.own.map((o) => tile({ ...o, title: W.ownTitle }, 'own', [W.labelAi, W.labelYours], o.at ? o.at.slice(0, 10) : null))}</div> : <p className="er-note">{W.noneYours}</p>}
           <p className="er-note">{W.freeNote}{opts.placeholder ? ` ${W.placeholderNote}` : ''}</p>

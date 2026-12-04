@@ -42,4 +42,7 @@ export const EPHELION_LANDING = {
   notAvailable: 'Not available right now',
   imageCredit: 'Lord Ephelion, remixed · @garance',
   imageAlt: 'AI-generated picture of Lord Ephelion, from a remix by @garance',
+  // The new look at the top (Nate, 2026-12-02). DRAFT.
+  imageCreditNew: 'Lord Ephelion · @naaate',
+  imageAltNew: 'AI-generated picture of Lord Ephelion, clean-shaven, in round gold-rimmed glasses',
 } as const;

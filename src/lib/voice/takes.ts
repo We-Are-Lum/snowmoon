@@ -49,13 +49,15 @@ export async function ownPictures(sql: Sql, fid: number) {
 
 /** What the entry step offers: the approved set, the ready-made scenes, the person's own pictures, and the free one. */
 export async function takeOptions(sql: Sql, fid: number) {
-  const setRows = await sql<{ id: string; url: string | null }[]>`select id::text, asset_url as url from studio.element_versions where id::text in ${sql(TAKE_PICTURES.set.map((s) => s.versionId))}`;
+  const ids = TAKE_PICTURES.set.map((s) => s.versionId);
+  const setRows = ids.length ? await sql<{ id: string; url: string | null }[]>`select id::text, asset_url as url from studio.element_versions where id::text in ${sql(ids)}` : [];
   const [scene] = await sql<{ made: boolean }[]>`select made_at is not null as made from studio.ephelion_scene_pictures where person = ${fid}`;
   return {
     placeholder: TAKE_PICTURES.placeholder,
-    set: TAKE_PICTURES.set.map((s) => ({ id: s.id, title: s.title, by: s.by, placeholder: s.placeholder, url: setRows.find((r) => r.id === s.versionId)?.url ?? null })),
+    set: TAKE_PICTURES.set.map((s) => ({ id: s.id, scene: s.scene, framing: s.framing, title: s.title, by: s.by, placeholder: s.placeholder, url: setRows.find((r) => r.id === s.versionId)?.url ?? null })),
     scenes: TAKE_PICTURES.scenes.map((s) => ({ id: s.id, title: s.title, placeholder: s.placeholder, url: `/api/voice/takes/scene-picture?id=${s.id}` })),
-    own: (await ownPictures(sql, fid)).map((p) => ({ id: p.versionId, url: p.url, at: p.at })),
+    // The ready pictures aren't listed again under the person's own (Nate published them: 2026-12-02).
+    own: (await ownPictures(sql, fid)).filter((p) => !ids.includes(p.versionId)).map((p) => ({ id: p.versionId, url: p.url, at: p.at })),
     freeSceneMade: Boolean(scene?.made),
   };
 }

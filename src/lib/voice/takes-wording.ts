@@ -13,7 +13,10 @@ export const TAKES_WORDING = {
   yours: 'Your pictures',
   noneYours: 'You have no published pictures of Lord Ephelion yet.',
   freeNote: 'Free and ready now. Only your published pictures of Lord Ephelion are listed.',
-  placeholderNote: 'Placeholder pictures until the images session’s set is approved.',
+  placeholderNote: 'No ready pictures here yet.',
+  // Each scene in a few framings (Nate, 2026-12-02). DRAFT.
+  framingHead: 'How close?',
+  framing: { wide: 'Wide', medium: 'Medium', close: 'Close-up' } as Record<'wide' | 'medium' | 'close', string>,
   describeHead: 'Describe your own · your 1 free one',
   describeLabel: 'Describe what he wears and where he is',
   describePlaceholder: 'For example: a grey overcoat, on a windy rooftop at night',
