@@ -1,6 +1,7 @@
 import 'server-only';
 import type postgres from 'postgres';
 import { EPHELION_PAID, VOICE } from '../config';
+import { ALLOWANCE_WORDING } from './allowance-wording';
 import { voiceInsider } from './flag';
 
 /**
@@ -69,9 +70,20 @@ export async function refusal(sql: postgres.Sql, fid: number, estimatedCredits: 
   // their own cap (EPHELION_PAID.perPersonPerDay, counted at the charge), so the free daily number doesn't apply.
   const capCredits = funded === 'admin' ? VOICE.caps.adminDailyCredits : funded === 'prepaid' ? (EPHELION_PAID.dailyCapUsd * 1000) / VOICE.rates.usdPer1000Credits : VOICE.caps.dailyCredits;
   const capUsd = funded === 'admin' ? VOICE.caps.adminDailyUsd : funded === 'prepaid' ? EPHELION_PAID.dailyCapUsd : VOICE.caps.dailyUsd;
-  if (t.credits + estimatedCredits > capCredits || t.usd + usdFor(estimatedCredits) > capUsd) return "Today's voice allowance is used up. It resets at midnight UTC.";
-  if (whole && funded !== 'prepaid' && t.conversionsByPerson >= VOICE.caps.perPersonConversions) return `You've converted ${VOICE.caps.perPersonConversions} whole takes today. Redo single sentences, or come back tomorrow.`;
+  if (t.credits + estimatedCredits > capCredits || t.usd + usdFor(estimatedCredits) > capUsd) return ALLOWANCE_WORDING.takesPool;
+  if (whole && funded !== 'prepaid' && t.conversionsByPerson >= VOICE.caps.perPersonConversions) return ALLOWANCE_WORDING.takes;
   return null;
+}
+
+/**
+ * A refusal's reason code and the instant it resets (00:00 UTC), for the answer (Nate, 2026-11-23): the page writes
+ * {reset} in the person's own time. Nothing for the other refusals.
+ */
+const nextUtcMidnight = (now: Date = new Date()) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1)).toISOString();
+export function refusalExtra(no: string): { reason?: 'takes' | 'takes-pool'; resetAt?: string } {
+  if (no === ALLOWANCE_WORDING.takes) return { reason: 'takes', resetAt: nextUtcMidnight() };
+  if (no === ALLOWANCE_WORDING.takesPool) return { reason: 'takes-pool', resetAt: nextUtcMidnight() };
+  return {};
 }
 
 const upsert = (sql: postgres.Sql, row: { kind: string; model: string; funded: Funded; verdict: string; calls: number; seconds: number; characters: number; credits: number; estimated: number; usd: number }) => sql`

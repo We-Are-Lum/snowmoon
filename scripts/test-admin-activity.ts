@@ -17,6 +17,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 import postgres from 'postgres';
+import { expectRefusal } from './lib/pglite-refusal';
 import { ADMINS, CHALLENGE } from '../src/lib/config';
 import { P5B_PLANTS, p5bProblems } from './lib/p5b';
 import { defProblems, defs, TZ } from '../src/lib/admin-activity-defs';
@@ -130,12 +131,8 @@ const admin = ADMINS[0];
   check('an admin without a database: 503', (await A.adminActivity(null, admin)).status === 503);
 }
 
-let refused = '';
-try {
-  await sql.begin('read only', async (tx) => tx`insert into studio.image_asks (fid) values (1)`);
-} catch (e) {
-  refused = (e as { code?: string }).code ?? 'error';
-}
+const ro = await expectRefusal(sql, () => sql.begin('read only', async (tx) => tx`insert into studio.image_asks (fid) values (1)`));
+const refused = ro.refused ? ((ro.error as { code?: string }).code ?? 'error') : '';
 check('a write inside the read-only transaction is refused (25006)', refused === '25006', refused);
 
 const got = await A.adminActivity(S, admin, { days: 30 });

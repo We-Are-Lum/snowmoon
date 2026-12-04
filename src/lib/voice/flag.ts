@@ -20,6 +20,12 @@ export function voiceAllowed(fid: number | null): boolean {
   return (VOICE.adminTrial || voiceTestOn()) && voiceInsider(fid);
 }
 
+/** Whether this person may use the recording challenge's routes (VOICE.recordingOpen: everyone signed in). */
+export function voiceRecordAllowed(fid: number | null): boolean {
+  if (fid === null) return false;
+  return voiceAllowed(fid) || VOICE.recordingOpen;
+}
+
 /**
  * The local screenshot run's sign-in (as src/lib/make/flag.ts): with VOICE_TEST_ON=1 and VOICE_TEST_FID set, never on
  * Vercel, the bearer token "voice-test-<fid>" counts as that FID on the /api/voice routes only.

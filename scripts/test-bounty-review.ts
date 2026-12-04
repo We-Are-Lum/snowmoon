@@ -31,6 +31,7 @@ import type { EntriesOf } from '../src/lib/review/review';
 
 process.env.FARCASTER_API_URL = 'http://127.0.0.1:9';
 delete process.env.BASE_RPC_URL;
+process.env.IMAGES_TICKET_SECRET ||= 'test-secret-'.padEnd(48, 'x');
 const ROOT = path.resolve(import.meta.dirname, '..');
 const failures: string[] = [];
 let passed = 0;
@@ -129,6 +130,45 @@ await pg.exec(undo);
 check('D removes the three tables', !/review_labels/.test(await snapshot()));
 await pg.exec(mig);
 check('B applies again after D', /review_labels/.test(await snapshot()));
+
+// --- 0058_review_archive.sql (owner, 2026-12-04): Archive, with a reason ---------------------------------------
+{
+  const AFILE = 'supabase/migrations/0058_review_archive.sql';
+  const atext = read(AFILE);
+  const aat = (h: string) => atext.indexOf(`\n-- ${h}`);
+  const abetween = (a: string, b: string | null) => atext.slice(atext.indexOf('\n', aat(a) + 1) + 1, b ? aat(b) : atext.length);
+  const adry = strip(abetween('A. DRY RUN', 'B. MIGRATION'));
+  const amig = strip(abetween('B. MIGRATION', 'C. READ-BACK'));
+  const aread = uncomment(abetween('C. READ-BACK', 'D. UNDO'));
+  const aundo = uncomment(abetween('D. UNDO', null));
+  check('archive SQL: who runs it, applied by the owner, A is B word for word, C ends READ-BACK PASSED in a rolled-back transaction', /MUST RUN AS postgres/.test(atext) && /APPLIED by the owner/.test(atext) && adry.slice(0, -'rollback;'.length) === amig.slice(0, -'commit;'.length) && aread.startsWith('begin;') && aread.trim().endsWith('rollback;') && /READ-BACK PASSED/.test(aread));
+  check('archive SQL: the read-back inserts and deletes realistic rows, and sets no role', /insert into studio\.review_labels/.test(aread) && /delete from studio\.review_labels/.test(aread) && !/set role/i.test(aread));
+  const shape = async () => JSON.stringify((await pg.query(`select conrelid::regclass::text as t, conname, pg_get_constraintdef(oid) as d from pg_constraint where conrelid in ('studio.review_labels'::regclass, 'studio.review_log'::regclass) order by 1, 2`)).rows) + JSON.stringify((await pg.query(`select column_name from information_schema.columns where table_schema = 'studio' and table_name = 'review_labels' order by 1`)).rows);
+  const before = await shape();
+  await pg.exec(adry);
+  check('archive SQL: the dry run changes nothing', (await shape()) === before);
+  await pg.exec(amig);
+  let again = true;
+  try { await pg.exec(amig); } catch { again = false; }
+  check('archive SQL: applies, and applies again', again && /reason/.test(await shape()));
+  const r = await runReadBack(aread);
+  check('archive SQL: the read-back passes and keeps nothing', r.ok && Number((await pg.query<{ n: number }>(`select (select count(*) from studio.review_labels) + (select count(*) from studio.review_log) as n`)).rows[0].n) === 0, r.why);
+  for (const [name, plant] of [
+    ['an archive allowed without a reason', 'alter table studio.review_labels drop constraint review_labels_reason;'],
+    ['the reason column gone', 'alter table studio.review_labels drop constraint review_labels_reason; alter table studio.review_labels drop column reason;'],
+    ['the log refusing an archive’s reason', "alter table studio.review_log drop constraint review_log_shape; alter table studio.review_log add constraint review_log_shape check (note is null or label is null);"],
+  ] as const) {
+    await pg.exec(`begin; ${plant}`);
+    const rr = await runReadBack(aread.replace(/^begin;/, 'savepoint s;').replace(/rollback;\s*$/, 'rollback to savepoint s;'));
+    await pg.exec('rollback;').catch(() => {});
+    proof(`archive SQL: the read-back fails on ${name}`, !rr.ok && /READ-BACK FAILED|violates|does not exist/.test(rr.why));
+  }
+  await pg.exec(aundo);
+  check('archive SQL: the undo puts back the exact shape from before', (await shape()) === before);
+  await pg.exec(amig);
+  check('archive SQL: applies again after the undo', /reason/.test(await shape()));
+  check('main’s three labels with no reason still insert after it (today’s live code keeps working)', await pg.exec(`insert into studio.review_labels (kind, subject, label, set_by) values ('bounty_claim', '560:1', 'good', 6786); delete from studio.review_labels where subject = '560:1';`).then(() => true, () => false));
+}
 
 // --- The site, as studio_writer -----------------------------------------------------------------------------------
 const gate = gatePglite(pg);
@@ -254,6 +294,37 @@ check('hint: 00:00:30 Pacific on 30 Nov is after the close', hint(4300, 'onTime'
 check("hint: an address's fourth claim is over the three per person", hint(4300, 'perPerson').state === 'no' && /4th claim of 4/.test(hint(4300, 'perPerson').text) && hint(4258, 'perPerson').state === 'yes');
 check('every hint quotes the bounty’s own words when the bounty says it', view.claims.every((c) => c.hints.every((h) => h.rule === null || BOUNTY_TEXT.includes(h.rule))));
 
+// Links (owner, 2026-11-26): every http(s) URL in a description or backstory is a link showing the URL in full; nothing
+// else becomes a link; profiles, Basescan, poidh and the original picture.
+{
+  const L = await import('../src/lib/review/links');
+  const hrefs = (s: string) => L.linkParts(s).filter((p): p is { href: string; text: string } => 'href' in p);
+  const one = hrefs('Picture made on snowmoon.party: https://snowmoon.party/challenge/p/4c2d8ac1-207b-4704-bc68-9811ea8cbfb9\n\nMu was…');
+  check('a URL in a description becomes a link, its text the full URL', one.length === 1 && one[0].text === 'https://snowmoon.party/challenge/p/4c2d8ac1-207b-4704-bc68-9811ea8cbfb9' && one[0].href === one[0].text);
+  check('the text around it stays as written', L.linkParts('See https://a.example/x now.').map((p) => p.text).join('') === 'See https://a.example/x now.');
+  check('a sentence’s full stop, a closing bracket and markdown bold are not part of the URL', hrefs('(see https://a.example/x).')[0]?.text === 'https://a.example/x' && hrefs('**https://a.example/y**')[0]?.text === 'https://a.example/y' && hrefs('[here](https://a.example/z)')[0]?.text === 'https://a.example/z');
+  check('a URL with brackets of its own keeps them', hrefs('https://en.wikipedia.org/wiki/Go_(game) is old')[0]?.text === 'https://en.wikipedia.org/wiki/Go_(game)');
+  check('http and https both link; two URLs make two links', hrefs('http://a.example/1 and https://b.example/2').length === 2);
+  for (const bad of ['javascript:alert(1)', 'JaVaScRiPt:alert(document.cookie)', 'data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==', 'data:image/svg+xml,<svg onload=alert(1)>', 'vbscript:msgbox', 'ipfs://QmX', 'mailto:a@b.c', 'file:///etc/passwd', '//evil.example/x']) {
+    const parts = L.linkParts(`click ${bad} here`);
+    check(`stays plain text: ${bad.slice(0, 40)}`, parts.every((p) => !('href' in p)) && parts.map((p) => p.text).join('') === `click ${bad} here`);
+  }
+  proof('a javascript: link hidden after an http-looking prefix stays text', hrefs('xhttps:javascript:alert(1)').length === 0 && hrefs('https:javascript:alert(1)').length === 0);
+  check('safeHttp refuses every scheme but http and https', L.safeHttp('javascript:alert(1)') === null && L.safeHttp('data:,x') === null && L.safeHttp('https://a.example/') === 'https://a.example/');
+  check('Farcaster profile: by username, or by FID (~/profiles/<FID>) with none', L.farcasterProfile(6786, 'naaate') === 'https://farcaster.xyz/naaate' && L.farcasterProfile(6786, null) === 'https://farcaster.xyz/~/profiles/6786' && L.farcasterProfile(6786, 'bad name/../x') === 'https://farcaster.xyz/~/profiles/6786');
+  check('Basescan and poidh account links for an address; none for anything else', L.basescanAddress('0x' + 'Ab'.repeat(20)) === `https://basescan.org/address/0x${'ab'.repeat(20)}` && L.poidhAccount('0x' + 'ab'.repeat(20)) === `https://poidh.xyz/account/0x${'ab'.repeat(20)}` && L.basescanAddress('javascript:x') === null);
+  check('Lens (hey.xyz/u/<name>) and Bluesky (bsky.app/profile/<handle or DID>)', L.lensProfile('lens/stani') === 'https://hey.xyz/u/stani' && L.lensProfile(null) === null && L.blueskyProfile('a.bsky.social', 'did:plc:' + 'a'.repeat(24)) === 'https://bsky.app/profile/a.bsky.social' && L.blueskyProfile(null, 'did:plc:' + 'a'.repeat(24)) === `https://bsky.app/profile/did:plc:${'a'.repeat(24)}`);
+  check('the original picture: https as it is, ipfs:// through the gateway, anything else no link', L.tokenUriHref('https://x.example/p.jpg', BOUNTY_REVIEW.ipfsGateway) === 'https://x.example/p.jpg' && L.tokenUriHref('ipfs://QmA', BOUNTY_REVIEW.ipfsGateway) === `${BOUNTY_REVIEW.ipfsGateway}QmA` && L.tokenUriHref('javascript:alert(1)', BOUNTY_REVIEW.ipfsGateway) === null && L.tokenUriHref('data:image/png;base64,AA', BOUNTY_REVIEW.ipfsGateway) === null);
+  const comp = read('src/components/admin-bounty-review.tsx');
+  const anchors = [...comp.matchAll(/<a\s[^>]*>/g)].map((m) => m[0]);
+  check('every link on the page opens in a new tab with rel="noopener noreferrer nofollow" (one Out component)', anchors.length === 1 && /target="_blank"/.test(anchors[0]) && /rel=\{LINK_REL\}/.test(anchors[0]) && L.LINK_REL === 'noopener noreferrer nofollow', anchors.join(' | '));
+  check('descriptions and backstories go through LinkedText (never raw text with a link of its own)', (comp.match(/<LinkedText text=\{c\.(description|backstory)\} \/>/g) ?? []).length === 2 && !/dangerouslySetInnerHTML/.test(comp));
+  const c = view.claims.find((x) => x.id === 4255)!;
+  check('a claimer the site links: their name links to Farcaster, the address to Basescan, and their poidh page', c.claimer.profile === 'https://farcaster.xyz/zeimaker' && c.claimer.basescan === `https://basescan.org/address/${LINKED}` && c.claimer.poidh === `https://poidh.xyz/account/${LINKED}`);
+  const s = view.claims.find((x) => x.id === 4258)!;
+  check('a stranger: no profile, but Basescan and poidh; the ipfs:// picture links through the gateway', s.claimer.profile === null && s.claimer.basescan !== null && s.pictureHref === `${BOUNTY_REVIEW.ipfsGateway}QmX`);
+}
+
 // Rules read from the text; a text without them gives "unknown".
 {
   const Ru = await import('../src/lib/review/rules');
@@ -284,11 +355,88 @@ check('a challenge entry: "Good"', (await ch(admin, { kind: 'challenge_entry', s
 const v2 = ((await R.reviewView(S, admin, { reader: stub, entriesOf: oneEntry })) as { body: import('../src/lib/review/types').ReviewView }).body;
 const m = v2.claims.find((c) => c.id === 4255)!.marks;
 check('the claim reads back: "Followed directions" by the admin, "Top" gone, the note trimmed with who', m.labels.length === 1 && m.labels[0].label === 'followed_directions' && /^(@|FID )/.test(m.labels[0].by) && m.note?.text === 'Strong hook; check the Su line.', JSON.stringify(m));
+check('the entry’s maker links to their Farcaster profile (owner, 2026-11-26)', v2.entries[0]?.byHref === 'https://farcaster.xyz/zeimaker');
+{
+  // Entries by a wallet account, a Lens account and a Bluesky account: Basescan, Hey and Bluesky (owner, 2026-11-26).
+  await pg.exec(`reset role;
+    insert into studio.wallet_accounts (address) values ('0x${'9a'.repeat(20)}');
+    insert into studio.social_accounts (kind, subject, handle) values ('lens', '0x${'7b'.repeat(20)}', 'lens/zei-fan'), ('bluesky', 'did:plc:${'b'.repeat(24)}', null);
+    set role studio_writer;`);
+  const w = Number((await pg.query<{ id: number }>(`select id::int as id from studio.wallet_accounts where address = '0x${'9a'.repeat(20)}'`)).rows[0].id);
+  const ids = (await pg.query<{ id: number; kind: string }>(`select id::int as id, kind from studio.social_accounts order by id`)).rows;
+  const P = await import('../src/lib/people');
+  const base = (await oneEntry(S)).entries[0];
+  const makers = [-w, P.socialPerson(ids.find((r) => r.kind === 'lens')!.id), P.socialPerson(ids.find((r) => r.kind === 'bluesky')!.id)];
+  const three: EntriesOf = async () => ({ entries: makers.map((m, i) => ({ ...base, versionId: `7222222${i}-2222-4222-8222-222222222222`, maker: m, person: m, byName: null })) });
+  const v = ((await R.reviewView(S, admin, { reader: stub, entriesOf: three })) as { body: import('../src/lib/review/types').ReviewView }).body;
+  const by = v.entries.map((e) => e.byHref);
+  check('an entry by a wallet account links to Basescan; by Lens to Hey; by Bluesky (no handle) to its DID on Bluesky', by[0] === `https://basescan.org/address/0x${'9a'.repeat(20)}` && by[1] === 'https://hey.xyz/u/zei-fan' && by[2] === `https://bsky.app/profile/did:plc:${'b'.repeat(24)}`, by.join(' | '));
+}
+check('an entry lists the bounty claim made from it (claim 4255 links its page), and only that one', v2.entries[0]?.claims.map((x) => x.id).join() === '4255' && v2.entries[0].claims[0].subject === '560:4255' && v2.entries[0].claims[0].claimer === '@zeimaker', JSON.stringify(v2.entries[0]?.claims));
+check('the claim names the entry it belongs to; a claim linking no entry names none', JSON.stringify(v2.claims.find((c) => c.id === 4255)!.entries) === JSON.stringify([{ subject: ENTRY, title: 'Bai at the board', characterName: 'Bai', entered: true }]) && v2.claims.filter((c) => c.id !== 4255).every((c) => c.entries.length === 0));
+{
+  const X = R.crossLink(
+    [{ subject: '560:1', id: 1, title: 'A', createdAt: '2026-11-20T00:00:00Z', claimer: { address: '0x' + 'ab'.repeat(20), name: null }, linked: [{ versionId: 'v1' }, { versionId: 'v1' }, { versionId: 'v9' }] }, { subject: '560:2', id: 2, title: '', createdAt: '2026-11-21T00:00:00Z', claimer: { address: '0x' + 'cd'.repeat(20), name: '@b' }, linked: [{ versionId: 'v1' }] }] as never,
+    [{ subject: 'v1', title: 'One', characterName: 'Mu', claims: [] }, { subject: 'v2', title: 'Two', characterName: 'Zei', claims: [] }] as never,
+  );
+  check('cross-links: two claims of one entry both listed, a repeated link counted once, a picture that is not an entry (v9) ignored, the shortened address when no name', X.entries[0].claims.map((c) => c.id).join() === '1,2' && X.entries[0].claims[0].claimer === '0xabab…abab' && X.entries[1].claims.length === 0 && X.claims[0].entries.map((e) => e.subject).join() === 'v1');
+}
+{
+  // Published, not entered, taken to poidh (owner, 2026-12-04): kept only when a claim links them; claims say which.
+  const pub = (subject: string) => ({ subject, title: subject, characterName: 'Mu', claims: [], published: true, eligible: true, eligibility: 'Eligible: passed the check at publish', tags: [] });
+  const X = R.crossLink(
+    [{ subject: '560:7', id: 7, title: 'Seven', createdAt: '2026-11-25T00:00:00Z', claimer: { address: '0x' + 'ef'.repeat(20), name: null }, linked: [{ versionId: 'p1' }, { versionId: 'e1' }] }] as never,
+    [{ subject: 'e1', title: 'E', characterName: 'Zei', claims: [] }] as never,
+    [pub('p1'), pub('p2')] as never,
+  );
+  check('published + poidh: a published picture a claim links is kept, with the claim; one no claim links is left out', X.published.length === 1 && X.published[0].subject === 'p1' && X.published[0].claims[0].id === 7);
+  check('the claim names both: the entry (entered) and the published picture (not entered)', JSON.stringify(X.claims[0].entries.map((e) => [e.subject, e.entered])) === JSON.stringify([['p1', false], ['e1', true]]));
+  const c = read('src/components/admin-bounty-review.tsx');
+  check('the page: a third tab, "Published + poidh", whose cards show "Not entered" with the eligibility; a claim opens the right tab', /Published \+ poidh <span>/.test(c) && /jump\(e\.entered \? 'challenge_entry' : 'published', e\.subject\)/.test(c) && /Not entered · \{c\.eligibility\}/.test(c));
+  const r = read('src/lib/review/review.ts');
+  check('published pictures: never an admin’s or a first remix; labels and archive save on them (known)', /const reviewable = \(r: NotEntered\) => !r\.firstRemix && r\.eligibility\.why !== 'admin';/.test(r) && /\.some\(\(r\) => r\.versionId === subject && reviewable\(r\)\)/.test(r));
+}
+const compX = read('src/components/admin-bounty-review.tsx');
+check('the page opens the other tab at the linked claim or entry (under Archived if it is archived)', /jump\('bounty_claim', x\.subject\)/.test(compX) && /jump\(e\.entered \? 'challenge_entry' : 'published', e\.subject\)/.test(compX) && /setFilter\(target\?\.marks\.archived \? 'archived' : 'all'\)/.test(compX));
 check('the entry tab lists the entry with its label', v2.entries.length === 1 && v2.entries[0].marks.labels[0]?.label === 'good' && v2.entries[0].characterName === 'Bai');
 check('clearing the note', (await ch(admin, { kind: 'bounty_claim', subject: '560:4255', note: '' })).status === 200 && Number((await pg.query<{ n: number }>(`select count(*)::int as n from studio.review_notes`)).rows[0].n) === 0);
 const log = (await pg.query<{ change: string; label: string | null; by_fid: string }>(`select change, label, by_fid::text from studio.review_log order by id`)).rows;
 check('every change is in the log, with who (and the repeat "on" is not)', log.map((l) => `${l.change}:${l.label ?? ''}:${l.by_fid}`).join(' ') === `label_on:followed_directions:${admin} label_on:top:${ADMINS[1]} note_set::${admin} label_off:top:${admin} label_on:good:${admin} note_cleared::${admin}`, log.map((l) => l.change).join(' '));
 check('nothing was asked of Base but reads', writes.length === 0);
+
+// Archive (owner, 2026-12-04): put away with a short reason; shown only under "Archived"; unarchive brings it back.
+{
+  const T = await import('../src/lib/review/types');
+  check('archive: a reason is required', (await ch(admin, { kind: 'bounty_claim', subject: '560:4258', archive: true })).status === 400 && (await ch(admin, { kind: 'bounty_claim', subject: '560:4258', archive: true, reason: '   ' })).status === 400);
+  check('archive: a reason over 140 characters is refused', (await ch(admin, { kind: 'bounty_claim', subject: '560:4258', archive: true, reason: 'x'.repeat(141) })).status === 400);
+  check('archive: a claim not on the bounty is 404', (await ch(admin, { kind: 'bounty_claim', subject: '560:1', archive: true, reason: 'Written by AI' })).status === 404);
+  check('archive: a non-admin gets 404', (await ch(501, { kind: 'bounty_claim', subject: '560:4258', archive: true, reason: 'Written by AI' })).status === 404);
+  check('archive: a claim, with a quick-pick reason', (await ch(admin, { kind: 'bounty_claim', subject: '560:4258', archive: true, reason: '  Several addresses, likely one person ' })).status === 200);
+  const va = ((await R.reviewView(S, admin, { reader: stub, entriesOf: noEntries })) as { body: import('../src/lib/review/types').ReviewView }).body;
+  const ac = va.claims.find((c) => c.id === 4258)!;
+  check('archive: it reads back with its reason (trimmed), who and when; labels are untouched', ac.marks.archived?.reason === 'Several addresses, likely one person' && /^(@|FID )/.test(ac.marks.archived.by) && ac.marks.labels.length === 0 && va.archiveReady, JSON.stringify(ac.marks));
+  check('archive: shown only under "Archived", not under All, Unlabelled or a label', T.matchesFilter(ac, 'archived') && !T.matchesFilter(ac, 'all') && !T.matchesFilter(ac, 'unlabelled') && !T.matchesFilter(ac, 'good'));
+  check('archive: a card not archived is not under "Archived"', !T.matchesFilter(va.claims.find((c) => c.id === 4255)!, 'archived') && T.matchesFilter(va.claims.find((c) => c.id === 4255)!, 'all'));
+  check('archive: archiving twice changes nothing', (await ch(admin, { kind: 'bounty_claim', subject: '560:4258', archive: true, reason: 'Written by AI' })).status === 200 && Number((await pg.query<{ n: number }>(`select count(*)::int as n from studio.review_labels where label = 'archived'`)).rows[0].n) === 1);
+  check('archive: an entry too', (await ch(admin, { kind: 'challenge_entry', subject: ENTRY, archive: true, reason: 'Off-topic or spam' }, oneEntry)).status === 200);
+  check('unarchive: brings it back', (await ch(admin, { kind: 'bounty_claim', subject: '560:4258', archive: false })).status === 200 && (await ch(admin, { kind: 'challenge_entry', subject: ENTRY, archive: false }, oneEntry)).status === 200);
+  const vb = ((await R.reviewView(S, admin, { reader: stub, entriesOf: noEntries })) as { body: import('../src/lib/review/types').ReviewView }).body;
+  check('unarchive: back under All, no longer under Archived', T.matchesFilter(vb.claims.find((c) => c.id === 4258)!, 'all') && !T.matchesFilter(vb.claims.find((c) => c.id === 4258)!, 'archived'));
+  const alog = (await pg.query<{ change: string; label: string; note: string | null }>(`select change, label, note from studio.review_log where label = 'archived' order by id`)).rows;
+  check('archive: every change in the log, the reason with the archive', alog.map((l) => `${l.change}:${l.note ?? ''}`).join(' | ') === 'label_on:Several addresses, likely one person | label_on:Off-topic or spam | label_off: | label_off:', alog.map((l) => `${l.change}:${l.note ?? ''}`).join(' | '));
+  check('archive: the quick picks are the four agreed (owner, 2026-12-04)', JSON.stringify(T.ARCHIVE_REASONS) === JSON.stringify(['Several addresses, likely one person', 'Written by AI', 'Off-topic or spam', 'Didn’t follow directions']));
+  const comp = read('src/components/admin-bounty-review.tsx');
+  check('archive: the reason box is AdminNoteField (P1f: private, never published), and archived cards show Unarchive', /<AdminNoteField id="ab-archive-why"/.test(comp) && /change\(\{ archive: false \}\)/.test(comp) && !/<textarea/.test(comp));
+  // Before 0058_review_archive.sql: the reason column isn't there; labels still read, archiving says it isn't available.
+  const noCol = new Proxy(S as unknown as (...a: unknown[]) => unknown, {
+    apply: (fn, self, args) => (Array.isArray(args[0]) && (args[0] as string[]).join('').includes("column_name = 'reason'") ? Promise.resolve([{ here: false }]) : Reflect.apply(fn, self, args)),
+    get: (o, k) => (k === 'begin' ? async () => { throw Object.assign(new Error('column does not exist'), { code: '42703' }); } : Reflect.get(o, k)),
+  }) as unknown as NonNullable<Sql>;
+  const vc = ((await R.reviewView(noCol, admin, { reader: stub, entriesOf: noEntries })) as { body: import('../src/lib/review/types').ReviewView }).body;
+  check('before the archive migration: labels still read, archiveReady false', vc.labelsReady && !vc.archiveReady && vc.claims.length === 5);
+  check('the labels are read without naming the new column (to_jsonb), so a database without it gives no error, even in a transaction', /to_jsonb\(l\) ->> 'reason'/.test(read('src/lib/review/review.ts')) && !/select subject, label, reason/.test(read('src/lib/review/review.ts')));
+  check('before the archive migration: archiving answers 503 "isn’t available yet"', (await R.changeMarks(noCol, admin, { kind: 'bounty_claim', subject: '560:4258', archive: true, reason: 'Written by AI' }, { reader: stub, entriesOf: noEntries })).status === 503);
+}
 
 // Without the tables (as on a database where 0050_bounty_review.sql isn't applied): every query that names them fails
 // as Postgres fails it (42P01); the page still lists the claims and says labels can't be saved.
@@ -384,9 +532,95 @@ check('nothing was asked of Base but reads', writes.length === 0);
   check('ipfs:// goes through the configured gateway', I.toHttps('ipfs://QmA') === `${BOUNTY_REVIEW.ipfsGateway}QmA`);
 }
 
+// --- The live part (owner, 2026-11-27): posts and profiles read from their networks when an admin opens the page --
+{
+  const IN = await import('../src/lib/review/inline');
+  const MD = await import('../src/lib/review/media');
+  const CAST = '0x' + 'c'.repeat(40);
+  const DID = 'did:plc:' + 'q'.repeat(24);
+  const asked: string[] = [];
+  const counts = { follower_count: 9999, following_count: 1, reactions: { likes_count: 77, recasts_count: 5 }, replies: { count: 3 }, followersCount: 55, likeCount: 4, repostCount: 2, replyCount: 1 };
+  const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { 'content-type': 'application/json' } });
+  const stubFetch = (async (u: string | URL) => {
+    const url = String(u);
+    asked.push(url);
+    const h = new URL(url);
+    if (h.hostname === 'api.neynar.com' && h.pathname.endsWith('/user/bulk-by-address')) {
+      return json({ [LINKED]: [{ fid: 900001, username: 'zeimaker', display_name: 'Zei Maker', pfp_url: 'https://img.example/zei.png', profile: { bio: { text: 'I draw Zei. https://snowmoon.party' } }, ...counts }] });
+    }
+    if (h.hostname === 'api.neynar.com') {
+      return json({ cast: { hash: CAST, text: 'My Bai entry https://snowmoon.party/challenge/p/72222222-2222-4222-8222-222222222222', timestamp: '2026-11-20T10:00:00Z', author: { fid: 900001, username: 'zeimaker', display_name: 'Zei Maker', pfp_url: 'https://img.example/zei.png', profile: { bio: { text: 'I draw Zei.' } }, ...counts }, embeds: [{ url: 'https://img.example/post.jpg', metadata: { content_type: 'image/jpeg' } }, { url: 'https://snowmoon.party/challenge/p/x' }], ...counts } });
+    }
+    if (h.hostname === 'public.api.bsky.app' && h.pathname.endsWith('getPosts')) {
+      return json({ posts: [{ uri: `at://${DID}/app.bsky.feed.post/3kabc`, author: { did: DID, handle: 'seila.bsky.social', labels: [] }, record: { text: 'Seila, as I see her', createdAt: '2026-11-21T09:00:00Z' }, indexedAt: '2026-11-21T09:00:01Z', labels: [], embed: { $type: 'app.bsky.embed.images#view', images: [{ fullsize: 'https://cdn.bsky.example/img/a.jpg' }] }, ...counts }] });
+    }
+    if (h.hostname === 'public.api.bsky.app' && h.pathname.endsWith('getProfiles')) {
+      return json({ profiles: [{ did: DID, handle: 'seila.bsky.social', displayName: 'Seila fan', description: 'Bluesky bio', avatar: 'https://cdn.bsky.example/av.jpg', labels: [], ...counts }] });
+    }
+    if (h.hostname === 'public.api.bsky.app' && h.pathname.endsWith('resolveHandle')) return json({ did: DID });
+    return new Response('not stubbed', { status: 599 });
+  }) as typeof fetch;
+  const N = process.env.NEYNAR_API_KEY;
+  process.env.NEYNAR_API_KEY = 'test-key-not-real';
+  IN.forgetInline();
+  // A claim whose description links a Bluesky post (and some non-post addresses); an entry with a stored cast.
+  CLAIMS.find((c) => c.id === 4258)!.description = 'One.\n\nhttps://bsky.app/profile/seila.bsky.social/post/3kabc and https://evil.example/x';
+  await pg.exec(`reset role; insert into studio.version_posts (version_id, network, post_id, handle, posted_at, url, fid) values ('${ENTRY}', 'farcaster', '${CAST}', 'zeimaker', '2026-11-20T10:00:00Z', 'https://farcaster.xyz/zeimaker/${CAST.slice(0, 10)}', 900001); set role studio_writer;`);
+  const { onChain } = await import('../src/lib/review/chain');
+  await onChain({ fresh: true, reader: stub }).catch(() => null);
+  let reads = 0;
+  const spy = new Proxy(S as object, { get: (tt, k) => ((reads++, Reflect.get(tt, k))) }) as NonNullable<Sql>;
+  asked.length = 0;
+  check('the live part: 404 to signed out and a non-admin, and nothing asked of any network', (await R.inlineView(spy, null, { reader: stub, entriesOf: oneEntry, fetcher: stubFetch })).status === 404 && (await R.inlineView(spy, 501, { reader: stub, entriesOf: oneEntry, fetcher: stubFetch })).status === 404 && asked.length === 0 && reads === 0);
+  const a = await R.inlineView(S, admin, { reader: stub, entriesOf: oneEntry, fetcher: stubFetch });
+  const live = (a as { body: import('../src/lib/review/types').InlineView }).body;
+  check('the live part: 200 for an admin', a.status === 200);
+  const prof = live.claims['560:4255']?.profile;
+  check('a claimer’s Farcaster profile, found by their address: name, handle, bio, picture, link', prof?.name === 'Zei Maker' && prof.handle === 'zeimaker' && prof.bio === 'I draw Zei. https://snowmoon.party' && prof.url === 'https://farcaster.xyz/zeimaker' && /^\/api\/admin\/bounty\/media\?m=m1\./.test(prof.picture ?? ''), JSON.stringify(prof));
+  check('one Neynar call for every claimer’s address (23 addresses would be one call too)', asked.filter((u) => u.includes('bulk-by-address')).length === 1);
+  const bpost = live.claims['560:4258']?.posts?.[0];
+  check('a Bluesky post linked in a claim: its words, picture, date and writer (name, handle, bio, picture)', bpost?.ok === true && bpost.post.text === 'Seila, as I see her' && bpost.post.pictures.length === 1 && bpost.post.at === '2026-11-21T09:00:00.000Z' && bpost.post.author?.name === 'Seila fan' && bpost.post.author.bio === 'Bluesky bio' && bpost.post.author.handle === 'seila.bsky.social', JSON.stringify(bpost));
+  check('the claim’s other addresses are not posts and are not read', live.claims['560:4258'].posts.length === 1 && !asked.some((u) => u.includes('evil.example')));
+  const epost = live.entries[ENTRY]?.posts?.[0];
+  check('an entry’s stored cast: words, its one picture (not the link), date, and the writer', epost?.ok === true && epost.post.network === 'farcaster' && epost.post.text.startsWith('My Bai entry') && epost.post.pictures.length === 1 && epost.post.author?.handle === 'zeimaker' && epost.post.url === `https://farcaster.xyz/zeimaker/${CAST.slice(0, 10)}`, JSON.stringify(epost));
+  const all = JSON.stringify(live);
+  check('no like, recast, reply or follower count anywhere in the answer', !/follower|following|likes?_?count|recast|repost|repl(y|ies)_?count|"count"|9999|\b77\b/i.test(all), all.slice(0, 200));
+  check('every request went to Neynar, Bluesky’s public API or Lens’s API, and the pasted address was never fetched', asked.every((u) => ['api.neynar.com', 'public.api.bsky.app', 'api.lens.xyz'].includes(new URL(u).hostname)) && !asked.some((u) => u.startsWith('https://bsky.app/')));
+  check('pictures are signed addresses of the admin media route, never the network’s own', !/img\.example|cdn\.bsky\.example/.test(all) && /\/api\/admin\/bounty\/media\?m=m1\./.test(all));
+  const before = asked.length;
+  await R.inlineView(S, admin, { reader: stub, entriesOf: oneEntry, fetcher: stubFetch });
+  check('opened again within 5 minutes: nothing asked again (kept in memory, never stored)', asked.length === before);
+  check('nothing stored: no table holds posts’ words or profiles', !/\btext\b|bio|pfp|avatar/i.test(JSON.stringify((await pg.query(`select column_name from information_schema.columns where table_schema = 'studio' and table_name = 'version_posts'`)).rows)));
+  // Without a Neynar key: Farcaster says so; Bluesky still reads.
+  IN.forgetInline();
+  delete process.env.NEYNAR_API_KEY;
+  const nk = ((await R.inlineView(S, admin, { reader: stub, entriesOf: oneEntry, fetcher: stubFetch })) as { body: import('../src/lib/review/types').InlineView }).body;
+  check('without a Neynar key: Farcaster posts and profiles say why, Bluesky still reads', /Neynar key/.test(nk.farcasterNote ?? '') && nk.entries[ENTRY].posts[0]?.ok === false && nk.claims['560:4258'].posts[0]?.ok === true);
+  process.env.NEYNAR_API_KEY = N ?? '';
+  if (!N) delete process.env.NEYNAR_API_KEY;
+  // The media route: admins only; it fetches only an address our server signed, within 30 minutes.
+  const media = await import('../src/app/api/admin/bounty/media/route');
+  const m = MD.signMedia('https://img.example/zei.png')!;
+  const tok = new URL(`http://x${m}`).searchParams.get('m')!;
+  check('a media token reads back to the address it signed', MD.readMedia(tok) === 'https://img.example/zei.png');
+  check('a forged or changed media token is refused', MD.readMedia(tok.replace(/\.[^.]+$/, '.AAAA')) === null && MD.readMedia(`m1.${Buffer.from(JSON.stringify({ u: 'https://169.254.169.254/', exp: 9999999999 })).toString('base64url')}.x`) === null);
+  check('only https addresses are ever signed (no javascript:, data:, http:)', MD.signMedia('javascript:alert(1)') === null && MD.signMedia('data:image/png;base64,AA') === null && MD.signMedia('http://img.example/a.png') === null);
+  const mreq = (t: string | null) => new Request(`http://localhost/api/admin/bounty/media?m=${encodeURIComponent(tok)}`, { headers: t ? { authorization: `Bearer ${t}` } : {} });
+  check('the media route answers 404 when signed out', (await media.GET(mreq(null))).status === 404);
+  check('the inline and media routes answer private, never shared-cached', /private, no-store/.test(read('src/app/api/admin/bounty/inline/route.ts')) && /if \(!isAdmin\(fid\)\) return NextResponse\.json\(\{ error: 'Not found' \}, \{ status: 404/.test(read('src/app/api/admin/bounty/media/route.ts')) && /readMedia\(/.test(read('src/app/api/admin/bounty/media/route.ts')) && /claimPicture\(url/.test(read('src/app/api/admin/bounty/media/route.ts')));
+  {
+    const { PRIVACY, LEGAL, legalKey } = await import('../src/lib/legal');
+    const privacy = PRIVACY.sections.flatMap((x) => x.body.flat()).join('\n');
+    check('Privacy §7 carries the owner’s reread line (2026-11-27), with the address lookup, word for word; the reread key matches', privacy.includes('When an admin reviews the challenge\'s entries, the site reads each entry\'s or claim\'s linked post and its writer\'s public profile again from the post\'s network (through Neynar for a Farcaster post), and the Farcaster profile of the address that made each claim, through Neynar, to show them to the admin, and doesn\'t keep them.') && LEGAL.ownerReread.privacy?.words === legalKey(PRIVACY));
+    check('principles.md carries the principle 6 exception, with the address lookup, word for word', read('docs/principles.md').replace(/\n/g, ' ').includes('server reads each challenge entry\'s or poidh claim\'s linked post and its writer\'s public profile, and the Farcaster profile of the address that made each claim, from the post\'s own network (Neynar for Farcaster, Bluesky\'s public API, Lens\'s API), and the pictures they name, to show them to the admin.'));
+  }
+  const comp = read('src/components/admin-bounty-review.tsx');
+  check('the page never loads a network’s picture itself: every live picture goes through AuthImage (the media route)', !/<img[^>]+src=\{(p|x|slot)\./.test(comp) && /<AuthImage key=\{m\} src=\{m\}/.test(comp) && /<AuthImage src=\{p\.picture\}/.test(comp));
+}
+
 // --- P5: the labels are private --------------------------------------------------------------------------------
 {
-  const OWN = new Set(['src/lib/review/review.ts', 'src/lib/review/types.ts', 'src/lib/review/rules.ts', 'src/lib/review/chain.ts', 'src/lib/review/remote-image.ts', 'src/app/api/admin/bounty/route.ts', 'src/app/api/admin/bounty/marks/route.ts', 'src/app/api/admin/bounty/image/route.ts', 'src/app/admin/bounty/page.tsx', 'src/app/admin/bounty/not-found.tsx', 'src/components/admin-bounty-review.tsx', 'src/styles/admin-bounty.css']);
+  const OWN = new Set(['src/lib/review/inline.ts', 'src/lib/review/media.ts', 'src/app/api/admin/bounty/inline/route.ts', 'src/app/api/admin/bounty/media/route.ts', 'src/lib/review/review.ts', 'src/lib/review/types.ts', 'src/lib/review/rules.ts', 'src/lib/review/chain.ts', 'src/lib/review/remote-image.ts', 'src/app/api/admin/bounty/route.ts', 'src/app/api/admin/bounty/marks/route.ts', 'src/app/api/admin/bounty/image/route.ts', 'src/app/admin/bounty/page.tsx', 'src/app/admin/bounty/not-found.tsx', 'src/components/admin-bounty-review.tsx', 'src/styles/admin-bounty.css']);
   const files = walk('src').map((f) => ({ file: f, text: read(f) }));
   const TABLES = /\breview_(labels|notes|log)\b/;
   const CODE = /from ['"](~\/lib\/review\/|\.\.?\/(\.\.\/)*review\/|\.\/review\/)|lib\/review\//;
@@ -400,7 +634,7 @@ check('nothing was asked of Base but reads', writes.length === 0);
   proof('P5b catches a route outside src/lib/review writing studio.review_labels', p5bProblems([P5B_PLANTS.reviewWriteElsewhere]).some((x) => /writes the private review tables/.test(x)));
   proof('P5b catches a feed reading studio.review_labels', p5bProblems([P5B_PLANTS.reviewReadInFeed]).some((x) => /reads the private review tables/.test(x)));
   check('P5b lets src/lib/review write them', p5bProblems([{ file: 'src/lib/review/review.ts', text: "await tx`insert into studio.review_labels (kind) values ('x')`;" }]).filter((x) => /private review tables/.test(x)).length === 0);
-  check('principles.md carries the owner\'s P5b line word for word', read('docs/principles.md').includes('admin code may write `studio.admin_picks`, and nothing else; and, from /admin/bounty only, its private review tables (studio.review_labels, studio.review_notes, studio.review_log), which no public page, feed or tool reads.'));
+  check('principles.md carries the owner\'s P5b line word for word (later clauses may follow it)', read('docs/principles.md').includes('admin code may write `studio.admin_picks`, and nothing else; and, from /admin/bounty only, its private review tables (studio.review_labels, studio.review_notes, studio.review_log), which no public page, feed or tool reads'));
   const mine = files.filter((f) => OWN.has(f.file));
   check('P5b passes on the new files (the review sorts behind its own 404 gate)', p5bProblems(mine).length === 0, p5bProblems(mine).join('; '));
   const lib = mine.find((f) => f.file === 'src/lib/review/review.ts')!;

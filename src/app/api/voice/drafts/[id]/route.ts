@@ -8,7 +8,7 @@ import { removeDraft } from '~/lib/voice/drafts';
  * draft, or a published one, reads as missing. Nothing of it is kept; the day's cost totals (no person in them) stay.
  */
 export async function DELETE(request: Request, ctx: { params: Promise<{ id: string }> }) {
-  const who = await voicePerson(request);
+  const who = await voicePerson(request, 'record');
   if (who instanceof NextResponse) return who;
   const sql = db();
   if (!sql) return NextResponse.json({ error: 'Not available right now' }, { status: 503 });

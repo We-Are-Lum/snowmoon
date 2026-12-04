@@ -123,6 +123,24 @@ const SIGN_IN_LABELS = SIGN_IN_ON.map((id) => SIGN_IN_CHOICES[id].label).join(' 
 /** A selector for a sign-in that is off, under `scope` (null when every way is on). */
 const offSelector = (scope = '') => (SIGN_IN_OFF.length ? SIGN_IN_OFF.map((id) => `${scope} [data-method="${id}"]`.trim()).join(', ') : null);
 import { requireTarget } from './lib/target';
+import { phase } from '../src/lib/challenge/rules';
+
+/**
+ * Whether the remix screen is open now (owner, 2026-12-02): the challenge's own dates (CHALLENGE.dates, through phase()),
+ * as /api/challenge/make decides it. After the close, /challenge/make answers "not found" (its data request 404s), so
+ * the checks below look for that instead of the remix screen.
+ */
+const makingOpenNow = () => CHALLENGE.public && phase(new Date()) !== 'closed';
+
+/** After the close: the remix screen shows the site's not-found, its data request answers 404, and no remix screen is drawn. */
+async function checkMakeClosed(page: Page, origin: string, from: string, tag: string) {
+  await page.goto(`${origin}/challenge/make?from=${from}`, { waitUntil: 'load' });
+  const shown = await page.getByText('This page could not be found').first().waitFor({ timeout: 30000 }).then(() => true, () => false);
+  if (!shown) fail(`/challenge/make ${tag} (closed): doesn't show "This page could not be found" after the challenge closed`);
+  if (await page.locator('.mk-styles, .mk-make, #mk-words').count()) fail(`/challenge/make ${tag} (closed): still draws the remix screen after the challenge closed`);
+  const api = await page.evaluate(async (f) => (await fetch(`/api/challenge/make?from=${encodeURIComponent(f)}`)).status, from);
+  if (api !== 404) fail(`/challenge/make ${tag} (closed): its data request answers ${api}, not 404`);
+}
 
 const arg = (name: string) => process.argv.slice(2).find((a) => a.startsWith(`--${name}=`))?.split('=').slice(1).join('=');
 const BASE = requireTarget('check:ui');
@@ -1881,7 +1899,8 @@ async function checkChallengeLive() {
     // the button sits in the MakeBar (.mk-makebar, with the line under it), so the bar is what sticks; at 1440 the bar is
     // the foot of the right-hand panel, in its place.
     const base = makeBase();
-    if (base) {
+    if (base && !makingOpenNow()) await checkMakeClosed(page, BASE, base, `@${w} (${scheme}, live)`);
+    else if (base) {
       await open(page, `/challenge/make?from=${base}`);
       // Live reads production: until redesign D is deployed there, the button is still the page's own child (.mk-make);
       // after, it sits in the MakeBar. Either is the thing that sticks.
@@ -1897,7 +1916,7 @@ async function checkChallengeLive() {
         await page.locator('#mk-words').blur().catch(() => {});
       } else if (s && s.pos !== 'static') fail(`/challenge/make @${w} (${scheme}, live): "Make it" sticks on a wide screen`);
     }
-    if (failures.length === before) console.log(`ok   challenge pages @${w} (${scheme}): "Make it" ${w < 768 ? 'on the first screen, back in place while typing' : 'in its place'}; the assistant panel closed at load on 4 pages${w >= 1200 ? '; one tap opens it; opened there it starts open again; closed there it starts closed; /chapter/1 still opens by default' : '; no panel control at phone width'}`);
+    if (failures.length === before) console.log(`ok   challenge pages @${w} (${scheme}): ${!makingOpenNow() ? 'the remix screen "not found" after the close (its data request 404)' : `"Make it" ${w < 768 ? 'on the first screen, back in place while typing' : 'in its place'}`}; the assistant panel closed at load on 4 pages${w >= 1200 ? '; one tap opens it; opened there it starts open again; closed there it starts closed; /chapter/1 still opens by default' : '; no panel control at phone width'}`);
     await page.close();
   }
 }
@@ -2433,6 +2452,9 @@ async function checkChallengeLanding() {
         if (w >= 1024) await checkPictureDesktop(`/challenge/p/${pic.versionId}`);
       }
 
+      // After the close (CHALLENGE.dates), the remix screen is "not found"; its checks below run only while it is open.
+      if (!makingOpenNow()) await checkMakeClosed(page, LOCAL, FX.sheets.zei[0], tag);
+      else {
       // The remix screen (owner, 2026-11-08): the picture small, one box, the Style row (the published styles, Random,
       // Write your own; Zei's base starts on its own style), the Model row (one chip, the model and its maker), Make it;
       // no moments.
@@ -2646,6 +2668,7 @@ async function checkChallengeLanding() {
         await page.unroute('**/api/**');
         await page.evaluate(() => localStorage.removeItem('snowmoon.signin'));
       }
+      } // the remix screen, while it is open
       await at('/challenge/remixes');
       // The feed: newest first; the filter shows one character's remixes only.
       await checkFloors(page, `/challenge/remixes ${tag}`, scheme);
@@ -2723,6 +2746,9 @@ async function checkChallengeLanding() {
       await data.addEntries();
       const { CHALLENGE_WORDING: CWX } = await import('../src/lib/challenge/wording');
       const exampleFx = FX.entries.find((x) => x.example)!;
+      // The entries list only: "Published, not entered yet" (2026-11-27) is a second list with the same card classes.
+      const ENTRIES = '.ch-entries-list:not(.ch-not-entered-list)';
+      const { entriesOpen } = await import('../src/lib/challenge/rules');
       for (const [w, h, touch, scheme, cols] of [
         [390, 844, true, 'light', 2],
         [1440, 900, false, 'dark', 4],
@@ -2731,20 +2757,36 @@ async function checkChallengeLanding() {
         const page = await newPage({ viewport: { width: w, height: h }, colorScheme: scheme, hasTouch: touch });
         try {
           await page.goto(`${LOCAL}/challenge/entries`, { waitUntil: 'load' });
-          await page.waitForSelector('.ch-entries-list .ch-card', { timeout: 30000 });
+          await page.waitForSelector(`${ENTRIES} .ch-card`, { timeout: 30000 });
           await checkFloors(page, `/challenge/entries ${tag}`, scheme);
           if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) fail(`/challenge/entries ${tag}: scrolls sideways`);
-          const cards = await page.locator('.ch-entries-list .ch-card').evaluateAll((els) => els.map((e) => `${e.getAttribute('data-version')}:${e.getAttribute('data-example') ?? ''}`));
+          // Both lists render while entries are open: the entries, and under them "Published, not entered yet" with the
+          // fixtures' published pictures that aren't entries; no picture on both. Closed, the second list isn't shown.
+          const lists = await page.evaluate((sel) => {
+            const ids = (root: Element | null) => (root ? Array.from(root.querySelectorAll('.ch-card')).map((e) => e.getAttribute('data-version')) : []);
+            const entries = document.querySelectorAll(sel);
+            const later = document.querySelectorAll('section.ch-not-entered[data-slot="not-entered"] ul.ch-not-entered-list');
+            const after = entries.length === 1 && later.length === 1 ? !!(entries[0].compareDocumentPosition(later[0]) & Node.DOCUMENT_POSITION_FOLLOWING) : false;
+            return { entries: entries.length, later: later.length, entryIds: ids(entries[0] ?? null), laterIds: ids(later[0] ?? null), after };
+          }, ENTRIES);
+          if (lists.entries !== 1 || !lists.entryIds.length) fail(`/challenge/entries ${tag}: the entries list doesn't render (${lists.entries} lists, ${lists.entryIds.length} cards)`);
+          if (entriesOpen()) {
+            if (lists.later !== 1 || !lists.laterIds.length) fail(`/challenge/entries ${tag}: "Published, not entered yet" doesn't render with the published pictures that aren't entries (${lists.later} lists, ${lists.laterIds.length} cards)`);
+            else if (!lists.after) fail(`/challenge/entries ${tag}: "Published, not entered yet" isn't under the entries list`);
+            const both = lists.laterIds.filter((id) => lists.entryIds.includes(id));
+            if (both.length) fail(`/challenge/entries ${tag}: a picture is on both lists (${both.join()})`);
+          } else if (lists.later) fail(`/challenge/entries ${tag}: "Published, not entered yet" shows while entries are closed`);
+          const cards = await page.locator(`${ENTRIES} .ch-card`).evaluateAll((els) => els.map((e) => `${e.getAttribute('data-version')}:${e.getAttribute('data-example') ?? ''}`));
           const want = FX.entries.map((x) => `${x.versionId}:${x.example ? 'admin' : ''}`);
           if (cards.join() !== want.join()) fail(`/challenge/entries ${tag}: the entries and the admin example aren't listed newest first, the example marked (${cards.join()})`);
           const ex = page.locator(`.ch-card[data-version="${exampleFx.versionId}"] .ch-example`);
           const exName = ((await ex.locator('button.info-label[data-label="admin-example"]').textContent().catch(() => '')) ?? '').replace(/\s+/g, ' ');
           if (((await ex.locator('.ch-badge').textContent().catch(() => '')) ?? '').trim() !== CWX.exampleLabel || !exName.includes(CWX.exampleLabel) || !exName.includes(CWX.exampleInfo)) fail(`/challenge/entries ${tag}: the admin example isn't labelled "${CWX.exampleLabel}" with its ⓘ ("${CWX.exampleInfo}")`);
-          if ((await page.locator('.ch-entries-list .ch-example').count()) !== 1) fail(`/challenge/entries ${tag}: an entry is marked as an admin example`);
-          const shown = await page.locator('.ch-entries-list').evaluate((l) => getComputedStyle(l).gridTemplateColumns.split(' ').filter(Boolean).length);
+          if ((await page.locator(`${ENTRIES} .ch-example`).count()) !== 1) fail(`/challenge/entries ${tag}: an entry is marked as an admin example`);
+          const shown = await page.locator(ENTRIES).evaluate((l) => getComputedStyle(l).gridTemplateColumns.split(' ').filter(Boolean).length);
           if (shown !== cols) fail(`/challenge/entries ${tag}: ${shown} across, not ${cols}${w >= 1024 ? ' (the desktop grid)' : ' (the phone layout, unchanged)'}`);
           if (w >= 1024) {
-            const tops = await page.locator('.ch-entries-list .ch-card').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+            const tops = await page.locator(`${ENTRIES} .ch-card`).evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
             if (new Set(tops).size !== 1) fail(`/challenge/entries ${tag}: the three tiles aren't side by side in one row (tops ${tops.join()})`);
           }
           if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `challenge-entries-${w}x${h}-${scheme}.png`), fullPage: true });
@@ -2771,7 +2813,9 @@ async function checkChallengeLanding() {
             await page.waitForSelector('h1.mk-title', { timeout: 30000 });
             const box = page.locator('.sf-submit .ch-submit');
             await box.waitFor({ timeout: 10000 }).catch(() => {});
-            if (!(await box.isVisible().catch(() => false))) fail(`/challenge/p ${tag}: a non-admin maker who passed the check doesn't see the submit box`);
+            // After the close (CHALLENGE.dates), nothing can be submitted: no submit box (owner, 2026-12-02).
+            if (!makingOpenNow()) { if (await box.isVisible().catch(() => false)) fail(`/challenge/p ${tag} (closed): a maker still sees the submit box after the close`); }
+            else if (!(await box.isVisible().catch(() => false))) fail(`/challenge/p ${tag}: a non-admin maker who passed the check doesn't see the submit box`);
             else {
               if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) fail(`/challenge/p ${tag}: scrolls sideways with the submit box`);
               const [fig, side, b] = await Promise.all([page.locator('.chp-figure').boundingBox(), page.locator('.chp-side').boundingBox(), box.boundingBox()]);
@@ -2800,6 +2844,14 @@ async function checkChallengeLanding() {
             const actionsShow = async (where: string, versionId: string) => {
               await actions.waitFor({ timeout: 10000 }).catch(() => {});
               if (((await shareBtn.textContent().catch(() => '')) ?? '').trim() !== PP.share) fail(`/challenge/p ${tag} (${where}): no "${PP.share}" button`);
+              // After the close the remix screen is "not found": Share only, no Remix (owner, 2026-12-02).
+              if (!makingOpenNow()) {
+                if (await remixBtn.count()) fail(`/challenge/p ${tag} (${where}, closed): still offers "Remix" after the close`);
+                const hs = await actions.locator('.chp-btn').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+                if (hs.length !== 1 || hs[0] < 44) fail(`/challenge/p ${tag} (${where}, closed): Share isn't one button at least 44px tall (${hs.join()})`);
+                if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) fail(`/challenge/p ${tag} (${where}): scrolls sideways`);
+                return;
+              }
               if (((await remixBtn.textContent().catch(() => '')) ?? '').trim() !== PP.remix || (await remixBtn.getAttribute('href').catch(() => null)) !== `/challenge/make?from=${versionId}`) fail(`/challenge/p ${tag} (${where}): no "${PP.remix}" button to its remix screen`);
               const boxes = await actions.locator('.chp-btn').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return { h: r.height, top: Math.round(r.top), border: s.borderTopStyle, bw: parseFloat(s.borderTopWidth), bg: s.backgroundColor }; }));
               if (boxes.length !== 2 || boxes.some((b) => b.h < 44)) fail(`/challenge/p ${tag} (${where}): Share and Remix aren't two buttons at least 44px tall (${JSON.stringify(boxes)})`);
@@ -2816,6 +2868,10 @@ async function checkChallengeLanding() {
             };
             const submitHead = page.locator('[data-slot="submit-head"]');
             const submitBelow = async (where: string) => {
+              if (!makingOpenNow()) {
+                if (await submitHead.count()) fail(`/challenge/p ${tag} (${where}, closed): its maker still sees "${PP.submitHead}" after the close`);
+                return;
+              }
               await submitHead.waitFor({ timeout: 10000 }).catch(() => {});
               if (!(await submitHead.isVisible().catch(() => false)) || !((await submitHead.textContent()) ?? '').startsWith(PP.submitHead)) return fail(`/challenge/p ${tag} (${where}): its maker doesn't see "${PP.submitHead}"`);
               const [a, sh] = await Promise.all([actions.boundingBox(), submitHead.boundingBox()]);
@@ -2871,7 +2927,8 @@ async function checkChallengeLanding() {
             await actionsShow('submitted', ent.versionId);
             await page.locator('.sf-submit .ch-submit').waitFor({ timeout: 10000 }).catch(() => {});
             if (await submitHead.count()) fail(`/challenge/p ${tag} (submitted): still shows "${PP.submitHead}" once submitted`);
-            if (!(await page.locator('.sf-submit .ch-submit[data-submitted]').isVisible().catch(() => false))) fail(`/challenge/p ${tag} (submitted): its maker doesn't see the submitted entry's Withdraw`);
+            if (!makingOpenNow()) { if (await page.locator('.sf-submit .ch-submit').count()) fail(`/challenge/p ${tag} (submitted, closed): still offers Withdraw after the close`); }
+            else if (!(await page.locator('.sf-submit .ch-submit[data-submitted]').isVisible().catch(() => false))) fail(`/challenge/p ${tag} (submitted): its maker doesn't see the submitted entry's Withdraw`);
             await page.unroute('**/api/challenge/submit');
             await page.evaluate(() => localStorage.removeItem('snowmoon.signin'));
           }
@@ -3180,7 +3237,9 @@ try {
       if (!/submit one (remix|picture) a day/.test(text)) fail(`/challenge/rules (${scheme}): the rules are missing`);
       if (!/theirs aren’t entries/.test(text)) fail(`/challenge/rules (${scheme}): it doesn't say admins' pictures aren't entries`);
       // "There is no prize for now" left the rules (owner, 2026-11-12); the local run checks the new rules word for word.
-      if (!/Farcaster, Lens or Bluesky account that passes the site’s check/.test(text)) fail(`/challenge/rules (${scheme}): it doesn't say who can enter`);
+      // After the close the rules no longer say who can enter (rules-view: who is null once closed; owner, 2026-12-02).
+      if (makingOpenNow() && !/Farcaster, Lens or Bluesky account that passes the site’s check/.test(text)) fail(`/challenge/rules (${scheme}): it doesn't say who can enter`);
+      if (!makingOpenNow() && /Farcaster, Lens or Bluesky account that passes the site’s check/.test(text)) fail(`/challenge/rules (${scheme}, closed): it still says who can enter after the close`);
       if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) fail(`/challenge/rules (${scheme}): scrolls sideways`);
       await shot(page, 'challenge-rules', scheme);
     }
