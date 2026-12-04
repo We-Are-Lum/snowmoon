@@ -5,7 +5,8 @@
  * rewrote ledger.json from their own copy, and two calls went missing until they were restored from their recipes.)
  *
  * The file keeps the shape the storyboard passes used: { about, cap_usd, spent_usd, calls: [...] }, plus `reservations`.
- * A reservation older than RESERVATION_TTL_MS (a run that died mid-call) no longer counts against the cap.
+ * A reservation older than RESERVATION_TTL_MS (a run that died mid-call) no longer counts against the cap. One picture
+ * has one maker: a reservation is refused for a picture that is already made or that another run is making.
  * Studio kit, phase 0 of docs/proposals/working-groups-studio.md. Coding agent (Claude, Anthropic), 2026-12-03.
  */
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -53,11 +54,17 @@ export class Ledger {
 
   snapshot(): LedgerData { return read(this.file, this.fresh); }
 
-  /** Holds `usd` for one call, or refuses if that would pass the cap. */
+  /**
+   * Holds `usd` for one call (`id` names the picture: <job>-<version>), or refuses: if that picture is already made (a
+   * call with that id is recorded), if another run is making it right now (a live reservation with that id), or if the
+   * money would pass the cap. So two runs can't both pay for one picture, and the second can't write over the first's.
+   */
   async reserve(id: string, usd: number): Promise<{ ok: true } | { ok: false; why: string }> {
     return withLock(this.file, () => {
       const l = read(this.file, this.fresh);
       l.reservations = live(l);
+      if (l.calls.some((c) => c.id === id)) return { ok: false as const, why: `${id} is already made (its call is in the ledger)` };
+      if (l.reservations.some((r) => r.id === id)) return { ok: false as const, why: `another run is making ${id} right now` };
       if (committed(l) + usd > l.cap_usd + 1e-9) return { ok: false as const, why: `the $${l.cap_usd} cap ($${l.spent_usd.toFixed(4)} spent, $${(committed(l) - l.spent_usd).toFixed(2)} held for calls in flight)` };
       l.reservations.push({ id, usd, at: new Date().toISOString(), pid: process.pid });
       write(this.file, l);

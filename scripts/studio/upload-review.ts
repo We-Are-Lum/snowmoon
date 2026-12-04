@@ -13,6 +13,7 @@
 import { randomBytes } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 
 const BUCKET = 'snowmoon-media', PUBLIC = 'https://media.snowmoon.party';
@@ -31,7 +32,7 @@ export async function upload(dir: string): Promise<{ url: string; files: number 
   return { url: `${PUBLIC}/review/${hex}/index.html`, files: files.length };
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const dir = process.argv[2];
   if (!dir) { console.log('Usage: upload-review.ts <built-dir>'); process.exit(2); }
   const r = await upload(dir);

@@ -18,16 +18,18 @@
  * References: { file } (a path in the repository), or { job, version } (another job's picture; without a version, the
  * picked one; with `provisional`, the one this run is making, or the newest).
  * The ledger (scripts/studio/ledger.ts) holds the worst case for every call in flight and refuses a call that could pass
- * the cap, across runs.
+ * the cap, across runs, and refuses a picture that is already made or that another run is making. The runner never
+ * writes over a picture or a recipe (writeNew).
  */
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { CLOSED_IMAGE_MODELS, closedImage, type ClosedImageModel, type ClosedRef } from '../lib/batch-model';
 import { Ledger } from './ledger';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 /** What a call is expected to cost: the Episode 1 storyboard session's mean, $22.48 over 358 calls (high quality, up to 5 references). */
 export const EXPECTED_USD = 0.063;
 
@@ -42,6 +44,20 @@ export type Plan = { about?: string; model?: string; images_out?: string; cap_us
 
 const arg = (k: string) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : null; };
 const sha = (b: Buffer) => createHash('sha256').update(b).digest('hex');
+
+/**
+ * Writes a new file and never writes over one: if `file` exists (another run made it first), the bytes are kept beside
+ * it as <name>.dup-<time>-<pid><ext>, since they were paid for, and that path is returned. Nothing is deleted.
+ */
+export function writeNew(file: string, data: string | Buffer): string {
+  try { writeFileSync(file, data, { flag: 'wx' }); return file; } catch (e) {
+    if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e;
+    const ext = path.extname(file), base = ext ? file.slice(0, -ext.length) : file;
+    const dup = `${base}.dup-${new Date().toISOString().replace(/[:.]/g, '-')}-${process.pid}${ext}`;
+    writeFileSync(dup, data, { flag: 'wx' });
+    return dup;
+  }
+}
 
 /** The job as this version makes it: its own prompt and references where the plan gives them. */
 export function forVersion(j: Job, v: string): Job & { why?: string } {
@@ -123,22 +139,25 @@ async function main() {
     const r = resolve(j);
     if (r.wait) { console.log(`${j.id}: ${r.wait}`); return 'waits'; }
     const rid = `${j.id}-${V}`;
+    const recipeFile = path.join(HERE, 'recipes', `${rid}.recipe.json`);
+    if (existsSync(rawPath(j.id, V)) || existsSync(recipeFile)) { console.log(`${j.id}: SKIPPED, ${V} is already made`); return 'waits'; }
     const held = await ledger.reserve(rid, M.worstUsd);
     if (!held.ok) { console.log(`${j.id}: SKIPPED, ${held.why}`); return 'cap'; }
+    // Checked again while holding the reservation: another run may have finished this picture since the first check.
+    if (existsSync(rawPath(j.id, V)) || existsSync(recipeFile)) { await ledger.settle(rid, null); console.log(`${j.id}: SKIPPED, ${V} was just made by another run`); return 'waits'; }
     const refs: ClosedRef[] = r.files.map((f) => ({ bytes: readFileSync(f), contentType: /\.jpe?g$/i.test(f) ? 'image/jpeg' : 'image/png' }));
     const t0 = Date.now();
     try {
       const out = await closedImage(MODEL, j.prompt, refs.length ? refs : null, { aspect: '16:9' });
-      const raw = rawPath(j.id, V);
-      writeFileSync(raw, out.bytes);
+      const raw = writeNew(rawPath(j.id, V), out.bytes);
       let frame: { file: string; sha256: string; crop: string } | null = null;
       if (j.crop === '16:9') {
         mkdirSync(path.join(OUT, 'frames'), { recursive: true });
         const meta = await sharp(out.bytes).metadata();
         const w = meta.width!, h = Math.round((w * 9) / 16), top = Math.max(0, Math.round((meta.height! - h) / 2));
         const buf = await sharp(out.bytes).extract({ left: 0, top, width: w, height: Math.min(h, meta.height!) }).png().toBuffer();
-        writeFileSync(framePath(j.id, V), buf);
-        frame = { file: path.relative(ROOT, framePath(j.id, V)), sha256: sha(buf), crop: `middle ${w}x${h} of ${meta.width}x${meta.height} (top ${top})` };
+        const ff = writeNew(framePath(j.id, V), buf);
+        frame = { file: path.relative(ROOT, ff), sha256: sha(buf), crop: `middle ${w}x${h} of ${meta.width}x${meta.height} (top ${top})` };
       }
       await ledger.settle(rid, { id: rid, endpoint: `ai-gateway ${M.slug} (closed model)`, cost_usd: out.costUsd, at: new Date().toISOString(), request_id: out.requestId });
       const recipe = {
@@ -152,7 +171,8 @@ async function main() {
         output: { file: path.relative(ROOT, raw), sha256: sha(out.bytes), bytes: out.bytes.length }, frame_file: frame,
         lettering: j.lettering ?? null, book: j.book ?? [], notes: j.notes ?? null, ms: Date.now() - t0,
       };
-      writeFileSync(path.join(HERE, 'recipes', `${j.id}-${V}.recipe.json`), JSON.stringify(recipe, null, 1) + '\n');
+      const rf = writeNew(recipeFile, JSON.stringify(recipe, null, 1) + '\n');
+      if (raw !== rawPath(j.id, V) || rf !== recipeFile) console.log(`${j.id}: ANOTHER RUN made ${V} first; this one is kept beside it, nothing written over: ${path.relative(ROOT, raw)}`);
       console.log(`${j.id}: made · $${out.costUsd.toFixed(4)} · ${Math.round((Date.now() - t0) / 1000)} s`);
       return 'made';
     } catch (e) {
@@ -174,4 +194,4 @@ async function main() {
   console.log(`ledger: $${l.spent_usd.toFixed(4)} of $${l.cap_usd}`);
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) await main();
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

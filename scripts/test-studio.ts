@@ -8,14 +8,15 @@ import { spawnSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { closedImageRequest } from './lib/batch-model';
 import { Ledger, committed, type LedgerData } from './studio/ledger';
-import { forVersion, type Job } from './studio/run';
+import { forVersion, writeNew, type Job } from './studio/run';
 import { build, whole } from './studio/review-page';
 import { box, dir, facing, project, render, type Cam } from './studio/blocking';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const tmp = mkdtempSync(path.join(os.tmpdir(), 'studio-test-'));
 let n = 0;
 const ok = (what: string) => { n++; console.log(`ok ${n} - ${what}`); };
@@ -31,6 +32,29 @@ const fresh = (cap: number) => (): LedgerData => ({ about: 'test', cap_usd: cap,
   await l.settle('a', { id: 'a', endpoint: 't', cost_usd: 0.03, at: new Date().toISOString(), request_id: null });
   assert.equal((await l.reserve('c', 0.08)).ok, true, 'room again once a call settles below its reservation ($0.03 spent + $0.08 held + $0.08 ≤ $0.20)');
   ok('the cap holds the worst case for calls in flight');
+
+  const one = new Ledger(path.join(tmp, 'one.json'), fresh(10));
+  assert.equal((await one.reserve('X-v1', 0.08)).ok, true);
+  const again = await one.reserve('X-v1', 0.08);
+  assert.equal(again.ok, false, 'a second run may not make the picture another run is making');
+  assert.match(again.ok ? '' : again.why, /another run is making X-v1/);
+  await one.settle('X-v1', { id: 'X-v1', endpoint: 't', cost_usd: 0.05, at: new Date().toISOString(), request_id: null });
+  const made = await one.reserve('X-v1', 0.08);
+  assert.equal(made.ok, false, 'nor a picture already made');
+  assert.match(made.ok ? '' : made.why, /already made/);
+  assert.equal((await one.reserve('Y-v1', 0.08)).ok, true);
+  await one.settle('Y-v1', null);
+  assert.equal((await one.reserve('Y-v1', 0.08)).ok, true, 'a failed call may be tried again');
+  ok('one picture has one maker: a picture being made, or already made, is refused');
+
+  const pic = path.join(tmp, 'pic.png');
+  assert.equal(writeNew(pic, 'first'), pic);
+  const second = writeNew(pic, 'second');
+  assert.notEqual(second, pic);
+  assert.equal(readFileSync(pic, 'utf8'), 'first', 'the first picture is never written over');
+  assert.equal(readFileSync(second, 'utf8'), 'second', 'the second, paid for, is kept beside it');
+  assert.match(path.basename(second), /^pic\.dup-.*\.png$/);
+  ok('the runner never writes over a picture or a recipe');
 
   const stale: LedgerData = { about: 't', cap_usd: 1, spent_usd: 0.5, calls: [{ id: 'x', endpoint: 't', cost_usd: 0.5, at: '', request_id: null }],
     reservations: [{ id: 'old', usd: 0.4, at: new Date(Date.now() - 2 * 3600e3).toISOString(), pid: 1 }] };

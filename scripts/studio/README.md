@@ -46,7 +46,7 @@ npx tsx --env-file-if-exists=.env.local scripts/studio/upload-review.ts /tmp/rou
 - **Lettering** is drawn in code, never by the model. No artists, studios or films named in prompts; no real people.
 - **Everything is DRAFT** until a person publishes it on the site; review pages are unlisted, `noindex`, and not publishing.
 - **Private material stays private:** notes files, recordings, and other people's pictures (credited in the recipe) stay out of git; ask before putting someone else's picture on a review page.
-- **One run at a time per pass is no longer required** (the ledger is safe), but a run's pictures should be checked before the next run uses them.
+- **Runs of one pass may overlap:** the ledger loses no line, a picture has one maker (a reservation is refused for a picture that is already made or that another run is making), and the runner never writes over a picture or a recipe. Still, check a run's pictures before the next run uses them.
 
 ## Lessons from the Episode 1 session
 

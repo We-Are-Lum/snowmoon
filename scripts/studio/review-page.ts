@@ -14,6 +14,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 export type Item = { id: string; what: string; new: string; before: [string, string][]; said: [string, string, string][]; label?: string };
@@ -79,7 +80,7 @@ const h=parseInt(location.hash.slice(1));if(h)go(h-1);
   return { slides: slides.length, missing };
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [itemsPath, outDir] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
   const images = process.argv.find((a) => a.startsWith('--images='))?.slice(9) ?? 'images-out';
   if (!itemsPath || !outDir) { console.log('Usage: review-page.ts <items.json> <out-dir> [--images=images-out]'); process.exit(2); }
