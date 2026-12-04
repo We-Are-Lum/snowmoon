@@ -44,7 +44,7 @@ export const ADMINS: readonly number[] = [6786, 193912];
  * - `uploads`: the switch for Uploads (pictures from outside). OFF until Nate turns it on, after registering with NCMEC
  *   or getting counsel's answer (counsel question 3). Even on, Uploads open only for approved groups, scanned by
  *   Cloudflare's CSAM Scanning Tool on the site's picture domain (pictures.snowmoon.party, the readers' bucket, on the
- *   same Cloudflare zone as media.snowmoon.party: the site can never write to the book's bucket behind media.); a group
+ *   same Cloudflare zone as media.snowmoon.party; Nate, 2026-12-04: "Keep the book's bucket write-proof"); a group
  *   Nate hasn't approved needs a scanner that checks before storing first (decision D1, docs/agents/design.md §5).
  * - `privacyCloudflareLine`: the Privacy line on that check ships only once Cloudflare confirms the tool covers R2
  *   behind a custom domain on the zone (Nate, 2026-12-03).

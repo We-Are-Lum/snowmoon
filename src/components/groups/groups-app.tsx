@@ -16,7 +16,7 @@ import '../../styles/groups.css';
 type Shown = { id: number; n: number; width: number | null; height: number | null } | null;
 type Item = { id: number; kind: 'shot' | 'design'; label: string; versions: number; shown: Shown; picked: boolean; openNotes: number; marked: boolean };
 type Board = { id: number; kind: 'scene' | 'study'; title: string; items: Item[] };
-type Run = { id: number; changes: { change: string; notes: number[] }[]; capUsd: number; costUsd: number; approvedWords: string; agentName: string | null; madeAt: string; versions: number };
+type Run = { id: number; changes: { change: string; notes: number[] }[]; capUsd: number; costUsd: number; overCap: boolean; calls: number; approvedWords: string; agentName: string | null; madeAt: string; versions: number };
 type Upload = { id: number; key: string; credit: string; madeHow: string; status: string; uploadedBy: number; width: number; height: number; createdAt: string; url: string | null };
 type ReviewLink = { id: number; targetKind: string; boardId: number | null; runId: number | null; title: string | null; createdAt: string; revoked: boolean };
 type GroupData = {
@@ -32,7 +32,7 @@ type Version = {
   earlierPicks: { refVersionId: number; refItemId: number; currentVersionId: number; currentN: number }[]; notes: Note[]; answers: { noteId: number; body: string }[];
 };
 type ItemData = { item: { id: number; kind: string; label: string; boardId: number; boardTitle: string; boardKind: string }; pick: number | null; versions: Version[]; lead: boolean; me: number };
-type RunData = { id: number; changes: { change: string; notes: number[] }[]; capUsd: number; costUsd: number; approvedWords: string; agentName: string | null; madeAt: string; versions: { id: number; n: number; itemId: number; label: string; width: number; height: number; costUsd: number }[] };
+type RunData = { id: number; changes: { change: string; notes: number[] }[]; capUsd: number; costUsd: number; overCap: boolean; calls: number; callsAdded: number; approvedWords: string; agentName: string | null; madeAt: string; versions: { id: number; n: number; itemId: number; label: string; width: number; height: number; costUsd: number }[] };
 
 export const who = (person: number) => (WORKING_GROUPS.handles[person] ? `@${WORKING_GROUPS.handles[person]}` : `person ${person}`);
 const usd = (n: number) => `$${n.toFixed(n < 1 ? 3 : 2)}`;
@@ -154,7 +154,8 @@ function GroupPage({ group, fallback }: { group: string; fallback: ReactNode }) 
             {d.runs.map((r) => (
               <li key={r.id}>
                 <Link href={`/groups/${group}/run/${r.id}`}>Run {r.id}</Link>
-                <span>{r.changes.length} change{r.changes.length === 1 ? '' : 's'} · {r.versions} Version{r.versions === 1 ? '' : 's'} · {usd(r.costUsd)} of {usd(r.capUsd)}</span>
+                <span>{r.changes.length} change{r.changes.length === 1 ? '' : 's'} · {r.versions} Version{r.versions === 1 ? '' : 's'} · spent {usd(r.costUsd)} of the {usd(r.capUsd)} cap on {r.calls} paid call{r.calls === 1 ? '' : 's'}</span>
+                {r.overCap && <span className="gr-tag" data-kind="over">Over the cap</span>}
                 {lead && <ReviewLinkButton group={group} kind="run" id={r.id} links={d.reviewLinks.filter((l) => l.runId === r.id)} onChange={g.reload} />}
               </li>
             ))}
@@ -436,7 +437,9 @@ function RunPage({ group, id, fallback }: { group: string; id: number; fallback:
       <nav className="gr-crumbs" aria-label="Where you are"><Link href="/groups">Groups</Link><span aria-hidden="true">›</span><Link href={`/groups/${group}`}>{WORKING_GROUPS.groups.find((x) => x.key === group)?.name ?? group}</Link><span aria-hidden="true">›</span><span>Run {r.id}</span></nav>
       <h1>Run {r.id}</h1>
       <Private />
-      <p className="gr-note">Cap {usd(r.capUsd)}, approved by the lead: “{r.approvedWords}”. Spent {usd(r.costUsd)}.{r.agentName ? ` Made by ${r.agentName}.` : ''}</p>
+      <p className="gr-note">Cap {usd(r.capUsd)}, approved by the lead: “{r.approvedWords}”.{r.agentName ? ` Made by ${r.agentName}.` : ''}</p>
+      <p className="gr-note">Spent {usd(r.costUsd)} on {r.calls} paid call{r.calls === 1 ? '' : 's'}, {r.callsAdded} of them added as Versions{r.calls - r.callsAdded > 0 ? `, ${r.calls - r.callsAdded} set aside or failed` : ''}.</p>
+      {r.overCap && <p className="gr-private">Over the cap by {usd(r.costUsd - r.capUsd)}. Spending past the cap is recorded, not refused: the pictures were already made and paid for.</p>}
       <section className="gr-section" aria-labelledby="h-changes">
         <h2 id="h-changes">Changes</h2>
         <ol className="gr-refs">{r.changes.map((c, i) => <li key={i}>{c.change}{c.notes.length ? <span className="gr-muted"> (notes {c.notes.join(', ')})</span> : null}</li>)}</ol>

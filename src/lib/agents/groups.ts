@@ -5,7 +5,7 @@ import { sql, type Agent } from './core';
 import type { AgentTool } from './tools';
 import { groupsOf, isLead, isMember } from '../groups/access';
 import { saveVersionImage } from '../groups/files';
-import { addVersion, GroupError, openNotes, overview, startRun, type RefIn } from '../groups/store';
+import { addVersion, GroupError, openNotes, overview, recordCall, startRun, type RefIn } from '../groups/store';
 
 /**
  * Working groups' agent tools (docs/proposals/working-groups-studio.md, phase 1; Nate, 2026-12-03): an agent reads its
@@ -81,6 +81,22 @@ export const GROUP_TOOLS: AgentTool[] = [
       if (cap === null) throw new ToolInputError('cap_usd: more than 0 and at most 100');
       const run = await wrap(() => startRun(db(), group, { changes, capUsd: cap, approvedBy: agent.person, approvedWords: text(args.approved_words, 'approved_words', 500), agentId: agent.id, agentName: agent.name }));
       return { run, shown: 'to the group only' };
+    },
+  },
+  {
+    name: 'group_record_call', title: 'Record a paid call that made no Version', scope: 'drafts', writes: true, counts: 'drafts', listed: inGroup,
+    description: 'Every paid call of a Run is recorded against it, whether or not its picture became a Version, so the Run shows what it really cost. group_add_version records the call that made a Version; use this for a call whose picture the Run did not add (it failed a check, or you set it aside), with its cost and what it was. Past the Run\'s cap it is still recorded, and the Run is marked over the cap. Records only; moves no money. Lead\'s agent only.',
+    inputSchema: { type: 'object', properties: {
+      group: { type: 'string' }, run: { type: 'number' }, cost_usd: { type: 'number', description: 'What the call cost, in US dollars.' },
+      what: { type: 'string', description: 'What it made, e.g. "K5, second try, failed the lettering check".' },
+    }, required: ['group', 'run', 'cost_usd', 'what'], additionalProperties: false },
+    run: async (agent, args) => {
+      only(args, ['group', 'run', 'cost_usd', 'what']);
+      const group = groupArg(agent, args.group, true);
+      const cost = typeof args.cost_usd === 'number' && args.cost_usd > 0 && args.cost_usd <= 100 ? args.cost_usd : null;
+      if (cost === null) throw new ToolInputError('cost_usd: more than 0 and at most 100');
+      const call = await wrap(() => recordCall(db(), group, id(args.run, 'run'), cost, text(args.what, 'what', 300), agent.id, agent.name));
+      return { call, shown: 'to the group only, in the Run\'s cost' };
     },
   },
   {

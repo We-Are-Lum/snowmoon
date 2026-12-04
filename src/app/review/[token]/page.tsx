@@ -46,7 +46,6 @@ export default async function ReviewPage({ params }: { params: Promise<{ token: 
         <>
           <h1>Run {r.run.id}</h1>
           <p className="gr-private">A working draft, shared by link for review. Not published. Invented for this edition of Snowmoon; pictures made with closed models or drawn in code.</p>
-          <ol className="gr-refs">{r.run.changes.map((c, i) => <li key={i}>{c.change}</li>)}</ol>
           <div className="gr-grid">
             {r.run.versions.map((v) => (
               <figure key={v.id} className="gr-card" style={{ margin: 0 }}>

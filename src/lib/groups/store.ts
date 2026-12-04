@@ -40,9 +40,10 @@ export async function overview(sql: Sql, group: string) {
     left join lateral (select v.id, v.n, v.width, v.height from studio.group_versions v where v.item_id = i.id order by v.n desc limit 1) lv on true
     where b.group_key = ${group}
     order by i.board_id, i.position, i.id`;
-  const runs = await sql<{ id: string; changes: Change[]; cap_usd: string; cost_usd: string; approved_words: string; agent_name: string | null; made_at: Date; versions: number }[]>`
-    select r.id, r.changes, r.cap_usd, r.cost_usd, r.approved_words, r.agent_name, r.made_at,
-      (select count(*)::int from studio.group_versions v where v.run_id = r.id) as versions
+  const runs = await sql<{ id: string; changes: Change[]; cap_usd: string; cost_usd: string; over_cap: boolean; approved_words: string; agent_name: string | null; made_at: Date; versions: number; calls: number }[]>`
+    select r.id, r.changes, r.cap_usd, r.cost_usd, r.over_cap, r.approved_words, r.agent_name, r.made_at,
+      (select count(*)::int from studio.group_versions v where v.run_id = r.id) as versions,
+      (select count(*)::int from studio.group_run_calls c where c.run_id = r.id) as calls
     from studio.group_runs r where r.group_key = ${group} order by r.made_at desc limit 50`;
   const uploads = await sql<{ id: string; media_key: string; credit: string; made_how: string; status: string; uploaded_by: string; width: number; height: number; created_at: Date }[]>`
     select id, media_key, credit, made_how, status, uploaded_by, width, height, created_at
@@ -51,7 +52,7 @@ export async function overview(sql: Sql, group: string) {
     boards: boards.map((b) => ({ id: n(b.id)!, kind: b.kind as 'scene' | 'study', title: b.title, items: items.filter((i) => i.board_id === b.id).map((i) => ({
       id: n(i.id)!, kind: i.kind as 'shot' | 'design', label: i.label, versions: i.versions, shown: i.shown_id ? { id: n(i.shown_id)!, n: i.shown_n!, width: i.width, height: i.height } : null,
       picked: i.picked, openNotes: i.open_notes, marked: i.marked })) })),
-    runs: runs.map((r) => ({ id: n(r.id)!, changes: r.changes, capUsd: Number(r.cap_usd), costUsd: Number(r.cost_usd), approvedWords: r.approved_words, agentName: r.agent_name, madeAt: r.made_at, versions: r.versions })),
+    runs: runs.map((r) => ({ id: n(r.id)!, changes: r.changes, capUsd: Number(r.cap_usd), costUsd: Number(r.cost_usd), overCap: r.over_cap, calls: r.calls, approvedWords: r.approved_words, agentName: r.agent_name, madeAt: r.made_at, versions: r.versions })),
     uploads: uploads.map((u) => ({ id: n(u.id)!, key: u.media_key, credit: u.credit, madeHow: u.made_how, status: u.status, uploadedBy: n(u.uploaded_by)!, width: u.width, height: u.height, createdAt: u.created_at })),
   };
 }
@@ -159,13 +160,15 @@ export async function pickVersion(sql: Sql, group: string, versionId: unknown, b
 }
 
 export async function runView(sql: Sql, group: string, runId: number) {
-  const [r] = await sql<{ id: string; changes: Change[]; cap_usd: string; cost_usd: string; approved_words: string; agent_name: string | null; made_at: Date }[]>`
-    select id, changes, cap_usd, cost_usd, approved_words, agent_name, made_at from studio.group_runs where id = ${runId} and group_key = ${group}`;
+  const [r] = await sql<{ id: string; changes: Change[]; cap_usd: string; cost_usd: string; over_cap: boolean; approved_words: string; agent_name: string | null; made_at: Date }[]>`
+    select id, changes, cap_usd, cost_usd, over_cap, approved_words, agent_name, made_at from studio.group_runs where id = ${runId} and group_key = ${group}`;
   if (!r) return null;
+  const [c] = await sql<{ calls: number; added: number }[]>`
+    select count(*)::int as calls, count(version_id)::int as added from studio.group_run_calls where run_id = ${runId}`;
   const versions = await sql<{ id: string; n: number; item_id: string; label: string; width: number; height: number; cost_usd: string }[]>`
     select v.id, v.n, v.item_id, i.label, v.width, v.height, v.cost_usd from studio.group_versions v join studio.group_items i on i.id = v.item_id
     where v.run_id = ${runId} order by v.created_at`;
-  return { id: n(r.id)!, changes: r.changes, capUsd: Number(r.cap_usd), costUsd: Number(r.cost_usd), approvedWords: r.approved_words, agentName: r.agent_name, madeAt: r.made_at,
+  return { id: n(r.id)!, changes: r.changes, capUsd: Number(r.cap_usd), costUsd: Number(r.cost_usd), overCap: r.over_cap, calls: c.calls, callsAdded: c.added, approvedWords: r.approved_words, agentName: r.agent_name, madeAt: r.made_at,
     versions: versions.map((v) => ({ id: n(v.id)!, n: v.n, itemId: n(v.item_id)!, label: v.label, width: v.width, height: v.height, costUsd: Number(v.cost_usd) })) };
 }
 
@@ -174,6 +177,20 @@ export async function startRun(sql: Sql, group: string, a: { changes: { change: 
   const [r] = await sql<{ id: string }[]>`insert into studio.group_runs (group_key, changes, cap_usd, approved_by, approved_words, agent_id, agent_name)
     values (${group}, ${sql.json(a.changes)}, ${a.capUsd}, ${a.approvedBy}, ${a.approvedWords}, ${a.agentId}, ${a.agentName}) returning id`;
   return n(r.id)!;
+}
+
+/**
+ * A paid call of a Run whose picture didn't become a Version (failed, or set aside), so the Run's cost is everything it
+ * spent. (A Version's own call is recorded by group_add_version.) Past the cap it is recorded and the Run marked.
+ */
+export async function recordCall(sql: Sql, group: string, runId: number, costUsd: number, what: string, agentId: string | null, agentName: string | null) {
+  const w = what.trim();
+  if (!w || w.length > 300) throw new GroupError('say what the call made (1 to 300 characters)');
+  if (!(costUsd > 0 && costUsd <= 100)) throw new GroupError('a paid call costs more than $0 and at most $100');
+  const [r] = await sql`select id from studio.group_runs where id = ${runId} and group_key = ${group}`;
+  if (!r) throw new GroupError('no such Run in this group', 404);
+  const [c] = await sql<{ id: string }[]>`select studio.group_record_call(${group}, ${runId}, ${costUsd}, ${w}, ${agentId}, ${agentName}) as id`;
+  return n(c.id)!;
 }
 
 export type RefIn = { kind: 'version' | 'upload' | 'sheet'; id: string | number; what: string };
@@ -263,13 +280,14 @@ export async function review(sql: Sql, token: string) {
   const [l] = await sql<{ group_key: string; target_kind: string; board_id: string | null; run_id: string | null }[]>`
     select group_key, target_kind, board_id, run_id from studio.group_review_links where token_sha256 = ${sha256(token)} and revoked_at is null`;
   if (!l) return null;
+  // Only the pictures, with their titles (Nate, 2026-12-04): no notes, names, change lists, recipes or costs.
   if (l.board_id) {
     const o = await overview(sql, l.group_key);
-    const board = o.boards.find((b) => b.id === Number(l.board_id));
-    return board ? { kind: 'board' as const, group: l.group_key, board } : null;
+    const b = o.boards.find((x) => x.id === Number(l.board_id));
+    return b ? { kind: 'board' as const, group: l.group_key, board: { id: b.id, kind: b.kind, title: b.title, items: b.items.map((i) => ({ id: i.id, label: i.label, shown: i.shown, picked: i.picked })) } } : null;
   }
   const run = await runView(sql, l.group_key, Number(l.run_id));
-  return run ? { kind: 'run' as const, group: l.group_key, run } : null;
+  return run ? { kind: 'run' as const, group: l.group_key, run: { id: run.id, versions: run.versions.map((v) => ({ id: v.id, n: v.n, label: v.label, width: v.width, height: v.height })) } } : null;
 }
 
 /** May this Review link show this Version's picture? (A Version of its Scene or Study, or of its Run.) */
@@ -300,6 +318,6 @@ export async function uploadKey(sql: Sql, group: string, id: number) {
 export async function blockUpload(sql: Sql, group: string, id: number, by: number, note: string, preservedKey: string) {
   const u = await uploadKey(sql, group, id);
   if (!u) throw new GroupError('no such Upload', 404);
-  const [r] = await sql<{ ok: boolean }[]>`select studio.group_block_upload(${id}, ${by}, ${note}, ${preservedKey}) as ok`;
+  const [r] = await sql<{ ok: boolean }[]>`select studio.group_block_upload(${group}, ${id}, ${by}, ${note}, ${preservedKey}) as ok`;
   if (!r.ok) throw new GroupError('already blocked', 409);
 }
