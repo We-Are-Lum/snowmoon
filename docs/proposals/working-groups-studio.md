@@ -2,6 +2,8 @@
 
 **DRAFT, not approved.** Written by the coding agent (Claude, a closed model by Anthropic) on 3 December 2026, from Nate's request and from the Episode 1 storyboard session of 30 November – 3 December 2026 (branch `ep1-cold-open-storyboard`).
 
+**Version 5 (4 December):** the publishing phase, as Nate set it (Part 2, "Publishing a work"): a group's Versions stay private while we work; publishing a work makes every picture in its chain public at its own unlisted address, linked from the published recipe; members agree to this when they join. Open: whether the notes behind each change are published. Also folded in: Nate's answers since v4 (Part 6, 18–23). Phase 0 is merged (#272); phase 1 is PR #273, unmerged.
+
 **Version 4 (3 December):** Nate's answers for phase 1 are folded in (Part 6 lists them): the publishing rule for Uploads, Discord Notes through interactions only, and Uploads open for groups he approves, scanned for now by Cloudflare's CSAM Scanning Tool, with D1 before any other group. Phase 0 is in PR #272 (merge waits for his word); phase 1 has started.
 
 Nate, 3 December: "This back and forth we've been doing in this session, working on the storyboard for ep 1, but then doing detailed studies of what the arena could look like, or what dzego style could be, feels really interesting. How you do a run and give me new images to compare with the old. And we iterate and move forward not only with the scene but with foundational designs and references. I want to work on incorporating this in the snow moon site, just for working groups to build privately in this way."
@@ -116,16 +118,16 @@ Members add pictures made elsewhere: unlisted, shown only on the group's pages, 
 **The scanner, for now (Nate's decision, 3 December).** Cloudflare's CSAM Scanning Tool is the scanner while Nate approves every group by hand (today, just ours). **Before any group opens to people he hasn't approved, a scanner that checks before storing is required (decision D1: Arachnid Shield and/or PhotoDNA, on the bytes before anything is stored, failing closed, as `src/lib/agents/images.ts` is built for).** The agents' `bring_in_image` stays closed (`AGENTS.scanner = 'none'`) until then.
 
 - **Phase 1 opens Uploads for approved groups only:** a group is approved in config, by Nate; nothing else can open them.
-- **Every uploaded picture is served only through `media.snowmoon.party`,** never the bucket's `r2.dev` address and never a private route, so that Cloudflare's tool sees it. Right after storing a picture, the site requests it once through `media.snowmoon.party`, so it passes through Cloudflare's cache even if nobody opens it. Files keep picture extensions (`.jpg`, `.png`, `.webp`), which Cloudflare caches by default.
+- **Every uploaded picture is served only through `pictures.snowmoon.party`,** never the bucket's `r2.dev` address and never a private route, so that Cloudflare's tool sees it. Right after storing a picture, the site requests it once through `pictures.snowmoon.party`, so it passes through Cloudflare's cache even if nobody opens it. Files keep picture extensions (`.jpg`, `.png`, `.webp`), which Cloudflare caches by default.
 - **What Cloudflare's docs say, and don't (read 3 December 2026):**
-  - The tool compares "content served for your website through the Cloudflare cache to known lists of CSAM" (developers.cloudflare.com/cache/reference/csam-scanning/). R2 serves through the cache only behind a custom domain: "To use features like … caching … you must configure your bucket behind a custom domain" (developers.cloudflare.com/r2/buckets/public-buckets/). So pictures served from `media.snowmoon.party` should be covered, but **the docs never name R2 or custom domains**: coverage is likely, not confirmed. A written confirmation from Cloudflare (a support ticket) is the way to settle it; the site can't test it.
+  - The tool compares "content served for your website through the Cloudflare cache to known lists of CSAM" (developers.cloudflare.com/cache/reference/csam-scanning/). R2 serves through the cache only behind a custom domain: "To use features like … caching … you must configure your bucket behind a custom domain" (developers.cloudflare.com/r2/buckets/public-buckets/). So pictures served from `pictures.snowmoon.party` should be covered, but **the docs never name R2 or custom domains**: coverage is likely, not confirmed. A written confirmation from Cloudflare (a support ticket) is the way to settle it; the site can't test it.
   - It scans when content is served, so **after storing**, not before. The docs don't say whether a picture nobody requests is ever scanned, hence the one request right after storing.
   - The docs don't list which file formats are scanned.
   - On a match, Cloudflare blocks further serving "if possible" and sends an email **once a day** with the matched paths, to the address entered when the tool is turned on (per zone, under Caching > Configuration). Reporting is left to the site: "You likely have an obligation to report apparent CSAM to the appropriate authorities."
-- **What "unlisted" means here.** `media.snowmoon.party` is public. An Upload's address is long and random and appears only on the group's pages (and on a Review page the lead makes), but anyone holding the address can open it. That is what "unlisted" means, here and on the Privacy page; Uploads are not access-controlled the way the group's own pages are.
+- **What "unlisted" means here.** `pictures.snowmoon.party` is public. An Upload's address is long and random and appears only on the group's pages (and on a Review page the lead makes), but anyone holding the address can open it. That is what "unlisted" means, here and on the Privacy page; Uploads are not access-controlled the way the group's own pages are.
 
 **If the tool finds a match** (a procedure, written now; reporting stays counsel question 3):
-1. **Block.** The daily email goes to Nate. He marks the Upload blocked on the site, an admin action. A blocked Upload is shown nowhere, can't be used as a reference, and blocks publishing of any work that used it. The uploader's Uploads, and the group's, are paused until he decides. Cloudflare's own block already stops `media.snowmoon.party` serving the file, if it could place one.
+1. **Block.** The daily email goes to Nate. He marks the Upload blocked on the site, an admin action. A blocked Upload is shown nowhere, can't be used as a reference, and blocks publishing of any work that used it. The uploader's Uploads, and the group's, are paused until he decides. Cloudflare's own block already stops `pictures.snowmoon.party` serving the file, if it could place one.
 2. **Keep what's needed, and nothing more.** The file stays stored but is moved out of the public bucket into the private, access-restricted store, never deleted, never viewed, forwarded or copied, together with the Upload's record: who uploaded it, when, to which group, its hash, and the Cloudflare email. Only Nate can reach it. How long it is kept, and whether anyone should look at it, is for counsel (the research points to one year, 18 U.S.C. §2258A, and to the open question of viewing before reporting).
 3. **Report.** Cloudflare doesn't report for us. Whether, how and when the site reports to NCMEC's CyberTipline, and the provider registration that goes with it, is **counsel question 3**, to be settled before the first group outside Nate's own opens. The research says a provider with actual knowledge must report as soon as reasonably possible.
 4. **Lift a block only for a false positive,** through Cloudflare's Blocked Content review, with the representation Cloudflare asks for; never by moving the file back by hand.
@@ -137,6 +139,25 @@ Members add pictures made elsewhere: unlisted, shown only on the group's pages, 
 ### Review pages (phase 1)
 
 An unlisted link to a Scene, a Study or a Run, for people outside the group: marked DRAFT, view only (no notes, no picks), `noindex`, revocable by the lead at any time (the link then shows "no longer shared"), and **never counted as publishing** (P4): nothing on a Review page reaches the site's public lists, profiles or recipes pages. It shows who did what (directions, uploads with their credit, the model and the agent) like today's review pages.
+
+### Publishing a work (a later phase; Nate, 4 December)
+
+Not in phase 1 (#273 publishes nothing). Nate's direction for the phase that publishes:
+
+- **While we work, it stays private.** A group's Versions, notes, picks and Runs are seen only by its members; a Review link shows pictures to whoever holds it and is never publishing.
+- **Publishing a work publishes its whole chain.** When a person publishes a work, every picture it used becomes public, all the way down its chain:
+  - each Version it used, and the Versions those used, and so on;
+  - each Upload anywhere in the chain;
+  - each published sheet (already public).
+- **Each at its own unlisted address.** A Version's picture is copied from the private bucket to the readers' bucket (`pictures.snowmoon.party`) at a new random address; an Upload already has one. The published recipe links to each picture, so anyone can follow how the work was made, step by step, with each picture's own recipe or credit.
+- **Members agree when they join, not only uploaders.** Joining a group means agreeing that anything of yours in it (the Versions you directed, the pictures you uploaded) is published this way when a work using it is published. Uploaders still agree per picture (Part 6, 12). Today members are in config with no join screen, so this phase needs a join step first, and Nate and Garance agree to it too, before anything is published.
+- **Refused if anything in the chain can't go.** Publishing is refused if any picture in the chain is a blocked Upload or lacks its agreement, or if a member whose work is in it hasn't agreed. Phase 1's `group_version_publishable` already walks the chain for Uploads; this phase extends it to members' agreements, in the database.
+- **Open (Nate's call): the notes.** Whether the notes that asked for each change are published with it. To weigh:
+  - for: they are the people's creative acts (the main goal), and they show why each change was made;
+  - against, or at least first:
+    - P1 says people know their words will be public before they write them, and the note box in #273 says "Never published". Notes written under that line can't be published without asking each author.
+    - If notes are to be published, the join agreement and the note box must say so before anyone writes one.
+  - A middle way: publish the change list a person wrote for each Run, which already names what changed, and keep the notes private.
 
 ### What the agent does, and doesn't
 
@@ -161,7 +182,7 @@ Nate, 3 December: "what would be even cooler is if this integrated with a discor
   - **`/note`**: typed in a Shot's or Design's thread, it becomes a Note on that picture's current Version (elsewhere, the command asks which Shot or Design).
   - **"Ask for a change"**: the button under each Version the bot posts; it opens a text box, and the text becomes a Note on that Version.
   - **"Add as note"**: a message app (long-press a message, then Apps). It attaches that message's text to a Shot or Design, the one whose thread it's in or one the person picks, with its author and time. Discord sends the chosen message's text with the interaction itself, so no privileged intent is needed.
-- **Attachments are Uploads.** A picture attached to `/note` is an Upload like any other: credited, saying how it was made, taken in only for an approved group, stored and served through `media.snowmoon.party` for Cloudflare's tool, and under the uploader's publishing agreement.
+- **Attachments are Uploads.** A picture attached to `/note` is an Upload like any other: credited, saying how it was made, taken in only for an approved group, stored and served through `pictures.snowmoon.party` for Cloudflare's tool, and under the uploader's publishing agreement.
 - **The rest, as planned:** Pick (lead), Go (a Run's cap), `/board`, `/budget` and `/share`. The bot posts the pictures and cards itself through Discord's API. Posting needs no Gateway connection; the site sends each message when there is something to show.
 - **Privacy:** Discord is a third party; pictures and notes posted there are kept by Discord under its own terms, so the group agrees when it turns Discord on, and the Privacy page names Discord.
 
@@ -214,7 +235,7 @@ My estimate: about a day more of work than widening, in exchange for zero change
 
 | Principle | What working groups must do |
 |---|---|
-| P1 recipes public on publish | every Version keeps its full recipe; private while in the group (and on Review pages, behind "Recipe"); public when a person publishes it |
+| P1 recipes public on publish | every Version keeps its full recipe; private while in the group (Review pages show only pictures and titles); when a person publishes a work, its recipe and every picture in its chain become public, each at its own unlisted address (the publishing phase) |
 | P2 AI declared; book never altered; words are people's | every Version shows who directed it and what AI did; Uploads say how they were made; the book quoted word for word with block ids; story words human |
 | P3 model allowlist; closed models reported | only allowlisted models, through `batch-model.ts`; closed ones named on every Version |
 | P4 no output published without a person | nothing leaves the group without a member's action; Review pages are unlisted, view only, revocable, and never publishing |
@@ -243,11 +264,12 @@ The Privacy draft names Cloudflare because its tool does the check, and it says 
   - New group tables: Scenes, Studies, Shots, Designs, Versions, Runs, Notes, Picks, Uploads and Review links.
   - The Scene / Study / Shot / Design / Version screens: compare, Notes, Pick, and the "made with an earlier pick" mark.
   - Group-only agent tools for Nate's agent: read open Notes, add a Run with its Versions.
-  - Uploads, open for groups Nate approves (today, ours), served through `media.snowmoon.party` for Cloudflare's CSAM Scanning Tool, with the match procedure (Part 2); D1 before any unapproved group.
+  - Uploads, open for groups Nate approves (today, ours), served through `pictures.snowmoon.party` for Cloudflare's CSAM Scanning Tool, with the match procedure (Part 2); D1 before any unapproved group.
   - Review pages for a Scene, Study or Run.
   - The Terms and Privacy lines.
   - Runs are still made off the site by the kit, each with a cap Nate approves in chat.
 - **Later, each when Nate asks:**
+  - publishing a work with its whole chain, and the join agreement for members (Part 2, "Publishing a work"); the notes question first;
   - runs and estimates on the site;
   - group budgets;
   - Discord (Notes only through interactions: `/note`, "Ask for a change", the "Add as note" message app; no polling, no Gateway bot; attachments are Uploads);
@@ -283,10 +305,24 @@ Each phase: its own branch and worktree, `NEXT_<topic>.sql` migrations confirmed
 14. Publishing a Study: later.
 15. Garance's person number is 193912: her Farcaster ID; the config also maps her wallet (garance.eth) to it (read from `src/lib/people.ts` and `src/lib/config.ts`).
 16. Discord, later: Notes only through interactions, as above.
-17. **The scanner, for now (Nate, 3 December):** Cloudflare's CSAM Scanning Tool, while Nate approves every group by hand (today, just ours). Phase 1 opens Uploads for approved groups. Every uploaded picture is served through `media.snowmoon.party`, so the tool sees it. A Privacy line says pictures are checked against lists of known child sexual abuse material (drafted in Part 4, for his reread). The match procedure is in Part 2: block, keep what's needed, report, with reporting still counsel question 3. **Before any group opens to people he hasn't approved: D1, a scanner that checks before storing.**
+17. **The scanner, for now (Nate, 3 December):** Cloudflare's CSAM Scanning Tool, while Nate approves every group by hand (today, just ours). Phase 1 opens Uploads for approved groups. Every uploaded picture is served through `media.snowmoon.party`, so the tool sees it (replaced by 22: `pictures.snowmoon.party`). A Privacy line says pictures are checked against lists of known child sexual abuse material (drafted in Part 4, for his reread). The match procedure is in Part 2: block, keep what's needed, report, with reporting still counsel question 3. **Before any group opens to people he hasn't approved: D1, a scanner that checks before storing.**
+
+**Answered 3–4 December (after v4):**
+
+18. **Runs make Versions.** A picture an allowlisted model makes in a Run is a Version, not an Upload; its outside references are Uploads. (Closes v4's open question.)
+19. **Uploads ship behind a switch, off,** until Nate registers with NCMEC or has counsel's answer.
+20. **The Cloudflare Privacy line ships only once Cloudflare confirms** its tool covers R2 behind a custom domain (a support question drafted for Nate).
+21. **Review links and Uploads are unlisted, not access-controlled:** fine for phase 1.
+22. **Uploads are served at `pictures.snowmoon.party`** (the readers' bucket, on the same Cloudflare zone), not `media.snowmoon.party`: the book's bucket stays write-proof.
+23. **From Nate's SQL test on a production-like copy (fixed in #273):**
+    - spending past a Run's cap is recorded and marked, never refused;
+    - every paid call is recorded against its Run, whether or not it became a Version;
+    - the security-definer functions refuse anything from another group;
+    - a Run's Review page shows only pictures with their titles.
+24. **Publishing (a later phase):** as Part 2, "Publishing a work".
 
 **Still open:**
-1. **The line between Runs and Uploads:** confirm that Versions made by the kit (allowlisted models through the gateway on your account, each with its recipe and request id) come in through a group agent tool and are not Uploads, so they don't wait for the scanner.
+1. **The notes:** whether the notes that asked for each change are published with the work (Part 2, "Publishing a work").
 
 ---
 
