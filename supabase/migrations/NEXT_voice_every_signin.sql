@@ -1,5 +1,6 @@
 -- NEXT_voice_every_signin.sql: the Ephelion challenge opens to every way to sign in (Nate, 2026-12-04), with one free try
--- ever for those who pass the site's free check. Branch ephelion-open-all. NOT APPLIED. Numbered at merge (the next free
+-- ever for those who pass the site's free check. Branch ephelion-open-all. APPLIED by Nate in production on 2026-12-04
+-- (A, B and C: the read-back succeeded). Numbered at merge (the next free
 -- number, checked against origin/main and production). Drafted by the coding agent (Claude, a closed model by
 -- Anthropic). Tested on in-memory PGlite against every numbered migration (npm run test:voice-every-signin-sql).
 --
