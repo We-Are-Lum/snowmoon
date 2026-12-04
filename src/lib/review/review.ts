@@ -15,7 +15,7 @@ import { onChain, type OnChain, type Reader } from './chain';
 import { hintsFor, linkedFiles, linkedPages, readRules, type LinkedPicture } from './rules';
 import { basescanAddress, blueskyProfile, farcasterProfile, lensProfile, poidhAccount, tokenUriHref } from './links';
 import { isSocialPerson, isWalletPerson, socialAccountOf, walletAccountOf } from '../people';
-import { isKind, isLabel, LABELS, type ClaimCard, type EntryCard, type InlineView, type Kind, type LabelKey, type Marks, type NotEnteredCard, type PostSlot, type ReviewView } from './types';
+import { ARCHIVE_REASON_MAX, isKind, isLabel, LABELS, type ClaimCard, type EntryCard, type InlineView, type Kind, type LabelKey, type Marks, type NotEnteredCard, type PostSlot, type ReviewView } from './types';
 import { postRefsIn, postView, profilesByAddress, storedRef } from './inline';
 
 /**
@@ -76,27 +76,41 @@ async function fidsOfAddresses(sql: Sql, addresses: string[]): Promise<Map<strin
 }
 
 /** The labels and notes on these subjects, with who set each. */
-async function marksOf(sql: Sql, kind: Kind): Promise<{ ready: boolean; marks: Map<string, Marks>; fids: number[] }> {
+/** A column that isn't on this database yet (NEXT_review_archive.sql's `reason`). */
+const noColumn = (e: unknown) => (e as { code?: string })?.code === '42703';
+
+async function marksOf(sql: Sql, kind: Kind): Promise<{ ready: boolean; archiveReady: boolean; marks: Map<string, Marks>; fids: number[] }> {
   const marks = new Map<string, Marks>();
-  const get = (s: string) => marks.get(s) ?? (marks.set(s, { labels: [], note: null }), marks.get(s)!);
+  const get = (s: string) => marks.get(s) ?? (marks.set(s, { labels: [], note: null, archived: null }), marks.get(s)!);
+  let archiveReady = true;
   try {
-    const labels = await sql<{ subject: string; label: LabelKey; set_by: string; set_at: Date }[]>`
-      select subject, label, set_by::text, set_at from studio.review_labels where kind = ${kind}`;
+    // With the archive's reason (owner, 2026-12-04); before NEXT_review_archive.sql, without it.
+    const labels = await sql<{ subject: string; label: LabelKey | 'archived'; reason: string | null; set_by: string; set_at: Date }[]>`
+      select subject, label, reason, set_by::text, set_at from studio.review_labels where kind = ${kind}`.catch(async (e) => {
+      if (!noColumn(e)) throw e;
+      archiveReady = false;
+      return sql<{ subject: string; label: LabelKey; reason: null; set_by: string; set_at: Date }[]>`
+        select subject, label, null::text as reason, set_by::text, set_at from studio.review_labels where kind = ${kind}`;
+    });
     const notes = await sql<{ subject: string; note: string; set_by: string; set_at: Date }[]>`
       select subject, note, set_by::text, set_at from studio.review_notes where kind = ${kind}`;
     const order = LABELS.map((l) => l.key as string);
-    for (const l of labels) get(l.subject).labels.push({ label: l.label, by: l.set_by, at: new Date(l.set_at).toISOString() });
+    for (const l of labels) {
+      const at = new Date(l.set_at).toISOString();
+      if (l.label === 'archived') get(l.subject).archived = { reason: l.reason ?? '', by: l.set_by, at };
+      else get(l.subject).labels.push({ label: l.label, by: l.set_by, at });
+    }
     for (const m of marks.values()) m.labels.sort((a, b) => order.indexOf(a.label) - order.indexOf(b.label));
     for (const n of notes) get(n.subject).note = { text: n.note, by: n.set_by, at: new Date(n.set_at).toISOString() };
-    return { ready: true, marks, fids: [...labels, ...notes].map((r) => Number(r.set_by)) };
+    return { ready: true, archiveReady, marks, fids: [...labels, ...notes].map((r) => Number(r.set_by)) };
   } catch (e) {
-    if (missing(e)) return { ready: false, marks, fids: [] };
+    if (missing(e)) return { ready: false, archiveReady: false, marks, fids: [] };
     throw e;
   }
 }
 const named = (m: Marks | undefined, names: Map<number, string>): Marks => {
   const who = (fid: string) => byline(names.get(Number(fid)) ?? null, Number(fid));
-  return { labels: (m?.labels ?? []).map((l) => ({ ...l, by: who(l.by) })), note: m?.note ? { ...m.note, by: who(m.note.by) } : null };
+  return { labels: (m?.labels ?? []).map((l) => ({ ...l, by: who(l.by) })), note: m?.note ? { ...m.note, by: who(m.note.by) } : null, archived: m?.archived ? { ...m.archived, by: who(m.archived.by) } : null };
 };
 
 const linkedPicture = (p: ChallengePicture): LinkedPicture => {
@@ -258,6 +272,7 @@ export async function reviewView(sql: Sql | null, fid: number | null, opts: { re
       entries: await entryCards(sql, entryMarks.marks, names, () => Promise.resolve(st)),
       notEntered: await notEnteredCards(sql, st),
       labelsReady: claimMarks.ready && entryMarks.ready,
+      archiveReady: claimMarks.archiveReady && entryMarks.archiveReady,
     },
   };
 }
@@ -274,7 +289,7 @@ async function known(sql: Sql, kind: Kind, subject: string, reader: Reader | und
   return (await entriesOf(sql)).entries.some((e) => e.versionId === subject);
 }
 
-export type Change = { kind: unknown; subject: unknown; label?: unknown; on?: unknown; note?: unknown };
+export type Change = { kind: unknown; subject: unknown; label?: unknown; on?: unknown; note?: unknown; archive?: unknown; reason?: unknown };
 
 /**
  * One admin's change: a label on or off, or the note set (an empty note clears it). Each is kept in studio.review_log
@@ -286,6 +301,29 @@ export async function changeMarks(sql: Sql | null, fid: number | null, c: Change
   if (!isKind(c.kind) || typeof c.subject !== 'string') return { status: 400, body: { error: 'Say which claim or entry' } };
   const kind = c.kind;
   const subject = c.subject;
+  // Archive (owner, 2026-12-04): { archive: true, reason } puts it away with why; { archive: false } brings it back.
+  if (c.archive !== undefined) {
+    if (typeof c.archive !== 'boolean') return { status: 400, body: { error: 'archive: true or false' } };
+    const reason = typeof c.reason === 'string' ? c.reason.trim() : '';
+    if (c.archive && (!reason || reason.length > ARCHIVE_REASON_MAX)) return { status: 400, body: { error: `Say why, in at most ${ARCHIVE_REASON_MAX} characters` } };
+    try {
+      if (!(await known(sql, kind, subject, opts.reader, opts.entriesOf ?? standing))) return { status: 404, body: { error: 'No such claim or entry' } };
+    } catch {
+      return { status: 503, body: { error: "The bounty couldn't be read on Base just now" } };
+    }
+    try {
+      await sql.begin(async (tx) => {
+        const changed = c.archive
+          ? await tx`insert into studio.review_labels (kind, subject, label, reason, set_by) values (${kind}, ${subject}, 'archived', ${reason}, ${fid}) on conflict do nothing returning label`
+          : await tx`delete from studio.review_labels where kind = ${kind} and subject = ${subject} and label = 'archived' returning label`;
+        if (changed.length) await tx`insert into studio.review_log (kind, subject, change, label, note, by_fid) values (${kind}, ${subject}, ${c.archive ? 'label_on' : 'label_off'}, 'archived', ${c.archive ? reason : null}, ${fid})`;
+      });
+    } catch (e) {
+      if (missing(e) || noColumn(e) || (e as { code?: string })?.code === '23514') return { status: 503, body: { error: 'Archive isn’t available yet on this database.' } };
+      throw e;
+    }
+    return { status: 200, body: { ok: true } };
+  }
   const isNote = c.note !== undefined;
   if (!isNote && (!isLabel(c.label) || typeof c.on !== 'boolean')) return { status: 400, body: { error: 'A label (followed_directions, good or top) and on: true or false' } };
   const note = isNote ? (typeof c.note === 'string' ? c.note.trim() : null) : null;

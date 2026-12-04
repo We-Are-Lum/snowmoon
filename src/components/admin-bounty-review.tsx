@@ -5,7 +5,7 @@ import { authFetch, useAuth } from '~/lib/client-auth';
 import { isAdmin } from '~/lib/admins';
 import { AdminNoteField } from './admin-note-field';
 import { LINK_REL, linkParts } from '~/lib/review/links';
-import { FILTERS, LABELS, type ClaimCard, type EntryCard, type Filter, type InlineView, type Kind, type LabelKey, type NotEnteredCard, type PostSlot, type ProfileView, type ReviewView } from '~/lib/review/types';
+import { ARCHIVE_REASON_MAX, ARCHIVE_REASONS, FILTERS, LABELS, matchesFilter, type ClaimCard, type EntryCard, type Filter, type InlineView, type Kind, type LabelKey, type NotEnteredCard, type PostSlot, type ProfileView, type ReviewView } from '~/lib/review/types';
 import '../styles/admin-bounty.css';
 
 /**
@@ -15,11 +15,12 @@ import '../styles/admin-bounty.css';
  * Two tabs: the poidh bounty's claims (read on Base) and the challenge's entries.
  */
 type Card = ClaimCard | EntryCard;
-const FILTER_NAMES: Record<Filter, string> = { all: 'All', unlabelled: 'Unlabelled', followed_directions: 'Followed directions', good: 'Good', top: 'Top' };
+const FILTER_NAMES: Record<Filter, string> = { all: 'All', unlabelled: 'Unlabelled', followed_directions: 'Followed directions', good: 'Good', top: 'Top', archived: 'Archived' };
 const KEY = 'snowmoon.admin-bounty.v1';
 const when = (iso: string) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
-const matches = (c: Card, f: Filter) => (f === 'all' ? true : f === 'unlabelled' ? c.marks.labels.length === 0 : c.marks.labels.some((l) => l.label === f));
+/** Archived cards show only under "Archived" (owner, 2026-12-04); src/lib/review/types.ts matchesFilter. */
+const matches = (c: Card, f: Filter) => matchesFilter(c, f);
 
 export function AdminBountyReview({ fallback }: { fallback: React.ReactNode }) {
   const auth = useAuth();
@@ -128,6 +129,14 @@ export function AdminBountyReview({ fallback }: { fallback: React.ReactNode }) {
       {card && (
         <>
           <p className="ab-pos">{Math.min(at, ids.length - 1) + 1} of {ids.length}{filter !== 'all' ? ` · ${FILTER_NAMES[filter]}` : ''}</p>
+          {card.marks.archived && (
+            <div className="ab-archived" role="status">
+              <p className="ab-live-label">Archived</p>
+              <p className="ab-archived-why">{card.marks.archived.reason}</p>
+              <p className="ab-note">{card.marks.archived.by} · {when(card.marks.archived.at)}</p>
+              <button type="button" className="ab-link" disabled={busy || !view.archiveReady} onClick={() => void change({ archive: false })}>Unarchive</button>
+            </div>
+          )}
           {card.kind === 'bounty_claim' ? <Claim c={card} inline={inline} /> : <Entry c={card} inline={inline} />}
           <section className="ab-labels" aria-label="Labels (private)">
             {LABELS.map((l) => {
@@ -141,6 +150,7 @@ export function AdminBountyReview({ fallback }: { fallback: React.ReactNode }) {
             })}
           </section>
           <Note key={card.subject} c={card} disabled={busy || !view.labelsReady} onSave={(note) => void change({ note })} />
+          {!card.marks.archived && <Archive key={`a-${card.subject}`} disabled={busy || !view.archiveReady} ready={view.archiveReady} onArchive={(reason) => void change({ archive: true, reason })} />}
           <nav className="ab-nav" aria-label="Claims">
             <button type="button" onClick={() => go(-1)} disabled={at <= 0}>← Back</button>
             <button type="button" onClick={() => go(1)} disabled={at >= ids.length - 1}>Next →</button>
@@ -316,6 +326,35 @@ function Entry({ c, inline }: { c: EntryCard; inline: InlineView | 'loading' | '
         }}
       </Live>
     </article>
+  );
+}
+
+/**
+ * Archive (owner, 2026-12-04): put away a claim or an entry you don't want to look at again, with a short reason. A
+ * quick pick fills the reason in; it can be edited. Archived ones show only under "Archived", with Unarchive.
+ */
+function Archive({ disabled, ready, onArchive }: { disabled: boolean; ready: boolean; onArchive: (reason: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState('');
+  if (!ready) return <p className="ab-note">Archive isn’t available until its database change is applied.</p>;
+  if (!open) return <button type="button" className="ab-archive-open" disabled={disabled} onClick={() => setOpen(true)}>Archive…</button>;
+  return (
+    <section className="ab-notebox ab-archive" aria-label="Archive">
+      <p className="ab-live-label">Quick picks</p>
+      <div className="ab-picks">
+        {ARCHIVE_REASONS.map((r) => (
+          <button key={r} type="button" aria-pressed={reason === r} onClick={() => setReason(r)}>{r}</button>
+        ))}
+      </div>
+      <AdminNoteField id="ab-archive-why" label="Why archive it?" value={reason} onChange={setReason} maxLength={ARCHIVE_REASON_MAX} placeholder="A short reason, for future you." />
+      <div className="ab-note-row">
+        <span className="ab-note">{reason.trim().length}/{ARCHIVE_REASON_MAX}</span>
+        <span>
+          <button type="button" className="ab-link" onClick={() => { setOpen(false); setReason(''); }}>Cancel</button>{' '}
+          <button type="button" disabled={disabled || !reason.trim()} onClick={() => onArchive(reason.trim())}>Archive</button>
+        </span>
+      </div>
+    </section>
   );
 }
 

@@ -131,6 +131,45 @@ check('D removes the three tables', !/review_labels/.test(await snapshot()));
 await pg.exec(mig);
 check('B applies again after D', /review_labels/.test(await snapshot()));
 
+// --- NEXT_review_archive.sql (owner, 2026-12-04): Archive, with a reason ---------------------------------------
+{
+  const AFILE = 'supabase/migrations/NEXT_review_archive.sql';
+  const atext = read(AFILE);
+  const aat = (h: string) => atext.indexOf(`\n-- ${h}`);
+  const abetween = (a: string, b: string | null) => atext.slice(atext.indexOf('\n', aat(a) + 1) + 1, b ? aat(b) : atext.length);
+  const adry = strip(abetween('A. DRY RUN', 'B. MIGRATION'));
+  const amig = strip(abetween('B. MIGRATION', 'C. READ-BACK'));
+  const aread = uncomment(abetween('C. READ-BACK', 'D. UNDO'));
+  const aundo = uncomment(abetween('D. UNDO', null));
+  check('archive SQL: who runs it, not applied, A is B word for word, C ends READ-BACK PASSED in a rolled-back transaction', /MUST RUN AS postgres/.test(atext) && /NOT APPLIED/.test(atext) && adry.slice(0, -'rollback;'.length) === amig.slice(0, -'commit;'.length) && aread.startsWith('begin;') && aread.trim().endsWith('rollback;') && /READ-BACK PASSED/.test(aread));
+  check('archive SQL: the read-back inserts and deletes realistic rows, and sets no role', /insert into studio\.review_labels/.test(aread) && /delete from studio\.review_labels/.test(aread) && !/set role/i.test(aread));
+  const shape = async () => JSON.stringify((await pg.query(`select conrelid::regclass::text as t, conname, pg_get_constraintdef(oid) as d from pg_constraint where conrelid in ('studio.review_labels'::regclass, 'studio.review_log'::regclass) order by 1, 2`)).rows) + JSON.stringify((await pg.query(`select column_name from information_schema.columns where table_schema = 'studio' and table_name = 'review_labels' order by 1`)).rows);
+  const before = await shape();
+  await pg.exec(adry);
+  check('archive SQL: the dry run changes nothing', (await shape()) === before);
+  await pg.exec(amig);
+  let again = true;
+  try { await pg.exec(amig); } catch { again = false; }
+  check('archive SQL: applies, and applies again', again && /reason/.test(await shape()));
+  const r = await runReadBack(aread);
+  check('archive SQL: the read-back passes and keeps nothing', r.ok && Number((await pg.query<{ n: number }>(`select (select count(*) from studio.review_labels) + (select count(*) from studio.review_log) as n`)).rows[0].n) === 0, r.why);
+  for (const [name, plant] of [
+    ['an archive allowed without a reason', 'alter table studio.review_labels drop constraint review_labels_reason;'],
+    ['the reason column gone', 'alter table studio.review_labels drop constraint review_labels_reason; alter table studio.review_labels drop column reason;'],
+    ['the log refusing an archive’s reason', "alter table studio.review_log drop constraint review_log_shape; alter table studio.review_log add constraint review_log_shape check (note is null or label is null);"],
+  ] as const) {
+    await pg.exec(`begin; ${plant}`);
+    const rr = await runReadBack(aread.replace(/^begin;/, 'savepoint s;').replace(/rollback;\s*$/, 'rollback to savepoint s;'));
+    await pg.exec('rollback;').catch(() => {});
+    proof(`archive SQL: the read-back fails on ${name}`, !rr.ok && /READ-BACK FAILED|violates|does not exist/.test(rr.why));
+  }
+  await pg.exec(aundo);
+  check('archive SQL: the undo puts back the exact shape from before', (await shape()) === before);
+  await pg.exec(amig);
+  check('archive SQL: applies again after the undo', /reason/.test(await shape()));
+  check('main’s three labels with no reason still insert after it (today’s live code keeps working)', await pg.exec(`insert into studio.review_labels (kind, subject, label, set_by) values ('bounty_claim', '560:1', 'good', 6786); delete from studio.review_labels where subject = '560:1';`).then(() => true, () => false));
+}
+
 // --- The site, as studio_writer -----------------------------------------------------------------------------------
 const gate = gatePglite(pg);
 const server = new PGLiteSocketServer({ db: pg, port: 0, host: '127.0.0.1' });
@@ -338,6 +377,39 @@ check('clearing the note', (await ch(admin, { kind: 'bounty_claim', subject: '56
 const log = (await pg.query<{ change: string; label: string | null; by_fid: string }>(`select change, label, by_fid::text from studio.review_log order by id`)).rows;
 check('every change is in the log, with who (and the repeat "on" is not)', log.map((l) => `${l.change}:${l.label ?? ''}:${l.by_fid}`).join(' ') === `label_on:followed_directions:${admin} label_on:top:${ADMINS[1]} note_set::${admin} label_off:top:${admin} label_on:good:${admin} note_cleared::${admin}`, log.map((l) => l.change).join(' '));
 check('nothing was asked of Base but reads', writes.length === 0);
+
+// Archive (owner, 2026-12-04): put away with a short reason; shown only under "Archived"; unarchive brings it back.
+{
+  const T = await import('../src/lib/review/types');
+  check('archive: a reason is required', (await ch(admin, { kind: 'bounty_claim', subject: '560:4258', archive: true })).status === 400 && (await ch(admin, { kind: 'bounty_claim', subject: '560:4258', archive: true, reason: '   ' })).status === 400);
+  check('archive: a reason over 140 characters is refused', (await ch(admin, { kind: 'bounty_claim', subject: '560:4258', archive: true, reason: 'x'.repeat(141) })).status === 400);
+  check('archive: a claim not on the bounty is 404', (await ch(admin, { kind: 'bounty_claim', subject: '560:1', archive: true, reason: 'Written by AI' })).status === 404);
+  check('archive: a non-admin gets 404', (await ch(501, { kind: 'bounty_claim', subject: '560:4258', archive: true, reason: 'Written by AI' })).status === 404);
+  check('archive: a claim, with a quick-pick reason', (await ch(admin, { kind: 'bounty_claim', subject: '560:4258', archive: true, reason: '  Several addresses, likely one person ' })).status === 200);
+  const va = ((await R.reviewView(S, admin, { reader: stub, entriesOf: noEntries })) as { body: import('../src/lib/review/types').ReviewView }).body;
+  const ac = va.claims.find((c) => c.id === 4258)!;
+  check('archive: it reads back with its reason (trimmed), who and when; labels are untouched', ac.marks.archived?.reason === 'Several addresses, likely one person' && /^(@|FID )/.test(ac.marks.archived.by) && ac.marks.labels.length === 0 && va.archiveReady, JSON.stringify(ac.marks));
+  check('archive: shown only under "Archived", not under All, Unlabelled or a label', T.matchesFilter(ac, 'archived') && !T.matchesFilter(ac, 'all') && !T.matchesFilter(ac, 'unlabelled') && !T.matchesFilter(ac, 'good'));
+  check('archive: a card not archived is not under "Archived"', !T.matchesFilter(va.claims.find((c) => c.id === 4255)!, 'archived') && T.matchesFilter(va.claims.find((c) => c.id === 4255)!, 'all'));
+  check('archive: archiving twice changes nothing', (await ch(admin, { kind: 'bounty_claim', subject: '560:4258', archive: true, reason: 'Written by AI' })).status === 200 && Number((await pg.query<{ n: number }>(`select count(*)::int as n from studio.review_labels where label = 'archived'`)).rows[0].n) === 1);
+  check('archive: an entry too', (await ch(admin, { kind: 'challenge_entry', subject: ENTRY, archive: true, reason: 'Off-topic or spam' }, oneEntry)).status === 200);
+  check('unarchive: brings it back', (await ch(admin, { kind: 'bounty_claim', subject: '560:4258', archive: false })).status === 200 && (await ch(admin, { kind: 'challenge_entry', subject: ENTRY, archive: false }, oneEntry)).status === 200);
+  const vb = ((await R.reviewView(S, admin, { reader: stub, entriesOf: noEntries })) as { body: import('../src/lib/review/types').ReviewView }).body;
+  check('unarchive: back under All, no longer under Archived', T.matchesFilter(vb.claims.find((c) => c.id === 4258)!, 'all') && !T.matchesFilter(vb.claims.find((c) => c.id === 4258)!, 'archived'));
+  const alog = (await pg.query<{ change: string; label: string; note: string | null }>(`select change, label, note from studio.review_log where label = 'archived' order by id`)).rows;
+  check('archive: every change in the log, the reason with the archive', alog.map((l) => `${l.change}:${l.note ?? ''}`).join(' | ') === 'label_on:Several addresses, likely one person | label_on:Off-topic or spam | label_off: | label_off:', alog.map((l) => `${l.change}:${l.note ?? ''}`).join(' | '));
+  check('archive: the quick picks are the four agreed (owner, 2026-12-04)', JSON.stringify(T.ARCHIVE_REASONS) === JSON.stringify(['Several addresses, likely one person', 'Written by AI', 'Off-topic or spam', 'Didn’t follow directions']));
+  const comp = read('src/components/admin-bounty-review.tsx');
+  check('archive: the reason box is AdminNoteField (P1f: private, never published), and archived cards show Unarchive', /<AdminNoteField id="ab-archive-why"/.test(comp) && /change\(\{ archive: false \}\)/.test(comp) && !/<textarea/.test(comp));
+  // Before NEXT_review_archive.sql: the reason column isn't there; labels still read, archiving says it isn't available.
+  const noCol = new Proxy(S as unknown as (...a: unknown[]) => unknown, {
+    apply: (fn, self, args) => (Array.isArray(args[0]) && (args[0] as string[]).join('').includes('label, reason, set_by') ? Promise.reject(Object.assign(new Error('column does not exist'), { code: '42703' })) : Reflect.apply(fn, self, args)),
+    get: (o, k) => (k === 'begin' ? async () => { throw Object.assign(new Error('column does not exist'), { code: '42703' }); } : Reflect.get(o, k)),
+  }) as unknown as NonNullable<Sql>;
+  const vc = ((await R.reviewView(noCol, admin, { reader: stub, entriesOf: noEntries })) as { body: import('../src/lib/review/types').ReviewView }).body;
+  check('before the archive migration: labels still read, archiveReady false', vc.labelsReady && !vc.archiveReady && vc.claims.length === 5);
+  check('before the archive migration: archiving answers 503 "isn’t available yet"', (await R.changeMarks(noCol, admin, { kind: 'bounty_claim', subject: '560:4258', archive: true, reason: 'Written by AI' }, { reader: stub, entriesOf: noEntries })).status === 503);
+}
 
 // Without the tables (as on a database where 0050_bounty_review.sql isn't applied): every query that names them fails
 // as Postgres fails it (42P01); the page still lists the claims and says labels can't be saved.
