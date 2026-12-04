@@ -2,6 +2,8 @@
 
 **DRAFT, not approved.** Written by the coding agent (Claude, a closed model by Anthropic) on 3 December 2026, from Nate's request and from the Episode 1 storyboard session of 30 November – 3 December 2026 (branch `ep1-cold-open-storyboard`).
 
+**Version 6 (4 December):** publishing decided (Part 2, "Publishing a work"): notes and change lists stay private; what publishes with a work is the full recipe of every step in its chain, enough to recreate it closely, with each reference picture published and linked; members agree to this when they join. No open questions remain on publishing.
+
 **Version 5 (4 December):** the publishing phase, as Nate set it (Part 2, "Publishing a work"): a group's Versions stay private while we work; publishing a work makes every picture in its chain public at its own unlisted address, linked from the published recipe; members agree to this when they join. Open: whether the notes behind each change are published. Also folded in: Nate's answers since v4 (Part 6, 18–23). Phase 0 is merged (#272); phase 1 is PR #273, unmerged.
 
 **Version 4 (3 December):** Nate's answers for phase 1 are folded in (Part 6 lists them): the publishing rule for Uploads, Discord Notes through interactions only, and Uploads open for groups he approves, scanned for now by Cloudflare's CSAM Scanning Tool, with D1 before any other group. Phase 0 is in PR #272 (merge waits for his word); phase 1 has started.
@@ -150,14 +152,21 @@ Not in phase 1 (#273 publishes nothing). Nate's direction for the phase that pub
   - each Upload anywhere in the chain;
   - each published sheet (already public).
 - **Each at its own unlisted address.** A Version's picture is copied from the private bucket to the readers' bucket (`pictures.snowmoon.party`) at a new random address; an Upload already has one. The published recipe links to each picture, so anyone can follow how the work was made, step by step, with each picture's own recipe or credit.
-- **Members agree when they join, not only uploaders.** Joining a group means agreeing that anything of yours in it (the Versions you directed, the pictures you uploaded) is published this way when a work using it is published. Uploaders still agree per picture (Part 6, 12). Today members are in config with no join screen, so this phase needs a join step first, and Nate and Garance agree to it too, before anything is published.
+- **What publishes is the full recipe of every step (Nate, 4 December),** so the whole work can be closely recreated. For each step in the chain:
+  - **a model's picture:**
+    - the model and its exact version;
+    - the endpoint, and every setting sent (size, quality, and any others);
+    - the exact prompt, word for word;
+    - every reference picture in order (Picture 1 first), each published and linked, with what it was for;
+    - the parent step (the Version it changed), linked;
+  - **a code-drawn picture:** the script, the commit it ran at, and its inputs (the parameters and any files it read), so the same code at the same commit makes the same picture;
+  - **an Upload:** its credit and how it was made, as the uploader said (its own recipe, if any, is the uploader's to give);
+  - **a published sheet:** a link to it (its recipe is already public).
+- **Seeds and how close a re-run gets.** Where the model takes a seed, the recipe gives it. Where it takes none (the closed image models today), the recipe says so: "a re-run gives a close match, not the same picture." A code-drawn picture is exact.
+- **What stays private:** notes, the change lists a Run was made from, the lead's approving words, picks and their history, costs, and who in the group asked for what. The kit's recipe files carry some of these (`why`, `notes`); the published recipe is a fixed list of fields, the ones above, and nothing else.
+- **Members agree when they join, not only uploaders.** Joining a group means agreeing that anything of yours in it (the Versions you directed, the pictures you uploaded) is published this way, with its full recipe, when a work using it is published. Uploaders still agree per picture (Part 6, 12). Today members are in config with no join screen, so this phase needs a join step first, and Nate and Garance agree to it too, before anything is published.
 - **Refused if anything in the chain can't go.** Publishing is refused if any picture in the chain is a blocked Upload or lacks its agreement, or if a member whose work is in it hasn't agreed. Phase 1's `group_version_publishable` already walks the chain for Uploads; this phase extends it to members' agreements, in the database.
-- **Open (Nate's call): the notes.** Whether the notes that asked for each change are published with it. To weigh:
-  - for: they are the people's creative acts (the main goal), and they show why each change was made;
-  - against, or at least first:
-    - P1 says people know their words will be public before they write them, and the note box in #273 says "Never published". Notes written under that line can't be published without asking each author.
-    - If notes are to be published, the join agreement and the note box must say so before anyone writes one.
-  - A middle way: publish the change list a person wrote for each Run, which already names what changed, and keep the notes private.
+- **What the recipes need from today.** For a work to publish, every step must already carry these fields. The kit records the model and maker, the endpoint, every setting sent, the prompt, each reference (file, hash, what it was for, in order), the request id and the response's metadata. Still to add: the model's exact version as its own field, the seed or the "close match" line, and for code-drawn pictures the commit and inputs. A Version added without them can't be published until they are filled in, so they are worth requiring when Versions are added.
 
 ### What the agent does, and doesn't
 
@@ -235,7 +244,7 @@ My estimate: about a day more of work than widening, in exchange for zero change
 
 | Principle | What working groups must do |
 |---|---|
-| P1 recipes public on publish | every Version keeps its full recipe; private while in the group (Review pages show only pictures and titles); when a person publishes a work, its recipe and every picture in its chain become public, each at its own unlisted address (the publishing phase) |
+| P1 recipes public on publish | every Version keeps its full recipe; private while in the group (Review pages show only pictures and titles); when a person publishes a work, the full recipe of every step in its chain is published (model and exact version, endpoint, settings, prompt, references in order, parent; script, commit and inputs for code), with every picture public at its own unlisted address; notes and change lists stay private |
 | P2 AI declared; book never altered; words are people's | every Version shows who directed it and what AI did; Uploads say how they were made; the book quoted word for word with block ids; story words human |
 | P3 model allowlist; closed models reported | only allowlisted models, through `batch-model.ts`; closed ones named on every Version |
 | P4 no output published without a person | nothing leaves the group without a member's action; Review pages are unlisted, view only, revocable, and never publishing |
@@ -269,7 +278,7 @@ The Privacy draft names Cloudflare because its tool does the check, and it says 
   - The Terms and Privacy lines.
   - Runs are still made off the site by the kit, each with a cap Nate approves in chat.
 - **Later, each when Nate asks:**
-  - publishing a work with its whole chain, and the join agreement for members (Part 2, "Publishing a work"); the notes question first;
+  - publishing a work with the full recipe of every step in its chain, and the join agreement for members (Part 2, "Publishing a work");
   - runs and estimates on the site;
   - group budgets;
   - Discord (Notes only through interactions: `/note`, "Ask for a change", the "Add as note" message app; no polling, no Gateway bot; attachments are Uploads);
@@ -320,9 +329,16 @@ Each phase: its own branch and worktree, `NEXT_<topic>.sql` migrations confirmed
     - the security-definer functions refuse anything from another group;
     - a Run's Review page shows only pictures with their titles.
 24. **Publishing (a later phase):** as Part 2, "Publishing a work".
+25. **What publishes (Nate, 4 December):** notes and change lists stay private. What publishes with a work is the full recipe of every step in its chain, so the whole thing can be closely recreated:
+    - model and exact version, endpoint and every setting, the exact prompt;
+    - every reference picture in order, each published and linked;
+    - the parent step;
+    - for code-drawn pictures, the script, its commit and its inputs;
+    - where the model takes no seed, the recipe says a re-run gives a close match, not the same picture.
 
-**Still open:**
-1. **The notes:** whether the notes that asked for each change are published with the work (Part 2, "Publishing a work").
+    Members agree to this when they join.
+
+**Still open:** nothing on publishing. One question follows from 25: whether #273 should require the exact model version, the seed or "close match" line, and a code picture's commit and inputs when a Version is added, so that every Version made from now on can be published later (Part 2, "What the recipes need from today").
 
 ---
 
