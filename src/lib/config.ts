@@ -1241,8 +1241,8 @@ export const VOICE = {
   publishTakes: true,
   /**
    * When voice submissions close (Nate, 2026-12-04: "close voice submissions in 1 week on Dec 11"): 11:59 pm Pacific on
-   * Thursday 11 December 2026, the first instant after it. From then, nothing more is converted or entered, but by admins
-   * and testers (src/lib/voice/closes.ts). The time is the proposed default until Nate confirms it.
+   * Friday 11 December 2026, the first instant after it. From then, nothing more is converted or entered, but by admins
+   * and testers (src/lib/voice/closes.ts). Nate confirmed the time: "Close 11:59 pm on Friday the 11th" (2026-12-04).
    */
   closes: '2026-12-12T08:00:00Z',
   /** The team's invented speeches (Nate, 2026-11-22): admins only, and not to be published until Nate says. */
