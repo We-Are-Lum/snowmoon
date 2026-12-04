@@ -76,22 +76,20 @@ async function fidsOfAddresses(sql: Sql, addresses: string[]): Promise<Map<strin
 }
 
 /** The labels and notes on these subjects, with who set each. */
-/** A column that isn't on this database yet (NEXT_review_archive.sql's `reason`). */
+/** A column that isn't on this database yet (NEXT_review_archive.sql's `reason`), when an archive is written. */
 const noColumn = (e: unknown) => (e as { code?: string })?.code === '42703';
 
 async function marksOf(sql: Sql, kind: Kind): Promise<{ ready: boolean; archiveReady: boolean; marks: Map<string, Marks>; fids: number[] }> {
   const marks = new Map<string, Marks>();
   const get = (s: string) => marks.get(s) ?? (marks.set(s, { labels: [], note: null, archived: null }), marks.get(s)!);
-  let archiveReady = true;
   try {
-    // With the archive's reason (owner, 2026-12-04); before NEXT_review_archive.sql, without it.
+    // With the archive's reason (owner, 2026-12-04). to_jsonb reads `reason` whether or not NEXT_review_archive.sql has
+    // added the column (no error, so nothing in a transaction is spoiled); whether it is there decides archiveReady.
+    const [col] = await sql<{ here: boolean }[]>`
+      select exists (select 1 from information_schema.columns where table_schema = 'studio' and table_name = 'review_labels' and column_name = 'reason') as here`;
+    const archiveReady = Boolean(col?.here);
     const labels = await sql<{ subject: string; label: LabelKey | 'archived'; reason: string | null; set_by: string; set_at: Date }[]>`
-      select subject, label, reason, set_by::text, set_at from studio.review_labels where kind = ${kind}`.catch(async (e) => {
-      if (!noColumn(e)) throw e;
-      archiveReady = false;
-      return sql<{ subject: string; label: LabelKey; reason: null; set_by: string; set_at: Date }[]>`
-        select subject, label, null::text as reason, set_by::text, set_at from studio.review_labels where kind = ${kind}`;
-    });
+      select l.subject, l.label, to_jsonb(l) ->> 'reason' as reason, l.set_by::text as set_by, l.set_at from studio.review_labels l where l.kind = ${kind}`;
     const notes = await sql<{ subject: string; note: string; set_by: string; set_at: Date }[]>`
       select subject, note, set_by::text, set_at from studio.review_notes where kind = ${kind}`;
     const order = LABELS.map((l) => l.key as string);
@@ -164,6 +162,7 @@ export function claimCards(chainRead: OnChain, pictures: ChallengePicture[], fid
         hasPicture: Boolean(c.uri),
         hints: hintsFor(rules, { description: c.description, createdAt }, { pages, pictures: linked }, { n: nth.get(c.id)!, of: seen.get(c.issuer)! }),
         linked,
+        entries: [],
         marks: named(marks.get(claimSubject(c.id, chainRead.bounty.id)), names),
       };
     });
@@ -215,6 +214,7 @@ async function entryCards(sql: Sql, marks: Map<string, Marks>, names: Map<number
       image: e.thumb ?? v?.asset_url ?? null,
       href: entryHref(e.versionId),
       backstory: backstoryOf(v?.body)?.text ?? null,
+      claims: [],
       marks: named(marks.get(e.versionId), names),
     };
   });
@@ -268,13 +268,29 @@ export async function reviewView(sql: Sql | null, fid: number | null, opts: { re
         steps: rules.steps, rules: rules.rules, readAt: chainRead.readAt, rpc: rpcInUse(),
       } : null,
       bountyError,
-      claims: chainRead ? claimCards(chainRead, pictures, fidOf, names, claimMarks.marks) : [],
-      entries: await entryCards(sql, entryMarks.marks, names, () => Promise.resolve(st)),
+      ...crossLink(chainRead ? claimCards(chainRead, pictures, fidOf, names, claimMarks.marks) : [], await entryCards(sql, entryMarks.marks, names, () => Promise.resolve(st))),
       notEntered: await notEnteredCards(sql, st),
       labelsReady: claimMarks.ready && entryMarks.ready,
       archiveReady: claimMarks.archiveReady && entryMarks.archiveReady,
     },
   };
+}
+
+/**
+ * Entries and the bounty claims made from them (owner, 2026-12-04): a claim belongs to an entry when it links the
+ * entry's picture (its page on snowmoon.party, or the picture's own file), as the "links a published remix" hint reads it.
+ * No outside lookup: the claims are already read on Base, and the pictures in the database.
+ */
+export function crossLink(claims: ClaimCard[], entries: EntryCard[]): { claims: ClaimCard[]; entries: EntryCard[] } {
+  const bySubject = new Map(entries.map((e) => [e.subject, e]));
+  const out = entries.map((e) => ({ ...e, claims: [] as EntryCard['claims'] }));
+  const outBy = new Map(out.map((e) => [e.subject, e]));
+  const linkedClaims = claims.map((c) => {
+    const hits = [...new Set(c.linked.map((p) => p.versionId))].filter((v) => bySubject.has(v));
+    for (const v of hits) outBy.get(v)!.claims.push({ subject: c.subject, id: c.id, title: c.title, createdAt: c.createdAt, claimer: c.claimer.name ?? `${c.claimer.address.slice(0, 6)}…${c.claimer.address.slice(-4)}` });
+    return { ...c, entries: hits.map((v) => ({ subject: v, title: bySubject.get(v)!.title, characterName: bySubject.get(v)!.characterName })) };
+  });
+  return { claims: linkedClaims, entries: out };
 }
 
 /** Whether a subject is one the page lists now: a claim on the bounty (read on Base), or a challenge entry. */

@@ -82,6 +82,16 @@ export function AdminBountyReview({ fallback }: { fallback: React.ReactNode }) {
     if (card) sessionStorage.setItem(KEY, JSON.stringify({ tab, filter, subject: card.subject }));
   }, [card, tab, filter]);
 
+  // Open a claim or an entry on its own tab (owner, 2026-12-04): under "Archived" if it is archived, else under All.
+  const jump = (k: Kind, subject: string) => {
+    if (!view) return;
+    const target = (k === 'bounty_claim' ? view.claims : view.entries).find((c) => c.subject === subject);
+    restoreTo.current = subject;
+    setTab(k);
+    setFilter(target?.marks.archived ? 'archived' : 'all');
+    setRedraw((x) => x + 1);
+    window.scrollTo({ top: 0 });
+  };
   const go = useCallback((d: number) => { setAt((i) => Math.max(0, Math.min(ids.length - 1, i + d))); window.scrollTo({ top: 0 }); }, [ids.length]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -137,7 +147,7 @@ export function AdminBountyReview({ fallback }: { fallback: React.ReactNode }) {
               <button type="button" className="ab-link" disabled={busy || !view.archiveReady} onClick={() => void change({ archive: false })}>Unarchive</button>
             </div>
           )}
-          {card.kind === 'bounty_claim' ? <Claim c={card} inline={inline} /> : <Entry c={card} inline={inline} />}
+          {card.kind === 'bounty_claim' ? <Claim c={card} inline={inline} jump={jump} /> : <Entry c={card} inline={inline} jump={jump} />}
           <section className="ab-labels" aria-label="Labels (private)">
             {LABELS.map((l) => {
               const on = card.marks.labels.find((x) => x.label === l.key);
@@ -264,7 +274,7 @@ function LinkedText({ text }: { text: string }) {
   );
 }
 
-function Claim({ c, inline }: { c: ClaimCard; inline: InlineView | 'loading' | 'failed' }) {
+function Claim({ c, inline, jump }: { c: ClaimCard; inline: InlineView | 'loading' | 'failed'; jump: (k: Kind, subject: string) => void }) {
   return (
     <article className="ab-card">
       {c.hasPicture ? <ClaimPicture id={c.id} /> : <div className="ab-pic ab-pic-none">No picture named</div>}
@@ -299,6 +309,14 @@ function Claim({ c, inline }: { c: ClaimCard; inline: InlineView | 'loading' | '
           </li>
         ))}
       </ul>
+      {c.entries.length > 0 && (
+        <div className="ab-xlinks">
+          <p className="ab-live-label">Challenge entry</p>
+          {c.entries.map((e) => (
+            <button key={e.subject} type="button" className="ab-xlink" onClick={() => jump('challenge_entry', e.subject)}>{e.characterName} · {e.title} →</button>
+          ))}
+        </div>
+      )}
       {c.linked.length > 0 && (
         <p className="ab-meta">
           {c.linked.map((p) => (
@@ -311,13 +329,19 @@ function Claim({ c, inline }: { c: ClaimCard; inline: InlineView | 'loading' | '
   );
 }
 
-function Entry({ c, inline }: { c: EntryCard; inline: InlineView | 'loading' | 'failed' }) {
+function Entry({ c, inline, jump }: { c: EntryCard; inline: InlineView | 'loading' | 'failed'; jump: (k: Kind, subject: string) => void }) {
   return (
     <article className="ab-card">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {c.image ? <img className="ab-pic" src={c.image} alt={`${c.characterName}, the entry's picture`} /> : <div className="ab-pic ab-pic-none">No picture</div>}
       <h2>{c.title}</h2>
       <p className="ab-meta">{c.characterName} · by {c.byHref ? <Out href={c.byHref}>{c.by}</Out> : c.by} · {when(c.createdAt)} PT · <Out href={c.href}>Open its page</Out></p>
+      <div className="ab-xlinks">
+        <p className="ab-live-label">{c.claims.length ? `Bounty claim${c.claims.length > 1 ? 's' : ''} made from it` : 'No bounty claim links this entry'}</p>
+        {c.claims.map((x) => (
+          <button key={x.subject} type="button" className="ab-xlink" onClick={() => jump('bounty_claim', x.subject)}>Claim {x.id} · {x.title || 'Untitled'} · {x.claimer} · {when(x.createdAt)} PT →</button>
+        ))}
+      </div>
       {c.backstory ? <LinkedText text={c.backstory} /> : <p className="ab-note">No backstory on this entry.</p>}
       <Live inline={inline}>
         {(v) => {

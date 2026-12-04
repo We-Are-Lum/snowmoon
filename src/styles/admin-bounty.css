@@ -81,3 +81,6 @@
 .ab-picks button[aria-pressed='true'] { border-color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
 .ab-archived { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid var(--rule); border-left: 3px solid var(--ink); border-radius: 8px; }
 .ab-archived-why { margin: 0; font-size: 16px; color: var(--ink); }
+/* Entries and their bounty claims (owner, 2026-12-04). */
+.ab-xlinks { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 8px; }
+.ab-xlink { font: inherit; font-size: 15px; text-align: left; min-height: 44px; padding: 8px 10px; border: 1px solid var(--rule); background: transparent; color: var(--ink); border-radius: 8px; overflow-wrap: anywhere; }

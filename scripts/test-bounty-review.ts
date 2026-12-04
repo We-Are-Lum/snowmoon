@@ -372,6 +372,17 @@ check('the entry’s maker links to their Farcaster profile (owner, 2026-11-26)'
   const by = v.entries.map((e) => e.byHref);
   check('an entry by a wallet account links to Basescan; by Lens to Hey; by Bluesky (no handle) to its DID on Bluesky', by[0] === `https://basescan.org/address/0x${'9a'.repeat(20)}` && by[1] === 'https://hey.xyz/u/zei-fan' && by[2] === `https://bsky.app/profile/did:plc:${'b'.repeat(24)}`, by.join(' | '));
 }
+check('an entry lists the bounty claim made from it (claim 4255 links its page), and only that one', v2.entries[0]?.claims.map((x) => x.id).join() === '4255' && v2.entries[0].claims[0].subject === '560:4255' && v2.entries[0].claims[0].claimer === '@zeimaker', JSON.stringify(v2.entries[0]?.claims));
+check('the claim names the entry it belongs to; a claim linking no entry names none', JSON.stringify(v2.claims.find((c) => c.id === 4255)!.entries) === JSON.stringify([{ subject: ENTRY, title: 'Bai at the board', characterName: 'Bai' }]) && v2.claims.filter((c) => c.id !== 4255).every((c) => c.entries.length === 0));
+{
+  const X = R.crossLink(
+    [{ subject: '560:1', id: 1, title: 'A', createdAt: '2026-11-20T00:00:00Z', claimer: { address: '0x' + 'ab'.repeat(20), name: null }, linked: [{ versionId: 'v1' }, { versionId: 'v1' }, { versionId: 'v9' }] }, { subject: '560:2', id: 2, title: '', createdAt: '2026-11-21T00:00:00Z', claimer: { address: '0x' + 'cd'.repeat(20), name: '@b' }, linked: [{ versionId: 'v1' }] }] as never,
+    [{ subject: 'v1', title: 'One', characterName: 'Mu', claims: [] }, { subject: 'v2', title: 'Two', characterName: 'Zei', claims: [] }] as never,
+  );
+  check('cross-links: two claims of one entry both listed, a repeated link counted once, a picture that is not an entry (v9) ignored, the shortened address when no name', X.entries[0].claims.map((c) => c.id).join() === '1,2' && X.entries[0].claims[0].claimer === '0xabab…abab' && X.entries[1].claims.length === 0 && X.claims[0].entries.map((e) => e.subject).join() === 'v1');
+}
+const compX = read('src/components/admin-bounty-review.tsx');
+check('the page opens the other tab at the linked claim or entry (under Archived if it is archived)', /jump\('bounty_claim', x\.subject\)/.test(compX) && /jump\('challenge_entry', e\.subject\)/.test(compX) && /setFilter\(target\?\.marks\.archived \? 'archived' : 'all'\)/.test(compX));
 check('the entry tab lists the entry with its label', v2.entries.length === 1 && v2.entries[0].marks.labels[0]?.label === 'good' && v2.entries[0].characterName === 'Bai');
 check('clearing the note', (await ch(admin, { kind: 'bounty_claim', subject: '560:4255', note: '' })).status === 200 && Number((await pg.query<{ n: number }>(`select count(*)::int as n from studio.review_notes`)).rows[0].n) === 0);
 const log = (await pg.query<{ change: string; label: string | null; by_fid: string }>(`select change, label, by_fid::text from studio.review_log order by id`)).rows;
@@ -403,11 +414,12 @@ check('nothing was asked of Base but reads', writes.length === 0);
   check('archive: the reason box is AdminNoteField (P1f: private, never published), and archived cards show Unarchive', /<AdminNoteField id="ab-archive-why"/.test(comp) && /change\(\{ archive: false \}\)/.test(comp) && !/<textarea/.test(comp));
   // Before NEXT_review_archive.sql: the reason column isn't there; labels still read, archiving says it isn't available.
   const noCol = new Proxy(S as unknown as (...a: unknown[]) => unknown, {
-    apply: (fn, self, args) => (Array.isArray(args[0]) && (args[0] as string[]).join('').includes('label, reason, set_by') ? Promise.reject(Object.assign(new Error('column does not exist'), { code: '42703' })) : Reflect.apply(fn, self, args)),
+    apply: (fn, self, args) => (Array.isArray(args[0]) && (args[0] as string[]).join('').includes("column_name = 'reason'") ? Promise.resolve([{ here: false }]) : Reflect.apply(fn, self, args)),
     get: (o, k) => (k === 'begin' ? async () => { throw Object.assign(new Error('column does not exist'), { code: '42703' }); } : Reflect.get(o, k)),
   }) as unknown as NonNullable<Sql>;
   const vc = ((await R.reviewView(noCol, admin, { reader: stub, entriesOf: noEntries })) as { body: import('../src/lib/review/types').ReviewView }).body;
   check('before the archive migration: labels still read, archiveReady false', vc.labelsReady && !vc.archiveReady && vc.claims.length === 5);
+  check('the labels are read without naming the new column (to_jsonb), so a database without it gives no error, even in a transaction', /to_jsonb\(l\) ->> 'reason'/.test(read('src/lib/review/review.ts')) && !/select subject, label, reason/.test(read('src/lib/review/review.ts')));
   check('before the archive migration: archiving answers 503 "isn’t available yet"', (await R.changeMarks(noCol, admin, { kind: 'bounty_claim', subject: '560:4258', archive: true, reason: 'Written by AI' }, { reader: stub, entriesOf: noEntries })).status === 503);
 }
 

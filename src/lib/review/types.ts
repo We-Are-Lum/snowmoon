@@ -57,6 +57,8 @@ export interface ClaimCard {
   hasPicture: boolean;
   hints: Hint[];
   linked: LinkedPicture[];
+  /** Challenge entries whose picture this claim links (its page, or the picture's own file) (owner, 2026-12-04). */
+  entries: { subject: string; title: string; characterName: string }[];
   marks: Marks;
 }
 
@@ -73,6 +75,8 @@ export interface EntryCard {
   image: string | null;
   href: string;
   backstory: string | null;
+  /** Bounty claims that link this entry's picture (owner, 2026-12-04), newest first. */
+  claims: { subject: string; id: number; title: string; createdAt: string; claimer: string }[];
   marks: Marks;
 }
 
