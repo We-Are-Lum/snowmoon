@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { FREE_TRY_LINES as FT } from '~/lib/voice/free-try-wording';
 import Link from 'next/link';
 import { authFetch, useAuth } from '~/lib/client-auth';
 import { LearnMoreParts } from '~/components/challenge-learn-more';
@@ -25,7 +26,7 @@ interface Speech { id: string; title: string; maxSeconds: number; characters: nu
 interface Choice { presetId: string; candidate: number; name: string; saved: boolean }
 interface Reading { speechId: string; presetId: string; id: string }
 interface Take { id: string; performer: string | null; voice: string | null; label: string | null; passage?: string | null }
-interface Status { speeches: Speech[]; choices: Choice[]; readings: Reading[]; canMakeReadings?: boolean; limits: { readingCreditsPerChar: number }; takes?: Record<string, Take[]> }
+interface Status { closed?: boolean; speeches: Speech[]; choices: Choice[]; readings: Reading[]; canMakeReadings?: boolean; limits: { readingCreditsPerChar: number }; takes?: Record<string, Take[]> }
 
 /**
  * The picture at the top: the new look (Nate, 2026-12-02), now ge-podium-close (Garance's feedback via Nate,
@@ -249,6 +250,8 @@ export function EphelionLanding({ fallback, signedOut, learn }: { fallback: Reac
           </div>
         </div>
         <p className="eph-under">{W.under(bookMinutes)}</p>
+        {/* When submissions close (VOICE.closes, Nate 2026-12-04), or that they have. */}
+        <p className="eph-under" data-slot="closes">{status.closed ? FT.closed : FT.until}</p>
         <p className="eph-credit">
           <a href={EPHELION_IMAGE.entry}>{EPHELION_IMAGE.credit}</a>
         </p>

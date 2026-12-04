@@ -1213,6 +1213,13 @@ export const VOICE = {
   testers: [6852, 665530] as readonly number[],
   open: false,
   /**
+   * The recording challenge for every signed-in person (Nate, 2026-12-04: "the challenge opens to any form of sign-in"):
+   * recording, converting within the free try (src/lib/voice/free-try.ts), the pictures and entering, until submissions
+   * close (closes, below). Only those routes (voicePerson(request, 'record')); storyboards, the guide and the readings
+   * stay with admins and testers (open, above). Needs NEXT_voice_every_signin.sql applied first.
+   */
+  recordingOpen: true,
+  /**
    * Storyboard pictures (Nate, 2026-11-21): made with the challenge's picture code (GPT Image 2.5 Sunburst the default
    * where OpenAI serves, FLUX and Gemini offered; the same notices and daily limits). No real picture is made before
    * Nate's word: until this is true, the route refuses to call a model. The tests use stand-in cards.
@@ -1232,6 +1239,12 @@ export const VOICE = {
    * stay off (publish, above). The SQL is applied (0054_voice_takes.sql, 2026-11-26/27) and the legal lines reread.
    */
   publishTakes: true,
+  /**
+   * When voice submissions close (Nate, 2026-12-04: "close voice submissions in 1 week on Dec 11"): 11:59 pm Pacific on
+   * Thursday 11 December 2026, the first instant after it. From then, nothing more is converted or entered, but by admins
+   * and testers (src/lib/voice/closes.ts). The time is the proposed default until Nate confirms it.
+   */
+  closes: '2026-12-12T08:00:00Z',
   /** The team's invented speeches (Nate, 2026-11-22): admins only, and not to be published until Nate says. */
   publishInvented: false,
   board: { maxShots: 12, maxTriesPerShot: 3, descriptionMaxChars: 600 },

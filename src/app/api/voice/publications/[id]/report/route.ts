@@ -1,5 +1,5 @@
 import { after, NextResponse } from 'next/server';
-import { getFid } from '~/lib/auth';
+import { getPerson } from '~/lib/auth';
 import { db } from '~/lib/db';
 import { alertReports } from '~/lib/images/alert';
 import { ownStoryboard, reportStoryboard } from '~/lib/voice/moderation';
@@ -7,7 +7,8 @@ import { moderationDeps, publishOn, takesOn } from '~/lib/voice/publish-deps';
 import { voiceTestPerson } from '~/lib/voice/flag';
 
 // Anyone signed in (a Farcaster sign-in; the local tests' stand-in sign-in off Vercel only).
-const who = async (request: Request) => voiceTestPerson(request) ?? (await getFid(request));
+// Any signed-in person may report a take (a Farcaster ID, or a wallet, Lens or Bluesky person: NEXT_voice_every_signin.sql).
+const who = async (request: Request) => voiceTestPerson(request) ?? (await getPerson(request));
 
 /**
  * Report a published storyboard (Nate, 2026-11-23), by any signed-in person: one reason and an optional private note.

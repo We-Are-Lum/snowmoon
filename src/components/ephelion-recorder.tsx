@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { FREE_TRY_LINES as FT } from '~/lib/voice/free-try-wording';
 import Link from 'next/link';
 import { sdk } from '@farcaster/miniapp-sdk';
 import { authFetch, inMiniApp, useAuth } from '~/lib/client-auth';
@@ -50,6 +51,9 @@ interface Status {
   consent: { version: string; reread: string | null; line: string; title: string; text: string[]; sha256: string; agreed: boolean };
   limits: { maxTakeSeconds: number; maxSentenceSeconds: number; maxTakeBytes: number; creditsPerMinute: number };
   today: { funded: string; credits: number; capCredits: number; conversionsLeft: number } | null;
+  /** The free try (NEXT_voice_every_signin.sql): null for admins and testers. */
+  freeTry?: { whole: boolean; sentences: number } | null;
+  closed?: boolean;
   drafts: { id: string; kind: string; speechId: string; presetId: string; madeAt: string; recipe: Record<string, unknown> }[];
 }
 interface Samples { samples: { speechId: string; presetId: string; ready: boolean }[]; canMake: boolean; missing: number; missingCredits: number }
@@ -879,7 +883,7 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
         <button type="button" className="er-btn er-wide" onClick={() => void makeHis()} disabled={!agree || !s.ready || busy !== null}>
           {busy === 'convert' ? W.converting : `${again === 'yes' ? CONVERT_AGAIN.again : phone ? W.makeHisVoice(picked.name) : W.makeHis} (≈ ${credits(take.seconds).toLocaleString('en-US')} credits)`}
         </button>
-        {s.today && <p className="er-kicker">{W.today(s.today.credits, s.today.capCredits, s.today.conversionsLeft)}</p>}
+        {s.closed ? <p className="er-kicker" data-slot="closed">{FT.closed}</p> : s.freeTry ? <p className="er-kicker" data-slot="free-try">{s.freeTry.whole ? FT.line : FT.wholeUsed}</p> : s.today && <p className="er-kicker">{W.today(s.today.credits, s.today.capCredits, s.today.conversionsLeft)}</p>}
       </div>
     ) : (
       <div className="er-card er-converted">

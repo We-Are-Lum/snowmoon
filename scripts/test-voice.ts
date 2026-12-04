@@ -176,7 +176,7 @@ const sharpPng = async () => (await import('sharp')).default({ create: { width: 
     check('E. ... both saves: your recording from the device\'s own copy, the converted take from your draft', /saveBlob\(take\.blob,/.test(er) && /saveBlob\(converted\.blob,/.test(er) && /\/api\/voice\/drafts\/\$\{keptFromTake\.id\}\/0/.test(er));
     check('E. ... no Enter, Share, scene or payment on the recorder', !/Enter the challenge|>Share<|Choose his scene|USDC/.test(erCode));
     check('E. ... the site\'s rail, top bar and assistant panel are hidden on /ephelion/record (shell-bare)', /const bare = path === '\/ephelion\/record';/.test(shell) && /\$\{bare \? ' shell-bare' : ''\}/.test(shell) && /\.shell-bare > \.topbar, \.shell-bare > \.rail/.test(shellCss));
-    check('E. ... voice samples: gated like every voice route; only an admin makes them (testers: not found); kept in the private store', /voicePerson\(request\)/.test(samplesRoute) && /if \(!isAdmin\(who\.fid\)\) return NextResponse\.json\(\{ error: 'Not found' \}, \{ status: 404 \}\);/.test(samplesRoute) && /voice-samples\//.test(readFileSync(path.join(ROOT, 'src/lib/voice/store.ts'), 'utf8')));
+    check('E. ... voice samples: gated like every voice route; only an admin makes them (testers: not found); kept in the private store', /voicePerson\(request, 'record'\)/.test(samplesRoute) && /if \(!isAdmin\(who\.fid\)\) return NextResponse\.json\(\{ error: 'Not found' \}, \{ status: 404 \}\);/.test(samplesRoute) && /voice-samples\//.test(readFileSync(path.join(ROOT, 'src/lib/voice/store.ts'), 'utf8')));
     {
       const { PRIVACY, LEGAL, legalKey } = await import('../src/lib/legal');
       const p3 = PRIVACY.sections.find((x) => x.n === 3)!.body.flat().join(' ');
@@ -213,19 +213,30 @@ for (const [k, v] of [['VERCEL', '1'], ['VERCEL_ENV', 'production'], ['VERCEL_EN
   delete process.env[k];
 }
 check('S. a non-admin is not let in during the admin trial', !voiceAllowed(STRANGER) && voiceAllowed(NATE) && voiceAllowed(GARANCE));
-const routeFiles = ['status', 'consent', 'convert', 'transcribe', 'accept', 'reading', 'drafts/[id]/[n]', 'drafts/[id]', 'drafts/[id]/check', 'boards', 'boards/picture', 'boards/keep', 'boards/closing', 'publish', 'publish/[id]', 'guide'];
-for (const r of routeFiles) {
+// The recording challenge's routes are open to everyone signed in (VOICE.recordingOpen, Nate 2026-12-04); the rest of
+// the voice pages (readings, storyboards, the guide, publishing boards) stay with admins and testers.
+const recordFiles = ['status', 'consent', 'convert', 'transcribe', 'accept'];
+const insiderFiles = ['reading', 'boards', 'boards/picture', 'boards/keep', 'boards/closing', 'publish', 'publish/[id]', 'guide'];
+const gate = async (r: string) => {
   const mod = await route(r);
   const h = mod.POST ?? mod.GET ?? mod.DELETE;
   const method = mod.POST ? 'POST' : mod.GET ? 'GET' : 'DELETE';
   const ctx = { params: Promise.resolve({ id: '00000000-0000-4000-8000-000000000000', n: '0' }) };
-  const out = await h(as(null, { method }), ctx);
-  const stranger = await h(as(STRANGER, { method }), ctx);
-  check(`S. ${r}: 401 signed out, 404 to a non-admin`, out.status === 401 && stranger.status === 404, `${out.status} ${stranger.status}`);
-  if (mod.GET && mod.POST) {
-    const g = await mod.GET(as(STRANGER), ctx);
-    check(`S. ${r} GET: 404 to a non-admin`, g.status === 404);
-  }
+  return { out: (await h(as(null, { method }), ctx)).status, stranger: (await h(as(STRANGER, { method }), ctx)).status, get: mod.GET && mod.POST ? (await mod.GET(as(STRANGER), ctx)).status : null };
+};
+for (const r of insiderFiles) {
+  const g = await gate(r);
+  check(`S. ${r}: 401 signed out, 404 to a non-admin (admins and testers only)`, g.out === 401 && g.stranger === 404 && (g.get === null || g.get === 404), `${g.out} ${g.stranger} ${g.get}`);
+}
+for (const r of recordFiles) {
+  const g = await gate(r);
+  check(`S. ${r}: 401 signed out; a non-admin signed in gets past the gate (the recording challenge is open to every sign-in)`, g.out === 401 && g.stranger !== 404 && g.stranger !== 401, `${g.out} ${g.stranger}`);
+}
+{
+  (VOICE as { recordingOpen: boolean }).recordingOpen = false;
+  const closed = await Promise.all(recordFiles.map(gate));
+  (VOICE as { recordingOpen: boolean }).recordingOpen = true;
+  check('S. proof: with recordingOpen off, every recording route is 404 to a non-admin again', closed.every((g) => g.stranger === 404), closed.map((g) => g.stranger).join(','));
 }
 process.env.VOICE_TEST_ON = '';
 // With the trial switched off again (as before this merge), the test sign-in isn't honoured (401) and no admin is let in.
@@ -1067,7 +1078,7 @@ check('$. voice_asks from before today are purged; today\'s stay', (await sql`se
   check('T. a tester may use the voice pages; someone else may not', testers.every((f) => F.voiceAllowed(f)) && !F.voiceAllowed(4242) && !F.voiceAllowed(null));
   check('T. a tester\'s takes and pictures come from the admins\' pool', testers.every((f) => C2.fundedFor(f) === 'admin' && SP.realPicturesFor(f)) && C2.fundedFor(4242) === 'free' && !SP.realPicturesFor(4242));
   const src = (f: string) => readFileSync(path.join(ROOT, f), 'utf8');
-  check('T. ... and nothing else of an admin\'s: only the voice code reads VOICE.testers', execSync("git grep -l 'VOICE.testers\\|isVoiceTester\\|voiceInsider' -- src", { cwd: ROOT, encoding: 'utf8' }).trim().split('\n').sort().join(',') === 'src/lib/voice/costs.ts,src/lib/voice/flag.ts,src/lib/voice/shot-picture.ts' && !/testers/.test(src('src/lib/admins.ts')));
+  check('T. ... and nothing else of an admin\'s: only the voice code reads VOICE.testers', execSync("git grep -l 'VOICE.testers\\|isVoiceTester\\|voiceInsider' -- src", { cwd: ROOT, encoding: 'utf8' }).trim().split('\n').sort().join(',') === 'src/app/api/voice/convert/route.ts,src/app/api/voice/takes/route.ts,src/lib/voice/costs.ts,src/lib/voice/flag.ts,src/lib/voice/free-try.ts,src/lib/voice/shot-picture.ts' && !/testers/.test(src('src/lib/admins.ts')));
 }
 check('$. the caps (Nate, 2026-11-23): 2 whole takes a person a day, 6,000 credits a day for everyone\'s takes, its dollars at the plan\'s rate', VOICE.caps.dailyCredits === 6000 && Math.abs(VOICE.caps.dailyUsd - (6000 * 22) / 121000) < 0.02 && VOICE.caps.adminDailyCredits > 0 && VOICE.caps.perPersonConversions === 2 && VOICE.caps.overEstimate === 1.2);
 {
@@ -1480,6 +1491,52 @@ for (const id of Object.values(VOICE.models)) {
   check('RL. proof: the old bare link (/ephelion/record, no speech) is caught', !uses(page.replace('href={recordHref(t.speechId, offeredSpeeches())}', 'href="/ephelion/record"')));
   const rec = readFileSync(path.join(ROOT, 'src/components/ephelion-recorder.tsx'), 'utf8');
   check('RL. the recorder opens the speech list for ?speeches=1, before the speech last chosen on this device', rec.indexOf("q.get('speeches') === '1'") > 0 && rec.indexOf("q.get('speeches') === '1'") < rec.indexOf('if (kept && status.speeches.some'));
+}
+
+// FT. The free try and the close (Nate, 2026-12-04: the challenge opens to every sign-in; "one free entry ever";
+// NEXT_voice_every_signin.sql). A non-admin who passes the site's check converts one whole take and up to 3 sentences,
+// once; one who doesn't is refused before anything is used; admins and testers keep their daily allowance.
+{
+  const { decide } = await import('../src/lib/checks/decisions');
+  const { neynarRule } = await import('../src/lib/images/neynar');
+  const { IMAGES } = await import('../src/lib/config');
+  const FT = await import('../src/lib/voice/free-try');
+  const { FREE_TRY_LINES } = await import('../src/lib/voice/free-try-wording');
+  const PASS = 4242, FAIL = 4243;
+  // FAIL signs in through the local test sign-in too (VOICE_TEST_FID lists who may).
+  process.env.VOICE_TEST_FID = `${process.env.VOICE_TEST_FID},${FAIL}`;
+  await decide(sql, 'farcaster', String(PASS), true, neynarRule(IMAGES.neynarMinScore));
+  await decide(sql, 'farcaster', String(FAIL), false, neynarRule(IMAGES.neynarMinScore));
+  for (const f of [PASS, FAIL]) await consent.POST(as(f, { method: 'POST', body: JSON.stringify({ sha256: wording.sha256 }) }));
+  const tries = async (f: number) => (await sql`select wholes, sentences from studio.voice_free_tries where person = ${f}`)[0] as { wholes: number; sentences: number } | undefined;
+  check('FT. the free check: a Farcaster account that passed, yes; one below the score, no (its own line); a wallet alone, no (link an account); an admin or a tester, yes',
+    (await FT.passesFreeCheck(sql, PASS)).ok && !(await FT.passesFreeCheck(sql, FAIL)).ok && ((await FT.passesFreeCheck(sql, -77)) as { reason?: string }).reason === 'link-needed' && (await FT.passesFreeCheck(sql, NATE)).ok && (await FT.passesFreeCheck(sql, VOICE.testers[0])).ok);
+  let rr = await convert.POST(as(FAIL, { method: 'POST', body: takeForm(randomBytes(120_000), { seconds: '30' }) }));
+  check('FT. below the check: the conversion is refused (403) and nothing of a free try is used', rr.status === 403 && (await rr.json()).reason === 'score' && !(await tries(FAIL)));
+  const st0 = (await (await status.GET(as(PASS))).json()) as { freeTry: { whole: boolean; sentences: number } | null };
+  check('FT. status shows the whole free try to a non-admin, and none to an admin (their daily allowance)', st0.freeTry?.whole === true && st0.freeTry.sentences === 3 && ((await (await status.GET(as(NATE))).json()) as { freeTry: unknown }).freeTry === null);
+  rr = await convert.POST(as(PASS, { method: 'POST', body: takeForm(randomBytes(120_000), { seconds: '30' }) }));
+  check('FT. passing the check: the whole take is converted, within the free try', rr.status === 200 && (await tries(PASS))?.wholes === 1, String(rr.status));
+  rr = await convert.POST(as(PASS, { method: 'POST', body: takeForm(randomBytes(120_000), { seconds: '30' }) }));
+  const j2 = (await rr.json()) as { error?: string; reason?: string };
+  check('FT. ... a second whole take is refused once the free try is used (429), with its line, and nothing reaches ElevenLabs for it', rr.status === 429 && j2.reason === 'free-try-used' && j2.error === FREE_TRY_LINES.wholeUsed);
+  const sentence = () => convert.POST(as(PASS, { method: 'POST', body: takeForm(randomBytes(40_000), { seconds: '10', sentence: String(speech.sentences[0].n) }) }));
+  const redos: number[] = [];
+  for (let i = 0; i < 4; i++) redos.push((await sentence()).status);
+  check('FT. ... 3 redone sentences, then the 4th is refused (429)', redos.join() === '200,200,200,429' && (await tries(PASS))?.sentences === 3, redos.join());
+  const conv = readFileSync(path.join(ROOT, 'src/app/api/voice/convert/route.ts'), 'utf8');
+  check('FT. a conversion that fails before anything is charged gives its part of the free try back', /if \(!costed && f\) await giveBackFreeTry\(sql, who\.fid, f\)/.test(conv) && conv.indexOf('passesFreeCheck(sql, who.fid)') < conv.indexOf('useFreeTry(sql, who.fid, part)'));
+  // The close (VOICE.closes): nothing more converted or entered, but by admins and testers.
+  const keepCloses = VOICE.closes;
+  (VOICE as { closes: string }).closes = new Date(Date.now() - 60_000).toISOString();
+  rr = await convert.POST(as(FAIL, { method: 'POST', body: takeForm(randomBytes(120_000), { seconds: '30' }) }));
+  const closedJ = (await rr.json()) as { reason?: string };
+  const enterClosed = await (await route('takes')).POST(as(PASS, { method: 'POST', body: JSON.stringify({ draftId: randomUUID(), picture: { source: 'set', id: 'study-medium' }, named: true }) }));
+  const adminNotClosed = await convert.POST(as(NATE, { method: 'POST', body: takeForm(randomBytes(4_000), { seconds: '1' }) }));
+  const stClosed = (await (await status.GET(as(PASS))).json()) as { closed?: boolean };
+  (VOICE as { closes: string }).closes = keepCloses;
+  check('FT. after the close: converting and entering are refused (403 closed) for everyone but admins and testers; status says closed', rr.status === 403 && closedJ.reason === 'closed' && enterClosed.status === 403 && adminNotClosed.status !== 403 && stClosed.closed === true, `${rr.status} ${enterClosed.status} ${adminNotClosed.status}`);
+  check('FT. the close is 11:59 pm Pacific on 11 December 2026 (the first instant after it)', VOICE.closes === '2026-12-12T08:00:00Z');
 }
 
 check('T. every transcript made in this run was deleted at ElevenLabs (none left)', stub.kept().length === 0 && stub.deletedTranscripts.length >= 2, `kept ${stub.kept().length}`);
