@@ -437,8 +437,8 @@ function RunPage({ group, id, fallback }: { group: string; id: number; fallback:
       <nav className="gr-crumbs" aria-label="Where you are"><Link href="/groups">Groups</Link><span aria-hidden="true">›</span><Link href={`/groups/${group}`}>{WORKING_GROUPS.groups.find((x) => x.key === group)?.name ?? group}</Link><span aria-hidden="true">›</span><span>Run {r.id}</span></nav>
       <h1>Run {r.id}</h1>
       <Private />
-      <p className="gr-note">Cap {usd(r.capUsd)}, approved by the lead: “{r.approvedWords}”.{r.agentName ? ` Made by ${r.agentName}.` : ''}</p>
-      <p className="gr-note">Spent {usd(r.costUsd)} on {r.calls} paid call{r.calls === 1 ? '' : 's'}, {r.callsAdded} of them added as Versions{r.calls - r.callsAdded > 0 ? `, ${r.calls - r.callsAdded} set aside or failed` : ''}.</p>
+      <p className="gr-note">Cap {usd(r.capUsd)}, approved by the lead: “{r.approvedWords}”{/[.!?]$/.test(r.approvedWords.trim()) ? '' : '.'}{r.agentName ? ` Made by ${r.agentName}.` : ''}</p>
+      <p className="gr-note">Spent {usd(r.costUsd)} on {r.calls} paid call{r.calls === 1 ? '' : 's'}: {r.callsAdded} added as {r.callsAdded === 1 ? 'a Version' : 'Versions'}{r.calls - r.callsAdded > 0 ? `, ${r.calls - r.callsAdded} set aside or failed` : ''}.</p>
       {r.overCap && <p className="gr-private">Over the cap by {usd(r.costUsd - r.capUsd)}. Spending past the cap is recorded, not refused: the pictures were already made and paid for.</p>}
       <section className="gr-section" aria-labelledby="h-changes">
         <h2 id="h-changes">Changes</h2>
