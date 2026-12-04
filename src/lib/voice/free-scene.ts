@@ -116,7 +116,7 @@ export async function makeFreeScene(sql: Sql, fid: number, request: Request, raw
       model: { id: m.allowlistId, name: m.name, maker: m.maker, open: m.open, host: m.call.host, standIn: !deps.real },
       reference: { role: 'his look', versionId: front.versionId, url: front.url, sha256: front.sha256 },
       // The second reference (Nate, 2026-12-04): @garance's emblem of the Arctic Empire, cropped from a published picture.
-      emblem: { role: 'the Arctic Empire\'s emblem', file: EMBLEM.file, sha256: EMBLEM.sha256, by: EMBLEM.by, croppedFrom: EMBLEM.from },
+      emblem: { role: 'the Arctic Empire\'s emblem, invented for this edition (the book has none)', file: EMBLEM.file, sha256: EMBLEM.sha256, by: EMBLEM.by, croppedFrom: EMBLEM.from },
       guard: { model: IMAGES.guardModel, verdict: 'ok' },
       madeAt: new Date().toISOString(),
     };

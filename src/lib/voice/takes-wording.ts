@@ -24,8 +24,8 @@ export const TAKES_WORDING = {
   describePlaceholder: 'For example: a grey overcoat, on a windy rooftop at night',
   makeButton: 'Make the picture · your 1 free one',
   making: 'Making the picture…',
-  // The emblem's half of the last sentence (Nate, 2026-12-04). DRAFT, for his reread.
-  checkedNote: 'Checked against the site’s rules; no real people, no words in quotation marks. His face comes from his character profile, and the Arctic Empire’s emblem from @garance’s picture.',
+  // The emblem's half of the last sentence: Nate's words, 2026-12-04 (the book has no emblem: marked as this edition's).
+  checkedNote: 'Checked against the site’s rules; no real people, no words in quotation marks. His face comes from his character profile, and the emblem, invented for this edition, from @garance’s picture.',
   preview: 'Preview',
   // #250's preview, folded in (Nate, 2026-11-27). Reread by Nate as listed in #256 (2026-11-27).
   previewLine: 'Your take in his voice, with Lord Ephelion in the picture you chose.',

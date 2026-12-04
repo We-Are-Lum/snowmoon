@@ -57,7 +57,8 @@ export const LEGAL: {
   // MERGE DAY: the day the storyboard pictures' allowance (PR #229) merges and goes live, 2026-11-26 (PT). If the merge
   // moves, this moves with it. (Before: 2026-11-26, PR #225, storyboard moderation; 2026-11-26, PR #249, the four-step recorder; 2026-11-24, PR #235, the guided storyboard's fixes; 2026-11-24, PR #230, 30-day sign-ins; 2026-11-23, PR #224, the storyboard guide; 2026-11-22, PR #215;
   // 2026-11-21, the Ephelion voice; 2026-11-21, PR #204; 2026-11-20, PR #196; 2026-11-19, PR #191.)
-  effective: '2026-11-28',
+  // #274: the merge day, 2026-12-04 (PT).
+  effective: '2026-12-04',
   // The owner said "Reread" on 2026-10-10 (words 3iuvyo, 1r2aajz), and on 2026-10-18 of the drafted
   // changes ("I've read the drafted Terms and Privacy changes and approve them: this is my 'reread'"),
   // covering both pages at these words.
@@ -406,7 +407,11 @@ export const LEGAL: {
     // and the passage wording, as listed." §4's drafts item ends "…with any corrections you make to them, and, for a
     // passage, which sentences you recorded)"; the takes item reads "…the speech (or the passage of it you recorded), …".
     // The words before were 1rtkpxm.
-    privacy: { words: '1smcn0p', on: '2026-11-28', by: 'FID 6786' },
+    // 2026-12-04, owner's reread for #274 (only the new look), typed in his session: "Privacy §3 change: OK." The takes
+    // item's picture now reads "…and its picture: a ready-made picture of Lord Ephelion (an approved one or a ready-made
+    // scene) or the one you described, with its labels, credit and recipe." (it drops ", one of your own published
+    // pictures of him"). The words before were 1smcn0p.
+    privacy: { words: '19fv6m9', on: '2026-12-04', by: 'FID 6786' },
   },
 };
 
