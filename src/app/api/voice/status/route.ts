@@ -57,7 +57,7 @@ export async function GET(request: Request) {
       readings,
       // The speech card's "Make the AI reading" (admins only, Nate 2026-11-26); the reading route decides it again.
       canMakeReadings: isAdmin(who.fid),
-      // The free try (NEXT_voice_every_signin.sql): what's left of it, or null for admins and testers (their daily
+      // The free try (0059_voice_every_signin.sql): what's left of it, or null for admins and testers (their daily
       // allowance applies); and when submissions close (VOICE.closes).
       freeTry: sql ? await freeTryLeft(sql, who.fid).catch(() => null) : null,
       closes: VOICE.closes,

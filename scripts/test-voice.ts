@@ -1494,7 +1494,7 @@ for (const id of Object.values(VOICE.models)) {
 }
 
 // FT. The free try and the close (Nate, 2026-12-04: the challenge opens to every sign-in; "one free entry ever";
-// NEXT_voice_every_signin.sql). A non-admin who passes the site's check converts one whole take and up to 3 sentences,
+// 0059_voice_every_signin.sql). A non-admin who passes the site's check converts one whole take and up to 3 sentences,
 // once; one who doesn't is refused before anything is used; admins and testers keep their daily allowance.
 {
   const { decide } = await import('../src/lib/checks/decisions');

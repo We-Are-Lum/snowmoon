@@ -1216,7 +1216,7 @@ export const VOICE = {
    * The recording challenge for every signed-in person (Nate, 2026-12-04: "the challenge opens to any form of sign-in"):
    * recording, converting within the free try (src/lib/voice/free-try.ts), the pictures and entering, until submissions
    * close (closes, below). Only those routes (voicePerson(request, 'record')); storyboards, the guide and the readings
-   * stay with admins and testers (open, above). Needs NEXT_voice_every_signin.sql applied first.
+   * stay with admins and testers (open, above). Needs 0059_voice_every_signin.sql applied first.
    */
   recordingOpen: true,
   /**

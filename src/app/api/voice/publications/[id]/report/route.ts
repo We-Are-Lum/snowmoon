@@ -7,7 +7,7 @@ import { moderationDeps, publishOn, takesOn } from '~/lib/voice/publish-deps';
 import { voiceTestPerson } from '~/lib/voice/flag';
 
 // Anyone signed in (a Farcaster sign-in; the local tests' stand-in sign-in off Vercel only).
-// Any signed-in person may report a take (a Farcaster ID, or a wallet, Lens or Bluesky person: NEXT_voice_every_signin.sql).
+// Any signed-in person may report a take (a Farcaster ID, or a wallet, Lens or Bluesky person: 0059_voice_every_signin.sql).
 const who = async (request: Request) => voiceTestPerson(request) ?? (await getPerson(request));
 
 /**

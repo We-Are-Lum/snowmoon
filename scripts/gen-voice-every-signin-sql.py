@@ -1,4 +1,4 @@
-# Writes NEXT_voice_every_signin.sql (A and B from one body, so the dry run is the migration word for word).
+# Writes 0059_voice_every_signin.sql (A and B from one body, so the dry run is the migration word for word).
 # Drafted by the coding agent (Claude, a closed model by Anthropic).
 TABLES = ['voice_asks', 'voice_drafts', 'voice_boards', 'voice_board_asks', 'voice_board_pictures', 'voice_guide_messages', 'voice_publications']
 BODY = "-- Every voice table takes any signed-in person: a Farcaster ID (positive), or a wallet, Lens or Bluesky person number\n-- (negative). Never 0. Every row the old checks accepted is still accepted.\n"
@@ -59,10 +59,10 @@ revoke all on function studio.use_voice_free_try(bigint, text), studio.give_back
 grant execute on function studio.use_voice_free_try(bigint, text), studio.give_back_voice_free_try(bigint, text) to studio_writer;
 """
 
-HEAD = r"""-- NEXT_voice_every_signin.sql: the Ephelion challenge opens to every way to sign in (Nate, 2026-12-04), with one free try
+HEAD = r"""-- 0059_voice_every_signin.sql: the Ephelion challenge opens to every way to sign in (Nate, 2026-12-04), with one free try
 -- ever for those who pass the site's free check. Branch ephelion-open-all. APPLIED by Nate in production on 2026-12-04
--- (A, B and C: the read-back succeeded). Numbered at merge (the next free
--- number, checked against origin/main and production). Drafted by the coding agent (Claude, a closed model by
+-- (A, B and C: the read-back succeeded). Numbered at merge on 2026-12-04 (was NEXT_voice_every_signin.sql),
+-- after main's 0058. Drafted by the coding agent (Claude, a closed model by
 -- Anthropic). Tested on in-memory PGlite against every numbered migration (npm run test:voice-every-signin-sql).
 --
 -- MUST RUN AS postgres (the role that owns the `studio` schema), in the Supabase SQL Editor. Four parts, in order:
@@ -153,5 +153,5 @@ def commented(block):
             out.append('-- ' + line)
     return '\n'.join(out)
 out = HEAD + BODY + "rollback;\n\n-- B. MIGRATION.\nbegin;\n" + BODY + "commit;\n" + commented(READBACK)
-open('supabase/migrations/NEXT_voice_every_signin.sql', 'w').write(out)
+open('supabase/migrations/0059_voice_every_signin.sql', 'w').write(out)
 print('written', len(out.splitlines()), 'lines')

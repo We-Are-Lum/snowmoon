@@ -75,7 +75,7 @@ export async function POST(request: Request) {
   // The limits, the hold and the once-only rule are checked when the take's sha256 is known (in convertTake, before
   // anything is sent), so a refused second conversion of the same recording counts nothing, not even a take.
   let settle: Awaited<ReturnType<typeof reserve>> | null = null;
-  // The free try (NEXT_voice_every_signin.sql): everyone but admins and testers converts within it, once ever, if they
+  // The free try (0059_voice_every_signin.sql): everyone but admins and testers converts within it, once ever, if they
   // pass the site's free check. A part used here is given back if nothing was charged (the catch below).
   let freeUsed: Part | null = null;
   const admit = async (takeSha256: string) => {

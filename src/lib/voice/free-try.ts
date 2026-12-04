@@ -9,7 +9,7 @@ import { voiceInsider } from './flag';
 import { FREE_TRY_LINES } from './free-try-wording';
 
 /**
- * The free try (Nate, 2026-12-04: "one free entry ever"; NEXT_voice_every_signin.sql): one whole conversion and up to
+ * The free try (Nate, 2026-12-04: "one free entry ever"; 0059_voice_every_signin.sql): one whole conversion and up to
  * 3 redone sentences, once per person, for anyone signed in who passes the site's free check, the same check as for
  * free pictures (src/lib/images/gate.ts): a Farcaster account with a Neynar score of at least IMAGES.neynarMinScore; a
  * Lens or Bluesky account by freeFor (its own check, or the account it is linked to); a wallet alone never passes (it

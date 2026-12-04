@@ -1,5 +1,5 @@
 /**
- * NEXT_voice_every_signin.sql on an in-memory Postgres (PGlite) with every numbered migration applied first. No network,
+ * 0059_voice_every_signin.sql on an in-memory Postgres (PGlite) with every numbered migration applied first. No network,
  * no production database. Checks: A (the dry run) is B word for word and changes nothing; B applies, and applies again;
  * C (the read-back) passes and keeps nothing; planted faults C must catch; D (the undo) is refused once a
  * non-Farcaster person has a voice row, and puts back the shape before otherwise. Drafted by the coding agent (Claude, a
@@ -10,7 +10,8 @@ import path from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const FILE = 'supabase/migrations/NEXT_voice_every_signin.sql';
+const FILE = 'supabase/migrations/0059_voice_every_signin.sql';
+// Every migration before the one under test (numbered 0059 at merge, 2026-12-04) is applied first.
 let failed = 0;
 const check = (label: string, ok: boolean, why = '') => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${ok || !why ? '' : ` (${why})`}`);
@@ -37,7 +38,7 @@ check('the read-back inserts and deletes realistic rows, and sets no role', /ins
 
 const pg = new PGlite();
 await pg.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;`);
-for (const f of readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort()) await pg.exec(read(`supabase/migrations/${f}`));
+for (const f of readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => /^\d{4}_.*\.sql$/.test(f) && f < '0059').sort()) await pg.exec(read(`supabase/migrations/${f}`));
 await pg.exec(`insert into studio.works values ('snowmoon','Snowmoon','GPL-3.0','x') on conflict do nothing`);
 const tryExec = async (sql: string) => {
   try {

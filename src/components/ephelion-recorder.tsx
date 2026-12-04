@@ -51,7 +51,7 @@ interface Status {
   consent: { version: string; reread: string | null; line: string; title: string; text: string[]; sha256: string; agreed: boolean };
   limits: { maxTakeSeconds: number; maxSentenceSeconds: number; maxTakeBytes: number; creditsPerMinute: number };
   today: { funded: string; credits: number; capCredits: number; conversionsLeft: number } | null;
-  /** The free try (NEXT_voice_every_signin.sql): null for admins and testers. */
+  /** The free try (0059_voice_every_signin.sql): null for admins and testers. */
   freeTry?: { whole: boolean; sentences: number } | null;
   closed?: boolean;
   drafts: { id: string; kind: string; speechId: string; presetId: string; madeAt: string; recipe: Record<string, unknown> }[];

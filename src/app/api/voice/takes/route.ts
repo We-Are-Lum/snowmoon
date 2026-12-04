@@ -41,7 +41,7 @@ export async function POST(request: Request) {
   if (!sql || !publicStoreReady()) return NextResponse.json({ error: 'Not available right now' }, { status: 503 });
   const d = publishDeps();
   // The performer's name, as a picture's byline is written (src/app/api/images/publish/route.ts): a wallet's shortened
-  // address, a Lens or Bluesky account's handle, a Farcaster name (NEXT_voice_every_signin.sql: every sign-in).
+  // address, a Lens or Bluesky account's handle, a Farcaster name (0059_voice_every_signin.sql: every sign-in).
   const name = async (fid: number, proof: unknown) => {
     if (fid !== who.fid || fid > 0) return d.name(fid, proof);
     const wallet = await getWallet(request);
