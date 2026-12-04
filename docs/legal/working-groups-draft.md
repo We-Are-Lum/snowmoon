@@ -1,0 +1,78 @@
+# Working groups, phase 1: Terms and Privacy (DRAFT)
+
+DRAFT, written by a coding agent (Claude, made by Anthropic) on 2026-12-03 for Nate's reread. Branch
+`working-groups-phase1`. Nothing here is live. The lines under **Ships with phase 1** are already in `src/lib/legal.ts`
+on the branch, so the phase 1 PR must not merge until Nate says "reread". The lines under **Held** are not in
+`src/lib/legal.ts`: each ships only on the day what it describes is true (legal texts describe today).
+
+Brief: `docs/proposals/working-groups-studio.md` (v4). Code: `src/lib/groups/`, `src/app/api/groups/`, `src/app/groups/`,
+`src/app/review/[token]/`, `src/lib/agents/groups.ts`, `supabase/migrations/NEXT_working_groups.sql`.
+
+## Ships with phase 1
+
+### Terms, new section 6g
+
+> **6g. Working groups.** Working groups are open only to people we invite. Only a group's members see its pages,
+> except a review page, which shows one of its scenes, studies or runs to anyone with its link until the group's lead
+> revokes it. Nothing a group makes is published.
+
+Why each part is true on the day it ships:
+- *Open only to people we invite*: members are a list in `WORKING_GROUPS` (`src/lib/config.ts`); no invite screen.
+- *Only members see its pages*: every `/groups` page is a 404 for everyone; a member's browser draws it from routes
+  that answer 404 to anyone not in the group (`src/app/api/groups/…`, `isMember`).
+- *A review page … until the lead revokes it*: `/review/<token>`; links are made and revoked by the lead only
+  (`review-links` routes); only the token's hash is kept; a revoked link is refused at once (page and pictures).
+- *Nothing a group makes is published*: there is no publish action in phase 1 (Nate: "Publishing a Study: later").
+
+### Privacy, section 4, a new item
+
+> If you are in a working group (for now, only people we invite): your notes on the group's pictures, with your name,
+> kept until you delete them; and, if you lead it, the pictures you pick, the runs you approve (with the cost cap and
+> your words approving it) and the review links you make. Only the group's members see them, and the agents they use
+> here, which can read the group's open notes. A review link shows only the pictures.
+
+Why: `studio.group_notes` (person, body, kind, time; a member deletes their own), `group_picks`, `group_runs`
+(`approved_by`, `approved_words`, `cap_usd`), `group_review_links`. `group_read_notes` returns a group's open notes,
+with who wrote them, to a member's agent. The review page shows titles, labels, version numbers and pictures; no notes,
+names or recipes.
+
+Not added (already covered): the pictures a group's runs make are the project's own pictures, made through Vercel AI
+Gateway by OpenAI or Google (Privacy section 7 already says "OpenAI and Google receive, through Vercel AI Gateway, the
+prompt and the reference pictures for some of the pictures the project makes itself").
+
+## Held
+
+### Uploads (ships the day Nate turns `WORKING_GROUPS.uploads` on)
+
+Terms, section 6g, a second paragraph:
+
+> If you upload a picture to a working group, you agree that if a work using it is published, the picture is published
+> with it, with its credit and the work's full recipe. Only upload what you have the right to publish that way.
+> Publishing a work is refused if any picture it uses lacks that agreement.
+
+The words each uploader ticks, kept with every Upload (`UPLOAD_AGREEMENT`, `src/lib/groups/access.ts`):
+
+> If a work that uses this picture is published, the picture is published with it, with my credit and the work's full
+> recipe. I have the right to publish it this way.
+
+Privacy, section 4, added to the working groups item:
+
+> Pictures you upload to a working group, with who made them and how, as you say, and that you agreed to the publishing
+> rule. Each is served at an unlisted address on our picture domain; anyone with that address can open it.
+
+### Cloudflare's check (ships only once Cloudflare confirms; `WORKING_GROUPS.privacyCloudflareLine`)
+
+Privacy, section 7, added to the Cloudflare item:
+
+> Pictures uploaded to a working group are checked by Cloudflare against lists of known child sexual abuse material.
+
+Held because Cloudflare's docs say the CSAM Scanning Tool scans content served through its cache but don't name R2
+behind a custom domain. The question for Cloudflare support is in Nate's notes (`cloudflare-csam-question.md`).
+
+## A decision for Nate
+
+Nate asked to serve every Upload through `media.snowmoon.party`. That domain is the book's bucket (`snowmoon-media`),
+which the site's key must never be able to write (the storage check fails if it can). The branch stores Uploads in the
+readers' bucket instead, served at `pictures.snowmoon.party`, which is on the same Cloudflare zone; the CSAM Scanning
+Tool is turned on per zone, so it covers both if it covers R2 at all. If he wants `media.` itself, the site would need a
+key that can write the book's bucket, which undoes the 2026-10-08 separation.
