@@ -37,6 +37,35 @@ export const SYSTEM_FID = 6786;
 export const ADMINS: readonly number[] = [6786, 193912];
 
 /**
+ * Working groups (docs/proposals/working-groups-studio.md, phase 1; Nate, 2026-12-03). A group is a private space where
+ * its members build Scenes and Studies before anything is public. Who belongs is here, not in a table; there is no
+ * invite screen. Person numbers (src/lib/people.ts): 6786 is Nate, 193912 is Garance (her FID; garance.eth maps to it).
+ * - `approved`: Nate approves every group by hand. Only an approved group may ever take Uploads.
+ * - `uploads`: the switch for Uploads (pictures from outside). OFF until Nate turns it on, after registering with NCMEC
+ *   or getting counsel's answer (counsel question 3). Even on, Uploads open only for approved groups, scanned by
+ *   Cloudflare's CSAM Scanning Tool on the site's picture domain (pictures.snowmoon.party, the readers' bucket, on the
+ *   same Cloudflare zone as media.snowmoon.party; Nate, 2026-12-04: "Keep the book's bucket write-proof"); a group
+ *   Nate hasn't approved needs a scanner that checks before storing first (decision D1, docs/agents/design.md §5).
+ * - `privacyCloudflareLine`: the Privacy line on that check ships only once Cloudflare confirms the tool covers R2
+ *   behind a custom domain on the zone (Nate, 2026-12-03).
+ * - `models`: a picture one of these models makes in a Run is a Version; anything else from outside is an Upload
+ *   (Nate, 2026-12-03). Each is a closed model, named with its maker wherever its pictures show.
+ */
+export const WORKING_GROUPS = {
+  uploads: false as boolean,
+  privacyCloudflareLine: false as boolean,
+  models: [
+    { id: 'openai/gpt-image-2.5-sunburst', name: 'GPT Image 2.5 Sunburst', maker: 'OpenAI' },
+    { id: 'google/gemini-3.1-flash-image', name: 'Gemini 3.1 Flash Image', maker: 'Google' },
+  ] as readonly { id: string; name: string; maker: string }[],
+  groups: [
+    { key: 'ep1', name: 'Episode 1', lead: 6786, members: [6786, 193912] as readonly number[], approved: true },
+  ] as readonly { key: string; name: string; lead: number; members: readonly number[]; approved: boolean }[],
+  /** How members are named on group pages (their Farcaster handles). */
+  handles: { 6786: 'naaate', 193912: 'garance' } as Readonly<Record<number, string>>,
+};
+
+/**
  * Website sign-ins (owner, 2026-11-23; branch session-30d): every kind lasts the same, 30 days (Farcaster on the
  * website, wallet, Lens, Bluesky), as the site's own signed session kept in localStorage and sent as the bearer header,
  * never a cookie. Inside the Farcaster app, Quick Auth stays as it is (Farcaster's own token). "Sign out on every

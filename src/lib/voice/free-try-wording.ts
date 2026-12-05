@@ -7,7 +7,8 @@ export const FREE_TRY_LINES = {
   wholeUsed: 'You’ve used your free try. Extra generations open soon.',
   // Once paying is open (EPHELION_PAID). DRAFT.
   wholeUsedPaid: 'You’ve used your free try. Buy an extra generation to turn this recording into his voice.',
-  closed: 'Submissions closed at 11:59 pm Pacific on 11 December. Thank you for taking part.',
+  // After the close (Nate, 2026-12-04: "stop saying 'Enter' (recording can stay open)"). DRAFT.
+  closed: 'Part A closed on Friday 11 December. You can still record and publish takes.',
   until: 'Submissions close at 11:59 pm Pacific on Friday 11 December.',
 } as const;
 

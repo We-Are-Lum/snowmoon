@@ -1,8 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '~/lib/db';
 import { noStore, voicePerson } from '~/lib/voice/server';
-import { submissionsClosed, CLOSED_WORDING } from '~/lib/voice/closes';
-import { voiceInsider } from '~/lib/voice/flag';
 import { addBack, charge, paidOpen, priceOf } from '~/lib/wallet/paid';
 import { EPHELION_PAID } from '~/lib/config';
 import { PAID_WORDING as PW } from '~/lib/wallet/paid-wording';
@@ -32,7 +30,7 @@ export async function POST(request: Request) {
   const who = await voicePerson(request, 'record');
   if (who instanceof NextResponse) return who;
   if (!paidOpen()) return NextResponse.json({ error: 'Not found' }, { status: 404, headers: noStore });
-  if (submissionsClosed() && !voiceInsider(who.fid)) return NextResponse.json({ error: CLOSED_WORDING.closed, reason: 'closed' }, { status: 403, headers: noStore });
+  // After Part A closes, conversions stay open (Nate, 2026-12-04), so buying them does too.
   const sql = db();
   if (!sql) return NextResponse.json({ error: 'Not available right now' }, { status: 503, headers: noStore });
   const body = (await request.json().catch(() => ({}))) as { item?: unknown; speechId?: unknown };

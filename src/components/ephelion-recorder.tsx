@@ -927,7 +927,9 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
         <button type="button" className="er-btn er-wide" onClick={() => void makeHis()} disabled={!agree || !s.ready || busy !== null}>
           {busy === 'convert' ? W.converting : `${again === 'yes' ? CONVERT_AGAIN.again : phone ? W.makeHisVoice(picked.name) : W.makeHis} (≈ ${credits(take.seconds).toLocaleString('en-US')} credits)`}
         </button>
-        {s.closed ? <p className="er-kicker" data-slot="closed">{FT.closed}</p> : s.freeTry ? <p className="er-kicker" data-slot="free-try">{s.freeTry.whole ? FT.line : s.paid?.open ? FT.wholeUsedPaid : FT.wholeUsed}</p> : s.today && <p className="er-kicker">{W.today(s.today.credits, s.today.capCredits, s.today.conversionsLeft)}</p>}
+        {/* After Part A closes, recording stays open (Nate, 2026-12-04): the closed line, then the free try as before. */}
+        {s.closed && <p className="er-kicker" data-slot="closed">{FT.closed}</p>}
+        {s.freeTry ? <p className="er-kicker" data-slot="free-try">{s.freeTry.whole ? FT.line : s.paid?.open ? FT.wholeUsedPaid : FT.wholeUsed}</p> : s.today && <p className="er-kicker">{W.today(s.today.credits, s.today.capCredits, s.today.conversionsLeft)}</p>}
       </div>
     ) : (
       <div className="er-card er-converted">
@@ -1188,7 +1190,7 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
     </div>
   );
   const paidReady = s.paid?.open && (s.paid.left?.wholes ?? 0) > 0;
-  const eligibilityCard = !el || s.closed ? null : paidReady ? (
+  const eligibilityCard = !el ? null : paidReady ? (
     <p className="er-note er-pad er-elig" data-slot="eligibility" data-eligible="paid">{PAY.ready(s.paid!.left!.wholes)}</p>
   ) : el.eligible === true && el.whole ? (
     <p className="er-note er-pad er-elig" data-slot="eligibility" data-eligible="yes">{EL.yes}</p>

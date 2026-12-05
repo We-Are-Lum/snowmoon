@@ -14,6 +14,7 @@ import { addSuggestion, suggestionsOf } from './suggestions';
 import { addDirection, directionOf, findLine, rewriteLine } from './direction';
 import { changeTiming, listTakes, logGap, markSpeaking, requestVideo, swapTake, tryFrame, frameEstimate, videoEstimate } from './edits';
 import { MINPENTAI_TOOLS } from '../minpentai/agent-play/tools';
+import { GROUP_TOOLS } from './groups';
 
 /**
  * The tools an agent of a person can use (owner, 2026-10-20; design §2). Served as MCP at /mcp (the
@@ -38,6 +39,8 @@ export interface AgentTool {
   writes: boolean;
   counts?: Counted;
   run: (agent: Agent, args: Record<string, unknown>) => Promise<unknown>;
+  /** Listed (and runnable) only for some agents: the working groups' tools, for an agent whose person is in a group. */
+  listed?: (agent: Agent) => boolean;
 }
 
 const only = (args: Record<string, unknown>, keys: string[]) => {
@@ -422,13 +425,16 @@ const EDITS: AgentTool[] = [
 const READ: AgentTool[] = READ_TOOLS.map((t) => ({ ...t, scope: 'read' as Scope, writes: false, run: (_agent: Agent, args: Record<string, unknown>) => t.run(args) }));
 
 // Minpentai agent play (scope "play"): listed to no agent while AGENTS.minpentaiPlay is off.
-export const AGENT_TOOLS: AgentTool[] = [...READ, ...WRITE, ...EDITS, ...MINPENTAI_TOOLS];
+// Working groups (phase 1): listed only to an agent whose person is in a group (src/lib/agents/groups.ts).
+export const AGENT_TOOLS: AgentTool[] = [...READ, ...WRITE, ...EDITS, ...MINPENTAI_TOOLS, ...GROUP_TOOLS];
+/** Whether a tool is listed to (and runnable by) this agent: its scope, play's people, a group tool's members. */
+export const toolListedTo = (t: AgentTool, agent: Agent) => agent.scopes.includes(t.scope) && (!t.listed || t.listed(agent));
 export const agentToolByName = (name: string) => AGENT_TOOLS.find((t) => t.name === name) ?? null;
 
 /** Runs one tool for an agent: its scope, then its count, then the tool. */
 export async function runTool(agent: Agent, name: string, args: Record<string, unknown>) {
   const tool = agentToolByName(name);
-  if (!tool) throw new ToolInputError(`unknown tool: ${name}`);
+  if (!tool || (tool.listed && !tool.listed(agent))) throw new ToolInputError(`unknown tool: ${name}`);
   if (!agent.scopes.includes(tool.scope)) throw new ToolInputError(`your person didn’t give you the "${tool.scope}" scope`);
   const c = await countOk(agent, tool.counts ?? 'reads');
   if (!c.ok) throw new ToolInputError(c.why);
