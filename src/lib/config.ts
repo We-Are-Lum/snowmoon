@@ -1185,6 +1185,18 @@ export const BOUNTY_REVIEW = {
   noteMax: 280,
 } as const;
 
+/**
+ * The bounties /admin/bounty reviews (owner, 2026-12-05; branch bounty-voice): the Ephelion voice bounty (poidh.xyz's
+ * 1582, "Snowmoon: Lord Ephelion (Part A)", bounty 596 on PoidhV3; closes Fri 11 Dec, 11:59 pm Pacific), shown first,
+ * and the backstory bounty with the remix challenge (1546 / 560), archived but still open to look at. Public values.
+ */
+export const REVIEW_BOUNTIES = {
+  ephelion: { bountyId: 596, poidhUrl: 'https://poidh.xyz/base/bounty/1582', name: 'Ephelion voice (Part A)', archived: false },
+  backstory: { bountyId: 560, poidhUrl: 'https://poidh.xyz/base/bounty/1546', name: 'Backstory and the remix challenge', archived: true },
+} as const;
+export type ReviewBounty = keyof typeof REVIEW_BOUNTIES;
+export const isReviewBounty = (x: unknown): x is ReviewBounty => x === 'ephelion' || x === 'backstory';
+
 export function appUrl(): string {
   return process.env.NEXT_PUBLIC_URL?.replace(/\/$/, '') || 'http://localhost:3000';
 }

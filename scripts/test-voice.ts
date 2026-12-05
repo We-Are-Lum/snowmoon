@@ -114,6 +114,17 @@ const sharpPng = async () => (await import('sharp')).default({ create: { width: 
   const r = JSON.parse(recordEmbed());
   const sp = JSON.parse(spokenEmbed('11111111-2222-4333-8444-555555555555'));
   check('E. /ephelion opens itself: launch_frame, "Record a speech" (fix 6, Nate 2026-11-24: the new address)', RECORD_BUTTON === 'Record a speech' && r.button.title === RECORD_BUTTON && r.button.action.type === 'launch_frame' && r.button.action.url.endsWith('/ephelion'));
+  {
+    // /ephelion's share image (Nate, 2026-12-04): the poster while Part A is open, without the date after; its files and
+    // recipe; the lettering drawn in code (no model).
+    const { EPHELION_SHARE, shareImages } = await import('../src/lib/voice/ephelion-share');
+    const recipe = JSON.parse(readFileSync(path.join(ROOT, 'public/ephelion/share-recipe.json'), 'utf8')) as { files: Record<string, string>; picture: { versionId: string; credit: string }; lettering: { model: string; words: { title: string; line: string; lineClosed: string } } };
+    const sha = (f: string) => createHash('sha256').update(readFileSync(path.join(ROOT, 'public', f))).digest('hex');
+    const all = [EPHELION_SHARE.open.embed, EPHELION_SHARE.open.og, EPHELION_SHARE.closed.embed, EPHELION_SHARE.closed.og];
+    check('E. /ephelion\'s share image: the poster until the close, the closed picture from 11:59 pm Pacific on 11 December', shareImages(new Date('2026-12-12T07:59:59Z')) === EPHELION_SHARE.open && shareImages(new Date('2026-12-12T08:00:00Z')) === EPHELION_SHARE.closed);
+    check('E. ... its four files are the recipe\'s (sha256), from ge-podium-close, lettering with no model, Nate\'s words', all.every((f) => recipe.files[path.basename(f)] === sha(f)) && recipe.picture.versionId === '4fb6bf5d-ee5a-45d2-b3b3-aee6113e2a0f' && recipe.lettering.model === 'none' && recipe.lettering.words.title === 'Voice Lord Ephelion' && recipe.lettering.words.line === 'Snowmoon challenge · Part A · until Friday 11 December');
+    check('E. ... its alt text, as Nate wrote it', EPHELION_SHARE.alt === 'AI-generated picture of Lord Ephelion at a podium, for the Snowmoon voice challenge');
+  }
   check('E. fix 6: /storyboard/record redirects permanently to /ephelion', /permanentRedirect\('\/ephelion'\)/.test(readFileSync(path.join(ROOT, 'src/app/storyboard/record/page.tsx'), 'utf8')) && !existsSync(path.join(ROOT, 'src/app/storyboard/record/not-found.tsx')) && existsSync(path.join(ROOT, 'src/app/ephelion/page.tsx')));
   {
     // The guide on a phone (Nate, 2026-11-24): the ask box is pinned to the bottom only on wide screens (on a phone it hid
