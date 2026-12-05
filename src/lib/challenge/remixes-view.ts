@@ -74,7 +74,7 @@ export async function remixesView(sql: Sql | null, q: { character?: string | nul
  */
 async function pictureFeed(sql: Sql, character: string | null, before: string | null): Promise<{ cards: RemixCardData[]; next: string | null }> {
   const cur = parseCursor(before);
-  const all = (await challengePictures(sql)).filter((p) => !character || p.character === character);
+  const all = (await challengePictures(sql, { until: CHALLENGE.dates.closes })).filter((p) => !character || p.character === character);
   const from = cur ? all.findIndex((p) => p.createdAt < cur.createdAt || (p.createdAt === cur.createdAt && p.elementId < cur.elementId)) : 0;
   const page = from < 0 ? [] : all.slice(from, from + FEED_PAGE + 1);
   const shown = page.slice(0, FEED_PAGE);

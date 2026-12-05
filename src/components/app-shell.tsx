@@ -9,8 +9,7 @@ import { inMiniApp, signOut, signOutSocial, signOutWallet, useAuth, useSocialSes
 import { lastChapter, openedChapters } from '~/lib/chat/device';
 import { CHALLENGE_PANEL_KEY, CHALLENGE_RAIL_KEY, challengePanelOpen, challengeRailOpen, isChallengePath } from '~/lib/panel';
 import { COMING, navItems, type NavItem } from '~/lib/nav';
-import { CHALLENGE } from '~/lib/config';
-import { isAdmin } from '~/lib/admins';
+import { CHARACTER_REMIX } from '~/lib/character-remix';
 import type { Intro } from '~/lib/intro';
 import { Assistant } from './assistant';
 import { ReplayIntro } from './first-visit';
@@ -109,8 +108,7 @@ export function AppShell({ chapters, adaptations, intro, children }: { chapters:
     }
   };
   const current = Number(path.match(/^\/chapter\/(\d+)/)?.[1] ?? 0);
-  // The remix challenge's item: for everyone once the owner opens it (CHALLENGE.public), for admins before.
-  const items = navItems(last, adaptations, CHALLENGE.public || (auth.kind === 'signed-in' && isAdmin(auth.fid)));
+  const items = navItems(last, adaptations);
   const onMp = path === '/minpentai' || path.startsWith('/minpentai/');
   const onChallenge = isChallengePath(path);
   // The four-step recorder (Nate, 2026-11-26: "the site's side menus are hidden; a slim top bar has Exit"): no rail, top
@@ -277,7 +275,7 @@ function Nav({ items, path, current }: { items: ReturnType<typeof navItems>; pat
     router.push(`/glossary?from=${from}`);
   };
   const isActive = (it: NavItem) =>
-    it.key === 'read' ? current > 0 : it.key === 'listen' || it.key === 'mp-learn' || it.key === 'mp-play' ? false : path.startsWith(it.href.split('#')[0]);
+    it.key === 'read' ? current > 0 : it.key === 'listen' || it.key === 'mp-learn' || it.key === 'mp-play' ? false : it.key === 'references' ? path.startsWith('/references') && !path.startsWith(CHARACTER_REMIX.base) : path.startsWith(it.href.split('#')[0]);
   const link = (it: NavItem) => (
     <Link href={it.href} aria-current={isActive(it) ? 'page' : undefined} onClick={it.key === 'glossary' ? toGlossary : undefined}>
       <span>{it.label}</span>

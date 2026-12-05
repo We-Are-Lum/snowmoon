@@ -5,6 +5,7 @@ import NotFound from 'next/dist/client/components/builtin/not-found';
 import { useEffect, useState } from 'react';
 import { authFetch, socialSessionPerson, useAuth, useSocialSession } from '~/lib/client-auth';
 import type { PictureView } from '~/lib/challenge/picture-view';
+import { flowPaths, type RemixFlow } from '~/lib/character-remix';
 import { AiTag } from './ai-tag';
 import { ChallengeShareFirst } from './challenge-share-first';
 import { ChallengeSubmit } from './challenge-submit';
@@ -27,7 +28,10 @@ import { LetteringRecordView } from './lettering';
  * Publishing replaced the preview with this page, so back never returns to a publish button. Every word comes from the
  * server (src/lib/challenge/picture-view.ts).
  */
-export function ChallengePicture({ id }: { id: string }) {
+export function ChallengePicture({ id, flow = 'challenge' }: { id: string; flow?: RemixFlow }) {
+  // A challenge picture's page (as before), or one made with "Remix a character" after it: no entry, Submit or rules.
+  const P = flowPaths(flow);
+  const standing = flow === 'standing';
   const auth = useAuth();
   const social = useSocialSession();
   const [v, setV] = useState<PictureView | null | 'missing'>(null);
@@ -41,15 +45,15 @@ export function ChallengePicture({ id }: { id: string }) {
     window.history.replaceState(null, '', `${window.location.pathname}${rest}${window.location.hash}`);
   }, []);
   useEffect(() => {
-    authFetch(`/api/challenge/picture?id=${encodeURIComponent(id)}`)
+    authFetch(`/api/challenge/picture?id=${encodeURIComponent(id)}${standing ? '&flow=standing' : ''}`)
       .then(async (r) => (r.ok ? ((await r.json()) as PictureView) : 'missing'))
       .then(setV)
       .catch(() => setV('missing'));
-  }, [id]);
+  }, [id, standing]);
   if (v === 'missing') return <NotFound />;
   if (!v) return <div className="mk-page" aria-busy="true" />;
-  const hub = `/challenge#${v.character}`;
-  const path = `/challenge/p/${v.versionId}`;
+  const hub = P.hub(v.character);
+  const path = P.picture(v.versionId);
   // Its maker: a Farcaster FID, or a Lens or Bluesky account's person number (minus 1e9 + the account, as the server
   // numbers them, src/lib/people.ts), read from the signed session the device holds.
   const mine = (auth.kind === 'signed-in' && auth.fid === v.byFid) || (social !== null && socialSessionPerson(social.token) === v.byFid);
@@ -59,7 +63,7 @@ export function ChallengePicture({ id }: { id: string }) {
   return (
     <div className="mk-page chp" data-step="published">
       <nav className="mk-bar chp-bar">
-        <Link className="chp-back" href={`/challenge/${v.character}`}>
+        <Link className="chp-back" href={P.character(v.character)}>
           ← {v.name}
         </Link>
         <Link className="mk-close" href={hub} aria-label={v.w.close}>
@@ -132,7 +136,7 @@ export function ChallengePicture({ id }: { id: string }) {
               />
             </section>
           )}
-          {!signedIn && (
+          {!signedIn && !standing && (
             <p className="mk-signin-line">
               {v.w.signInLine} <Link href="/challenge/rules">{v.w.rules}</Link>
             </p>
@@ -224,7 +228,12 @@ export function ChallengePicture({ id }: { id: string }) {
             </p>
           </details>
           <p className="mk-links">
-            <Link href="/challenge/entries">{v.w.every}</Link> · <Link href={hub}>{v.w.another}</Link>
+            {!standing && (
+              <>
+                <Link href="/challenge/entries">{v.w.every}</Link> ·{' '}
+              </>
+            )}
+            <Link href={hub}>{v.w.another}</Link>
           </p>
         </div>
       </div>

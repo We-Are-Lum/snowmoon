@@ -110,6 +110,7 @@ import { chromium, devices, webkit, type Browser, type Page, type Route } from '
 import QRCode from 'qrcode';
 import { BOOK_MENTIONS } from '../src/lib/character-order';
 import { ASSISTANT, CHALLENGE, REHEARSAL, SIGN_IN_METHODS, SUPPORT } from '../src/lib/config';
+import { CHARACTER_REMIX } from '../src/lib/character-remix';
 import { REHEARSAL_BASE_IDS } from '../src/lib/challenge/rehearsal-switch';
 import { SIGN_IN_CHOICES } from '../src/lib/sign-in-text';
 import { CHALLENGE_LINKS } from '../src/lib/challenge/landing-wording';
@@ -132,9 +133,20 @@ import { phase } from '../src/lib/challenge/rules';
  */
 const makingOpenNow = () => CHALLENGE.public && phase(new Date()) !== 'closed';
 
-/** After the close: the remix screen shows the site's not-found, its data request answers 404, and no remix screen is drawn. */
+/**
+ * After the close: the challenge's remix screen is gone. Before "Remix a character" (owner, 2026-12-04) it showed the
+ * site's not-found and its data request answered 404; with it, /challenge/make sends to the tool's screen under
+ * /references, which draws the remix screen and names no challenge. A production that doesn't serve the tool yet (no
+ * redirect) is held to the old rule.
+ */
 async function checkMakeClosed(page: Page, origin: string, from: string, tag: string) {
   await page.goto(`${origin}/challenge/make?from=${from}`, { waitUntil: 'load' });
+  if (new URL(page.url()).pathname === `${CHARACTER_REMIX.base}/make`) {
+    if (!(await page.locator('#mk-words').first().waitFor({ timeout: 30000 }).then(() => true, () => false))) fail(`/challenge/make ${tag} (closed): sent to "${CHARACTER_REMIX.label}", but its remix screen isn't drawn`);
+    const text = (await page.locator('.mk-page').first().innerText().catch(() => '')) ?? '';
+    if (/challenge|entry|entries|submit/i.test(text)) fail(`${CHARACTER_REMIX.base}/make ${tag}: names the challenge or entries ("${text.match(/challenge|entry|entries|submit/i)?.[0]}")`);
+    return;
+  }
   const shown = await page.getByText('This page could not be found').first().waitFor({ timeout: 30000 }).then(() => true, () => false);
   if (!shown) fail(`/challenge/make ${tag} (closed): doesn't show "This page could not be found" after the challenge closed`);
   if (await page.locator('.mk-styles, .mk-make, #mk-words').count()) fail(`/challenge/make ${tag} (closed): still draws the remix screen after the challenge closed`);
@@ -1916,7 +1928,7 @@ async function checkChallengeLive() {
         await page.locator('#mk-words').blur().catch(() => {});
       } else if (s && s.pos !== 'static') fail(`/challenge/make @${w} (${scheme}, live): "Make it" sticks on a wide screen`);
     }
-    if (failures.length === before) console.log(`ok   challenge pages @${w} (${scheme}): ${!makingOpenNow() ? 'the remix screen "not found" after the close (its data request 404)' : `"Make it" ${w < 768 ? 'on the first screen, back in place while typing' : 'in its place'}`}; the assistant panel closed at load on 4 pages${w >= 1200 ? '; one tap opens it; opened there it starts open again; closed there it starts closed; /chapter/1 still opens by default' : '; no panel control at phone width'}`);
+    if (failures.length === before) console.log(`ok   challenge pages @${w} (${scheme}): ${!makingOpenNow() ? 'the remix screen gone after the close (sent to "Remix a character", or not found)' : `"Make it" ${w < 768 ? 'on the first screen, back in place while typing' : 'in its place'}`}; the assistant panel closed at load on 4 pages${w >= 1200 ? '; one tap opens it; opened there it starts open again; closed there it starts closed; /chapter/1 still opens by default' : '; no panel control at phone width'}`);
     await page.close();
   }
 }
