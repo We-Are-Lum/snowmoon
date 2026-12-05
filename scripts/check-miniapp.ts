@@ -68,6 +68,22 @@ let spokenNote = '';
     if (e?.button?.title !== RECORD_BUTTON) fail(`/ephelion: its ${name} button reads "${e?.button?.title}", not "${RECORD_BUTTON}"`);
   }
   if (!/<meta name="robots" content="noindex[^"]*"/.test(html)) fail('/ephelion: not marked noindex');
+  // Its share image (Nate, 2026-12-04): the poster while Part A is open, the same picture without the date after; the
+  // embed's 1200×800 and the Open Graph 1200×630 with its alt, both answering as JPEGs.
+  {
+    const { EPHELION_SHARE, shareImages } = await import('../src/lib/voice/ephelion-share');
+    const want = shareImages();
+    const e = metaOf(html, 'fc:miniapp');
+    if (!String(e?.imageUrl).endsWith(want.embed)) fail(`/ephelion: its embed image is ${e?.imageUrl}, not ${want.embed}`);
+    const og = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1] ?? '';
+    if (!og.endsWith(want.og)) fail(`/ephelion: og:image is "${og}", not ${want.og}`);
+    if (!html.includes(`content="${EPHELION_SHARE.alt}"`)) fail('/ephelion: the share image has no alt text');
+    if (!/<meta name="twitter:card" content="summary_large_image"/.test(html)) fail('/ephelion: no large X card');
+    for (const f of [want.embed, want.og]) {
+      const r = await fetch(`${BASE}${f}`);
+      if (!r.ok || !String(r.headers.get('content-type')).startsWith('image/jpeg')) fail(`/ephelion: ${f} answers ${r.status} ${r.headers.get('content-type')}`);
+    }
+  }
   const id = arg('spoken');
   if (id) {
     const sh = await (await fetch(`${BASE}/storyboard/spoken/${id}`)).text();
