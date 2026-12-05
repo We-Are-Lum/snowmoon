@@ -3,7 +3,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import type postgres from 'postgres';
 
 /**
- * Working groups' records (supabase/migrations/NEXT_working_groups.sql; docs/proposals/working-groups-studio.md,
+ * Working groups' records (supabase/migrations/0060_working_groups.sql; docs/proposals/working-groups-studio.md,
  * phase 1). Every function takes the group's key and checks that what it reads or writes belongs to that group, so one
  * group never sees another's. Who may call them (member or lead) is checked by the routes and agent tools
  * (src/lib/groups/access.ts). Nothing here publishes: a group's Versions, notes, picks and uploads stay in the group;

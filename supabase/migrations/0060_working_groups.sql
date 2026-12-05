@@ -1,7 +1,9 @@
--- NEXT_working_groups.sql: working groups, phase 1 (docs/proposals/working-groups-studio.md, brief v4; Nate, 2026-12-03:
--- "Phase 1, go"). Unnumbered on its branch (working-groups-phase1); it takes the next free number at merge, checked
--- against origin/main and production. NOT APPLIED anywhere. Drafted by the coding agent (Claude, a closed model by
--- Anthropic); tested in PGlite by the agent (npm run test:groups: every migration in order, then A, B, C, D, and B again).
+-- 0060_working_groups.sql: working groups, phase 1 (docs/proposals/working-groups-studio.md, brief v4; Nate, 2026-12-03:
+-- "Phase 1, go"). APPLIED by the owner (FID 6786) on 2026-12-05 in the Supabase SQL Editor: "I applied NEXT_working_groups
+-- (A, B and C passed)"; confirmed the same day by a read-only check of production (every table, view and function, with the
+-- 4 Dec fixes). Written as NEXT_working_groups.sql on branch working-groups-phase1 and numbered at merge (next free after
+-- 0059 on origin/main; no branch held 0060). Drafted by the coding agent (Claude, a closed model by Anthropic); tested in
+-- PGlite by the agent (npm run test:groups: every migration before it, then A, B, C, D, and B again).
 -- Requires 0001_core.sql (studio.element_versions), 0012_adaptations.sql (studio.adaptation_versions) and 0019_agents.sql
 -- (studio.agents).
 --

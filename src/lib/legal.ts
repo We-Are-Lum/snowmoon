@@ -58,7 +58,8 @@ export const LEGAL: {
   // moves, this moves with it. (Before: 2026-11-26, PR #225, storyboard moderation; 2026-11-26, PR #249, the four-step recorder; 2026-11-24, PR #235, the guided storyboard's fixes; 2026-11-24, PR #230, 30-day sign-ins; 2026-11-23, PR #224, the storyboard guide; 2026-11-22, PR #215;
   // 2026-11-21, the Ephelion voice; 2026-11-21, PR #204; 2026-11-20, PR #196; 2026-11-19, PR #191.)
   // #274: the merge day, 2026-12-04 (PT).
-  effective: '2026-12-04',
+  // #273 (working groups, phase 1): the merge day, 2026-12-05 (PT).
+  effective: '2026-12-05',
   // The owner said "Reread" on 2026-10-10 (words 3iuvyo, 1r2aajz), and on 2026-10-18 of the drafted
   // changes ("I've read the drafted Terms and Privacy changes and approve them: this is my 'reread'"),
   // covering both pages at these words.
@@ -175,7 +176,10 @@ export const LEGAL: {
     // account, or an account linked to it, passes the site's check can enter, free: one take's conversion and a few
     // redone sentences, once per person, as the recording page says; a conversion that fails doesn't count. …"
     // The words before were cfj30e.
-    terms: { words: 'zrm50x', on: '2026-12-04', by: 'FID 6786' },
+    // 2026-12-05, owner's reread for #273 (working groups, phase 1), typed in his session: "My reread of Terms 6g and the
+    // Privacy item is OK." Terms: a new §6g, "Working groups." (docs/legal/working-groups-draft.md, v2). The words before
+    // were zrm50x.
+    terms: { words: 'o59eci', on: '2026-12-05', by: 'FID 6786' },
     // Plus one sentence the drafted list missed (Privacy §4, images): "your name (Farcaster name or wallet
     // address)", the owner's own words for tonight's publish (2026-10-18), so the page stays true for wallet accounts.
     // 2026-10-19, the owner's "Reread is done" for push 3, at these words: My picks in §4 (the owner's own sentence),
@@ -420,7 +424,10 @@ export const LEGAL: {
     // challenge: how much of it you have used, and when."; the Farcaster, Lens and Bluesky check lines add "and the
     // Ephelion challenge's free take"; the described scene's lines (§3 and §7) name "the challenge's emblem" (#274's
     // second reference). The words before were 19fv6m9.
-    privacy: { words: 'vhnern', on: '2026-12-04', by: 'FID 6786' },
+    // 2026-12-05, owner's reread for #273 (working groups, phase 1), typed in his session: §4's new item, "If you are in a
+    // working group (for now, only people we invite): … A review link shows only the pictures, with their titles."
+    // (docs/legal/working-groups-draft.md, v2). The words before were vhnern.
+    privacy: { words: '17h4don', on: '2026-12-05', by: 'FID 6786' },
   },
 };
 

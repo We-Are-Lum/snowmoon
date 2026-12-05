@@ -1,5 +1,5 @@
 /**
- * A throwaway local database for the working groups' screenshots (PGlite, every migration, NEXT_working_groups.sql
+ * A throwaway local database for the working groups' screenshots (PGlite, every migration, 0060_working_groups.sql
  * included), on 127.0.0.1, seeded with the ep1 group: two Studies and a Scene, Versions made from real Episode 1 design
  * pictures (the project's own, made with GPT Image 2.5 Sunburst; one drawn in code), demo notes, picks, a Run and a
  * Review link. Pictures go to GROUPS_TEST_STORE (--store), never to a bucket. Nothing in it is real; it is gone when

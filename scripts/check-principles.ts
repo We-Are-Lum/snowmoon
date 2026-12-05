@@ -1804,7 +1804,7 @@ add({
     seen.push({ page: '/chapter/1', host: 'fonts.googleapis.com', url: 'https://fonts.googleapis.com/css2?family=Inter', type: 'stylesheet' });
   },
 });
-// Working groups (NEXT_working_groups.sql, phase 1): a member's notes and uploads, and the group's versions, are the group's only.
+// Working groups (0060_working_groups.sql, phase 1): a member's notes and uploads, and the group's versions, are the group's only.
 const PRIVATE_FID_TABLES = ['ratings', 'likes', 'take_likes', 'picks', 'contributor_consents', 'image_asks', 'removal_log', 'image_scores', 'wallet_links', 'challenge_marks', 'version_posts', 'challenge_eligibility', 'check_decisions', 'sheet_remix_asks', 'social_links', 'group_notes', 'group_uploads', 'group_versions', 'group_picks'];
 /** How each private table names the person: a FID, except check_decisions (the account, as text) and the group tables. */
 const GROUP_PERSON: Record<string, string> = { group_notes: 'person = 42', group_uploads: 'uploaded_by = 42', group_versions: 'directed_by = 42', group_picks: 'picked_by = 42' };
@@ -1849,7 +1849,7 @@ add({
       do $$ begin if to_regclass('studio.sheet_remix_asks') is not null then
         insert into studio.sheet_remix_asks (remix, fid, units, slot) values ('00000000-0000-4000-8000-0000000000a1', 42, 1, 'front');
       end if; end $$;
-      -- Working groups (NEXT_working_groups.sql): a Study with a Design, a Run, a Version, a note, a pick and an Upload by person 42.
+      -- Working groups (0060_working_groups.sql): a Study with a Design, a Run, a Version, a note, a pick and an Upload by person 42.
       do $$ declare b bigint; i bigint; r bigint; v bigint; begin if to_regclass('studio.group_notes') is not null then
         insert into studio.group_boards (group_key, kind, title, created_by) values ('ep1', 'study', 'Arena', 42) returning id into b;
         insert into studio.group_items (board_id, board_kind, kind, label, created_by) values (b, 'study', 'design', 'Pod', 42) returning id into i;

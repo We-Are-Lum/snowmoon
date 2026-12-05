@@ -7,7 +7,7 @@ on the branch, so the phase 1 PR must not merge until Nate says "reread". The li
 `src/lib/legal.ts`: each ships only on the day what it describes is true (legal texts describe today).
 
 Brief: `docs/proposals/working-groups-studio.md` (v4). Code: `src/lib/groups/`, `src/app/api/groups/`, `src/app/groups/`,
-`src/app/review/[token]/`, `src/lib/agents/groups.ts`, `supabase/migrations/NEXT_working_groups.sql`.
+`src/app/review/[token]/`, `src/lib/agents/groups.ts`, `supabase/migrations/0060_working_groups.sql`.
 
 ## Ships with phase 1
 
