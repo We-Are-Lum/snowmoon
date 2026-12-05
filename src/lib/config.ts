@@ -1352,9 +1352,14 @@ export const VOICE = {
 export const EPHELION_PAID = {
   enabled: false as boolean,
   /** The price of each thing, in US dollars (owner, 2026-11-25). */
-  prices: { 'ephelion-entry': 1.0, 'ephelion-picture': 0.2 } as const,
+  /**
+   * 'ephelion-entry' is one extra generation (Nate, 2026-12-04: "It's not 'paid entry' it's paid extra generation"):
+   * one whole conversion and up to 3 redone sentences; 'ephelion-again' converts that take once more ("pay to add 50 to
+   * convert it again"). The keys are the database's (wallet_debits.item); the page says "generation".
+   */
+  prices: { 'ephelion-entry': 1.0, 'ephelion-picture': 0.2, 'ephelion-again': 0.5 } as const,
   /** Per person (a FID, or minus a wallet account's number) per UTC day (owner, 2026-11-25). */
-  perPersonPerDay: { 'ephelion-entry': 5, 'ephelion-picture': 10 } as const,
+  perPersonPerDay: { 'ephelion-entry': 5, 'ephelion-picture': 10, 'ephelion-again': 10 } as const,
   /** Paid generations across the site per UTC day, counted at their prices net of charges added back (owner, 2026-11-25). */
   dailyCapUsd: 25,
   /** What the top-up panel offers beyond what's missing ("add more for later"). DRAFT. */

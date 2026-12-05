@@ -2,6 +2,7 @@
   "name": "snowmoon-living-edition",
   "version": "0.1.0",
   "scripts": {
+    "test:paid-voice-sql": "tsx scripts/test-paid-voice-sql.ts",
     "ingest": "tsx scripts/ingest.ts",
     "check:ingest": "tsx scripts/check-ingest.ts",
     "predev": "node scripts/editor-data.mjs",
