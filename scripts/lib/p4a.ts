@@ -99,7 +99,9 @@ const TOOLS = 'src/lib/agents/tools.ts';
 const PIECES = 'src/lib/agents/pieces.ts';
 const READ_TOOLS = 'src/lib/agent/tools.ts';
 /** Modules the agent tools import from ./ (each scanned for publish and keep). */
-const TOOL_MODULES = new Set(['core', 'accounts', 'filter', 'images', 'pieces', 'requests', 'edits', 'direction', 'suggestions']);
+const TOOL_MODULES = new Set(['core', 'accounts', 'filter', 'images', 'pieces', 'requests', 'edits', 'direction', 'suggestions', 'groups']);
+// Working groups' tools (Nate, 2026-12-03, phase 1): read a group's open notes, record a Run, add a Version; all private
+// to the group, never published. ./groups is scanned for publish and keep like the others (Nate's yes, 2026-12-04).
 // Direction notes and line rewrites (owner, 2026-10-20) are private to their person and never published; ./direction is
 // scanned for publish and keep like the others. Added to the inspected list by the coding agent; the owner's yes pending.
 // Suggestions (owner, 2026-10-22) go to the owner only and are never published; ./suggestions is scanned like the

@@ -157,6 +157,24 @@ export async function putPrivate(key: string, bytes: Buffer, contentType: string
   await client.send(new PutObjectCommand({ Bucket: priv, Key: key, Body: bytes, ContentType: contentType }));
 }
 
+/**
+ * Working groups' Uploads (docs/proposals/working-groups-studio.md, phase 1; src/lib/groups/files.ts): a picture under
+ * its own key in the public readers' bucket, served through the picture domain (R2_IMAGES_PUBLIC_URL) so Cloudflare's
+ * CSAM Scanning Tool sees it; on a match it is moved, never deleted, to the private bucket.
+ */
+export const publicUrl = (key: string) => `${(process.env.R2_IMAGES_PUBLIC_URL ?? '').replace(/\/$/, '')}/${key}`;
+export async function putPublicKey(key: string, bytes: Buffer, contentType: string): Promise<void> {
+  if (!/^groups\/uploads\//.test(key)) throw new Error('putPublicKey: only working groups\' uploads');
+  const { client, pub } = r2();
+  await client.send(new PutObjectCommand({ Bucket: pub, Key: key, Body: bytes, ContentType: contentType, CacheControl: `public, max-age=${IMAGES.cacheSeconds}` }));
+}
+export async function movePublicKeyToPrivate(key: string, privateKey: string): Promise<void> {
+  if (!/^groups\/uploads\//.test(key) || !/^preserved\/groups\/uploads\//.test(privateKey)) throw new Error('movePublicKeyToPrivate: only working groups\' uploads');
+  const { client, pub, priv } = r2();
+  await client.send(new CopyObjectCommand({ Bucket: priv, Key: privateKey, CopySource: `${pub}/${key}` }));
+  await client.send(new DeleteObjectCommand({ Bucket: pub, Key: key }));
+}
+
 export async function getPrivate(key: string): Promise<Buffer | null> {
   if (rehearsalStore()) {
     const f = localPath('private', key);
