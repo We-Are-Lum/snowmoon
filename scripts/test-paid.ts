@@ -1,6 +1,6 @@
 /**
  * Paid generations on the prepaid balance (owner, 2026-11-25; PR A, EPHELION_PAID off on the site). No network, no
- * production database: an in-memory Postgres (PGlite) with main's migrations and NEXT_paid_generations.sql applied,
+ * production database: an in-memory Postgres (PGlite) with main's migrations (0061_paid_generations.sql among them) applied,
  * reached as studio_writer, as the site does. Base and Neynar are stood in. Drafted by the coding agent (Claude, a
  * closed model by Anthropic).
  * - The account lock: lockAccount takes exactly the lock studio.record_wallet_refund takes (read from pg_locks in the
@@ -58,7 +58,6 @@ check('every charge path takes the account lock before it charges', problems.len
 const db = new PGlite();
 await db.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;`);
 for (const f of readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort()) await db.exec(read(`supabase/migrations/${f}`));
-await db.exec(read('supabase/migrations/NEXT_paid_generations.sql'));
 const PORT = 54341;
 const server = new PGLiteSocketServer({ db, port: PORT, host: '127.0.0.1' });
 await server.start();

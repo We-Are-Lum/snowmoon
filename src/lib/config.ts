@@ -1383,7 +1383,7 @@ export const VOICE = {
 /**
  * Paid generations for the Ephelion challenge (owner, 2026-11-25; docs: "Snowmoon: Paid generations … v2"; branch
  * ephelion-paid, PR A). One system: the prepaid balance (Terms §6a), topped up inside the page in USDC on Base. Every
- * paid generation is a charge on the balance (studio.wallet_debits with person, item and ref; NEXT_paid_generations.sql,
+ * paid generation is a charge on the balance (studio.wallet_debits with person, item and ref; 0061_paid_generations.sql,
  * applied 2026-11-25), under the account's lock (src/lib/wallet/lock.ts). A charge for something not made is added
  * back (free retry); if we can't make it, an admin refunds it in USDC to the balance's own wallet (studio.wallet_refunds).
  * Payment buys generations, never standing (P7). OFF: nothing here is reachable until the owner turns it on, in the

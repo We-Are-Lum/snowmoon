@@ -10,7 +10,7 @@ import { voiceInsider } from './flag';
  * standing rule (2026-11-20): once a day's measured credits are more than 20% over its estimates, every call is refused
  * until the next UTC day.
  */
-/** 'prepaid': a paid Ephelion entry's calls, paid from a balance (EPHELION_PAID; NEXT_paid_generations.sql lets voice_costs hold it). */
+/** 'prepaid': a paid Ephelion entry's calls, paid from a balance (EPHELION_PAID; 0061_paid_generations.sql lets voice_costs hold it). */
 export type Funded = 'free' | 'admin' | 'prepaid';
 export type CostKind = 'convert' | 'transcribe' | 'reading';
 /** Admins and testers (VOICE.testers) are paid for from the admins' pool. */

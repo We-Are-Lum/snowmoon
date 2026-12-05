@@ -1,4 +1,5 @@
--- NEXT_paid_generations.sql: paid generations for the Ephelion challenge, paid from the prepaid balance (owner,
+-- 0061_paid_generations.sql (NEXT_paid_generations.sql until its merge, 2026-12-05: the next free number after main's 0060,
+-- none held by a branch): paid generations for the Ephelion challenge, paid from the prepaid balance (owner,
 -- 2026-11-25: "Use one system: the existing prepaid balance (Terms §6a), with a top-up inside the page"). Branch
 -- ephelion-paid. APPLIED by the owner in production on 2026-11-25: A, B and C (B run again after the October table
 -- below; C's rights table as expected, no error). It takes the next free number at merge, checked against origin/main
