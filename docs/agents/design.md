@@ -157,6 +157,21 @@ serves images. Thorn Safer is far beyond this site's size (from about $30,720 on
 preservation procedure with counsel (18 U.S.C. §2258A; the REPORT Act). The code refuses to store a
 match; the preservation store and the report are the procedure's job, not improvised.
 
+**Update to D1 (owner, 2026-12-03), for working groups** (`docs/proposals/working-groups-studio.md`, Part 2,
+"Uploads"): **Cloudflare's CSAM Scanning Tool is the scanner for now, while the owner approves every group by hand
+(today, just his).**
+- Phase 1 of working groups opens Uploads for approved groups only, and serves every uploaded picture through
+  `media.snowmoon.party` so the tool sees it.
+- The tool checks after storing, when content is served through Cloudflare's cache, and emails once a day on a match.
+  Its docs don't name R2 behind a custom domain (read 2026-12-03), so coverage is likely but unconfirmed until
+  Cloudflare says so in writing.
+- **Before any group opens to people the owner hasn't approved, D1 as written above is required:** a scanner on the
+  bytes before anything is stored, failing closed.
+- The match procedure (block, keep what's needed, report) is written in the proposal. Reporting stays counsel
+  question 3 (`docs/legal/counsel-questions.md`).
+- This changes "before uploads open" above for approved groups only. The agents' `bring_in_image` is unchanged:
+  closed while `AGENTS.scanner` is `'none'`.
+
 ## 6. Privacy and Terms lines each new thing needs (DRAFT, for the reread; they ship with the feature)
 
 **Privacy §4, kept when you sign in, add (requests):**
@@ -318,7 +333,9 @@ fails." Implemented in `scripts/lib/p4a.ts` (used by check:principles, proven in
 1. **Story words (decision 6):** settled as human-only (2026-10-20). Principle 2 needs no change for agent
    words; it may want a line saying brought-in AI words are labelled and never anyone's.
 2. **Scanning vendor:** Arachnid Shield plus PhotoDNA (both free, applications), Cloudflare as a second
-   layer; NCMEC registration and the written procedure (with counsel) before uploads open.
+   layer; NCMEC registration and the written procedure (with counsel) before uploads open. **Updated
+   2026-12-03 (owner):** working groups the owner approves by hand may upload with Cloudflare's tool as the
+   only scanner for now (see "Update to D1" in §5); D1 before any group opens to people he hasn't approved.
 3. **Principle 1:** allow declared recipes, labelled as declared.
 4. **ChatGPT:** test on a real Plus or Pro account; if custom servers need a workspace plan, say so on
    agents.md.

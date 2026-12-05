@@ -32,7 +32,9 @@ export function voiceRecordAllowed(fid: number | null): boolean {
  */
 export function voiceTestPerson(request: Request): number | null {
   if (!voiceTestOn() || !process.env.VOICE_TEST_FID) return null;
-  const m = (request.headers.get('authorization') ?? '').match(/^Bearer\s+voice-test-([1-9]\d*)$/i);
+  // "voice-test-<n>" is a FID; "voice-test--<n>" a negative person number (a wallet, Lens or Bluesky person: the
+  // screenshots' failing Bluesky account, 2026-12-04), only if VOICE_TEST_FID lists it with its minus sign.
+  const m = (request.headers.get('authorization') ?? '').match(/^Bearer\s+voice-test-(-?[1-9]\d*)$/i);
   return m && process.env.VOICE_TEST_FID.split(',').includes(m[1]) ? Number(m[1]) : null;
 }
 

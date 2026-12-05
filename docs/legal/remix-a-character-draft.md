@@ -40,3 +40,7 @@ At the reread: set both keys to the new words' keys and `LEGAL.effective` to the
 2026-12-05, the owner, typed in his session: "Reread of #281: OK, the Terms §6e, §8 and Privacy §7 changes and the new
 lines ("Entries closed …; remixing goes on under References.", "Remix a character", "My remix of …, on Snowmoon
 Party"). Record the reread keys." Keys recorded: terms `1gkutv7`, privacy `pkc93m`; `LEGAL.effective` 2026-12-05.
+
+At merge (2026-12-05), main had #273's reread changes (Terms §6g, a Privacy §4 item; keys o59eci / 17h4don). Merged
+into this branch, the words differ from main's by exactly the three changes above (checked line by line), so the
+combined words' keys are recorded: terms `pl5fc0`, privacy `14cgoye`.
