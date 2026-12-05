@@ -1,0 +1,15 @@
+/**
+ * The recorder's Pay panel (Nate, 2026-12-04: "launch with a $1 generation, and then they can pay to add 50 to convert
+ * it again"; "blue sky and lens people would pay by signing with a wallet while signed in"). Paying buys generations,
+ * never entries (P7). DRAFT, by the coding agent (Claude, a closed model by Anthropic), for Nate's reread.
+ */
+export const PAY_LINES = {
+  generation: (usd: string) => `Buy an extra generation · ${usd}`,
+  generationNote: 'One recording turned into his voice, and up to 3 redone sentences.',
+  again: (usd: string) => `Convert it again · ${usd}`,
+  ready: (n: number) => `Paid: ${n === 1 ? 'one generation is' : `${n} generations are`} ready. Turn your recording into his voice.`,
+  readyAgain: 'Paid: one more conversion is ready.',
+  walletFirst: (name: string) => `Pay from a wallet: sign in with it here. You stay signed in as ${name}; the wallet only pays.`,
+  paying: 'Paying…',
+  notOpen: 'Paying to enter opens soon.',
+} as const;
