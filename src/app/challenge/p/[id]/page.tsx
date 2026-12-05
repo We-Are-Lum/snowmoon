@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
+import { challengePictures } from '~/lib/challenge/pictures';
+import { madeAfterClose } from '~/lib/challenge/rules';
+import { flowPaths } from '~/lib/character-remix';
 import { APP_NAME, CHALLENGE, appUrl } from '~/lib/config';
 import { db } from '~/lib/db';
 import { pictureView } from '~/lib/challenge/picture-view';
@@ -34,6 +37,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ChallengePicturePage({ params }: Props) {
   if (!CHALLENGE.public) notFound();
   const { id } = await params;
+  // A picture made after the close, with "Remix a character" (owner, 2026-12-04), isn't one of the challenge's: its page is there.
+  const sql = db();
+  const [p] = sql && /^[0-9a-f-]{36}$/i.test(id) ? await challengePictures(sql, { versionId: id.toLowerCase() }).catch(() => []) : [];
+  if (p && madeAfterClose(p.createdAt)) redirect(flowPaths('standing').picture(p.versionId));
   return (
     <div className="ch-page chp-wrap">
       <ChallengePicture id={id} />

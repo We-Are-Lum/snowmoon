@@ -37,7 +37,7 @@ import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 import postgres from 'postgres';
 import { settleAfterRefusal } from './lib/pglite-refusal';
 import { execFileSync } from 'node:child_process';
-import { ADMINS, CHALLENGE, IMAGES } from '../src/lib/config';
+import { ADMINS, CHALLENGE, IMAGES, VOICE } from '../src/lib/config';
 import { LANDING_WORDING as LW } from '../src/lib/challenge/landing-wording';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -97,7 +97,6 @@ CHALLENGE.pictureEntries = false;
     ['src/app/api/challenge/view/route.ts', /if \(!challengeVisibleTo\(fid\)\) return NextResponse\.json\(\{ error: 'Not found' \}, \{ status: 404 \}\);/],
     ['src/app/api/challenge/standing/route.ts', /if \(!challengeVisibleTo\(fid\)\) return NextResponse\.json\(\{ error: 'Not found' \}, \{ status: 404 \}\);/],
     ['src/app/page.tsx', /\.\.\.\(CHALLENGE\.public \? \[\{ href: '\/challenge'/],
-    ['src/components/app-shell.tsx', /navItems\(last, adaptations, CHALLENGE\.public \|\| \(auth\.kind === 'signed-in' && isAdmin\(auth\.fid\)\)\)/],
     ['src/app/references/designs/[id]/page.tsx', /const ch = CHALLENGE\.public \? await sheetChallenge\(/],
     ['src/app/references/designs/[id]/page.tsx', /posts=\{CHALLENGE\.public && CHALLENGE\.posts\}/],
     ['src/app/references/designs/[id]/page.tsx', /const inChallenge = d\.kind === 'character' && isChallengeCharacter\(d\.entity\) && remixingOpenNow\(\);[\s\S]*inChallenge\s*\? sameTexts\(CW\.shareTextOpen\(callName\)\)/],
@@ -114,7 +113,15 @@ CHALLENGE.pictureEntries = false;
   check('switch: /api/challenge/posts answers 404 to non-admins for GET, POST and DELETE', (posts.match(/const no404 = hidden\(person\);\s*if \(no404\) return no404;/g) ?? []).length === 3 && /challengeVisibleTo\(person\) \? null : NextResponse\.json\(\{ error: 'Not found' \}, \{ status: 404 \}\)/.test(posts));
   proof('a page that shows the challenge to everyone is caught', !gated[0][1].test(read('src/app/challenge/page.tsx').replace('if (!CHALLENGE.public) notFound();', '')));
   const { navItems } = await import('../src/lib/nav');
-  check('switch: the menu has no challenge item unless told to show it', !navItems(1, 0).some((i) => i.href === '/challenge') && navItems(1, 0, true).some((i) => i.href === '/challenge'));
+  // Owner, 2026-12-04: the menu's challenge item is "Voice Lord Ephelion" (/ephelion) until Part A closes, then
+  // "Challenges" (/challenges); the remix challenge's page stays, linked from Challenges, not from the menu.
+  const beforeVoice = new Date(Date.parse(VOICE.closes) - 1000), afterVoice = new Date(Date.parse(VOICE.closes));
+  const ci = (now: Date) => navItems(1, 0, now).find((i) => i.key === 'challenge');
+  check('menu: "Voice Lord Ephelion" → /ephelion, "Until 11 Dec" beside it, until Part A closes', ci(beforeVoice)?.label === 'Voice Lord Ephelion' && ci(beforeVoice)?.href === '/ephelion' && ci(beforeVoice)?.meta === 'Until 11 Dec');
+  check('menu: from the close, "Challenges" → /challenges, no date', ci(afterVoice)?.label === 'Challenges' && ci(afterVoice)?.href === '/challenges' && !ci(afterVoice)?.meta);
+  check('menu: no item links to /challenge itself any more', [beforeVoice, afterVoice].every((t) => !navItems(1, 0, t).some((i) => i.href === '/challenge')));
+  const refs = navItems(1, 0).find((i) => i.key === 'pictures');
+  check('menu: References holds "Remix a character" at an address under /references (not plain "Remix", not /remix)', Boolean(refs?.children?.some((c) => c.label === 'Remix a character' && c.href.startsWith('/references/') && c.href !== '/remix')) && !navItems(1, 0).flatMap((i) => [i, ...(i.children ?? [])]).some((i) => i.label === 'Remix' || i.href === '/remix'));
   // Scripts everyone is served carry no challenge words: the share buttons, "Posted on", Submit, the fork form.
   const clientFiles = ['src/components/challenge-share.tsx', 'src/components/posted-on.tsx', 'src/components/challenge-submit.tsx', 'src/components/design-form.tsx', 'src/components/challenge-admin.tsx', 'src/components/challenge-admin-sheet.tsx', 'src/components/challenge-body.tsx', 'src/components/challenge-lines.tsx', 'src/components/challenge-card.tsx', 'src/components/challenge-remix-card.tsx', 'src/components/challenge-entries-list.tsx', 'src/components/challenge-rules-body.tsx', 'src/components/challenge-remixes-body.tsx', 'src/components/challenge-enter-it.tsx', 'src/components/challenge-not-entered.tsx'];
   const wordy = clientFiles.filter((f) => /challenge\/(landing-)?wording'/.test(read(f)));
@@ -461,7 +468,7 @@ proof('S4 a share counted per submission is caught', [...one, ...people].length 
   // The plain list and the character's page (owner, 2026-11-08): only a character's whole list of bases is shuffled; its
   // remixes are every published one, newest first, with no "Show more".
   const charPage = read('src/components/challenge-character.tsx');
-  check('a character\'s bases are shuffled afresh in the browser, the whole list; its remixes are not shuffled (owner, 2026-11-08)', /setBases\(c\.bases\.length > 1 \? shuffleFresh\(c\.bases\) : c\.bases\)/.test(card) && /'use client'/.test(card) && !/shuffleFresh\(c\.remixes\)/.test(card + charPage) && /await (remixes|challengePictures)\(sql\)/.test(read('src/lib/challenge/view.ts')));
+  check('a character\'s bases are shuffled afresh in the browser, the whole list; its remixes are not shuffled (owner, 2026-11-08)', /setBases\(c\.bases\.length > 1 \? shuffleFresh\(c\.bases\) : c\.bases\)/.test(card) && /'use client'/.test(card) && !/shuffleFresh\(c\.remixes\)/.test(card + charPage) && /await (remixes|challengePictures)\(sql(, \{ until: CHALLENGE\.dates\.closes \})?\)/.test(read('src/lib/challenge/view.ts')));
   // The redesign (screen 2, owner-approved 2026-11-11): the newest FEED_PAGE, in the database's order, then "Older remixes"
   // to the rest in the feed (/challenge/remixes, a page at a time); no "Show more", no infinite scroll.
   const viewSrc = read('src/lib/challenge/view.ts');
@@ -472,7 +479,7 @@ proof('S4 a share counted per submission is caught', [...one, ...people].length 
   proof('P5g: a shuffle with weights fails', p5gProblems(plantIn('src/lib/challenge/shuffle.ts', (x) => x.replace('const j = below(i + 1, random);', 'const j = below(i + 1, () => random() ** weight);'))).length > 0);
   proof('P5g: a sort by chance on the page (outside the shuffle) fails', p5gProblems(plantIn('src/app/challenge/page.tsx', (x) => `${x}\nexport const planted = (e: number[]) => e.sort(() => Math.random() - 0.5);`)).length > 0);
   proof('P5g: a character\'s remixes shuffled (a featured few) fails', p5gProblems(plantIn('src/components/challenge-character.tsx', (x) => `${x}\nconst featured = shuffleFresh(c.remixes.slice(0, 6));`)).length > 0);
-  proof('P5g: the cards\' remixes drawn from a limited list fails', p5gProblems(plantIn('src/lib/challenge/view.ts', (x) => x.replace('await challengePictures(sql)', 'await challengePictures(sql, { limit: 12 })'))).length > 0);
+  proof('P5g: the cards\' remixes drawn from a limited list fails', p5gProblems(plantIn('src/lib/challenge/view.ts', (x) => x.replace('await challengePictures(sql, { until: CHALLENGE.dates.closes })', 'await challengePictures(sql, { until: CHALLENGE.dates.closes, limit: 12 })'))).length > 0);
   proof('P5g: a shuffle elsewhere (the feed) fails', p5gProblems([...files, { file: 'src/app/challenge/remixes/page.tsx', text: `${read('src/app/challenge/remixes/page.tsx')}\nconst x = shuffleFresh(cards);` }].filter((f, i, a) => a.findIndex((y) => y.file === f.file) === i || f.text.includes('const x = shuffleFresh'))).length > 0);
   // P5i: no counts on cards, no "most remixed" sort.
   const p5i = P5I_FILES.map((f) => ({ file: f, text: read(f) }));
@@ -1634,7 +1641,7 @@ check('as committed, CHALLENGE.entries, posts and openSheets are on (owner\'s re
   const IW = (await import('../src/lib/images/wording')).IMAGE_WORDING.designs;
   const { navItems } = await import('../src/lib/nav');
   // b. /challenge from the menu and the home page.
-  check('b the menu links to /challenge, after the owner\'s order', navItems(1, 0, true).some((i) => i.href === '/challenge' && i.label === CW.title) && navItems(1, 0, true).at(-1)?.key === 'challenge');
+  check('b the menu\'s challenge item comes last, after the owner\'s order', navItems(1, 0).at(-1)?.key === 'challenge');
   const home = read('src/app/page.tsx');
   const homeRow = (src: string) => /\{ href: '\/challenge', name: CW\.title, what: CW\.homeLine\(\), meta: '→', draft: true \}/.test(src) && /\{r\.draft && <span className="as-draft ic-draftline">\{CW\.draftShort\}<\/span>\}/.test(src);
   check('b the home page links to /challenge, its new line marked Draft wording', homeRow(home) && /remix/.test(CW.homeLine()) && CW.draftShort === 'Draft wording');
@@ -1788,7 +1795,7 @@ check('as committed, CHALLENGE.entries, posts and openSheets are on (owner\'s re
     check('F8 before the open date, /challenge\'s line ends with the owner\'s note; on the open date it is gone', LW.LANDING_BEFORE_OPEN === NOTE && LW.LANDING_WORDING.line('before').endsWith(`and close ${R.shortDateText('closes')}. ${NOTE}`) && !LW.LANDING_WORDING.line('open').includes(NOTE) && !LW.LANDING_WORDING.line('closed').includes(NOTE));
     proof('F8 a note that stays after the open date is caught', ((ph: 'before' | 'open') => `${LW.LANDING_WORDING.line(ph)} ${NOTE}`)('open').includes(NOTE) && !LW.LANDING_WORDING.line('open').includes(NOTE));
     check('F8 the sheet landing says what /challenge says before the open date, starting at "Entries open" (owner, 2026-11-07)', read('src/app/references/designs/[id]/page.tsx').includes("note={picturesOpen && phase() === 'before' ? HUB.sheetLine('before') : notStart ? HUB.notStartingPoint(callName) : undefined}") && read('src/components/challenge-remix-landing.tsx').includes('{p.note ?? L.remixNote(p.name)}') && LW.LANDING_WORDING.sheetLine('before') === `Entries open ${R.shortDateText('opens')} and close ${R.shortDateText('closes')}. ${NOTE}` && LW.LANDING_WORDING.line('before').startsWith('Pick a character. '));
-    check('F8 Submit\'s line (from the open date) for a picture published before it, for its maker, with "Remix it" to its remix screen', `${PW.beforeOpen.text}${PW.beforeOpen.link}${PW.beforeOpen.after}` === 'This picture was made before entries opened, so it can’t be entered. Remix it to make a new one.' && /beforeOpen: CHALLENGE\.pictureEntries && phase\(now\) === 'open' && Date\.parse\(p\.createdAt\) < Date\.parse\(CHALLENGE\.dates\.opens\)/.test(read('src/lib/challenge/picture-view.ts')) && E.SUBMIT_WORDING.beforeOpen === `${PW.beforeOpen.text}${PW.beforeOpen.link}${PW.beforeOpen.after}` && /known && mine && v\.beforeOpen && \(/.test(pic));
+    check('F8 Submit\'s line (from the open date) for a picture published before it, for its maker, with "Remix it" to its remix screen', `${PW.beforeOpen.text}${PW.beforeOpen.link}${PW.beforeOpen.after}` === 'This picture was made before entries opened, so it can’t be entered. Remix it to make a new one.' && /beforeOpen: (!standing && )?CHALLENGE\.pictureEntries && phase\(now\) === 'open' && Date\.parse\(p\.createdAt\) < Date\.parse\(CHALLENGE\.dates\.opens\)/.test(read('src/lib/challenge/picture-view.ts')) && E.SUBMIT_WORDING.beforeOpen === `${PW.beforeOpen.text}${PW.beforeOpen.link}${PW.beforeOpen.after}` && /known && mine && v\.beforeOpen && \(/.test(pic));
     check('F8 a maker can remix their own picture (the make route refuses no one for being its maker)', !/src\.byFid === fid|byFid === fid/.test(read('src/app/api/challenge/make/route.ts')));
     check('F9 no "· Trial" on a challenge character\'s sheet page; other sheets keep it (owner, 2026-11-07)', read('src/app/references/designs/[id]/page.tsx').includes("{!(d.kind === 'character' && isChallengeCharacter(d.entity)) && <> · {IMAGES.label}</>}"));
     // The one exception (2026-11-27): "Published, not entered yet" below the entries carries the mark on its own new,

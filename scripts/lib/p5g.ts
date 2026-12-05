@@ -130,7 +130,9 @@ export function p5gProblems(files: { file: string; text: string }[]): string[] {
       problems.push(`${file}: shuffles outside the bases, the entries' "Shuffled" order, "Surprise me", the Style row's "Random" and the settings draw (only ${CARD_FILE}, ${ENTRIES_PICK_FILE}, ${MAKE_FILE}, ${MAKE_LIB} and ${SETTINGS_FILE} may)`);
     }
     if (file === MOMENTS_FILE && /\bweight|\bscore|\bpopular|\blikes?\b|\bsort\(/i.test(code)) problems.push(`${MOMENTS_FILE}: the moments read or set an order other than the book's ("${code.match(/\bweight|\bscore|\bpopular|\blikes?\b|\bsort\(/i)![0]}")`);
-    if (file === PAGE_FILE && !/await (remixes|challengePictures)\(sql\)/.test(code)) problems.push(`${PAGE_FILE}: the cards' remixes aren't drawn from every remix (remixes(sql) or challengePictures(sql), with no filter, limit or order)`);
+    // The one scope allowed (owner, 2026-12-04, "Remix a character"): the challenge's own pictures, those made before its
+    // close, the same date for everyone; no other filter, limit or order.
+    if (file === PAGE_FILE && !/await (remixes|challengePictures)\(sql(, \{ until: CHALLENGE\.dates\.closes \})?\)/.test(code)) problems.push(`${PAGE_FILE}: the cards' remixes aren't drawn from every remix (remixes(sql) or challengePictures(sql), with no filter, limit or order)`);
     if (file === RULES_FILE) {
       const s = functionSpan(code, 'baseStyleOrder');
       if (s) {

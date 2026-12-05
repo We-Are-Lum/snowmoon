@@ -17,6 +17,12 @@ export const PICTURE_WORDING = {
    * challenge"; with no moment, exactly the line of 2026-11-06: "My remix of {name}, for the Snowmoon Party remix challenge".
    */
   postText: (name: string, moment: string | null) => (moment ? `My remix of ${name} in “${moment}”, for the Snowmoon Party remix challenge` : `My remix of ${name}, for the Snowmoon Party remix challenge`),
+  /**
+   * A picture made with "Remix a character" after the challenge (owner, 2026-12-04: no challenge wording): its maker's
+   * ready post and everyone else's. DRAFT wording, by the coding agent (Claude, a closed model by Anthropic).
+   */
+  standingPostText: (name: string) => `My remix of ${name}, on Snowmoon Party`, // reread by the owner (2026-12-05, #281)
+  standingOthersText: (name: string, by: string) => `A remix of ${name} by ${by}, on Snowmoon Party`, // DRAFT (2026-12-04)
   /** For anyone but its maker (owner, 2026-11-07): the button to remix it, the remix pages' "Remix this". */
   remixThis: 'Remix this',
   /**

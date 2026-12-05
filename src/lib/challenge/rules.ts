@@ -53,6 +53,12 @@ export function remixingOpenNow(now: Date = new Date(), pub: boolean = CHALLENGE
   return pub && phase(now, dates) !== 'closed';
 }
 
+/**
+ * Made after the challenge closed (owner, 2026-12-04): a picture made with "Remix a character", the standing tool, once
+ * entries closed. The challenge's pages keep only the pictures made before (src/lib/challenge/pictures.ts `until`).
+ */
+export const madeAfterClose = (at: string | Date, dates: { closes: string } = CHALLENGE.dates): boolean => (typeof at === 'string' ? Date.parse(at) : at.getTime()) >= Date.parse(dates.closes);
+
 /** Entries are taken now: CHALLENGE.entries, and the challenge open (challengeOpenNow). */
 export const entriesOpen = (now: Date = new Date(), pub: boolean = CHALLENGE.public) => CHALLENGE.entries && challengeOpenNow(now, pub);
 

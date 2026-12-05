@@ -27,6 +27,7 @@ import { isSocialPerson } from '~/lib/people';
 import { freeFor } from '~/lib/social/free';
 import { baseFrontOf, defaultLook, sourceOf } from '~/lib/challenge/pictures';
 import { phase } from '~/lib/challenge/rules';
+import { CHARACTER_REMIX } from '~/lib/character-remix';
 import { challengeVisibleTo } from '~/lib/challenge/visibility';
 import { callNameOf } from '~/lib/challenge/names';
 import { letteringWords } from '~/lib/challenge/make';
@@ -69,9 +70,10 @@ const hidden = () => NextResponse.json({ error: 'Not found' }, { status: 404 });
 
 /**
  * The remix screen works until entries close, as before (it was principle 9's challenge exception, spoilerExceptionOn,
- * retired by the owner on 2026-11-17; the close is kept as it was, for the owner to decide separately).
+ * retired by the owner on 2026-11-17), and after them as "Remix a character" (owner, 2026-12-04: reopened as a standing
+ * tool under References, with the same limits and checks; src/lib/character-remix.ts), while its switch is on.
  */
-const makingOpen = (now: Date = new Date()) => phase(now) !== 'closed';
+const makingOpen = (now: Date = new Date()) => phase(now) !== 'closed' || CHARACTER_REMIX.open;
 
 export async function GET(request: Request) {
   const fid = await getFid(request);
@@ -121,7 +123,7 @@ export async function POST(request: Request) {
   const r = readMake(body);
   if (!r.ok) return no(r.error, 400);
   const src = await sourceOf(sql, r.from);
-  if (!src) return no('This picture can’t be remixed for the challenge.', 400);
+  if (!src) return no(MAKE_WORDING.noSource, 400);
   // One character per picture for now (owner, 2026-11-09): change words naming another challenge character are refused
   // here, before any model or check runs, so the attempt uses none of today's pictures. Only the change box is read.
   const second = oneCharacterProblem(r.words, src.character);
