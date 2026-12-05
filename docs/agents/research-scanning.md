@@ -12,7 +12,7 @@ counsel. Sources are the vendors' and the law's own pages unless marked.
 | **Thorn Safer** (Match: hashes; Predict: a classifier for new material) | sales only ([safer.io](https://safer.io/)) | yes | AWS Marketplace's smallest Match tier: 1M queries a month, $30,720 on a 12-month contract |
 | **Hive CSAM API** (resells Thorn's hashes plus a classifier) | sales ([thehive.ai](https://thehive.ai/apis/csam-detection)) | yes; deletes the original after making embeddings; can prepare NCMEC reports | "contact sales" |
 | Google Content Safety API / CSAI Match | interest form, approved partners ([tools](https://protectingchildren.google/tools-for-partners/)) | a priority score for human review; CSAI Match is video only | free to approved partners |
-| **Cloudflare CSAM Scanning Tool** | a verified email since Feb 2025 ([docs](https://developers.cloudflare.com/cache/reference/csam-scanning/)) | **no**: it scans what is served through the cache, after storage; R2 only if served through a proxied custom domain (likely, unconfirmed) | free |
+| **Cloudflare CSAM Scanning Tool** | a verified email since Feb 2025 ([docs](https://developers.cloudflare.com/cache/reference/csam-scanning/)) | **no**: it scans what is served through the cache, after storage; R2 only if served through a proxied custom domain (likely, unconfirmed; re-read 2026-12-03: the docs still don't name R2 or custom domains, don't list the formats scanned, and email matches once a day; reporting is left to the site) | free |
 | IWF hash list | needs over 12 months of trading and more than 2 unrelated staff | — | fees; this LLC likely ineligible |
 
 ## The law (US)

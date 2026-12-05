@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { FREE_TRY_LINES as FT } from '~/lib/voice/free-try-wording';
+import { PartABox } from '~/components/part-a';
 import Link from 'next/link';
 import { authFetch, useAnySignIn } from '~/lib/client-auth';
 import { LearnMoreParts } from '~/components/challenge-learn-more';
@@ -251,10 +251,9 @@ export function EphelionLanding({ fallback, signedOut, learn }: { fallback: Reac
         </div>
         <p className="eph-under">{W.under(bookMinutes)}</p>
         {/* When submissions close (VOICE.closes, Nate 2026-12-04), or that they have. */}
-        <p className="eph-under" data-slot="closes">{status.closed ? FT.closed : FT.until}</p>
-        <p className="eph-credit">
-          <a href={EPHELION_IMAGE.entry}>{EPHELION_IMAGE.credit}</a>
-        </p>
+        {/* Part A, the poidh bounty (Nate, 2026-12-04): how to enter while open; after the close, that recording stays open. */}
+        <PartABox showClosed />
+        {/* No credit line under the page (Nate, 2026-12-05: "we don't need it"); the picture links to its own page, with its credit and recipe. */}
       </section>
       <aside className="eph-right" ref={speechesRef}>
         {/* Desktop: Learn more takes the right column's place; a phone keeps the cards below and opens it in place. */}
