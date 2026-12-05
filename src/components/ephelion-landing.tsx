@@ -253,9 +253,7 @@ export function EphelionLanding({ fallback, signedOut, learn }: { fallback: Reac
         {/* When submissions close (VOICE.closes, Nate 2026-12-04), or that they have. */}
         {/* Part A, the poidh bounty (Nate, 2026-12-04): how to enter while open; after the close, that recording stays open. */}
         <PartABox showClosed />
-        <p className="eph-credit">
-          <a href={EPHELION_IMAGE.entry}>{EPHELION_IMAGE.credit}</a>
-        </p>
+        {/* No credit line under the page (Nate, 2026-12-05: "we don't need it"); the picture links to its own page, with its credit and recipe. */}
       </section>
       <aside className="eph-right" ref={speechesRef}>
         {/* Desktop: Learn more takes the right column's place; a phone keeps the cards below and opens it in place. */}
