@@ -88,8 +88,14 @@ const baseStub = (o: { logs?: unknown[]; status?: string; head?: bigint; missing
 /** A refund sent: $amount in USDC to the charge's wallet. */
 let refundTo = '';
 let refundUnits = 0n;
-const recordRefund = (s: Sql | null, fid: number | null, body: { debitId?: unknown; txHash?: unknown }, client?: PublicClient) =>
-  recordRefundOn(s, fid, body, client ?? baseStub({ logs: [tlog(USDC, refundTo, refundUnits)] }));
+// After a refusal the database raised, one plain query first: the in-memory database's socket server (pglite-socket)
+// intermittently answers the query right after an error wrongly (2026-12-05: 5 of 12 runs, the step after a refused
+// refund; never on Postgres). Without this the refund checks fail at random.
+const recordRefund = async (s: Sql | null, fid: number | null, body: { debitId?: unknown; txHash?: unknown }, client?: PublicClient) => {
+  const r = await recordRefundOn(s, fid, body, client ?? baseStub({ logs: [tlog(USDC, refundTo, refundUnits)] }));
+  if (r.status !== 200) await sql`select 1`;
+  return r;
+};
 const E = EPHELION_PAID as unknown as { enabled: boolean; dailyCapUsd: number };
 const hex = (s: string, n: number) => '0x' + Array.from({ length: n }, (_, i) => s[i % s.length]).join('');
 let txn = 0;
@@ -156,8 +162,9 @@ refundUnits = 1_000_000n;
 const heldBefore = await heldTotal('wallet_owed');
 const holdingBefore = await heldTotal('wallet_holding');
 check('a refund is refused while the charge is spent', (await recordRefund(S, 6786, { debitId: c3.ok ? c3.debitId : 0, txHash: newTx() })).status === 409);
-await creditBack(S, c3.ok ? c3.debitId : 0, 'failed');
-check('added back: the balance holds it again', (await balanceUsd(S, w2)) === 1, JSON.stringify(c3));
+const cb3 = await creditBack(S, c3.ok ? c3.debitId : 0, 'failed');
+const seen3 = async () => JSON.stringify({ c3, creditBack: cb3, debit: (await db.query(`select id, account_id, usd::text from studio.wallet_debits where id = $1`, [c3.ok ? c3.debitId : 0])).rows, credits: (await db.query(`select debit_id, reason from studio.wallet_credits order by debit_id`)).rows, role: (await db.query(`select current_user`)).rows });
+check('added back: the balance holds it again', (await balanceUsd(S, w2)) === 1, await seen3());
 const heldMid = await heldTotal('wallet_owed');
 check('the held total rose by the added-back $1.00', Math.abs(heldMid - heldBefore - 1) < 1e-6, `${heldBefore} -> ${heldMid}`);
 check('a refund by someone who is not an admin: not found', (await recordRefund(S, 12345, { debitId: c3.ok ? c3.debitId : 0, txHash: newTx() })).status === 404);
