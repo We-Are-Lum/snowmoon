@@ -55,13 +55,44 @@ check('every charge path takes the account lock before it charges', problems.len
 }
 
 // --- The database ----------------------------------------------------------------------------------------------------
-const db = new PGlite();
-await db.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;`);
-for (const f of readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort()) await db.exec(read(`supabase/migrations/${f}`));
-const PORT = 54341;
-const server = new PGLiteSocketServer({ db, port: PORT, host: '127.0.0.1' });
-await server.start();
-const sql = postgres(`postgres://studio_writer@127.0.0.1:${PORT}/postgres`, { prepare: false, max: 1 });
+// TEST_PG_URL (2026-12-05, Nate: "run test:paid 20 times against a real local Postgres"): a local Postgres server's
+// superuser URL without a database, e.g. postgres://me@127.0.0.1:55432. The run makes a fresh database there (the
+// cluster must hold no studio roles yet: scripts/test-paid-postgres.sh makes a throwaway cluster), applies main's
+// migrations with psql, and connects as studio_writer. Never a production or shared server: only 127.0.0.1 is accepted.
+// Without it: in-memory PGlite behind its socket server, as before.
+const PG = process.env.TEST_PG_URL;
+if (PG && !/^postgres:\/\/[^@/]+@127\.0\.0\.1:\d+$/.test(PG)) throw new Error('TEST_PG_URL must be postgres://<user>@127.0.0.1:<port>');
+const migrations = readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort();
+let db: { query: <T = Record<string, unknown>>(text: string, params?: unknown[]) => Promise<{ rows: T[] }> };
+let stopDb: () => Promise<void>;
+let url: string;
+if (PG) {
+  const DBN = `paid_test_${process.pid}`;
+  const admin = postgres(`${PG}/postgres`, { max: 1, onnotice: () => {} });
+  await admin.unsafe(`create database ${DBN}`);
+  await admin.end();
+  const { execFileSync } = await import('node:child_process');
+  const psql = process.env.PSQL ?? 'psql';
+  const run = (args: string[]) => execFileSync(psql, ['-X', '-q', '-v', 'ON_ERROR_STOP=1', `${PG}/${DBN}`, ...args], { stdio: ['ignore', 'ignore', 'pipe'] });
+  run(['-c', 'create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;']);
+  for (const f of migrations) run(['-f', path.join(ROOT, 'supabase/migrations', f)]);
+  run(['-c', 'alter role studio_writer login;']);
+  const su = postgres(`${PG}/${DBN}`, { max: 1, onnotice: () => {} });
+  db = { query: async (text, params = []) => ({ rows: (await su.unsafe(text, params as never[])) as never[] }) };
+  stopDb = async () => { await su.end(); };
+  url = `${PG.replace(/\/\/[^@]+@/, '//studio_writer@')}/${DBN}`;
+} else {
+  const lite = new PGlite();
+  await lite.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;`);
+  for (const f of migrations) await lite.exec(read(`supabase/migrations/${f}`));
+  const PORT = 54341;
+  const server = new PGLiteSocketServer({ db: lite, port: PORT, host: '127.0.0.1' });
+  await server.start();
+  db = lite as unknown as typeof db;
+  stopDb = () => server.stop();
+  url = `postgres://studio_writer@127.0.0.1:${PORT}/postgres`;
+}
+const sql = postgres(url, { prepare: false, max: 1, onnotice: () => {} });
 await sql`set role studio_writer`;
 type Sql = postgres.Sql;
 const S = sql as unknown as Sql;
@@ -329,7 +360,7 @@ for (const f of ['src/lib/wallet/paid.ts', 'src/components/admin-payments.tsx', 
 }
 
 await sql.end();
-await server.stop();
+await stopDb();
 if (failures.length) {
   console.error(`paid tests FAILED (${failures.length}):\n- ${failures.join('\n- ')}`);
   process.exit(1);

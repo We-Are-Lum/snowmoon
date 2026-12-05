@@ -11,7 +11,7 @@ import { PGlite } from '@electric-sql/pglite';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const FILE = 'supabase/migrations/0061_paid_generations.sql';
 // Main's migrations before this one (it is tested part by part on top of them).
-const before = (f: string) => /^\d{4}_.*\.sql$/.test(f) && f < '0061_';
+const earlier = (f: string) => /^\d{4}_.*\.sql$/.test(f) && f < '0061_';
 let failed = 0;
 const check = (label: string, ok: boolean, why = '') => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${ok || !why ? '' : ` (${why})`}`);
@@ -38,7 +38,7 @@ check('the read-back inserts and deletes realistic rows, and sets no role', /ins
 
 const pg = new PGlite();
 await pg.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;`);
-for (const f of readdirSync(path.join(ROOT, 'supabase/migrations')).filter(before).sort()) await pg.exec(read(`supabase/migrations/${f}`));
+for (const f of readdirSync(path.join(ROOT, 'supabase/migrations')).filter(earlier).sort()) await pg.exec(read(`supabase/migrations/${f}`));
 // An existing account with an image charge, as production has.
 await pg.exec(`insert into studio.wallet_accounts (address) values ('0x${'1'.repeat(40)}');
   insert into studio.wallet_payments (tx_hash, account_id, chain_id, token, amount, usd, block_number) values ('0x${'2'.repeat(64)}', 1, 8453, 'USDC', 500000, 0.5, 1);
@@ -130,7 +130,7 @@ const firstB = (() => {
 for (const withRow of [false, true]) {
   const p2 = new PGlite();
   await p2.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;`);
-  for (const f of readdirSync(path.join(ROOT, 'supabase/migrations')).filter(before).sort()) await p2.exec(read(`supabase/migrations/${f}`));
+  for (const f of readdirSync(path.join(ROOT, 'supabase/migrations')).filter(earlier).sort()) await p2.exec(read(`supabase/migrations/${f}`));
   await p2.exec(OCTOBER);
   if (withRow) await p2.exec(`insert into studio.wallet_accounts (address) values ('0x${'5'.repeat(40)}'); insert into studio.wallet_debits (account_id, usd) values ((select max(id) from studio.wallet_accounts), 0.1);
     insert into studio.wallet_refunds (debit_id, account_id, usd, reason) values ((select max(id) from studio.wallet_debits), (select max(id) from studio.wallet_accounts), 0.1, 'model-unavailable');`);
