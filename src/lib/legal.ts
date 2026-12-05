@@ -60,6 +60,7 @@ export const LEGAL: {
   // #274: the merge day, 2026-12-04 (PT).
   // #273 (working groups, phase 1): the merge day, 2026-12-05 (PT).
   // #281 ("Remix a character"): its merge day, 2026-12-05 (PT); moves if the merge does.
+  // #244 (prepaid USDC only): its merge day, 2026-12-05 (PT).
   effective: '2026-12-05',
   // The owner said "Reread" on 2026-10-10 (words 3iuvyo, 1r2aajz), and on 2026-10-18 of the drafted
   // changes ("I've read the drafted Terms and Privacy changes and approve them: this is my 'reread'"),
@@ -185,7 +186,11 @@ export const LEGAL: {
     // remixing its characters stays open under References, as set out above; those pictures aren't entries."; §8
     // "chooses one for a challenge picture" → "chooses one when remixing a character". Its key, on zrm50x: 1gkutv7.
     // Combined at merge (main with #273 merged into #281): both reread changes, nothing else; the key of those words:
-    terms: { words: 'pl5fc0', on: '2026-12-05', by: 'FID 6786' },
+    // 2026-12-05, owner's reread for #244 (prepaid USDC only), typed in his session: "Reread: §6a … OK", keeping "write to
+    // us and we'll send it back". §6a: "You can pay in USDC on Base to the address the Service shows. ETH sent to that
+    // address isn't added to your balance; write to us and we'll send it back." (was "in USDC or ETH on Base"). The words
+    // before were pl5fc0.
+    terms: { words: '1sfwchr', on: '2026-12-05', by: 'FID 6786' },
     // Plus one sentence the drafted list missed (Privacy §4, images): "your name (Farcaster name or wallet
     // address)", the owner's own words for tonight's publish (2026-10-18), so the page stays true for wallet accounts.
     // 2026-10-19, the owner's "Reread is done" for push 3, at these words: My picks in §4 (the owner's own sentence),
