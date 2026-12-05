@@ -157,7 +157,7 @@ const heldBefore = await heldTotal('wallet_owed');
 const holdingBefore = await heldTotal('wallet_holding');
 check('a refund is refused while the charge is spent', (await recordRefund(S, 6786, { debitId: c3.ok ? c3.debitId : 0, txHash: newTx() })).status === 409);
 await creditBack(S, c3.ok ? c3.debitId : 0, 'failed');
-check('added back: the balance holds it again', (await balanceUsd(S, w2)) === 1);
+check('added back: the balance holds it again', (await balanceUsd(S, w2)) === 1, JSON.stringify(c3));
 const heldMid = await heldTotal('wallet_owed');
 check('the held total rose by the added-back $1.00', Math.abs(heldMid - heldBefore - 1) < 1e-6, `${heldBefore} -> ${heldMid}`);
 check('a refund by someone who is not an admin: not found', (await recordRefund(S, 12345, { debitId: c3.ok ? c3.debitId : 0, txHash: newTx() })).status === 404);
@@ -177,7 +177,7 @@ refundUnits = 200_000n;
 await creditBack(S, c4.ok ? c4.debitId : 0, 'dropped');
 const c5 = await charge(S, -w3, 'ephelion-picture', 'doing-fine');
 const rf2 = await recordRefund(S, 6786, { debitId: c4.ok ? c4.debitId : 0, txHash: newTx() });
-check('charged again first: the refund is refused, the balance stays at 0, never below', c5.ok && rf2.status === 409 && (await balanceUsd(S, w3)) === 0, JSON.stringify(rf2));
+check('charged again first: the refund is refused, the balance stays at 0, never below', c5.ok && rf2.status === 409 && (await balanceUsd(S, w3)) === 0, JSON.stringify({ c4, c5, rf2 }));
 const neg = await db.query<{ n: number }>(`select count(*)::int as n from (select account_id, sum(u) b from (select account_id, usd u from studio.wallet_payments union all select account_id, -usd from studio.wallet_debits union all select account_id, usd from studio.wallet_credits union all select account_id, -usd from studio.wallet_refunds) y group by account_id) x where b < -0.000001`);
 check('no balance is below zero', neg.rows[0].n === 0);
 
