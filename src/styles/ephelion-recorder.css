@@ -127,8 +127,17 @@
 /* A scene's framings (Nate, 2026-12-02): smaller tiles, three across, under the scenes. */
 .er-framing { margin-top: 10px; }
 .er-pics-small { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* The entered card's take link and Part A (Nate, 2026-12-04). */
+.er-entered .part-a { background: var(--card); border: 1px solid var(--rule); border-radius: 3px; padding: 12px 14px; margin-top: 12px; }
+.er-entered .part-a h3 { margin: 0 0 6px; }
+.er-entered .copy-link { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+.er-entered .copy-link-url { user-select: all; overflow-wrap: anywhere; flex: 1 1 220px; min-width: 0; font: inherit; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 3px; }
 /* Up front (Nate, 2026-12-04): whether this account has a free try, and the ways on. */
 .er-elig { margin: 8px 16px; }
 .er-elig h3 { margin: 0 0 6px; }
 .er-ways { margin-top: 10px; }
 .er-ways .er-row { display: flex; gap: 8px; flex-wrap: wrap; }
+/* Sharing a take from the published card (Nate, 2026-12-05). */
+.er-entered .share-take { margin-top: 12px; }
+.er-entered .share-take h3 { margin: 0 0 8px; }
+.er-entered .share-take-row { display: flex; gap: 8px; flex-wrap: wrap; }

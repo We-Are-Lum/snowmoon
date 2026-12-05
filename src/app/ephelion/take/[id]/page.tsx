@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { CopyTakeLink } from '~/components/part-a';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { db } from '~/lib/db';
@@ -75,6 +76,8 @@ export default async function TakePage({ params }: { params: Promise<{ id: strin
         {/* The take's own speech (Nate, 2026-12-04), or its newest version, or the speech list. */}
         <Link className="eph-btn" href={recordHref(t.speechId, offeredSpeeches())}>{W.recordOwn}</Link>
       </div>
+      {/* The take's link, easy to copy (Nate, 2026-12-04: Part A's first link). */}
+      <CopyTakeLink path={`/ephelion/take/${t.id}`} />
       <VoiceReport id={t.id} />
       {words?.length ? (
         <section>
