@@ -13,7 +13,7 @@ export const maxDuration = 60;
  * check, under a new id, and the old one removed.
  */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const who = await voicePerson(request);
+  const who = await voicePerson(request, 'record');
   if (who instanceof NextResponse) return who;
   const sql = db();
   if (!sql || !voiceReady()) return NextResponse.json({ error: 'Not available right now' }, { status: 503 });

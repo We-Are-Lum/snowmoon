@@ -33,7 +33,7 @@ async function deps(): Promise<SceneDeps> {
 }
 
 export async function GET(request: Request) {
-  const who = await voicePerson(request);
+  const who = await voicePerson(request, 'record');
   if (who instanceof NextResponse) return who;
   const sql = db();
   if (!sql || !takesOn()) return NextResponse.json({ error: 'Not available right now' }, { status: 503 });
@@ -41,7 +41,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const who = await voicePerson(request);
+  const who = await voicePerson(request, 'record');
   if (who instanceof NextResponse) return who;
   if (!takesOn()) return NextResponse.json({ error: 'Not found' }, { status: 404 });
   const sql = db();

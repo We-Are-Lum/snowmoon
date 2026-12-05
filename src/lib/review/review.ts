@@ -2,7 +2,8 @@ import 'server-only';
 import type postgres from 'postgres';
 import { formatEther } from 'viem';
 import { isAdmin } from '../admins';
-import { BOUNTY_REVIEW as B, IMAGES } from '../config';
+import { BOUNTY_REVIEW as B, IMAGES, REVIEW_BOUNTIES, type ReviewBounty } from '../config';
+import { socialLinksIn, takeIdsIn, takesById, voiceHints } from './voice';
 import { bookCharacter } from '../images/designs';
 import { byline } from '../images/byline';
 import { callNameOf } from '../challenge/names';
@@ -15,7 +16,7 @@ import { onChain, type OnChain, type Reader } from './chain';
 import { hintsFor, linkedFiles, linkedPages, readRules, type LinkedPicture } from './rules';
 import { basescanAddress, blueskyProfile, farcasterProfile, lensProfile, poidhAccount, tokenUriHref } from './links';
 import { isSocialPerson, isWalletPerson, socialAccountOf, walletAccountOf } from '../people';
-import { isKind, isLabel, LABELS, type ClaimCard, type EntryCard, type InlineView, type Kind, type LabelKey, type Marks, type NotEnteredCard, type PostSlot, type ReviewView } from './types';
+import { ARCHIVE_REASON_MAX, isKind, isLabel, LABELS, type ClaimCard, type EntryCard, type InlineView, type Kind, type LabelKey, type Marks, type NotEnteredCard, type PostSlot, type PublishedCard, type ReviewView } from './types';
 import { postRefsIn, postView, profilesByAddress, storedRef } from './inline';
 
 /**
@@ -76,27 +77,39 @@ async function fidsOfAddresses(sql: Sql, addresses: string[]): Promise<Map<strin
 }
 
 /** The labels and notes on these subjects, with who set each. */
-async function marksOf(sql: Sql, kind: Kind): Promise<{ ready: boolean; marks: Map<string, Marks>; fids: number[] }> {
+/** A column that isn't on this database yet (0058_review_archive.sql's `reason`), when an archive is written. */
+const noColumn = (e: unknown) => (e as { code?: string })?.code === '42703';
+
+async function marksOf(sql: Sql, kind: Kind): Promise<{ ready: boolean; archiveReady: boolean; marks: Map<string, Marks>; fids: number[] }> {
   const marks = new Map<string, Marks>();
-  const get = (s: string) => marks.get(s) ?? (marks.set(s, { labels: [], note: null }), marks.get(s)!);
+  const get = (s: string) => marks.get(s) ?? (marks.set(s, { labels: [], note: null, archived: null }), marks.get(s)!);
   try {
-    const labels = await sql<{ subject: string; label: LabelKey; set_by: string; set_at: Date }[]>`
-      select subject, label, set_by::text, set_at from studio.review_labels where kind = ${kind}`;
+    // With the archive's reason (owner, 2026-12-04). to_jsonb reads `reason` whether or not 0058_review_archive.sql has
+    // added the column (no error, so nothing in a transaction is spoiled); whether it is there decides archiveReady.
+    const [col] = await sql<{ here: boolean }[]>`
+      select exists (select 1 from information_schema.columns where table_schema = 'studio' and table_name = 'review_labels' and column_name = 'reason') as here`;
+    const archiveReady = Boolean(col?.here);
+    const labels = await sql<{ subject: string; label: LabelKey | 'archived'; reason: string | null; set_by: string; set_at: Date }[]>`
+      select l.subject, l.label, to_jsonb(l) ->> 'reason' as reason, l.set_by::text as set_by, l.set_at from studio.review_labels l where l.kind = ${kind}`;
     const notes = await sql<{ subject: string; note: string; set_by: string; set_at: Date }[]>`
       select subject, note, set_by::text, set_at from studio.review_notes where kind = ${kind}`;
     const order = LABELS.map((l) => l.key as string);
-    for (const l of labels) get(l.subject).labels.push({ label: l.label, by: l.set_by, at: new Date(l.set_at).toISOString() });
+    for (const l of labels) {
+      const at = new Date(l.set_at).toISOString();
+      if (l.label === 'archived') get(l.subject).archived = { reason: l.reason ?? '', by: l.set_by, at };
+      else get(l.subject).labels.push({ label: l.label, by: l.set_by, at });
+    }
     for (const m of marks.values()) m.labels.sort((a, b) => order.indexOf(a.label) - order.indexOf(b.label));
     for (const n of notes) get(n.subject).note = { text: n.note, by: n.set_by, at: new Date(n.set_at).toISOString() };
-    return { ready: true, marks, fids: [...labels, ...notes].map((r) => Number(r.set_by)) };
+    return { ready: true, archiveReady, marks, fids: [...labels, ...notes].map((r) => Number(r.set_by)) };
   } catch (e) {
-    if (missing(e)) return { ready: false, marks, fids: [] };
+    if (missing(e)) return { ready: false, archiveReady: false, marks, fids: [] };
     throw e;
   }
 }
 const named = (m: Marks | undefined, names: Map<number, string>): Marks => {
   const who = (fid: string) => byline(names.get(Number(fid)) ?? null, Number(fid));
-  return { labels: (m?.labels ?? []).map((l) => ({ ...l, by: who(l.by) })), note: m?.note ? { ...m.note, by: who(m.note.by) } : null };
+  return { labels: (m?.labels ?? []).map((l) => ({ ...l, by: who(l.by) })), note: m?.note ? { ...m.note, by: who(m.note.by) } : null, archived: m?.archived ? { ...m.archived, by: who(m.archived.by) } : null };
 };
 
 const linkedPicture = (p: ChallengePicture): LinkedPicture => {
@@ -150,6 +163,7 @@ export function claimCards(chainRead: OnChain, pictures: ChallengePicture[], fid
         hasPicture: Boolean(c.uri),
         hints: hintsFor(rules, { description: c.description, createdAt }, { pages, pictures: linked }, { n: nth.get(c.id)!, of: seen.get(c.issuer)! }),
         linked,
+        entries: [],
         marks: named(marks.get(claimSubject(c.id, chainRead.bounty.id)), names),
       };
     });
@@ -201,6 +215,7 @@ async function entryCards(sql: Sql, marks: Map<string, Marks>, names: Map<number
       image: e.thumb ?? v?.asset_url ?? null,
       href: entryHref(e.versionId),
       backstory: backstoryOf(v?.body)?.text ?? null,
+      claims: [],
       marks: named(marks.get(e.versionId), names),
     };
   });
@@ -229,36 +244,131 @@ async function notEnteredCards(sql: Sql, entries: Pick<Standing, 'entries'>): Pr
   });
 }
 
+/** Not-entered pictures that could still count: never an admin's picture or the owner's first remix. */
+const reviewable = (r: NotEntered) => !r.firstRemix && r.eligibility.why !== 'admin';
+
+/**
+ * Published, not entered (owner, 2026-12-04): each such picture as a review card, like an entry (labels, note, archive
+ * under kind 'challenge_entry'), with its maker's eligibility as decided at publish. crossLink keeps those a bounty
+ * claim links.
+ */
+async function publishedCards(sql: Sql, entries: Pick<Standing, 'entries'>, marks: Map<string, Marks>, names: Map<number, string>): Promise<PublishedCard[]> {
+  const rows = (await notEnteredAll(sql, entries)).filter(reviewable);
+  if (!rows.length) return [];
+  const profiles = await profilesOf(sql, rows.map((r) => ({ person: r.maker, byName: r.byName })));
+  const bodies = new Map<string, unknown>();
+  for (const r of await sql<{ id: string; body: unknown }[]>`select id::text, body from studio.element_versions where id in ${sql(rows.map((r) => r.versionId))}`) bodies.set(r.id, r.body);
+  return rows.map((r) => {
+    const c = bookCharacter(r.character);
+    const name = callNameOf(c?.name ?? r.character);
+    const e = eligibilityWords(r);
+    const tags = [r.withdrawn ? 'Submitted, then withdrawn' : null, r.example ? 'Admin example' : null, r.forked ? null : 'Not a remix of a base'].filter((t): t is string => Boolean(t));
+    return {
+      kind: 'challenge_entry' as const, published: true as const, subject: r.versionId, title: r.title || name, characterName: name,
+      by: byline(r.byName, r.maker), byHref: profiles.get(r.maker) ?? null, createdAt: r.createdAt, image: r.thumb, href: entryHref(r.versionId),
+      backstory: backstoryOf(bodies.get(r.versionId))?.text ?? null, claims: [], marks: named(marks.get(r.versionId), names),
+      eligible: e.eligible, eligibility: e.words, tags,
+    };
+  });
+}
+
 /** Everything the page shows. 404 unless an admin, before anything is read. */
-export async function reviewView(sql: Sql | null, fid: number | null, opts: { reader?: Reader; fresh?: boolean; entriesOf?: EntriesOf } = {}): Promise<Answer<ReviewView>> {
+export async function reviewView(sql: Sql | null, fid: number | null, opts: { reader?: Reader; fresh?: boolean; entriesOf?: EntriesOf; bounty?: ReviewBounty } = {}): Promise<Answer<ReviewView>> {
   if (!isAdmin(fid)) return { status: 404, body: { error: 'Not found' } };
   if (!sql) return { status: 503, body: { error: 'Not available here' } };
+  // Which bounty (owner, 2026-12-05): the Ephelion voice bounty, or the backstory bounty with the remix challenge (archived).
+  const key: ReviewBounty = opts.bounty ?? 'backstory';
+  const which = REVIEW_BOUNTIES[key];
+  const bounties = (Object.keys(REVIEW_BOUNTIES) as ReviewBounty[]).map((k) => ({ key: k, name: REVIEW_BOUNTIES[k].name, archived: REVIEW_BOUNTIES[k].archived }));
   const [claimMarks, entryMarks] = [await marksOf(sql, 'bounty_claim'), await marksOf(sql, 'challenge_entry')];
   let chainRead: OnChain | null = null;
   let bountyError: string | null = null;
   try {
-    chainRead = await onChain(opts);
+    chainRead = await onChain({ ...opts, bountyId: which.bountyId });
   } catch (e) {
     bountyError = `The bounty couldn't be read on Base just now (${(e as Error).name}). Try again in a minute.`;
   }
-  const pictures = chainRead ? await challengePictures(sql) : [];
   const fidOf = chainRead ? await fidsOfAddresses(sql, chainRead.claims.map((c) => c.issuer)) : new Map<string, number>();
   const names = await namesOf(sql, [...fidOf.values(), ...claimMarks.fids, ...entryMarks.fids]);
   const rules = chainRead ? readRules(chainRead.bounty.description, chainRead.bounty.createdAt) : null;
+  const head = {
+    bountyKey: key,
+    bounties,
+    bounty: chainRead && rules ? {
+      name: chainRead.bounty.name, poidhUrl: which.poidhUrl, amountEth: formatEther(BigInt(chainRead.bounty.amountWei)), settled: chainRead.bounty.claimer !== null,
+      steps: rules.steps, rules: rules.rules, readAt: chainRead.readAt, rpc: rpcInUse(),
+    } : null,
+    bountyError,
+    labelsReady: claimMarks.ready && entryMarks.ready,
+    archiveReady: claimMarks.archiveReady && entryMarks.archiveReady,
+  };
+  if (key === 'ephelion') {
+    // The voice bounty: its claims only, each with its take and post (src/lib/review/voice.ts); no challenge tabs.
+    const claims = chainRead && rules ? await voiceClaimCards(sql, chainRead, rules, fidOf, names, claimMarks.marks) : [];
+    return { status: 200, body: { ...head, claims, entries: [], published: [], notEntered: [] } };
+  }
+  const pictures = chainRead ? await challengePictures(sql) : [];
   const st = await (opts.entriesOf ?? standing)(sql);
   return {
     status: 200,
     body: {
+      bountyKey: key,
+      bounties,
       bounty: chainRead && rules ? {
-        name: chainRead.bounty.name, poidhUrl: B.poidhUrl, amountEth: formatEther(BigInt(chainRead.bounty.amountWei)), settled: chainRead.bounty.claimer !== null,
+        name: chainRead.bounty.name, poidhUrl: which.poidhUrl, amountEth: formatEther(BigInt(chainRead.bounty.amountWei)), settled: chainRead.bounty.claimer !== null,
         steps: rules.steps, rules: rules.rules, readAt: chainRead.readAt, rpc: rpcInUse(),
       } : null,
       bountyError,
-      claims: chainRead ? claimCards(chainRead, pictures, fidOf, names, claimMarks.marks) : [],
-      entries: await entryCards(sql, entryMarks.marks, names, () => Promise.resolve(st)),
+      ...crossLink(chainRead ? claimCards(chainRead, pictures, fidOf, names, claimMarks.marks) : [], await entryCards(sql, entryMarks.marks, names, () => Promise.resolve(st)), await publishedCards(sql, st, entryMarks.marks, names)),
       notEntered: await notEnteredCards(sql, st),
       labelsReady: claimMarks.ready && entryMarks.ready,
+      archiveReady: claimMarks.archiveReady && entryMarks.archiveReady,
     },
+  };
+}
+
+/**
+ * The voice bounty's claims (owner, 2026-12-05): the usual card (picture, claimer, labels), with the bounty's own hints
+ * replaced by the take and the post it links, and its flags. The takes are read from the site's own records.
+ */
+async function voiceClaimCards(sql: Sql, chainRead: OnChain, rules: ReturnType<typeof readRules>, fidOf: Map<string, number>, names: Map<number, string>, marks: Map<string, Marks>): Promise<ClaimCard[]> {
+  const base = claimCards(chainRead, [], fidOf, names, marks);
+  const ids = base.flatMap((c) => takeIdsIn(c.description));
+  const takes = await takesById(sql, ids);
+  const seen = new Map<string, number>();
+  const nth = new Map<number, number>();
+  for (const c of [...chainRead.claims].sort((a, b) => a.createdAt - b.createdAt || a.id - b.id)) {
+    seen.set(c.issuer, (seen.get(c.issuer) ?? 0) + 1);
+    nth.set(c.id, seen.get(c.issuer)!);
+  }
+  return base.map((c) => {
+    const t = takeIdsIn(c.description).map((id) => takes.get(id)!).filter(Boolean);
+    const socials = socialLinksIn(c.description);
+    const issuer = chainRead.claims.find((x) => x.id === c.id)!.issuer;
+    const { hints, flags } = voiceHints(rules, c, t, socials, { n: nth.get(c.id)!, of: seen.get(issuer)! });
+    return { ...c, hints, linked: [], entries: [], voice: { takes: t, socials, flags } };
+  });
+}
+
+/**
+ * Entries and the bounty claims made from them (owner, 2026-12-04): a claim belongs to an entry when it links the
+ * entry's picture (its page on snowmoon.party, or the picture's own file), as the "links a published remix" hint reads it.
+ * No outside lookup: the claims are already read on Base, and the pictures in the database.
+ */
+export function crossLink(claims: ClaimCard[], entries: EntryCard[], published: PublishedCard[] = []): { claims: ClaimCard[]; entries: EntryCard[]; published: PublishedCard[] } {
+  const all = [...entries.map((e) => ({ e, entered: true })), ...published.map((e) => ({ e, entered: false }))];
+  const bySubject = new Map(all.map((x) => [x.e.subject, x]));
+  const found = new Map<string, EntryCard['claims']>();
+  const linkedClaims = claims.map((c) => {
+    const hits = [...new Set(c.linked.map((p) => p.versionId))].filter((v) => bySubject.has(v));
+    for (const v of hits) found.set(v, [...(found.get(v) ?? []), { subject: c.subject, id: c.id, title: c.title, createdAt: c.createdAt, claimer: c.claimer.name ?? `${c.claimer.address.slice(0, 6)}…${c.claimer.address.slice(-4)}` }]);
+    return { ...c, entries: hits.map((v) => ({ subject: v, title: bySubject.get(v)!.e.title, characterName: bySubject.get(v)!.e.characterName, entered: bySubject.get(v)!.entered })) };
+  });
+  return {
+    claims: linkedClaims,
+    entries: entries.map((e) => ({ ...e, claims: found.get(e.subject) ?? [] })),
+    // Only the published pictures a bounty claim links: those whose makers went to poidh.
+    published: published.map((e) => ({ ...e, claims: found.get(e.subject) ?? [] })).filter((e) => e.claims.length > 0),
   };
 }
 
@@ -266,15 +376,18 @@ export async function reviewView(sql: Sql | null, fid: number | null, opts: { re
 async function known(sql: Sql, kind: Kind, subject: string, reader: Reader | undefined, entriesOf: EntriesOf): Promise<boolean> {
   if (kind === 'bounty_claim') {
     const m = /^(\d+):(\d+)$/.exec(subject);
-    if (!m || Number(m[1]) !== B.bountyId) return false;
-    const read = await onChain({ reader });
+    if (!m || !Object.values(REVIEW_BOUNTIES).some((b) => b.bountyId === Number(m[1]))) return false;
+    const read = await onChain({ reader, bountyId: Number(m[1]) });
     return read.claims.some((c) => c.id === Number(m[2]));
   }
   if (!UUID.test(subject)) return false;
-  return (await entriesOf(sql)).entries.some((e) => e.versionId === subject);
+  const st = await entriesOf(sql);
+  if (st.entries.some((e) => e.versionId === subject)) return true;
+  // A picture published but not entered (owner, 2026-12-04): reviewable too (never an admin's or a first remix).
+  return (await notEnteredAll(sql, st).catch(() => [])).some((r) => r.versionId === subject && reviewable(r));
 }
 
-export type Change = { kind: unknown; subject: unknown; label?: unknown; on?: unknown; note?: unknown };
+export type Change = { kind: unknown; subject: unknown; label?: unknown; on?: unknown; note?: unknown; archive?: unknown; reason?: unknown };
 
 /**
  * One admin's change: a label on or off, or the note set (an empty note clears it). Each is kept in studio.review_log
@@ -286,6 +399,29 @@ export async function changeMarks(sql: Sql | null, fid: number | null, c: Change
   if (!isKind(c.kind) || typeof c.subject !== 'string') return { status: 400, body: { error: 'Say which claim or entry' } };
   const kind = c.kind;
   const subject = c.subject;
+  // Archive (owner, 2026-12-04): { archive: true, reason } puts it away with why; { archive: false } brings it back.
+  if (c.archive !== undefined) {
+    if (typeof c.archive !== 'boolean') return { status: 400, body: { error: 'archive: true or false' } };
+    const reason = typeof c.reason === 'string' ? c.reason.trim() : '';
+    if (c.archive && (!reason || reason.length > ARCHIVE_REASON_MAX)) return { status: 400, body: { error: `Say why, in at most ${ARCHIVE_REASON_MAX} characters` } };
+    try {
+      if (!(await known(sql, kind, subject, opts.reader, opts.entriesOf ?? standing))) return { status: 404, body: { error: 'No such claim or entry' } };
+    } catch {
+      return { status: 503, body: { error: "The bounty couldn't be read on Base just now" } };
+    }
+    try {
+      await sql.begin(async (tx) => {
+        const changed = c.archive
+          ? await tx`insert into studio.review_labels (kind, subject, label, reason, set_by) values (${kind}, ${subject}, 'archived', ${reason}, ${fid}) on conflict do nothing returning label`
+          : await tx`delete from studio.review_labels where kind = ${kind} and subject = ${subject} and label = 'archived' returning label`;
+        if (changed.length) await tx`insert into studio.review_log (kind, subject, change, label, note, by_fid) values (${kind}, ${subject}, ${c.archive ? 'label_on' : 'label_off'}, 'archived', ${c.archive ? reason : null}, ${fid})`;
+      });
+    } catch (e) {
+      if (missing(e) || noColumn(e) || (e as { code?: string })?.code === '23514') return { status: 503, body: { error: 'Archive isn’t available yet on this database.' } };
+      throw e;
+    }
+    return { status: 200, body: { ok: true } };
+  }
   const isNote = c.note !== undefined;
   if (!isNote && (!isLabel(c.label) || typeof c.on !== 'boolean')) return { status: 400, body: { error: 'A label (followed_directions, good or top) and on: true or false' } };
   const note = isNote ? (typeof c.note === 'string' ? c.note.trim() : null) : null;
@@ -320,13 +456,13 @@ export async function changeMarks(sql: Sql | null, fid: number | null, c: Change
 }
 
 /** A claim's picture for an admin: its tokenURI read on Base now (never from the request), then fetched with the guards. */
-export async function claimPictureFor(fid: number | null, claimParam: string | null, deps: { reader?: Reader; picture: (uri: string) => Promise<{ jpeg: Buffer } | null> }): Promise<{ status: 200; jpeg: Buffer } | { status: 400 | 404 | 502 | 503; error: string }> {
+export async function claimPictureFor(fid: number | null, claimParam: string | null, deps: { reader?: Reader; picture: (uri: string) => Promise<{ jpeg: Buffer } | null>; bounty?: ReviewBounty }): Promise<{ status: 200; jpeg: Buffer } | { status: 400 | 404 | 502 | 503; error: string }> {
   if (!isAdmin(fid)) return { status: 404, error: 'Not found' };
   const id = Number(claimParam);
   if (!Number.isSafeInteger(id) || id < 0) return { status: 400, error: 'Say which claim' };
   let read: OnChain;
   try {
-    read = await onChain({ reader: deps.reader });
+    read = await onChain({ reader: deps.reader, bountyId: REVIEW_BOUNTIES[deps.bounty ?? 'backstory'].bountyId });
   } catch {
     return { status: 503, error: "The bounty couldn't be read on Base just now" };
   }
@@ -356,13 +492,13 @@ async function inBatches<T, R>(items: T[], n: number, fn: (item: T) => Promise<R
  * from their networks now (src/lib/review/inline.ts; 5 minutes in memory, never stored). 404 unless an admin, before
  * anything is read.
  */
-export async function inlineView(sql: Sql | null, fid: number | null, opts: { reader?: Reader; entriesOf?: EntriesOf; fetcher?: typeof fetch } = {}): Promise<Answer<InlineView>> {
+export async function inlineView(sql: Sql | null, fid: number | null, opts: { reader?: Reader; entriesOf?: EntriesOf; fetcher?: typeof fetch; bounty?: ReviewBounty } = {}): Promise<Answer<InlineView>> {
   if (!isAdmin(fid)) return { status: 404, body: { error: 'Not found' } };
   if (!sql) return { status: 503, body: { error: 'Not available here' } };
   const f = opts.fetcher ?? fetch;
   let chainRead: OnChain | null = null;
   try {
-    chainRead = await onChain({ reader: opts.reader });
+    chainRead = await onChain({ reader: opts.reader, bountyId: REVIEW_BOUNTIES[opts.bounty ?? 'backstory'].bountyId });
   } catch {
     chainRead = null;
   }
@@ -376,7 +512,8 @@ export async function inlineView(sql: Sql | null, fid: number | null, opts: { re
       claims[claimSubject(c.id, chainRead!.bounty.id)] = { profile: profiles.get(c.issuer) ?? null, posts: posts[i] };
     });
   }
-  const st = await (opts.entriesOf ?? standing)(sql);
+  // The voice bounty has no challenge entries to read posts for.
+  const st = opts.bounty === 'ephelion' ? { entries: [] } : await (opts.entriesOf ?? standing)(sql);
   const ids = st.entries.map((e) => e.versionId);
   type Stored = { version_id: string; network: string; post_id: string; url: string };
   let rows: Stored[] = [];

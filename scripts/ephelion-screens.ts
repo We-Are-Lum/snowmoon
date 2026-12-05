@@ -56,7 +56,9 @@ const PIC_DIR = mkdtempSync(path.join(os.tmpdir(), 'ephelion-screens-pics-'));
   const front = await get('7711f664ea3e06c07bdbec2d5b30f225');
   const eph = (await pg.query<{ id: string }>(`insert into studio.entities (work_id, kind, name) values ('snowmoon', 'character', 'Lord Ephelion') returning id`)).rows[0].id;
   const sheet = (await pg.query<{ id: string }>(`insert into studio.elements (work_id, element_type, created_by_fid, entity_id, status) values ('snowmoon', 'design', ${NATE}, $1, 'published') returning id`, [eph])).rows[0].id;
-  const sheetV = (await pg.query<{ id: string }>(`insert into studio.element_versions (element_id, version_no, body) values ($1, 1, $2) returning id`, [sheet, JSON.stringify({ title: 'Lord Ephelion, on camera', text: 'Lord Ephelion.', samples: [], views: { front }, by_name: 'naaate', by_name_source: 'farcaster' })])).rows[0].id;
+  // The sheet "Describe your own" is pinned to (FREE_SCENE_SHEET in take-pictures.ts), by its id.
+  const pinned = readFileSync(path.join(ROOT, 'src/lib/voice/take-pictures.ts'), 'utf8').match(/FREE_SCENE_SHEET = '([0-9a-f-]{36})'/)![1];
+  const sheetV = (await pg.query<{ id: string }>(`insert into studio.element_versions (id, element_id, version_no, body) values ($3, $1, 1, $2) returning id`, [sheet, JSON.stringify({ title: 'Lord Ephelion, on camera', text: 'Lord Ephelion.', samples: [], views: { front }, by_name: 'naaate', by_name_source: 'farcaster' }), pinned])).rows[0].id;
   for (const id of ids.filter((x) => FILES[x])) {
     const f = await get(FILES[id]);
     const e = (await pg.query<{ id: string }>(`insert into studio.elements (work_id, element_type, created_by_fid, status) values ('snowmoon', 'image', ${NATE}, 'published') returning id`)).rows[0].id;
@@ -64,6 +66,14 @@ const PIC_DIR = mkdtempSync(path.join(os.tmpdir(), 'ephelion-screens-pics-'));
     await pg.query(`insert into studio.links (from_version_id, to_version_id, kind) values ($1, $2, 'uses')`, [id, sheetV]);
   }
 }
+// The free try up front (Nate, 2026-12-04): a Bluesky person whose check failed (kept, as production kept wearelum's),
+// a Farcaster account that passed, and one that passed and has used its free try.
+const PASSING = 4242, USED = 4244;
+const BSKY_DID = 'did:plc:aaaaaaaaaaaaaaaaaaaaaaaa';
+await pg.exec(`insert into studio.check_decisions (network, account, threshold, passed) values ('farcaster', '${PASSING}', 'neynar-score>=0.7', true), ('farcaster', '${USED}', 'neynar-score>=0.7', true), ('bluesky', '${BSKY_DID}', 'age30d+5posts30d', false)`);
+const bskyId = (await pg.query<{ id: number }>(`insert into studio.social_accounts (kind, subject, handle) values ('bluesky', '${BSKY_DID}', 'failing.bsky.social') returning id::int as id`)).rows[0].id;
+const FAILING = -(1_000_000_000 + bskyId);
+await pg.exec(`select studio.use_voice_free_try(${USED}, 'whole')`);
 const pgServer = new PGLiteSocketServer({ db: pg, port: 54387, host: '127.0.0.1' });
 await pgServer.start();
 const stub = await startStub(54397, { bytesPerSecond: 16500 });
@@ -77,7 +87,7 @@ const env = {
   VOICE_TEST_PICTURE_DIR: PIC_DIR,
   // GPT Image for the free picture (a stand-in card here): a country OpenAI serves, as the local runs set it.
   CLOSED_MODELS_TEST_COUNTRY: 'FR',
-  VOICE_TEST_FID: String(NATE),
+  VOICE_TEST_FID: `${NATE},${PASSING},${USED},${FAILING}`,
   VOICE_TEST_STORE: STORE,
   ELEVENLABS_BASE_URL: 'http://127.0.0.1:54397',
   VOICE_TICKET_SECRET: 'ephelion-screens-secret-0123456789',
@@ -115,6 +125,8 @@ try {
     await page.goto(`${url}/ephelion`);
     await page.locator('.eph-card').first().waitFor({ timeout: 30_000 });
     await page.waitForTimeout(800);
+    // The top picture fully loaded first (it's about 1 MB), so the crop is what's shot.
+    await page.waitForFunction(() => { const i = document.querySelector('.eph-image img') as HTMLImageElement | null; return !!i && i.complete && i.naturalWidth > 0; }, null, { timeout: 30_000 }).catch(() => console.log(w, 'the top picture did NOT load'));
     const name = (s: string) => path.join(out, `${s}-${w}.png`);
     await page.screenshot({ path: name('01-landing'), fullPage: w === 390 });
     if (w === 390) { await page.screenshot({ path: name('00-landing-first-screen') }); shots.push(name('00-landing-first-screen')); }
@@ -300,6 +312,7 @@ try {
     await page.goto(`${url}${href}`);
     await page.locator('.eph-take').waitFor({ timeout: 20_000 });
     await shot('27-take-page', w === 390);
+    console.log(w, 'take page Record your own:', await page.getByRole('link', { name: 'Record your own' }).first().getAttribute('href').catch(() => null));
     const embed = await page.locator('meta[name="fc:miniapp"]').getAttribute('content');
     if (w === 1440 && embed) {
       const e = JSON.parse(embed) as { imageUrl: string; button: { title: string } };
@@ -387,6 +400,57 @@ try {
     }
     console.log(w, 'passage: sentences shown', shown, '| page title', JSON.stringify(title), '| card row', await row.textContent().catch(() => null), errors.length ? `| page errors: ${errors.join(' | ')}` : '| no page errors');
     await ctx.close();
+  }
+  // The three cases, phone and desktop: whether the account has a free try, up front, before a speech is chosen.
+  for (const [w, h] of SIZES) {
+    for (const [who, label] of [[FAILING, 'failing-bluesky'], [PASSING, 'passing'], [USED, 'used']] as const) {
+      const ctx = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: w, height: h } });
+      await ctx.addInitScript((fid) => {
+        if (!sessionStorage.getItem('switched')) localStorage.setItem('snowmoon.signin', JSON.stringify({ token: `voice-test-${fid}`, fid, username: 'tester', exp: Math.floor(Date.now() / 1000) + 86400 }));
+        localStorage.setItem('snowmoon.intro-seen', 'v2');
+      }, who);
+      await ctx.route('**/api/chat/status', (rt) => rt.fulfill({ status: 200, contentType: 'application/json', body: '{"ready":false}' }));
+      const page = await ctx.newPage();
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(String(e)));
+      await page.goto(`${url}/ephelion/record`);
+      const card = page.locator('[data-slot="eligibility"]');
+      await card.waitFor({ timeout: 30_000 }).catch(() => console.log(w, label, 'NO eligibility card'));
+      console.log(w, label, 'eligibility:', await card.getAttribute('data-eligible').catch(() => null), '|', ((await card.textContent().catch(() => '')) ?? '').replace(/\s+/g, ' ').slice(0, 300), errors.length ? `page errors: ${errors.join(' | ')}` : '');
+      await page.screenshot({ path: path.join(out, `50-eligibility-${label}-${w}.png`), fullPage: w === 390 });
+      shots.push(path.join(out, `50-eligibility-${label}-${w}.png`));
+      if (label === 'failing-bluesky') {
+        // Never lose a recording: a take of the first speech on this device under the failing account, then "Use
+        // another account", then the passing account signs in: the take is there for it.
+        const sid = await page.evaluate(async () => (await (await fetch('/api/voice/status', { headers: { authorization: `Bearer ${JSON.parse(localStorage.getItem('snowmoon.signin')!).token}` } })).json()).speeches[0].id);
+        await page.evaluate(async ([fid, speechId]) => {
+          const db: IDBDatabase = await new Promise((res, rej) => { const r = indexedDB.open('snowmoon-voice-takes', 1); r.onupgradeneeded = () => r.result.createObjectStore('takes', { keyPath: 'key' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+          const blob = new Blob([new Uint8Array(40_000)], { type: 'audio/webm' });
+          await new Promise((res, rej) => { const t = db.transaction('takes', 'readwrite'); t.objectStore('takes').put({ key: `${fid}:${speechId}`, fid, speechId, blob, seconds: 10, type: blob.type, savedAt: Date.now(), sha256: 'a'.repeat(64), passage: null }); t.oncomplete = () => res(null); t.onerror = () => rej(t.error); });
+          db.close();
+        }, [FAILING, sid] as const);
+        await page.reload();
+        await card.waitFor({ timeout: 30_000 });
+        await page.locator('[data-slot="eligibility"] button', { hasText: 'Use another account' }).click();
+        await page.waitForTimeout(800);
+        await page.screenshot({ path: path.join(out, `51-switched-signin-${w}.png`), fullPage: w === 390 });
+        shots.push(path.join(out, `51-switched-signin-${w}.png`));
+        // Signing in as the passing account (the test sign-in stands in for the sign-in buttons).
+        await page.evaluate((fid) => { sessionStorage.setItem('switched', '1'); localStorage.setItem('snowmoon.signin', JSON.stringify({ token: `voice-test-${fid}`, fid, username: 'tester', exp: Math.floor(Date.now() / 1000) + 86400 })); }, PASSING);
+        await page.reload();
+        const carried = await page.locator('[data-slot="carried"]').waitFor({ timeout: 30_000 }).then(() => true, () => false);
+        const takeThere = await page.evaluate(async ([fid, speechId]) => {
+          const db: IDBDatabase = await new Promise((res, rej) => { const r = indexedDB.open('snowmoon-voice-takes', 1); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+          const got = await new Promise((res) => { const q = db.transaction('takes').objectStore('takes').get(`${fid}:${speechId}`); q.onsuccess = () => res(Boolean(q.result)); q.onerror = () => res(false); });
+          db.close();
+          return got;
+        }, [PASSING, sid] as const);
+        console.log(w, 'carried to the passing account:', carried, 'take under it:', takeThere);
+        await page.screenshot({ path: path.join(out, `52-carried-${w}.png`), fullPage: w === 390 });
+        shots.push(path.join(out, `52-carried-${w}.png`));
+      }
+      await ctx.close();
+    }
   }
   await browser.close();
   console.log(shots.join('\n'));

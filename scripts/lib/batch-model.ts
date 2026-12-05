@@ -85,10 +85,13 @@ export const GEMINI_TEXT_WORST_USD = 0.075;
  * The request for one picture: from a reference picture (a sheet's front) or, with `ref` null, from text alone (a style
  * sample, `aspect` e.g. '16:9'; Gemini only). Pure: nothing is sent.
  */
-export function closedImageRequest(model: ClosedImageModel, prompt: string, ref: { bytes: Buffer; contentType: string } | null, aspect = '3:4') {
+export function closedImageRequest(model: ClosedImageModel, prompt: string, ref: ClosedRef | ClosedRef[] | null, aspect = '3:4') {
   const m = CLOSED_IMAGE_MODELS[model];
   const gateway = gatewayOptions(model);
-  if (!ref) {
+  // Several references (storyboards, 2026-11-30: cast cards plus a room plate, as Fifteen Days v2 sent them), in order:
+  // "Picture 1" in a prompt is the first. One reference, as every earlier caller passes, is sent exactly as before.
+  const refs = ref == null ? [] : Array.isArray(ref) ? ref : [ref];
+  if (!refs.length) {
     if (model === 'gpt-image-2.5-sunburst') {
       const settings = { size: aspect === '16:9' ? '1536x1024' : '1024x1536', quality: 'high', n: 1, output_format: 'png' };
       const body = { model: m.slug, prompt, ...settings, providerOptions: { gateway } };
@@ -101,29 +104,32 @@ export function closedImageRequest(model: ClosedImageModel, prompt: string, ref:
     assertGatewayOptions(model, body);
     return { url: `${GATEWAY}/chat/completions`, body, settings: { ...settings, gateway } };
   }
-  const dataUrl = `data:${ref.contentType};base64,${ref.bytes.toString('base64')}`;
+  const dataUrls = refs.map((r) => `data:${r.contentType};base64,${r.bytes.toString('base64')}`);
   if (model === 'gpt-image-2.5-sunburst') {
     // Landscape (branch closed-lettering, 2026-11-18): `aspect` '3:2' or '16:9' asks for 1536 x 1024, as the challenge's
     // closed pictures are made (src/lib/images/closed.ts challengeClosedRequest); anything else stays portrait, as before.
     const settings = { size: aspect === '3:2' || aspect === '16:9' ? '1536x1024' : '1024x1536', quality: 'high', n: 1, output_format: 'png' };
-    const body = { model: m.slug, prompt, images: [{ image_url: dataUrl }], ...settings, providerOptions: { gateway } };
+    const body = { model: m.slug, prompt, images: dataUrls.map((u) => ({ image_url: u })), ...settings, providerOptions: { gateway } };
     assertGatewayOptions(model, body);
     return { url: `${GATEWAY}/images/edits`, body, settings: { ...settings, gateway } };
   }
   const settings = { modalities: ['text', 'image'], aspect_ratio: '3:4' };
   const body = {
     model: m.slug, modalities: settings.modalities,
-    messages: [{ role: 'user', content: [{ type: 'image_url', image_url: { url: dataUrl } }, { type: 'text', text: prompt }] }],
+    messages: [{ role: 'user', content: [...dataUrls.map((u) => ({ type: 'image_url', image_url: { url: u } })), { type: 'text', text: prompt }] }],
     providerOptions: { gateway, google: { imageConfig: { aspectRatio: '3:4' } } },
   };
   assertGatewayOptions(model, body);
   return { url: `${GATEWAY}/chat/completions`, body, settings: { ...settings, gateway } };
 }
 
+/** One reference picture sent with a request. */
+export interface ClosedRef { bytes: Buffer; contentType: string }
+
 export interface ClosedMade { bytes: Buffer; contentType: string; requestId: string | null; costUsd: number; settings: Record<string, unknown>; meta: Record<string, unknown> }
 
 /** Makes one picture. Refuses (throws, nothing sent) unless the pinned provider offers ZDR and no training. */
-export async function closedImage(model: ClosedImageModel, prompt: string, ref: { bytes: Buffer; contentType: string } | null, opts: { key?: string; fetch?: Fetch; aspect?: string } = {}): Promise<ClosedMade> {
+export async function closedImage(model: ClosedImageModel, prompt: string, ref: ClosedRef | ClosedRef[] | null, opts: { key?: string; fetch?: Fetch; aspect?: string } = {}): Promise<ClosedMade> {
   const f = opts.fetch ?? fetch;
   const key = opts.key ?? process.env.AI_GATEWAY_API_KEY;
   if (!key) throw new Error('no AI_GATEWAY_API_KEY');

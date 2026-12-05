@@ -114,6 +114,17 @@ const sharpPng = async () => (await import('sharp')).default({ create: { width: 
   const r = JSON.parse(recordEmbed());
   const sp = JSON.parse(spokenEmbed('11111111-2222-4333-8444-555555555555'));
   check('E. /ephelion opens itself: launch_frame, "Record a speech" (fix 6, Nate 2026-11-24: the new address)', RECORD_BUTTON === 'Record a speech' && r.button.title === RECORD_BUTTON && r.button.action.type === 'launch_frame' && r.button.action.url.endsWith('/ephelion'));
+  {
+    // /ephelion's share image (Nate, 2026-12-04): the poster while Part A is open, without the date after; its files and
+    // recipe; the lettering drawn in code (no model).
+    const { EPHELION_SHARE, shareImages } = await import('../src/lib/voice/ephelion-share');
+    const recipe = JSON.parse(readFileSync(path.join(ROOT, 'public/ephelion/share-recipe.json'), 'utf8')) as { files: Record<string, string>; picture: { versionId: string; credit: string }; lettering: { model: string; words: { title: string; line: string; lineClosed: string } } };
+    const sha = (f: string) => createHash('sha256').update(readFileSync(path.join(ROOT, 'public', f))).digest('hex');
+    const all = [EPHELION_SHARE.open.embed, EPHELION_SHARE.open.og, EPHELION_SHARE.closed.embed, EPHELION_SHARE.closed.og];
+    check('E. /ephelion\'s share image: the poster until the close, the closed picture from 11:59 pm Pacific on 11 December', shareImages(new Date('2026-12-12T07:59:59Z')) === EPHELION_SHARE.open && shareImages(new Date('2026-12-12T08:00:00Z')) === EPHELION_SHARE.closed);
+    check('E. ... its four files are the recipe\'s (sha256), from ge-podium-close, lettering with no model, Nate\'s words', all.every((f) => recipe.files[path.basename(f)] === sha(f)) && recipe.picture.versionId === '4fb6bf5d-ee5a-45d2-b3b3-aee6113e2a0f' && recipe.lettering.model === 'none' && recipe.lettering.words.title === 'Voice Lord Ephelion' && recipe.lettering.words.line === 'Snowmoon challenge · Part A · until Friday 11 December');
+    check('E. ... its alt text, as Nate wrote it', EPHELION_SHARE.alt === 'AI-generated picture of Lord Ephelion at a podium, for the Snowmoon voice challenge');
+  }
   check('E. fix 6: /storyboard/record redirects permanently to /ephelion', /permanentRedirect\('\/ephelion'\)/.test(readFileSync(path.join(ROOT, 'src/app/storyboard/record/page.tsx'), 'utf8')) && !existsSync(path.join(ROOT, 'src/app/storyboard/record/not-found.tsx')) && existsSync(path.join(ROOT, 'src/app/ephelion/page.tsx')));
   {
     // The guide on a phone (Nate, 2026-11-24): the ask box is pinned to the bottom only on wide screens (on a phone it hid
@@ -176,7 +187,7 @@ const sharpPng = async () => (await import('sharp')).default({ create: { width: 
     check('E. ... both saves: your recording from the device\'s own copy, the converted take from your draft', /saveBlob\(take\.blob,/.test(er) && /saveBlob\(converted\.blob,/.test(er) && /\/api\/voice\/drafts\/\$\{keptFromTake\.id\}\/0/.test(er));
     check('E. ... no Enter, Share, scene or payment on the recorder', !/Enter the challenge|>Share<|Choose his scene|USDC/.test(erCode));
     check('E. ... the site\'s rail, top bar and assistant panel are hidden on /ephelion/record (shell-bare)', /const bare = path === '\/ephelion\/record';/.test(shell) && /\$\{bare \? ' shell-bare' : ''\}/.test(shell) && /\.shell-bare > \.topbar, \.shell-bare > \.rail/.test(shellCss));
-    check('E. ... voice samples: gated like every voice route; only an admin makes them (testers: not found); kept in the private store', /voicePerson\(request\)/.test(samplesRoute) && /if \(!isAdmin\(who\.fid\)\) return NextResponse\.json\(\{ error: 'Not found' \}, \{ status: 404 \}\);/.test(samplesRoute) && /voice-samples\//.test(readFileSync(path.join(ROOT, 'src/lib/voice/store.ts'), 'utf8')));
+    check('E. ... voice samples: gated like every voice route; only an admin makes them (testers: not found); kept in the private store', /voicePerson\(request, 'record'\)/.test(samplesRoute) && /if \(!isAdmin\(who\.fid\)\) return NextResponse\.json\(\{ error: 'Not found' \}, \{ status: 404 \}\);/.test(samplesRoute) && /voice-samples\//.test(readFileSync(path.join(ROOT, 'src/lib/voice/store.ts'), 'utf8')));
     {
       const { PRIVACY, LEGAL, legalKey } = await import('../src/lib/legal');
       const p3 = PRIVACY.sections.find((x) => x.n === 3)!.body.flat().join(' ');
@@ -194,7 +205,7 @@ const sharpPng = async () => (await import('sharp')).default({ create: { width: 
   check('E. a published storyboard opens itself: launch_frame, "Watch this storyboard"', SPOKEN_BUTTON === 'Watch this storyboard' && sp.button.title === SPOKEN_BUTTON && sp.button.action.type === 'launch_frame' && sp.button.action.url.endsWith('/storyboard/spoken/11111111-2222-4333-8444-555555555555'));
   const layout = readFileSync(path.join(ROOT, 'src/app/ephelion/layout.tsx'), 'utf8');
   const spoken = readFileSync(path.join(ROOT, 'src/app/storyboard/spoken/[id]/page.tsx'), 'utf8');
-  check('E. both stay noindex, and the spoken embed is set only for a live publication, never a hidden one', /robots: \{ index: false, follow: false \}, other: embedMeta\(recordEmbed\(\)\)/.test(layout) && /return pub && !pub\.hidden \? \{ robots, other: embedMeta\(spokenEmbed\(pub\.id\)\) \} : \{ robots \}/.test(spoken) && /if \(!publishOn\(\)\) return \{ robots \}/.test(spoken));
+  check('E. both stay noindex, and the spoken embed is set only for a live publication, never a hidden one', /robots: \{ index: false, follow: false \},/.test(layout) && /other: embedMeta\(recordEmbed\(`\$\{appUrl\(\)\}\$\{img\.embed\}`\)\)/.test(layout) && /return pub && !pub\.hidden \? \{ robots, other: embedMeta\(spokenEmbed\(pub\.id\)\) \} : \{ robots \}/.test(spoken) && /if \(!publishOn\(\)\) return \{ robots \}/.test(spoken));
   {
     // React #418 (2026-11-23): the published page read MediaRecorder while rendering, so the server (none) wrote "This
     // browser can't record a video." and the browser didn't. The capability is read only after the page has loaded.
@@ -213,19 +224,30 @@ for (const [k, v] of [['VERCEL', '1'], ['VERCEL_ENV', 'production'], ['VERCEL_EN
   delete process.env[k];
 }
 check('S. a non-admin is not let in during the admin trial', !voiceAllowed(STRANGER) && voiceAllowed(NATE) && voiceAllowed(GARANCE));
-const routeFiles = ['status', 'consent', 'convert', 'transcribe', 'accept', 'reading', 'drafts/[id]/[n]', 'drafts/[id]', 'drafts/[id]/check', 'boards', 'boards/picture', 'boards/keep', 'boards/closing', 'publish', 'publish/[id]', 'guide'];
-for (const r of routeFiles) {
+// The recording challenge's routes are open to everyone signed in (VOICE.recordingOpen, Nate 2026-12-04); the rest of
+// the voice pages (readings, storyboards, the guide, publishing boards) stay with admins and testers.
+const recordFiles = ['status', 'consent', 'convert', 'transcribe', 'accept'];
+const insiderFiles = ['reading', 'boards', 'boards/picture', 'boards/keep', 'boards/closing', 'publish', 'publish/[id]', 'guide'];
+const gate = async (r: string) => {
   const mod = await route(r);
   const h = mod.POST ?? mod.GET ?? mod.DELETE;
   const method = mod.POST ? 'POST' : mod.GET ? 'GET' : 'DELETE';
   const ctx = { params: Promise.resolve({ id: '00000000-0000-4000-8000-000000000000', n: '0' }) };
-  const out = await h(as(null, { method }), ctx);
-  const stranger = await h(as(STRANGER, { method }), ctx);
-  check(`S. ${r}: 401 signed out, 404 to a non-admin`, out.status === 401 && stranger.status === 404, `${out.status} ${stranger.status}`);
-  if (mod.GET && mod.POST) {
-    const g = await mod.GET(as(STRANGER), ctx);
-    check(`S. ${r} GET: 404 to a non-admin`, g.status === 404);
-  }
+  return { out: (await h(as(null, { method }), ctx)).status, stranger: (await h(as(STRANGER, { method }), ctx)).status, get: mod.GET && mod.POST ? (await mod.GET(as(STRANGER), ctx)).status : null };
+};
+for (const r of insiderFiles) {
+  const g = await gate(r);
+  check(`S. ${r}: 401 signed out, 404 to a non-admin (admins and testers only)`, g.out === 401 && g.stranger === 404 && (g.get === null || g.get === 404), `${g.out} ${g.stranger} ${g.get}`);
+}
+for (const r of recordFiles) {
+  const g = await gate(r);
+  check(`S. ${r}: 401 signed out; a non-admin signed in gets past the gate (the recording challenge is open to every sign-in)`, g.out === 401 && g.stranger !== 404 && g.stranger !== 401, `${g.out} ${g.stranger}`);
+}
+{
+  (VOICE as { recordingOpen: boolean }).recordingOpen = false;
+  const closed = await Promise.all(recordFiles.map(gate));
+  (VOICE as { recordingOpen: boolean }).recordingOpen = true;
+  check('S. proof: with recordingOpen off, every recording route is 404 to a non-admin again', closed.every((g) => g.stranger === 404), closed.map((g) => g.stranger).join(','));
 }
 process.env.VOICE_TEST_ON = '';
 // With the trial switched off again (as before this merge), the test sign-in isn't honoured (401) and no admin is let in.
@@ -1067,7 +1089,7 @@ check('$. voice_asks from before today are purged; today\'s stay', (await sql`se
   check('T. a tester may use the voice pages; someone else may not', testers.every((f) => F.voiceAllowed(f)) && !F.voiceAllowed(4242) && !F.voiceAllowed(null));
   check('T. a tester\'s takes and pictures come from the admins\' pool', testers.every((f) => C2.fundedFor(f) === 'admin' && SP.realPicturesFor(f)) && C2.fundedFor(4242) === 'free' && !SP.realPicturesFor(4242));
   const src = (f: string) => readFileSync(path.join(ROOT, f), 'utf8');
-  check('T. ... and nothing else of an admin\'s: only the voice code reads VOICE.testers', execSync("git grep -l 'VOICE.testers\\|isVoiceTester\\|voiceInsider' -- src", { cwd: ROOT, encoding: 'utf8' }).trim().split('\n').sort().join(',') === 'src/lib/voice/costs.ts,src/lib/voice/flag.ts,src/lib/voice/shot-picture.ts' && !/testers/.test(src('src/lib/admins.ts')));
+  check('T. ... and nothing else of an admin\'s: only the voice code reads VOICE.testers', execSync("git grep -l 'VOICE.testers\\|isVoiceTester\\|voiceInsider' -- src", { cwd: ROOT, encoding: 'utf8' }).trim().split('\n').sort().join(',') === 'src/app/api/voice/convert/route.ts,src/app/api/voice/takes/route.ts,src/lib/voice/costs.ts,src/lib/voice/flag.ts,src/lib/voice/free-try.ts,src/lib/voice/shot-picture.ts' && !/testers/.test(src('src/lib/admins.ts')));
 }
 check('$. the caps (Nate, 2026-11-23): 2 whole takes a person a day, 6,000 credits a day for everyone\'s takes, its dollars at the plan\'s rate', VOICE.caps.dailyCredits === 6000 && Math.abs(VOICE.caps.dailyUsd - (6000 * 22) / 121000) < 0.02 && VOICE.caps.adminDailyCredits > 0 && VOICE.caps.perPersonConversions === 2 && VOICE.caps.overEstimate === 1.2);
 {
@@ -1462,6 +1484,109 @@ for (const id of Object.values(VOICE.models)) {
 {
   const { passageSection } = await import('./lib/test-passage-section');
   await passageSection({ ROOT, STORE, sql, check, route, as, takeForm, stubCalls: () => stub.calls.length, GARANCE });
+}
+
+// RL. A take page's "Record your own" opens the take's own speech (Nate, 2026-12-04).
+{
+  const { recordHref, recordSpeechFor } = await import('../src/lib/voice/record-link');
+  const offered = [{ id: 'ephelion-c13-b64', version: 1 }, { id: 'doing-fine-v2', version: 2 }, { id: 'last-five-years-v3', version: 3 }];
+  check('RL. a take of an offered speech links to that speech', recordHref('doing-fine-v2', offered) === '/ephelion/record?speech=doing-fine-v2' && recordHref('ephelion-c13-b64', offered) === '/ephelion/record?speech=ephelion-c13-b64');
+  check('RL. a take of an older version (doing-fine, last-five-years-v2) links to the newest offered version of that speech', recordSpeechFor('doing-fine', offered) === 'doing-fine-v2' && recordSpeechFor('last-five-years-v2', [...offered, { id: 'last-five-years-v4', version: 4 }]) === 'last-five-years-v4');
+  check('RL. a take of a speech with no offered version links to the speech list, never the last-chosen or first speech', recordHref('gone-speech-v1', offered) === '/ephelion/record?speeches=1' && recordHref(null, offered) === '/ephelion/record?speeches=1');
+  // With the site's real speeches: last-five-years-v2 is retired, so its takes open v3.
+  const { offeredSpeeches } = await import('../src/lib/voice/speech');
+  check('RL. with the site\'s speeches, a take of the retired last-five-years-v2 opens last-five-years-v3', recordSpeechFor('last-five-years-v2', offeredSpeeches()) === 'last-five-years-v3');
+  const page = readFileSync(path.join(ROOT, 'src/app/ephelion/take/[id]/page.tsx'), 'utf8');
+  const uses = (src: string) => /href=\{recordHref\(t\.speechId, offeredSpeeches\(\)\)\}/.test(src) && !/href="\/ephelion\/record"/.test(src);
+  check('RL. the take page\'s "Record your own" uses the take\'s speech', uses(page));
+  check('RL. proof: the old bare link (/ephelion/record, no speech) is caught', !uses(page.replace('href={recordHref(t.speechId, offeredSpeeches())}', 'href="/ephelion/record"')));
+  const rec = readFileSync(path.join(ROOT, 'src/components/ephelion-recorder.tsx'), 'utf8');
+  check('RL. the recorder opens the speech list for ?speeches=1, before the speech last chosen on this device', rec.indexOf("q.get('speeches') === '1'") > 0 && rec.indexOf("q.get('speeches') === '1'") < rec.indexOf('if (kept && status.speeches.some'));
+}
+
+// FT. The free try and the close (Nate, 2026-12-04: the challenge opens to every sign-in; "one free entry ever";
+// 0059_voice_every_signin.sql). A non-admin who passes the site's check converts one whole take and up to 3 sentences,
+// once; one who doesn't is refused before anything is used; admins and testers keep their daily allowance.
+{
+  const { decide } = await import('../src/lib/checks/decisions');
+  const { neynarRule } = await import('../src/lib/images/neynar');
+  const { IMAGES } = await import('../src/lib/config');
+  const FT = await import('../src/lib/voice/free-try');
+  const { FREE_TRY_LINES } = await import('../src/lib/voice/free-try-wording');
+  const PASS = 4242, FAIL = 4243;
+  // FAIL signs in through the local test sign-in too (VOICE_TEST_FID lists who may).
+  process.env.VOICE_TEST_FID = `${process.env.VOICE_TEST_FID},${FAIL}`;
+  await decide(sql, 'farcaster', String(PASS), true, neynarRule(IMAGES.neynarMinScore));
+  await decide(sql, 'farcaster', String(FAIL), false, neynarRule(IMAGES.neynarMinScore));
+  for (const f of [PASS, FAIL]) await consent.POST(as(f, { method: 'POST', body: JSON.stringify({ sha256: wording.sha256 }) }));
+  const tries = async (f: number) => (await sql`select wholes, sentences from studio.voice_free_tries where person = ${f}`)[0] as { wholes: number; sentences: number } | undefined;
+  check('FT. the free check: a Farcaster account that passed, yes; one below the score, no (its own line); a wallet alone, no (link an account); an admin or a tester, yes',
+    (await FT.passesFreeCheck(sql, PASS)).ok && !(await FT.passesFreeCheck(sql, FAIL)).ok && ((await FT.passesFreeCheck(sql, -77)) as { reason?: string }).reason === 'link-needed' && (await FT.passesFreeCheck(sql, NATE)).ok && (await FT.passesFreeCheck(sql, VOICE.testers[0])).ok);
+  let rr = await convert.POST(as(FAIL, { method: 'POST', body: takeForm(randomBytes(120_000), { seconds: '30' }) }));
+  check('FT. below the check: the conversion is refused (403) and nothing of a free try is used', rr.status === 403 && (await rr.json()).reason === 'score' && !(await tries(FAIL)));
+  const st0 = (await (await status.GET(as(PASS))).json()) as { freeTry: { whole: boolean; sentences: number } | null };
+  check('FT. status shows the whole free try to a non-admin, and none to an admin (their daily allowance)', st0.freeTry?.whole === true && st0.freeTry.sentences === 3 && ((await (await status.GET(as(NATE))).json()) as { freeTry: unknown }).freeTry === null);
+  rr = await convert.POST(as(PASS, { method: 'POST', body: takeForm(randomBytes(120_000), { seconds: '30' }) }));
+  check('FT. passing the check: the whole take is converted, within the free try', rr.status === 200 && (await tries(PASS))?.wholes === 1, String(rr.status));
+  rr = await convert.POST(as(PASS, { method: 'POST', body: takeForm(randomBytes(120_000), { seconds: '30' }) }));
+  const j2 = (await rr.json()) as { error?: string; reason?: string };
+  check('FT. ... a second whole take is refused once the free try is used (429), with its line, and nothing reaches ElevenLabs for it', rr.status === 429 && j2.reason === 'free-try-used' && j2.error === FREE_TRY_LINES.wholeUsed);
+  const sentence = () => convert.POST(as(PASS, { method: 'POST', body: takeForm(randomBytes(40_000), { seconds: '10', sentence: String(speech.sentences[0].n) }) }));
+  const redos: number[] = [];
+  for (let i = 0; i < 4; i++) redos.push((await sentence()).status);
+  check('FT. ... 3 redone sentences, then the 4th is refused (429)', redos.join() === '200,200,200,429' && (await tries(PASS))?.sentences === 3, redos.join());
+  const conv = readFileSync(path.join(ROOT, 'src/app/api/voice/convert/route.ts'), 'utf8');
+  check('FT. a conversion that fails before anything is charged gives its part of the free try back', /if \(!costed && f\) await giveBackFreeTry\(sql, who\.fid, f\)/.test(conv) && conv.indexOf('passesFreeCheck(sql, who.fid)') < conv.indexOf('useFreeTry(sql, who.fid, part)'));
+  // The close (VOICE.closes): nothing more converted or entered, but by admins and testers.
+  const keepCloses = VOICE.closes;
+  (VOICE as { closes: string }).closes = new Date(Date.now() - 60_000).toISOString();
+  rr = await convert.POST(as(FAIL, { method: 'POST', body: takeForm(randomBytes(120_000), { seconds: '30' }) }));
+  const closedJ = (await rr.json()) as { reason?: string };
+  const enterClosed = await (await route('takes')).POST(as(PASS, { method: 'POST', body: JSON.stringify({ draftId: randomUUID(), picture: { source: 'set', id: 'study-medium' }, named: true }) }));
+  const adminNotClosed = await convert.POST(as(NATE, { method: 'POST', body: takeForm(randomBytes(4_000), { seconds: '1' }) }));
+  const stClosed = (await (await status.GET(as(PASS))).json()) as { closed?: boolean };
+  (VOICE as { closes: string }).closes = keepCloses;
+  check('FT. after the close: converting and entering are refused (403 closed) for everyone but admins and testers; status says closed', rr.status === 403 && closedJ.reason === 'closed' && enterClosed.status === 403 && adminNotClosed.status !== 403 && stClosed.closed === true, `${rr.status} ${enterClosed.status} ${adminNotClosed.status}`);
+  check('FT. the close is 11:59 pm Pacific on 11 December 2026 (the first instant after it)', VOICE.closes === '2026-12-12T08:00:00Z');
+  // Up front (Nate, 2026-12-04): status says whether the account has a free try, and why not, before anything is recorded.
+  {
+    const el = async (f: number) => ((await (await status.GET(as(f))).json()) as { eligibility: { eligible: unknown; reason: string | null; whole: boolean } | null }).eligibility;
+    const [eP, eF, eN] = [await el(PASS), await el(FAIL), await el(NATE)];
+    check('UF. status says up front: the passing account is eligible (its free try used), the failing one isn\'t (with its reason), an admin has no card', eP?.eligible === true && eP.whole === false && eF?.eligible === false && eF.reason === 'score' && eN === null, JSON.stringify([eP, eF, eN]));
+    const { ELIGIBILITY_LINES: EL } = await import('../src/lib/voice/free-try-wording');
+    const rules = (await import('../src/lib/voice/free-try')).checkRules();
+    const reasons = ['score', 'lens-score', 'lens-not-open', 'bluesky-new', 'bluesky-idle', 'bluesky-failed', 'link-needed'];
+    check('UF. every reason the free check gives has its own plain line, and what would pass is said with the site\'s own thresholds', reasons.every((r) => typeof EL.why[r] === 'function' && EL.why[r](rules).length > 10) && EL.pass(rules).includes(String(rules.neynar)) && EL.pass(rules).includes(`${rules.blueskyPosts} times in the last ${rules.blueskyWindow} days`));
+    const rec = readFileSync(path.join(ROOT, 'src/components/ephelion-recorder.tsx'), 'utf8');
+    check('UF. never a dead end: a "no" or "used" card offers another account and links an account that passes; "Two ways on:" and Pay only once paying is live (Nate, 2026-12-04)', /data-slot="ways-on"/.test(rec) && !/\{EL\.pay\}/.test(rec) && !/\{EL\.waysOn\}/.test(rec) && /\{EL\.switchAccount\}/.test(rec) && /href="\/you">\{EL\.link\}/.test(rec) && /\{waysOn\}/.test(rec) && /\{EL\.payNotYet\}/.test(rec));
+    check('UF. the reread lines (Nate, 2026-12-04, his three changes)', EL.why['lens-not-open'](rules) === 'A Lens account on its own doesn’t come with a free try.' && EL.why['link-needed'](rules) === 'A wallet on its own doesn’t come with a free try.' && EL.payNotYet === 'Paying to enter isn’t open yet.');
+    check('UF. never lose a recording: "Use another account" carries the take first (the chosen speech\'s, or the most recent), and the next account takes it', /const t = onDevice \?\? \(fid !== null \? await latestTakeOf\(fid\)/.test(rec) && rec.indexOf('await carryTake(t)') < rec.indexOf('signOut();') && /takeCarried\(fid\)/.test(rec));
+    const dt = readFileSync(path.join(ROOT, 'src/lib/voice/device-takes.ts'), 'utf8');
+    check('UF. ... the carried take is moved under the new account only if it has none of that speech, and the slot emptied', /if \(await loadTake\(fid, c\.speechId\)\) return null;/.test(dt) && /s\.delete\(CARRY\)/.test(dt) && /if \(!c \|\| c\.fid === fid\) return null;/.test(dt));
+  }
+}
+
+// AS. Every sign-in in the browser (Nate, 2026-12-04: "Signed in with wearelum on bluesky, and when i go to /ephelion it
+// still gives me the sign in options only. Also, if I sign in it doesn't navigate back to the page I was on").
+{
+  const src = (f: string) => readFileSync(path.join(ROOT, f), 'utf8');
+  const ca = src('src/lib/client-auth.ts');
+  const routes = ca.slice(ca.indexOf('const WALLET_ROUTES = ['), ca.indexOf('];', ca.indexOf('const WALLET_ROUTES = [')));
+  check('AS. a wallet, Lens or Bluesky sign-in\'s token goes to the voice routes (authFetch)', routes.includes("'/api/voice/'"));
+  const pages = ['src/components/ephelion-landing.tsx', 'src/components/ephelion-recorder.tsx', 'src/components/ephelion-take.tsx', 'src/components/voice-report.tsx'];
+  const any = (f: string, t = src(f)) => /useAnySignIn\(\)/.test(t) && !/\buseAuth\(\)/.test(t);
+  check('AS. the Ephelion pages (landing, recorder, take, report) take any sign-in, not Farcaster only', pages.every((f) => any(f)), pages.filter((f) => !any(f)).join(', '));
+  check('AS. proof: a page back on useAuth() is caught', !any(pages[0], src(pages[0]).replace('useAnySignIn()', 'useAuth()')));
+  check('AS. useAnySignIn: Farcaster first, then a wallet, then Lens or Bluesky; loading until both are read', /if \(auth\.kind === 'signed-in'\) return \{ kind: 'signed-in', via: 'farcaster'/.test(ca) && /if \(auth\.kind === 'loading' \|\| other === undefined\) return \{ kind: 'loading' \}/.test(ca) && /readWallet\(\) \? 'wallet' : \(readSocial\(\)\?\.kind \?\? null\)/.test(ca));
+  const rec = src('src/components/ephelion-recorder.tsx');
+  check('AS. the recorder keeps a non-Farcaster person\'s takes under the server\'s person number (status.person)', /auth\.fid \?\? \(status && status !== 'none' \? \(status\.person \?\? null\) : null\)/.test(rec) && /person: who\.fid,/.test(src('src/app/api/voice/status/route.ts')));
+  const st = (await (await status.GET(as(STRANGER))).json()) as { person?: number };
+  check('AS. status names the signed-in person', st.person === STRANGER);
+  // The way back after a Bluesky sign-in: only a path on this site, never another site or a sign-in page.
+  const { safeReturn } = await import('../src/lib/social/return-path');
+  check('AS. Bluesky comes back to the page it started from: our paths only', safeReturn('/ephelion') && safeReturn('/ephelion/record?speech=doing-fine-v2') && !safeReturn('//evil.example/x') && !safeReturn('https://evil.example/') && !safeReturn('/sign-in/bluesky') && !safeReturn('/\\evil') && !safeReturn(null));
+  const fin = src('src/app/sign-in/bluesky/finish.tsx');
+  check('AS. ... the finish page goes back there once signed in (else its links, as before)', /const back = takeBlueskyReturn\(\);\s*if \(back\) return void window\.location\.replace\(back\);/.test(fin) && /if \(safeReturn\(here\)\) sessionStorage\.setItem\(RETURN_TO, here\);/.test(src('src/lib/social/client.ts')) && /from '\.\/return-path'/.test(src('src/lib/social/client.ts')));
 }
 
 check('T. every transcript made in this run was deleted at ElevenLabs (none left)', stub.kept().length === 0 && stub.deletedTranscripts.length >= 2, `kept ${stub.kept().length}`);

@@ -7,7 +7,7 @@ import { takePublication } from '~/lib/voice/takes';
 
 /** DELETE: take down one's own take (0046's take-down): its public files go, its private copies too if hidden; its draft stays. */
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const who = await voicePerson(request);
+  const who = await voicePerson(request, 'record');
   if (who instanceof NextResponse) return who;
   const sql = db();
   if (!sql) return NextResponse.json({ error: 'Not available right now' }, { status: 503 });

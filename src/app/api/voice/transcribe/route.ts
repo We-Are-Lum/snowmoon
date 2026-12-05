@@ -16,7 +16,7 @@ export const maxDuration = 300;
  * it word for word against the speech, or the one sentence it redoes.
  */
 export async function POST(request: Request) {
-  const who = await voicePerson(request);
+  const who = await voicePerson(request, 'record');
   if (who instanceof NextResponse) return who;
   const sql = db();
   if (!sql || !voiceReady()) return NextResponse.json({ error: 'Not available right now' }, { status: 503 });
