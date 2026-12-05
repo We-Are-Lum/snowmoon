@@ -43,7 +43,7 @@ export function zonedInstant(y: number, m: number, d: number, h: number, min: nu
 export function readRules(description: string, createdAt: number): BountyRules {
   const lines = description.split('\n').map((l) => l.trim());
   const steps = lines.filter((l) => /^\d+\.\s/.test(l));
-  const start = lines.findIndex((l) => /^the rules:?$/i.test(l));
+  const start = lines.findIndex((l) => /^(the )?rules:?$/i.test(l));
   const rules: string[] = [];
   if (start >= 0) for (const l of lines.slice(start + 1)) {
     if (!l.startsWith('- ')) break;
@@ -52,7 +52,8 @@ export function readRules(description: string, createdAt: number): BountyRules {
   const all = [...steps, ...rules].join('\n');
 
   let close: BountyRules['close'] = null;
-  const c = /entries close (?:\w+day,? )?(\d{1,2}) (\w+),? (\d{1,2})(?::(\d{2}))?\s*(am|pm) PT\.?/i.exec(all);
+  // "Entries close Sunday 29 November, 11:59pm PT." (1546) and "Closes Friday 11 December, 11:59 pm Pacific." (1582).
+  const c = /(?:entries )?closes? (?:\w+day,? )?(\d{1,2}) (\w+),? (\d{1,2})(?::(\d{2}))?\s*(am|pm) (?:PT|Pacific)\.?/i.exec(all);
   const month = c ? MONTHS.indexOf(c[2].toLowerCase()) : -1;
   if (c && month >= 0) {
     const created = new Date(createdAt * 1000);
@@ -69,7 +70,7 @@ export function readRules(description: string, createdAt: number): BountyRules {
   if (p && num(p[1]) !== null && num(p[2]) !== null) paragraphs = { text: steps.find((s) => s.includes(p[0])) ?? p[0], min: num(p[1])!, max: num(p[2])! };
 
   let perPerson: BountyRules['perPerson'] = null;
-  const q = /up to (\w+) entries per person/i.exec(all);
+  const q = /up to (\w+) (?:entries|submissions) per person/i.exec(all);
   if (q && num(q[1]) !== null) perPerson = { text: rules.find((r) => r.includes(q[0])) ?? q[0], max: num(q[1])! };
 
   const madeHere = rules.find((r) => /picture must be made on snowmoon\.party/i.test(r)) ?? null;
@@ -106,7 +107,7 @@ export function linkedFiles(description: string, uri: string | null): string[] {
 
 export type HintState = 'yes' | 'no' | 'unknown';
 export interface Hint {
-  key: 'link' | 'paragraphs' | 'onTime' | 'perPerson';
+  key: 'link' | 'paragraphs' | 'onTime' | 'perPerson' | 'take' | 'post';
   state: HintState;
   /** What was found, in plain words. */
   text: string;

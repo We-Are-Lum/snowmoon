@@ -59,7 +59,27 @@ export interface ClaimCard {
   linked: LinkedPicture[];
   /** Challenge entries whose picture this claim links (its page, or the picture's own file) (owner, 2026-12-04). */
   entries: { subject: string; title: string; characterName: string; entered: boolean }[];
+  /** The Ephelion voice bounty only (owner, 2026-12-05): the take and post a claim links, and its flags. */
+  voice?: { takes: TakeView[]; socials: SocialLink[]; flags: string[] };
   marks: Marks;
+}
+
+/** A social post a voice claim links: Farcaster, Bluesky or Lens (read like Submit's), or X (a link only). */
+export type SocialLink = { network: 'farcaster' | 'bluesky' | 'lens' | 'x'; url: string };
+/** A take as the site has it: live, hidden after a report, taken down by its maker, or not a take here. */
+export type TakeState = 'live' | 'hidden' | 'taken-down' | 'not-found';
+export interface TakeView {
+  id: string;
+  href: string;
+  state: TakeState;
+  title: string | null;
+  passage: string | null;
+  performer: string | null;
+  voice: string | null;
+  label: string | null;
+  publishedAt: string | null;
+  picture: string | null;
+  audio: { url: string; part: string; replaces: [number, number] | null }[];
 }
 
 export interface EntryCard {
@@ -102,6 +122,9 @@ export interface NotEnteredCard {
 }
 
 export interface ReviewView {
+  /** Which bounty this answer is for, and every bounty the page can switch to (owner, 2026-12-05). */
+  bountyKey: 'ephelion' | 'backstory';
+  bounties: { key: 'ephelion' | 'backstory'; name: string; archived: boolean }[];
   bounty: {
     name: string;
     poidhUrl: string;
