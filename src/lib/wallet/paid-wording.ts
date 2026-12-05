@@ -26,4 +26,12 @@ export const PAID_WORDING = {
   noQuote: 'We couldn’t get the price just now, so nothing was sent. Try again in a moment.',
   enough: 'Your balance already covers this.',
   forWallet: (short: string) => `For the wallet connected now (${short}).`,
+  // What the wallet said, in words, never its code (2026-12-05: the panel showed "no-wallet" in a browser without one). DRAFT.
+  wallet: {
+    'no-wallet': 'There’s no wallet in this browser. Open this page in your wallet app’s browser to pay.',
+    declined: 'Nothing was sent: your wallet didn’t approve it.',
+    'wrong-network': 'Switch your wallet to Base, then try again. Nothing was sent.',
+    'pay-failed': 'The payment didn’t go through on Base, so nothing was added. Try again.',
+    server: 'Something went wrong on our side. Try again in a moment.',
+  },
 } as const;
