@@ -1,5 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { PART_A, partAOpen } from '~/lib/voice/part-a';
+import { PartABox, ShareTake } from '~/components/part-a';
 import Link from 'next/link';
 import { authFetch } from '~/lib/client-auth';
 import { PublishedTextField } from '~/components/publish-words';
@@ -93,13 +95,15 @@ export function EphelionEntry({ fid, draftId, speechTitle, voiceName, wide, take
     return (
       <section className="er-card er-entered" aria-labelledby="er-entered-h">
         <p className="er-kicker">{W.entered}</p>
-        <h3 id="er-entered-h">{W.enteredTitle(speechTitle)}</h3>
+        <h3 id="er-entered-h">{partAOpen() ? W.enteredTitle(speechTitle) : PART_A.published(speechTitle)}</h3>
         {passage && <p className="er-kicker" data-slot="passage-label">{passage}</p>}
         <p className="er-note">{W.enteredNote(voiceName)}</p>
         <div className="er-row">
           <Link className="er-btn er-quiet" href={entered.url}>{W.shareIt}</Link>
           <Link className="er-btn" href="/ephelion">{W.back}</Link>
         </div>
+        <ShareTake path={entered.url} speech={speechTitle} buttonClass="er-btn er-quiet er-small" />
+        <PartABox />
       </section>
     );
 
@@ -223,7 +227,7 @@ export function EphelionEntry({ fid, draftId, speechTitle, voiceName, wide, take
         </div>
       ) : (
         <>
-          <button type="button" className="er-btn er-wide" onClick={() => void enter(false)} disabled={busy !== null || !choice}>{busy === 'enter' ? W.entering : W.enter}</button>
+          <button type="button" className="er-btn er-wide" onClick={() => void enter(false)} disabled={busy !== null || !choice}>{busy === 'enter' ? W.entering : partAOpen() ? W.enter : PART_A.publish}</button>
           <p className="er-note">{W.enterNote}</p>
         </>
       )}

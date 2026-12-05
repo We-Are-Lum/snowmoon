@@ -365,6 +365,15 @@ add({
         if (/fetch\(|supabase|\/api\//.test(text)) problems.push(`${file}: the note box must not send its text anywhere itself`);
         continue;
       }
+      // Working groups' text boxes (Nate, 2026-12-03, phase 1; docs/proposals/working-groups-studio.md): notes, titles and
+      // a block's reason are read only by the group and never published; an Upload's credit goes with its picture if a work
+      // using it is published (the publishing rule), and the box says so.
+      if (file.endsWith('components/groups/group-text-field.tsx')) {
+        for (const [what, re] of [['private', /Private:/], ['read only by the group', /only this group reads it/], ['never published', /Never published/], ['published with the picture as its credit', /published with it, as its credit/], ['described to screen readers', /aria-describedby/]] as const)
+          if (!re.test(text)) problems.push(`${file}: the group's text box must say it is ${what}`);
+        if (/fetch\(|supabase|\/api\//.test(text)) problems.push(`${file}: the group's text box must not send its text anywhere itself`);
+        continue;
+      }
       if (file.endsWith('components/private-draft-field.tsx')) {
         for (const [what, re] of [['private', /Private:/], ['only theirs', /only you can open/], ['never published', /Never published/], ['sent only with a message to the coach', /only with a message to the coach/], ['described to screen readers', /aria-describedby/]] as const)
           if (!re.test(text)) problems.push(`${file}: the draft box must say it is ${what}`);
@@ -1795,9 +1804,11 @@ add({
     seen.push({ page: '/chapter/1', host: 'fonts.googleapis.com', url: 'https://fonts.googleapis.com/css2?family=Inter', type: 'stylesheet' });
   },
 });
-const PRIVATE_FID_TABLES = ['ratings', 'likes', 'take_likes', 'picks', 'contributor_consents', 'image_asks', 'removal_log', 'image_scores', 'wallet_links', 'challenge_marks', 'version_posts', 'challenge_eligibility', 'check_decisions', 'sheet_remix_asks', 'social_links'];
-/** How each private table names the person: a FID, except check_decisions (the account, as text). */
-const personIs42 = (t: string) => (t === 'check_decisions' ? `account = '42'` : 'fid = 42');
+// Working groups (0060_working_groups.sql, phase 1): a member's notes and uploads, and the group's versions, are the group's only.
+const PRIVATE_FID_TABLES = ['ratings', 'likes', 'take_likes', 'picks', 'contributor_consents', 'image_asks', 'removal_log', 'image_scores', 'wallet_links', 'challenge_marks', 'version_posts', 'challenge_eligibility', 'check_decisions', 'sheet_remix_asks', 'social_links', 'group_notes', 'group_uploads', 'group_versions', 'group_picks'];
+/** How each private table names the person: a FID, except check_decisions (the account, as text) and the group tables. */
+const GROUP_PERSON: Record<string, string> = { group_notes: 'person = 42', group_uploads: 'uploaded_by = 42', group_versions: 'directed_by = 42', group_picks: 'picked_by = 42' };
+const personIs42 = (t: string) => (t === 'check_decisions' ? `account = '42'` : GROUP_PERSON[t] ?? 'fid = 42');
 add({
   id: 'P6b',
   principle: 6,
@@ -1837,6 +1848,18 @@ add({
       -- Free remixes (0037_remix_count.sql, branch remix-submit): one view of a remix, by FID 42.
       do $$ begin if to_regclass('studio.sheet_remix_asks') is not null then
         insert into studio.sheet_remix_asks (remix, fid, units, slot) values ('00000000-0000-4000-8000-0000000000a1', 42, 1, 'front');
+      end if; end $$;
+      -- Working groups (0060_working_groups.sql): a Study with a Design, a Run, a Version, a note, a pick and an Upload by person 42.
+      do $$ declare b bigint; i bigint; r bigint; v bigint; begin if to_regclass('studio.group_notes') is not null then
+        insert into studio.group_boards (group_key, kind, title, created_by) values ('ep1', 'study', 'Arena', 42) returning id into b;
+        insert into studio.group_items (board_id, board_kind, kind, label, created_by) values (b, 'study', 'design', 'Pod', 42) returning id into i;
+        insert into studio.group_runs (group_key, changes, cap_usd, approved_by, approved_words) values ('ep1', '[]', 1, 42, 'go, up to a dollar') returning id into r;
+        select id into v from studio.group_add_version(i, r, null, 'model', 'groups/versions/ep1/${'a'.repeat(32)}.png', '${'b'.repeat(64)}', 10, 10,
+          '{"model":"openai/gpt-image-2.5-sunburst","prompt":"a pod"}', 0.05, 42, null, null, '[]', '{}');
+        insert into studio.group_notes (version_id, person, body) values (v, 42, 'the knee wall is too high');
+        insert into studio.group_picks (item_id, version_id, picked_by) values (i, v, 42);
+        insert into studio.group_uploads (group_key, uploaded_by, media_key, sha256, width, height, credit, made_how, publish_agreed_at, agreement)
+          values ('ep1', 42, 'groups/uploads/ep1/${'c'.repeat(32)}.png', '${'d'.repeat(64)}', 10, 10, 'someone', 'a drawing', now(), '${'I agree to the publishing rule. '.repeat(2)}');
       end if; end $$;`);
     const problems: string[] = [];
     for (const role of ['anon', 'authenticated']) {

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { freeTryLeft } from '~/lib/voice/free-try';
+import { checkRules, eligibility, freeTryLeft } from '~/lib/voice/free-try';
 import { submissionsClosed } from '~/lib/voice/closes';
 import { isImprovised, spokenSentences, takeLabel, takeMaxSeconds, type Spoken } from '~/lib/voice/spoken';
 import { db } from '~/lib/db';
@@ -63,6 +63,9 @@ export async function GET(request: Request) {
       // takes by it (any sign-in, 2026-12-04).
       person: who.fid,
       freeTry: sql ? await freeTryLeft(sql, who.fid).catch(() => null) : null,
+      // Up front (Nate, 2026-12-04): whether this account has a free try, and why not, before anything is recorded.
+      eligibility: sql ? await eligibility(sql, who.fid).catch(() => null) : null,
+      checkRules: checkRules(),
       closes: VOICE.closes,
       closed: submissionsClosed(),
       // People's takes on the challenge cards (PR 6): one a person a speech, newest first.

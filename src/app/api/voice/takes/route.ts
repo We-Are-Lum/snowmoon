@@ -2,8 +2,6 @@ import { NextResponse } from 'next/server';
 import { getWallet } from '~/lib/auth';
 import { socialByline } from '~/lib/social/byline';
 import { shortAddress } from '~/lib/wallet/session';
-import { submissionsClosed, CLOSED_WORDING } from '~/lib/voice/closes';
-import { voiceInsider } from '~/lib/voice/flag';
 import { db } from '~/lib/db';
 import { noStore, voicePerson } from '~/lib/voice/server';
 import { publishDeps, takesOn } from '~/lib/voice/publish-deps';
@@ -35,8 +33,6 @@ export async function POST(request: Request) {
   const who = await voicePerson(request, 'record');
   if (who instanceof NextResponse) return who;
   if (!takesOn()) return NextResponse.json({ error: 'Not found' }, { status: 404 });
-  // Submissions close (VOICE.closes): no more takes entered, but by admins and testers.
-  if (submissionsClosed() && !voiceInsider(who.fid)) return NextResponse.json({ error: CLOSED_WORDING.closed, reason: 'closed' }, { status: 403, headers: noStore });
   const sql = db();
   if (!sql || !publicStoreReady()) return NextResponse.json({ error: 'Not available right now' }, { status: 503 });
   const d = publishDeps();

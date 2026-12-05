@@ -4,8 +4,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { authFetch, useAuth } from '~/lib/client-auth';
 import { isAdmin } from '~/lib/admins';
 import { AdminNoteField } from './admin-note-field';
+import { TakePlayer } from './ephelion-take';
 import { LINK_REL, linkParts } from '~/lib/review/links';
-import { ARCHIVE_REASON_MAX, ARCHIVE_REASONS, FILTERS, LABELS, matchesFilter, type ClaimCard, type EntryCard, type Filter, type InlineView, type Kind, type LabelKey, type NotEnteredCard, type PostSlot, type ProfileView, type PublishedCard, type ReviewView } from '~/lib/review/types';
+import { ARCHIVE_REASON_MAX, ARCHIVE_REASONS, FILTERS, LABELS, matchesFilter, type ClaimCard, type EntryCard, type Filter, type InlineView, type Kind, type LabelKey, type NotEnteredCard, type PostSlot, type ProfileView, type PublishedCard, type ReviewView, type TakeView } from '~/lib/review/types';
 import '../styles/admin-bounty.css';
 
 /**
@@ -31,6 +32,8 @@ export function AdminBountyReview({ fallback }: { fallback: React.ReactNode }) {
   // The live part (owner, 2026-11-27): posts and profiles read from their networks when the page opens.
   const [inline, setInline] = useState<InlineView | 'loading' | 'failed'>('loading');
   const [tab, setTab] = useState<Tab>('bounty_claim');
+  // Which bounty (owner, 2026-12-05): the Ephelion voice bounty first; the backstory bounty and the remix challenge archived.
+  const [bounty, setBounty] = useState<'ephelion' | 'backstory'>('ephelion');
   const [filter, setFilter] = useState<Filter>('all');
   // The list for this tab and filter, fixed when the filter is chosen, so a claim labelled under "Unlabelled" stays on
   // screen until the filter is tapped again.
@@ -44,25 +47,29 @@ export function AdminBountyReview({ fallback }: { fallback: React.ReactNode }) {
   const restoreTo = useRef<string | null>(null);
 
   const load = useCallback(async (fresh = false) => {
-    const r = await authFetch(`/api/admin/bounty${fresh ? '?fresh=1' : ''}`, { cache: 'no-store' }).catch(() => null);
+    const r = await authFetch(`/api/admin/bounty?bounty=${bounty}${fresh ? '&fresh=1' : ''}`, { cache: 'no-store' }).catch(() => null);
     const v = r?.ok ? ((await r.json()) as ReviewView) : null;
     setView(v);
     return v;
-  }, []);
+  }, [bounty]);
   useEffect(() => {
     if (!admin) return;
     try {
-      const s = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as { tab?: Tab; filter?: Filter; subject?: string } | null;
-      if (s?.tab === 'bounty_claim' || s?.tab === 'challenge_entry' || s?.tab === 'published') setTab(s.tab);
-      if (s?.filter && (FILTERS as readonly string[]).includes(s.filter)) setFilter(s.filter);
-      if (s?.subject) restoreTo.current = s.subject;
+      const s = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as { bounty?: string; tab?: Tab; filter?: Filter; subject?: string } | null;
+      if (s?.bounty === bounty) {
+        if (s.tab === 'bounty_claim' || s.tab === 'challenge_entry' || s.tab === 'published') setTab(s.tab);
+        if (s.filter && (FILTERS as readonly string[]).includes(s.filter)) setFilter(s.filter);
+        if (s.subject) restoreTo.current = s.subject;
+      }
     } catch {}
+    setView(null);
+    setInline('loading');
     void load();
-    void authFetch('/api/admin/bounty/inline', { cache: 'no-store' })
+    void authFetch(`/api/admin/bounty/inline?bounty=${bounty}`, { cache: 'no-store' })
       .then(async (r) => (r.ok ? ((await r.json()) as InlineView) : 'failed'))
       .then((v) => setInline(v))
       .catch(() => setInline('failed'));
-  }, [admin, load]);
+  }, [admin, load, bounty]);
 
   const cardsOf = (v: ReviewView, t: Tab): Card[] => (t === 'bounty_claim' ? v.claims : t === 'challenge_entry' ? v.entries : (v.published ?? []));
   const cards: Card[] = useMemo(() => (view ? cardsOf(view, tab) : []), [view, tab]);
@@ -82,8 +89,8 @@ export function AdminBountyReview({ fallback }: { fallback: React.ReactNode }) {
   const ids = list ?? [];
   const card = ids.length ? bySubject.get(ids[Math.min(at, ids.length - 1)]) ?? null : null;
   useEffect(() => {
-    if (card) sessionStorage.setItem(KEY, JSON.stringify({ tab, filter, subject: card.subject }));
-  }, [card, tab, filter]);
+    if (card) sessionStorage.setItem(KEY, JSON.stringify({ bounty, tab, filter, subject: card.subject }));
+  }, [card, tab, filter, bounty]);
 
   // Open a claim or an entry on its own tab (owner, 2026-12-04): under "Archived" if it is archived, else under All.
   const jump = (k: Tab, subject: string) => {
@@ -123,11 +130,22 @@ export function AdminBountyReview({ fallback }: { fallback: React.ReactNode }) {
     <main className="ab">
       <p className="ab-kicker">Admin · private</p>
       <h1>Review</h1>
-      <div className="ab-tabs" role="tablist">
-        <button type="button" role="tab" aria-selected={tab === 'bounty_claim'} onClick={() => { setTab('bounty_claim'); setFilter('all'); }}>Bounty claims <span>{view.claims.length}</span></button>
-        <button type="button" role="tab" aria-selected={tab === 'challenge_entry'} onClick={() => { setTab('challenge_entry'); setFilter('all'); }}>Challenge entries <span>{view.entries.length}</span></button>
-        <button type="button" role="tab" aria-selected={tab === 'published'} onClick={() => { setTab('published'); setFilter('all'); }}>Published + poidh <span>{(view.published ?? []).length}</span></button>
+      <div className="ab-bounties" role="group" aria-label="Bounty">
+        {view.bounties.map((b) => (
+          <button key={b.key} type="button" aria-pressed={bounty === b.key} onClick={() => { if (b.key === bounty) return; setBounty(b.key); setTab('bounty_claim'); setFilter('all'); }}>
+            {b.name}{b.archived ? <span> · archived</span> : null}
+          </button>
+        ))}
       </div>
+      {view.bountyKey === 'backstory' ? (
+        <div className="ab-tabs" role="tablist">
+          <button type="button" role="tab" aria-selected={tab === 'bounty_claim'} onClick={() => { setTab('bounty_claim'); setFilter('all'); }}>Bounty claims <span>{view.claims.length}</span></button>
+          <button type="button" role="tab" aria-selected={tab === 'challenge_entry'} onClick={() => { setTab('challenge_entry'); setFilter('all'); }}>Challenge entries <span>{view.entries.length}</span></button>
+          <button type="button" role="tab" aria-selected={tab === 'published'} onClick={() => { setTab('published'); setFilter('all'); }}>Published + poidh <span>{(view.published ?? []).length}</span></button>
+        </div>
+      ) : (
+        <p className="ab-note">Bounty claims <span className="ab-count">{view.claims.length}</span>: each should link a take on snowmoon.party and a post that shares it.</p>
+      )}
       <div className="ab-filters" aria-label="Show">
         {FILTERS.map((f) => (
           <button key={f} type="button" aria-pressed={filter === f} onClick={() => { setFilter(f); setRedraw((x) => x + 1); }}>
@@ -152,7 +170,7 @@ export function AdminBountyReview({ fallback }: { fallback: React.ReactNode }) {
               <button type="button" className="ab-link" disabled={busy || !view.archiveReady} onClick={() => void change({ archive: false })}>Unarchive</button>
             </div>
           )}
-          {card.kind === 'bounty_claim' ? <Claim c={card} inline={inline} jump={jump} /> : <Entry c={card} inline={inline} jump={jump} />}
+          {card.kind === 'bounty_claim' ? <Claim c={card} inline={inline} jump={jump} bounty={bounty} /> : <Entry c={card} inline={inline} jump={jump} />}
           <section className="ab-labels" aria-label="Labels (private)">
             {LABELS.map((l) => {
               const on = card.marks.labels.find((x) => x.label === l.key);
@@ -172,7 +190,7 @@ export function AdminBountyReview({ fallback }: { fallback: React.ReactNode }) {
           </nav>
         </>
       )}
-      <NotEnteredList all={view.notEntered ?? []} />
+      {view.bountyKey === 'backstory' && <NotEnteredList all={view.notEntered ?? []} />}
     </main>
   );
 }
@@ -192,8 +210,8 @@ function BountyRules({ view, onReload }: { view: ReviewView; onReload: () => voi
   );
 }
 
-function ClaimPicture({ id }: { id: number }) {
-  return <AuthImage src={`/api/admin/bounty/image?claim=${id}`} className="ab-pic" alt="The claim's picture" />;
+function ClaimPicture({ id, bounty }: { id: number; bounty: string }) {
+  return <AuthImage src={`/api/admin/bounty/image?bounty=${bounty}&claim=${id}`} className="ab-pic" alt="The claim's picture" />;
 }
 
 /** A picture from an admin route (it needs the sign-in, so it is fetched, then shown from memory). */
@@ -279,10 +297,35 @@ function LinkedText({ text }: { text: string }) {
   );
 }
 
-function Claim({ c, inline, jump }: { c: ClaimCard; inline: InlineView | 'loading' | 'failed'; jump: (k: Tab, subject: string) => void }) {
+/**
+ * A voice claim's take (owner, 2026-12-05): live, it plays with the site's own player (its picture and audio come from
+ * the site's media host); otherwise, why not. It links its page on snowmoon.party.
+ */
+function Take({ t }: { t: TakeView }) {
+  const why = { 'not-found': 'Not a take on snowmoon.party.', hidden: 'Hidden after a report.', 'taken-down': 'Taken down by its maker.' } as const;
+  return (
+    <div className="ab-live ab-post ab-take" data-state={t.state}>
+      <p className="ab-live-label">Take on snowmoon.party{t.state === 'live' ? '' : ` · ${why[t.state]}`}</p>
+      {t.state === 'live' && (
+        <>
+          <TakePlayer picture={t.picture} audio={t.audio} alt={t.title ?? 'The take'} />
+          <p className="ab-meta">{[t.title, t.passage].filter(Boolean).join(' · ')}{t.performer ? ` · performed by ${t.performer}` : ''}{t.voice ? ` · in ${t.voice}` : ''}{t.label ? ` · ${t.label}` : ''}{t.publishedAt ? ` · published ${when(t.publishedAt)} PT` : ''}</p>
+        </>
+      )}
+      <p className="ab-note"><Out href={t.href}>Open the take</Out></p>
+    </div>
+  );
+}
+
+function Claim({ c, inline, jump, bounty }: { c: ClaimCard; inline: InlineView | 'loading' | 'failed'; jump: (k: Tab, subject: string) => void; bounty: string }) {
   return (
     <article className="ab-card">
-      {c.hasPicture ? <ClaimPicture id={c.id} /> : <div className="ab-pic ab-pic-none">No picture named</div>}
+      {c.voice && c.voice.flags.length > 0 && (
+        <ul className="ab-flags" aria-label="Flags">
+          {c.voice.flags.map((f) => <li key={f}>⚑ {f}</li>)}
+        </ul>
+      )}
+      {c.voice ? null : c.hasPicture ? <ClaimPicture id={c.id} bounty={bounty} /> : <div className="ab-pic ab-pic-none">No picture named</div>}
       <h2>{c.title || 'Untitled'}</h2>
       <p className="ab-meta">
         Claim {c.id} · {when(c.createdAt)} PT{c.accepted ? ' · accepted' : ''}
@@ -292,6 +335,10 @@ function Claim({ c, inline, jump }: { c: ClaimCard; inline: InlineView | 'loadin
         {c.claimer.poidh ? <> · <Out href={c.claimer.poidh}>on poidh</Out></> : null}
         {c.pictureHost ? <><br />Picture from {c.pictureHost}{c.pictureHref ? <> · <Out href={c.pictureHref}>original</Out></> : null}</> : null}
       </p>
+      {c.voice?.takes.map((t) => <Take key={t.id} t={t} />)}
+      {c.voice?.socials.filter((x) => x.network === 'x').map((x) => (
+        <p key={x.url} className="ab-note ab-live">Post on X (not read here): <Out href={x.url} className="ab-url">{x.url}</Out></p>
+      ))}
       <Live inline={inline}>
         {(v) => {
           const x = v.claims[c.subject];

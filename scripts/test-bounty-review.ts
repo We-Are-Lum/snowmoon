@@ -168,6 +168,9 @@ check('B applies again after D', /review_labels/.test(await snapshot()));
   await pg.exec(amig);
   check('archive SQL: applies again after the undo', /reason/.test(await shape()));
   check('main’s three labels with no reason still insert after it (today’s live code keeps working)', await pg.exec(`insert into studio.review_labels (kind, subject, label, set_by) values ('bounty_claim', '560:1', 'good', 6786); delete from studio.review_labels where subject = '560:1';`).then(() => true, () => false));
+  // Main's later migrations (0051 on, all applied in production), so the tables later features read are here too (the
+  // voice bounty's takes, 0054). 0058 is applied above, part by part.
+  for (const f of readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => /^\d{4}_.*\.sql$/.test(f) && f > path.basename(FILE) && f !== path.basename(AFILE)).sort()) await pg.exec(read(`supabase/migrations/${f}`));
 }
 
 // --- The site, as studio_writer -----------------------------------------------------------------------------------
@@ -532,6 +535,73 @@ check('nothing was asked of Base but reads', writes.length === 0);
   check('ipfs:// goes through the configured gateway', I.toHttps('ipfs://QmA') === `${BOUNTY_REVIEW.ipfsGateway}QmA`);
 }
 
+// --- The Ephelion voice bounty (owner, 2026-12-05): poidh.xyz's 1582, bounty 596 on the contract ------------------
+{
+  const V = await import('../src/lib/review/voice');
+  const Ru = await import('../src/lib/review/rules');
+  const VOICE_TEXT = `Looking for voice acting talent!\n\n\nHow to enter\n1. Create and publish a voice performance of a Lord Ephelion speech at https://snowmoon.party/ephelion. It has to be made on the site.\n2. Share it on Farcaster, Bluesky, Lens or X.\n\n\nWhat to submit: just 2 links, your performance on snowmoon.party and your post.\n\nRules\n- Up to 3 submissions per person.\n- Closes Friday 11 December, 11:59 pm Pacific.\n\nWhat we're exploring\nWe're experimenting.\n`;
+  const VCREATED = t('2026-12-05T00:32:28Z');
+  const vr = Ru.readRules(VOICE_TEXT, VCREATED);
+  check('voice rules read from the bounty: the close (Fri 11 Dec, 11:59 pm Pacific) and three per person', vr.close?.endsAt === '2026-12-12T08:00:00.000Z' && vr.close.text === 'Closes Friday 11 December, 11:59 pm Pacific.' && vr.perPerson?.max === 3 && vr.steps.length === 2, JSON.stringify(vr));
+  const T1 = '7a000000-0000-4000-8000-000000000001', T2 = '7a000000-0000-4000-8000-000000000002', T3 = '7a000000-0000-4000-8000-000000000003', TX = '7a000000-0000-4000-8000-0000000000ff';
+  check('take links: snowmoon.party/ephelion/take/<id>, with or without www or a trailing part; nothing else', JSON.stringify(V.takeIdsIn(`https://snowmoon.party/ephelion/take/${T1} and https://www.snowmoon.party/ephelion/take/${T2}?ref=x and https://snowmoon.party/ephelion/take/${T1} https://evil.example/ephelion/take/${T3} https://snowmoon.party/ephelion`)) === JSON.stringify([T1, T2]));
+  check('post links: Farcaster, Bluesky, Lens as Submit reads them, and X; nothing else', JSON.stringify(V.socialLinksIn('https://farcaster.xyz/zeimaker/0xabcdef12 https://bsky.app/profile/a.bsky.social/post/3kabc https://hey.xyz/posts/abc123 https://x.com/someone/status/1234567890 https://youtube.com/watch?v=1').map((s) => s.network)) === JSON.stringify(['farcaster', 'bluesky', 'lens', 'x']));
+  // Takes in the site's records: live, hidden after a report, taken down by its maker; TX is no take here.
+  const pic = (id: string) => JSON.stringify({ source: 'preset', scene: 'study', key: `takes/${id}/pic-${'a'.repeat(64)}.png`, sha256: 'a'.repeat(64) });
+  const files = (id: string) => JSON.stringify([{ role: 'audio', key: `takes/${id}/take-${'b'.repeat(64)}.mp3`, sha256: 'b'.repeat(64), part: 'take' }, { role: 'picture', key: `takes/${id}/pic-${'a'.repeat(64)}.png`, sha256: 'a'.repeat(64) }]);
+  const recipe = JSON.stringify({ voice: { preset: { name: 'Ember' } }, speech: { title: 'The Sermon on Winners' }, spoken: {}, performer: { name: 'zeimaker' }, take: { label: 'word for word' } });
+  await pg.exec(`reset role; set session_replication_role = replica;
+    insert into studio.voice_publications (id, draft_id, fid, named, recipe, files, kind, speech_id, picture, published_at) values
+      ('${T1}', gen_random_uuid(), 900001, true, '${recipe}', '${files(T1)}', 'take', 'sermon-winners', '${pic(T1)}', '2026-12-06T10:00:00Z'),
+      ('${T2}', gen_random_uuid(), 900001, true, '${recipe}', '${files(T2)}', 'take', 'sermon-losers', '${pic(T2)}', '2026-12-06T11:00:00Z'),
+      ('${T3}', gen_random_uuid(), 900002, true, '${recipe}', '${files(T3)}', 'take', 'sermon-winners', '${pic(T3)}', '2026-12-06T12:00:00Z');
+    update studio.voice_publications set hidden_at = now(), hidden_by = 6786, hidden_role = 'moderator' where id = '${T2}';
+    update studio.voice_publications set taken_down_at = now() where id = '${T3}';
+    set session_replication_role = origin; set role studio_writer;`);
+  const takes = await V.takesById(S, [T1, T2, T3, TX]);
+  check('a live take: its title, performer, voice, label, publish time, picture and audio (the site’s own media)', takes.get(T1)?.state === 'live' && takes.get(T1)!.title === 'The Sermon on Winners' && takes.get(T1)!.performer === 'zeimaker' && takes.get(T1)!.voice === 'Ember' && takes.get(T1)!.audio.length === 1 && /takes\/7a000000-0000-4000-8000-000000000001\/take-/.test(takes.get(T1)!.audio[0].url) && Boolean(takes.get(T1)!.picture), JSON.stringify(takes.get(T1)));
+  check('takes not live: hidden after a report, taken down, not a take here; none plays (no files given out)', takes.get(T2)?.state === 'hidden' && takes.get(T3)?.state === 'taken-down' && takes.get(TX)?.state === 'not-found' && [T2, T3, TX].every((id) => takes.get(id)!.audio.length === 0 && takes.get(id)!.picture === null));
+  // Claims on bounty 596: a good one, one missing the post, one missing the take, one whose take is gone, and a fourth
+  // from one address.
+  const VA = '0x' + 'a1'.repeat(20), VB = '0x' + 'b2'.repeat(20);
+  const VCLAIMS: StubClaim[] = [
+    { id: 9001, issuer: VA, bounty: 596, name: 'Sermon, word for word', description: `https://snowmoon.party/ephelion/take/${T1}\nhttps://farcaster.xyz/zeimaker/0xabcdef12`, createdAt: t('2026-12-06T10:05:00Z'), uri: null },
+    { id: 9002, issuer: VA, bounty: 596, name: 'No post', description: `https://snowmoon.party/ephelion/take/${T1}`, createdAt: t('2026-12-06T10:06:00Z'), uri: null },
+    { id: 9003, issuer: VA, bounty: 596, name: 'No take', description: 'https://x.com/someone/status/1234567890', createdAt: t('2026-12-06T10:07:00Z'), uri: null },
+    { id: 9004, issuer: VA, bounty: 596, name: 'Fourth, hidden take', description: `https://snowmoon.party/ephelion/take/${T2} https://bsky.app/profile/a.bsky.social/post/3kabc`, createdAt: t('2026-12-06T10:08:00Z'), uri: null },
+    { id: 9005, issuer: VB, bounty: 596, name: 'Not a take, late', description: `https://snowmoon.party/ephelion/take/${TX} https://hey.xyz/posts/abc123`, createdAt: t('2026-12-12T08:00:30Z'), uri: null },
+  ];
+  const VLIST = VCLAIMS.map((c) => c.id);
+  const vstub = {
+    readContract: async (a: { args: readonly bigint[] }) => [BigInt(a.args[0]), '0x5bE8bDC96c423f265FC589ff8611e4C72eE94dCA', 'Snowmoon: Lord Ephelion (Part A)', VOICE_TEXT, 30000000000000000n, '0x0000000000000000000000000000000000000000', BigInt(VCREATED), 0n],
+    multicall: async (a: { contracts: { functionName: string; args: readonly bigint[] }[] }) => a.contracts.map((c) => {
+      if (c.functionName === 'bountyClaims') { const i = Number(c.args[1]); return i < VLIST.length ? { status: 'success', result: BigInt(VLIST[i]) } : { status: 'failure', error: new Error('revert') }; }
+      const cl = VCLAIMS.find((x) => x.id === Number(c.args[0]));
+      if (!cl) return { status: 'failure', error: new Error('revert') };
+      if (c.functionName === 'claims') return { status: 'success', result: [BigInt(cl.id), cl.issuer, BigInt(cl.bounty), '0x5bE8bDC96c423f265FC589ff8611e4C72eE94dCA', cl.name, cl.description, BigInt(cl.createdAt), false] };
+      return { status: 'failure', error: new Error('no uri') };
+    }),
+  } as unknown as Parameters<typeof C.readOnChain>[0];
+  const vv = await R.reviewView(S, admin, { reader: vstub, bounty: 'ephelion' });
+  check('the voice bounty: 404 to a non-admin, nothing read', (await R.reviewView(S, 501, { reader: vstub, bounty: 'ephelion' })).status === 404);
+  const vb = (vv as { body: import('../src/lib/review/types').ReviewView }).body;
+  check('the voice bounty: its claims, newest first, its name and poidh page; no challenge tabs', vv.status === 200 && vb.bountyKey === 'ephelion' && vb.claims.map((c) => c.id).join() === '9005,9004,9003,9002,9001' && vb.bounty?.poidhUrl === 'https://poidh.xyz/base/bounty/1582' && vb.entries.length === 0 && vb.notEntered.length === 0, JSON.stringify(vb.claims.map((c) => c.id)));
+  check('the switch lists both bounties, the backstory one archived', JSON.stringify(vb.bounties) === JSON.stringify([{ key: 'ephelion', name: 'Ephelion voice (Part A)', archived: false }, { key: 'backstory', name: 'Backstory and the remix challenge', archived: true }]));
+  const vc = (id: number) => vb.claims.find((c) => c.id === id)!;
+  check('a good claim: its live take and its post, no flags', vc(9001).voice?.takes[0]?.state === 'live' && vc(9001).voice!.socials[0].network === 'farcaster' && vc(9001).voice!.flags.length === 0 && vc(9001).hints.find((h) => h.key === 'take')?.state === 'yes', JSON.stringify(vc(9001).voice));
+  check('flag: missing the post link', JSON.stringify(vc(9002).voice?.flags) === JSON.stringify(['Missing the post link']));
+  check('flag: missing the take link (an X post is still a post, shown as a link)', JSON.stringify(vc(9003).voice?.flags) === JSON.stringify(['Missing the take link']) && vc(9003).voice!.socials[0].network === 'x');
+  check('flag: a take that isn’t on the site (hidden), and the fourth claim from one address', JSON.stringify(vc(9004).voice?.flags) === JSON.stringify(['The take isn’t on the site', 'Over 3 submissions from this address']), JSON.stringify(vc(9004).voice?.flags));
+  check('flag: a link that is not a take here; and a claim after the close is a ✗ hint', JSON.stringify(vc(9005).voice?.flags) === JSON.stringify(['The take isn’t on the site']) && vc(9005).hints.find((h) => h.key === 'onTime')?.state === 'no');
+  check('every voice hint quotes the bounty’s own words when it says them', vb.claims.every((c) => c.hints.every((h) => h.rule === null || VOICE_TEXT.includes(h.rule))));
+  check('labels and archive save on a voice claim (596:<id>)', (await R.changeMarks(S, admin, { kind: 'bounty_claim', subject: '596:9001', label: 'good', on: true }, { reader: vstub })).status === 200 && (await R.changeMarks(S, admin, { kind: 'bounty_claim', subject: '596:1', label: 'good', on: true }, { reader: vstub })).status === 404 && (await R.changeMarks(S, admin, { kind: 'bounty_claim', subject: '597:9001', label: 'good', on: true }, { reader: vstub })).status === 404);
+  const bk = ((await R.reviewView(S, admin, { reader: stub, entriesOf: noEntries, bounty: 'backstory' })) as { body: import('../src/lib/review/types').ReviewView }).body;
+  check('the backstory bounty still shows as before, archived, with its own claims', bk.bountyKey === 'backstory' && bk.claims.length === 5 && bk.claims.every((c) => !c.voice) && bk.bounty?.poidhUrl === 'https://poidh.xyz/base/bounty/1546');
+  const comp = read('src/components/admin-bounty-review.tsx');
+  check('the page: a bounty switch (the voice bounty first), flags shown, the take with the site’s own player, X as a link', /view\.bounties\.map/.test(comp) && /useState<'ephelion' \| 'backstory'>\('ephelion'\)/.test(comp) && /className="ab-flags"/.test(comp) && /<TakePlayer picture=\{t\.picture\} audio=\{t\.audio\}/.test(comp) && /Post on X \(not read here\)/.test(comp));
+  check('the routes default to the voice bounty and pass ?bounty= on', ['route.ts', 'inline/route.ts', 'image/route.ts'].every((f) => /isReviewBounty\(b\) \? b : 'ephelion'/.test(read(`src/app/api/admin/bounty/${f}`))));
+}
+
 // --- The live part (owner, 2026-11-27): posts and profiles read from their networks when an admin opens the page --
 {
   const IN = await import('../src/lib/review/inline');
@@ -620,7 +690,7 @@ check('nothing was asked of Base but reads', writes.length === 0);
 
 // --- P5: the labels are private --------------------------------------------------------------------------------
 {
-  const OWN = new Set(['src/lib/review/inline.ts', 'src/lib/review/media.ts', 'src/app/api/admin/bounty/inline/route.ts', 'src/app/api/admin/bounty/media/route.ts', 'src/lib/review/review.ts', 'src/lib/review/types.ts', 'src/lib/review/rules.ts', 'src/lib/review/chain.ts', 'src/lib/review/remote-image.ts', 'src/app/api/admin/bounty/route.ts', 'src/app/api/admin/bounty/marks/route.ts', 'src/app/api/admin/bounty/image/route.ts', 'src/app/admin/bounty/page.tsx', 'src/app/admin/bounty/not-found.tsx', 'src/components/admin-bounty-review.tsx', 'src/styles/admin-bounty.css']);
+  const OWN = new Set(['src/lib/review/voice.ts', 'src/lib/review/inline.ts', 'src/lib/review/media.ts', 'src/app/api/admin/bounty/inline/route.ts', 'src/app/api/admin/bounty/media/route.ts', 'src/lib/review/review.ts', 'src/lib/review/types.ts', 'src/lib/review/rules.ts', 'src/lib/review/chain.ts', 'src/lib/review/remote-image.ts', 'src/app/api/admin/bounty/route.ts', 'src/app/api/admin/bounty/marks/route.ts', 'src/app/api/admin/bounty/image/route.ts', 'src/app/admin/bounty/page.tsx', 'src/app/admin/bounty/not-found.tsx', 'src/components/admin-bounty-review.tsx', 'src/styles/admin-bounty.css']);
   const files = walk('src').map((f) => ({ file: f, text: read(f) }));
   const TABLES = /\breview_(labels|notes|log)\b/;
   const CODE = /from ['"](~\/lib\/review\/|\.\.?\/(\.\.\/)*review\/|\.\/review\/)|lib\/review\//;
@@ -645,7 +715,7 @@ check('nothing was asked of Base but reads', writes.length === 0);
   const abiLines = [...chainSrc.matchAll(/'function [^']+'/g)].map((m) => m[0]);
   check('read-only on Base: every function in the ABI is a view, and nothing sends a transaction', abiLines.length === 4 && abiLines.every((l) => / view returns /.test(l)) && !/createClaim|sendTransaction|writeContract|WalletClient|eth_sendRawTransaction/.test(chainSrc));
   proof('a write function in the ABI is caught', ![...abiLines, "'function createClaim(uint256 bountyId, string name, string description, string uri)'"].every((l) => / view returns /.test(l)));
-  check('the browser never loads a claimer’s host: pictures come from /api/admin/bounty/image', !/<img[^>]+src=\{c\.(uri|pictureHost)/.test(read('src/components/admin-bounty-review.tsx')) && /\/api\/admin\/bounty\/image\?claim=/.test(read('src/components/admin-bounty-review.tsx')));
+  check('the browser never loads a claimer’s host: pictures come from /api/admin/bounty/image', !/<img[^>]+src=\{c\.(uri|pictureHost)/.test(read('src/components/admin-bounty-review.tsx')) && /\/api\/admin\/bounty\/image\?bounty=\$\{bounty\}&claim=/.test(read('src/components/admin-bounty-review.tsx')));
 }
 
 check('no protocol errors on the test database', gate.protocolErrors().length === 0);

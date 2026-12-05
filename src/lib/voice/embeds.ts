@@ -20,7 +20,8 @@ function embed(title: string, url: string, imageUrl?: string): string {
 }
 /** /ephelion (Nate, 2026-11-24: a better address than /storyboard/record, which redirects to it). */
 export const RECORD_PATH = '/ephelion';
-export const recordEmbed = () => embed(RECORD_BUTTON, `${appUrl()}${RECORD_PATH}`);
+/** /ephelion's embed: its own share image when given (src/lib/voice/ephelion-share.ts), else the site's card. */
+export const recordEmbed = (imageUrl?: string) => embed(RECORD_BUTTON, `${appUrl()}${RECORD_PATH}`, imageUrl);
 export const spokenEmbed = (id: string) => embed(SPOKEN_BUTTON, `${appUrl()}/storyboard/spoken/${id}`);
 /** A take's own embed: its picture, and a button that opens its page. */
 export const takeEmbed = (id: string, picture: string | null) => embed(TAKE_BUTTON, `${appUrl()}/ephelion/take/${id}`, picture ?? undefined);
