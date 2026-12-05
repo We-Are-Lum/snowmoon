@@ -205,7 +205,7 @@ const sharpPng = async () => (await import('sharp')).default({ create: { width: 
   check('E. a published storyboard opens itself: launch_frame, "Watch this storyboard"', SPOKEN_BUTTON === 'Watch this storyboard' && sp.button.title === SPOKEN_BUTTON && sp.button.action.type === 'launch_frame' && sp.button.action.url.endsWith('/storyboard/spoken/11111111-2222-4333-8444-555555555555'));
   const layout = readFileSync(path.join(ROOT, 'src/app/ephelion/layout.tsx'), 'utf8');
   const spoken = readFileSync(path.join(ROOT, 'src/app/storyboard/spoken/[id]/page.tsx'), 'utf8');
-  check('E. both stay noindex, and the spoken embed is set only for a live publication, never a hidden one', /robots: \{ index: false, follow: false \}, other: embedMeta\(recordEmbed\(\)\)/.test(layout) && /return pub && !pub\.hidden \? \{ robots, other: embedMeta\(spokenEmbed\(pub\.id\)\) \} : \{ robots \}/.test(spoken) && /if \(!publishOn\(\)\) return \{ robots \}/.test(spoken));
+  check('E. both stay noindex, and the spoken embed is set only for a live publication, never a hidden one', /robots: \{ index: false, follow: false \},/.test(layout) && /other: embedMeta\(recordEmbed\(`\$\{appUrl\(\)\}\$\{img\.embed\}`\)\)/.test(layout) && /return pub && !pub\.hidden \? \{ robots, other: embedMeta\(spokenEmbed\(pub\.id\)\) \} : \{ robots \}/.test(spoken) && /if \(!publishOn\(\)\) return \{ robots \}/.test(spoken));
   {
     // React #418 (2026-11-23): the published page read MediaRecorder while rendering, so the server (none) wrote "This
     // browser can't record a video." and the browser didn't. The capability is read only after the page has loaded.
@@ -1548,6 +1548,22 @@ for (const id of Object.values(VOICE.models)) {
   (VOICE as { closes: string }).closes = keepCloses;
   check('FT. after the close: converting and entering are refused (403 closed) for everyone but admins and testers; status says closed', rr.status === 403 && closedJ.reason === 'closed' && enterClosed.status === 403 && adminNotClosed.status !== 403 && stClosed.closed === true, `${rr.status} ${enterClosed.status} ${adminNotClosed.status}`);
   check('FT. the close is 11:59 pm Pacific on 11 December 2026 (the first instant after it)', VOICE.closes === '2026-12-12T08:00:00Z');
+  // Up front (Nate, 2026-12-04): status says whether the account has a free try, and why not, before anything is recorded.
+  {
+    const el = async (f: number) => ((await (await status.GET(as(f))).json()) as { eligibility: { eligible: unknown; reason: string | null; whole: boolean } | null }).eligibility;
+    const [eP, eF, eN] = [await el(PASS), await el(FAIL), await el(NATE)];
+    check('UF. status says up front: the passing account is eligible (its free try used), the failing one isn\'t (with its reason), an admin has no card', eP?.eligible === true && eP.whole === false && eF?.eligible === false && eF.reason === 'score' && eN === null, JSON.stringify([eP, eF, eN]));
+    const { ELIGIBILITY_LINES: EL } = await import('../src/lib/voice/free-try-wording');
+    const rules = (await import('../src/lib/voice/free-try')).checkRules();
+    const reasons = ['score', 'lens-score', 'lens-not-open', 'bluesky-new', 'bluesky-idle', 'bluesky-failed', 'link-needed'];
+    check('UF. every reason the free check gives has its own plain line, and what would pass is said with the site\'s own thresholds', reasons.every((r) => typeof EL.why[r] === 'function' && EL.why[r](rules).length > 10) && EL.pass(rules).includes(String(rules.neynar)) && EL.pass(rules).includes(`${rules.blueskyPosts} times in the last ${rules.blueskyWindow} days`));
+    const rec = readFileSync(path.join(ROOT, 'src/components/ephelion-recorder.tsx'), 'utf8');
+    check('UF. never a dead end: a "no" or "used" card offers another account and links an account that passes; "Two ways on:" and Pay only once paying is live (Nate, 2026-12-04)', /data-slot="ways-on"/.test(rec) && !/\{EL\.pay\}/.test(rec) && !/\{EL\.waysOn\}/.test(rec) && /\{EL\.switchAccount\}/.test(rec) && /href="\/you">\{EL\.link\}/.test(rec) && /\{waysOn\}/.test(rec) && /\{EL\.payNotYet\}/.test(rec));
+    check('UF. the reread lines (Nate, 2026-12-04, his three changes)', EL.why['lens-not-open'](rules) === 'A Lens account on its own doesn’t come with a free try.' && EL.why['link-needed'](rules) === 'A wallet on its own doesn’t come with a free try.' && EL.payNotYet === 'Paying to enter isn’t open yet.');
+    check('UF. never lose a recording: "Use another account" carries the take first (the chosen speech\'s, or the most recent), and the next account takes it', /const t = onDevice \?\? \(fid !== null \? await latestTakeOf\(fid\)/.test(rec) && rec.indexOf('await carryTake(t)') < rec.indexOf('signOut();') && /takeCarried\(fid\)/.test(rec));
+    const dt = readFileSync(path.join(ROOT, 'src/lib/voice/device-takes.ts'), 'utf8');
+    check('UF. ... the carried take is moved under the new account only if it has none of that speech, and the slot emptied', /if \(await loadTake\(fid, c\.speechId\)\) return null;/.test(dt) && /s\.delete\(CARRY\)/.test(dt) && /if \(!c \|\| c\.fid === fid\) return null;/.test(dt));
+  }
 }
 
 // AS. Every sign-in in the browser (Nate, 2026-12-04: "Signed in with wearelum on bluesky, and when i go to /ephelion it

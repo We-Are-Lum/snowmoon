@@ -1,6 +1,6 @@
 import 'server-only';
 import type postgres from 'postgres';
-import { IMAGES } from '../config';
+import { IMAGES, SOCIAL_SIGN_IN } from '../config';
 import { checkNeynar } from '../images/neynar';
 import { refusalFor } from '../images/gate';
 import { isSocialPerson } from '../people';
@@ -61,5 +61,19 @@ export async function freeTryLeft(sql: Sql, person: number): Promise<{ whole: bo
   const [r] = await sql<{ wholes: number; sentences: number }[]>`select wholes, sentences from studio.voice_free_tries where person = ${person}`;
   return { whole: !r || r.wholes === 0, sentences: r ? 3 - r.sentences : 3 };
 }
+/** The site's free check's rules, for the page's lines (ELIGIBILITY_LINES). */
+export const checkRules = () => ({ neynar: IMAGES.neynarMinScore, lens: SOCIAL_SIGN_IN.lens.minScore, blueskyDays: SOCIAL_SIGN_IN.bluesky.check.minAgeDays, blueskyPosts: SOCIAL_SIGN_IN.bluesky.check.minRecentPosts, blueskyWindow: SOCIAL_SIGN_IN.bluesky.check.recentDays });
+/**
+ * What the recorder says up front (Nate, 2026-12-04): eligible or not, and why not, before a speech is chosen. Null for
+ * admins and testers (their daily allowance applies). 'unknown' when the check can't be made right now.
+ */
+export async function eligibility(sql: Sql, person: number): Promise<{ eligible: true | false | 'unknown'; reason: string | null; whole: boolean; sentences: number } | null> {
+  if (voiceInsider(person)) return null;
+  const left = (await freeTryLeft(sql, person).catch(() => null)) ?? { whole: true, sentences: 3 };
+  const chk = await passesFreeCheck(sql, person).catch(() => ({ ok: false as const, status: 503 as const, error: '', reason: 'unreachable' }));
+  if (chk.ok) return { eligible: true, reason: null, ...left };
+  return { eligible: chk.status === 503 ? 'unknown' : false, reason: chk.reason, ...left };
+}
+
 /** The refusal when a part is used. */
 export const usedRefusal = (part: Part, wholeUsed: boolean) => (part === 'whole' ? FREE_TRY_WORDING.wholeUsed : wholeUsed ? FREE_TRY_WORDING.sentencesUsed : FREE_TRY_WORDING.sentenceFirst);
