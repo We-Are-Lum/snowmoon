@@ -3,7 +3,9 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { FREE_TRY_LINES as FT } from '~/lib/voice/free-try-wording';
 import Link from 'next/link';
 import { sdk } from '@farcaster/miniapp-sdk';
-import { authFetch, inMiniApp, signOut, signOutSocial, signOutWallet, useAnySignIn } from '~/lib/client-auth';
+import { authFetch, inMiniApp, signOut, signOutSocial, signOutWallet, useAnySignIn, useSocialDevice, useWalletAlongside } from '~/lib/client-auth';
+import { EphelionPay } from '~/components/ephelion-pay';
+import { PAY_LINES as PAY } from '~/lib/voice/pay-wording';
 import { HOST_CHECK_MS, withTimeout } from '~/lib/host-timeout';
 import { carryTake, loadTake, removeTake, saveTake, takeCarried, type DeviceTake } from '~/lib/voice/device-takes';
 import { ELIGIBILITY_LINES as EL, type CheckRules } from '~/lib/voice/free-try-wording';
@@ -59,6 +61,8 @@ interface Status {
   /** Up front: whether this account has a free try (null for admins and testers). */
   eligibility?: { eligible: true | false | 'unknown'; reason: string | null; whole: boolean; sentences: number } | null;
   checkRules?: CheckRules;
+  /** Paid extra generations (EPHELION_PAID; NEXT_paid_voice.sql): open, their prices, and what's paid for and unused. */
+  paid?: { open: boolean; prices?: { generation: number; again: number }; left?: { wholes: number; sentences: number } } | null;
   closed?: boolean;
   drafts: { id: string; kind: string; speechId: string; presetId: string; madeAt: string; recipe: Record<string, unknown> }[];
 }
@@ -147,6 +151,10 @@ function SamplePlay({ speechId, presetId, ready, label }: { speechId: string; pr
 export function EphelionRecorder({ fallback, signedOut }: { fallback: React.ReactNode; signedOut: React.ReactNode }) {
   const auth = useAnySignIn();
   const signedIn = auth.kind === 'signed-in';
+  // Who is signed in, for the Pay panel: a Lens or Bluesky person pays with a wallet signed in alongside.
+  const via = auth.kind === 'signed-in' ? auth.via : null;
+  const social = useSocialDevice().main;
+  const walletAlongside = useWalletAlongside();
   const [status, setStatus] = useState<Status | 'none' | null>(null);
   // The person this device's takes are kept under: the FID, or the server's person number for a wallet, Lens or
   // Bluesky sign-in (any sign-in, 2026-12-04).
@@ -898,7 +906,12 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
         {again === 'kept' ? null : (
           <p className="er-note">
             {CONVERT_AGAIN.line}{' '}
-            <button type="button" className="er-btn er-small" disabled={busy !== null || (s.today?.conversionsLeft ?? 1) <= 0} onClick={() => setAgain('yes')}>{CONVERT_AGAIN.again}</button>{' '}
+            {s.eligibility && s.paid?.open && s.paid.prices && (s.paid.left?.wholes ?? 0) === 0 ? (
+              // Without the admins' daily allowance: "Convert it again" is a paid conversion (Nate, 2026-12-04: $0.50).
+              <EphelionPay item="ephelion-again" speechId={speechId} priceUsd={s.paid.prices.again} signedInAs={social?.name ?? null} walletAlongside={walletAlongside !== null} needsWallet={via === 'lens' || via === 'bluesky'} onPaid={() => { setMessage(PAY.readyAgain); setAgain('yes'); void load(); }} onSwitch={() => void switchAccount()} switchLabel={EL.switchAccount} />
+            ) : (
+              <button type="button" className="er-btn er-small" disabled={busy !== null || (!s.eligibility && (s.today?.conversionsLeft ?? 1) <= 0)} onClick={() => setAgain('yes')}>{CONVERT_AGAIN.again}</button>
+            )}{' '}
             <button type="button" className="er-btn er-quiet er-small" disabled={busy !== null} onClick={() => setAgain('kept')}>{CONVERT_AGAIN.keep}</button>
           </p>
         )}
@@ -912,7 +925,7 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
         <button type="button" className="er-btn er-wide" onClick={() => void makeHis()} disabled={!agree || !s.ready || busy !== null}>
           {busy === 'convert' ? W.converting : `${again === 'yes' ? CONVERT_AGAIN.again : phone ? W.makeHisVoice(picked.name) : W.makeHis} (≈ ${credits(take.seconds).toLocaleString('en-US')} credits)`}
         </button>
-        {s.closed ? <p className="er-kicker" data-slot="closed">{FT.closed}</p> : s.freeTry ? <p className="er-kicker" data-slot="free-try">{s.freeTry.whole ? FT.line : FT.wholeUsed}</p> : s.today && <p className="er-kicker">{W.today(s.today.credits, s.today.capCredits, s.today.conversionsLeft)}</p>}
+        {s.closed ? <p className="er-kicker" data-slot="closed">{FT.closed}</p> : s.freeTry ? <p className="er-kicker" data-slot="free-try">{s.freeTry.whole ? FT.line : s.paid?.open ? FT.wholeUsedPaid : FT.wholeUsed}</p> : s.today && <p className="er-kicker">{W.today(s.today.credits, s.today.capCredits, s.today.conversionsLeft)}</p>}
       </div>
     ) : (
       <div className="er-card er-converted">
@@ -1161,14 +1174,20 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
     <div className="er-ways" data-slot="ways-on">
       <p className="er-kicker">{EL.waysOn}</p>
       <div className="er-row">
-        <button type="button" className="er-btn er-quiet" disabled aria-describedby="er-pay-note">{EL.pay}</button>
-        <button type="button" className="er-btn" onClick={() => void switchAccount()}>{EL.switchAccount}</button>
+        {!s.paid?.open && <button type="button" className="er-btn er-quiet" disabled aria-describedby="er-pay-note">{EL.pay}</button>}
+        {!s.paid?.open && <button type="button" className="er-btn" onClick={() => void switchAccount()}>{EL.switchAccount}</button>}
       </div>
-      <p className="er-note" id="er-pay-note">{EL.payNotYet} {EL.switchNote}</p>
+      {s.paid?.open && s.paid.prices ? (
+        <EphelionPay item="ephelion-entry" speechId={speechId} priceUsd={s.paid.prices.generation} signedInAs={social?.name ?? null} walletAlongside={walletAlongside !== null} needsWallet={via === 'lens' || via === 'bluesky'} onPaid={() => { setMessage(PAY.ready(1)); void load(); }} onSwitch={() => void switchAccount()} switchLabel={EL.switchAccount} />
+      ) : null}
+      <p className="er-note" id="er-pay-note">{s.paid?.open ? '' : `${EL.payNotYet} `}{EL.switchNote}</p>
       <p className="er-note"><Link href="/you">{EL.link}</Link></p>
     </div>
   );
-  const eligibilityCard = !el || s.closed ? null : el.eligible === true && el.whole ? (
+  const paidReady = s.paid?.open && (s.paid.left?.wholes ?? 0) > 0;
+  const eligibilityCard = !el || s.closed ? null : paidReady ? (
+    <p className="er-note er-pad er-elig" data-slot="eligibility" data-eligible="paid">{PAY.ready(s.paid!.left!.wholes)}</p>
+  ) : el.eligible === true && el.whole ? (
     <p className="er-note er-pad er-elig" data-slot="eligibility" data-eligible="yes">{EL.yes}</p>
   ) : el.eligible === 'unknown' ? (
     <p className="er-warn er-pad er-elig" data-slot="eligibility" data-eligible="unknown" role="status">{EL.unknown}</p>

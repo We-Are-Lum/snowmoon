@@ -10,6 +10,9 @@ export const PAY_LINES = {
   ready: (n: number) => `Paid: ${n === 1 ? 'one generation is' : `${n} generations are`} ready. Turn your recording into his voice.`,
   readyAgain: 'Paid: one more conversion is ready.',
   walletFirst: (name: string) => `Pay from a wallet: sign in with it here. You stay signed in as ${name}; the wallet only pays.`,
+  // Wherever Pay appears (Nate, 2026-12-04): what paying needs, with "Use another account" beside it, so no one without a
+  // wallet is stuck.
+  needs: 'Paying needs a wallet with USDC on Base.',
   paying: 'Paying…',
   notOpen: 'Paying to enter opens soon.',
 } as const;

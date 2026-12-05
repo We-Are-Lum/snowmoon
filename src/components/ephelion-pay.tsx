@@ -11,7 +11,7 @@ import { PAY_LINES as P } from '~/lib/voice/pay-wording';
  * then the charge is tried again. A Lens or Bluesky person signs in with a wallet here first and stays who they are
  * (`walletAlongside`: a wallet sign-in is on this device beside theirs). The recording never leaves the device here.
  */
-export function EphelionPay({ item, speechId, priceUsd, signedInAs, walletAlongside, needsWallet, onPaid }: {
+export function EphelionPay({ item, speechId, priceUsd, signedInAs, walletAlongside, needsWallet, onPaid, onSwitch, switchLabel }: {
   item: 'ephelion-entry' | 'ephelion-again';
   speechId: string | null;
   priceUsd: number;
@@ -19,7 +19,15 @@ export function EphelionPay({ item, speechId, priceUsd, signedInAs, walletAlongs
   walletAlongside: boolean;
   needsWallet: boolean;
   onPaid: () => void;
+  /** "Use another account", beside Pay wherever it appears (Nate, 2026-12-04), so no one without a wallet is stuck. */
+  onSwitch?: () => void;
+  switchLabel?: string;
 }) {
+  const switchButton = onSwitch ? (
+    <button type="button" className="er-btn er-quiet" onClick={onSwitch} data-slot="pay-switch">
+      {switchLabel ?? 'Use another account'}
+    </button>
+  ) : null;
   const [busy, setBusy] = useState(false);
   const [topUp, setTopUp] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -47,14 +55,22 @@ export function EphelionPay({ item, speechId, priceUsd, signedInAs, walletAlongs
     return (
       <div className="er-pay" data-slot="pay-wallet-first">
         <p className="er-note">{P.walletFirst(signedInAs ?? 'yourself')}</p>
-        <WalletSignInButton className="er-btn er-quiet" note={false} />
+        <div className="er-row">
+          <WalletSignInButton className="er-btn er-quiet" note={false} />
+          {switchButton}
+        </div>
+        <p className="er-note" data-slot="pay-needs">{P.needs}</p>
       </div>
     );
   return (
     <div className="er-pay" data-slot="pay">
-      <button type="button" className="er-btn" disabled={busy} onClick={() => void buy()}>
-        {item === 'ephelion-entry' ? P.generation(usd) : P.again(usd)}
-      </button>
+      <div className="er-row">
+        <button type="button" className="er-btn" disabled={busy} onClick={() => void buy()}>
+          {item === 'ephelion-entry' ? P.generation(usd) : P.again(usd)}
+        </button>
+        {switchButton}
+      </div>
+      <p className="er-note" data-slot="pay-needs">{P.needs}</p>
       {item === 'ephelion-entry' && <p className="er-note">{P.generationNote}</p>}
       {topUp && <TopUp item={item} verified={false} onPaid={() => void buy()} onClose={() => setTopUp(false)} />}
       {note && (
