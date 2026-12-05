@@ -8,6 +8,7 @@ import { accountFor, balanceUsd, credit, creditBack, prepaidOpen, type CreditRea
 import { chain } from './chain';
 import { NEYNAR_BY_ADDRESS, fidsIn, isPayTo, link as linkWallet, readLink, soleFid, walletLinksOf } from './links';
 import { lockAccounts } from './lock';
+import { voiceTestOn } from '../voice/flag';
 
 /**
  * Paid generations for the Ephelion challenge, on the prepaid balance (owner, 2026-11-25; EPHELION_PAID, OFF; PR A).
@@ -25,7 +26,11 @@ type Sql = postgres.Sql;
 const TODAY = "((now() at time zone 'utc')::date)";
 const SPEND_LOCK = 'snowmoon.paid.spend';
 
-export const paidOpen = () => EPHELION_PAID.enabled && prepaidOpen();
+/**
+ * On only with Nate's word (EPHELION_PAID.enabled). The local screenshots of the paid flow turn it on with
+ * VOICE_TEST_PAID=1 on a local test copy only (VOICE_TEST_ON, never on Vercel): their throwaway database, no real money.
+ */
+export const paidOpen = () => (EPHELION_PAID.enabled || (voiceTestOn() && process.env.VOICE_TEST_PAID === '1')) && prepaidOpen();
 export const priceOf = (item: PaidItem) => EPHELION_PAID.prices[item];
 /** Only the items with a price (Object.hasOwn: not 'constructor', 'toString' or anything else an object inherits). */
 export const isPaidItem = (x: unknown): x is PaidItem => typeof x === 'string' && Object.hasOwn(EPHELION_PAID.prices, x);

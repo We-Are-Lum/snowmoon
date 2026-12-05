@@ -1670,6 +1670,19 @@ for (const id of Object.values(VOICE.models)) {
   check('PV. a paid conversion that fails before anything is charged gives its part back', /if \(!costed && pu\) await giveBackPaid\(sql, pu\.debit, pu\.part\)/.test(conv));
   check('PV. the Pay panel says it needs a wallet with USDC on Base, with "Use another account" beside it (Nate, 2026-12-04)', PAY_LINES.needs === 'Paying needs a wallet with USDC on Base.' && /data-slot="pay-switch"/.test(readFileSync(path.join(ROOT, 'src/components/ephelion-pay.tsx'), 'utf8')));
   (EPHELION_PAID as { enabled: boolean }).enabled = false;
+  {
+    // The screenshots' switch: VOICE_TEST_PAID=1 opens paying on a local test copy only, never on Vercel.
+    const { paidOpen } = await import('../src/lib/wallet/paid');
+    const was = { p: process.env.VOICE_TEST_PAID, v: process.env.VERCEL };
+    const off = paidOpen();
+    process.env.VOICE_TEST_PAID = '1';
+    const local = paidOpen();
+    process.env.VERCEL = '1';
+    const vercel = paidOpen();
+    if (was.v === undefined) delete process.env.VERCEL; else process.env.VERCEL = was.v;
+    if (was.p === undefined) delete process.env.VOICE_TEST_PAID; else process.env.VOICE_TEST_PAID = was.p;
+    check('PV. the screenshots\' switch (VOICE_TEST_PAID) opens paying on a local test copy only: off without it, never on Vercel', !off && local && !vercel, JSON.stringify({ off, local, vercel }));
+  }
 }
 
 check('T. every transcript made in this run was deleted at ElevenLabs (none left)', stub.kept().length === 0 && stub.deletedTranscripts.length >= 2, `kept ${stub.kept().length}`);

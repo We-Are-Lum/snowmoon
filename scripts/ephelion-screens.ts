@@ -20,6 +20,7 @@ const arg = (n: string) => process.argv.find((a) => a.startsWith(`--${n}=`))?.sp
 const url = arg('url');
 const out = arg('out');
 // --only=passage: only the passage flow (2026-11-27), so its two conversions fit the day's limit.
+// --only=paid: only the paid flow (Nate, 2026-12-04), with paying switched on for this local copy (VOICE_TEST_PAID).
 const only = arg('only');
 const SIZES = [[390, 844], [1440, 900]] as const;
 if (!url || !out || !/^http:\/\/127\.0\.0\.1:\d+$/.test(url)) throw new Error('--url=http://127.0.0.1:<port> and --out are required');
@@ -74,6 +75,25 @@ await pg.exec(`insert into studio.check_decisions (network, account, threshold, 
 const bskyId = (await pg.query<{ id: number }>(`insert into studio.social_accounts (kind, subject, handle) values ('bluesky', '${BSKY_DID}', 'failing.bsky.social') returning id::int as id`)).rows[0].id;
 const FAILING = -(1_000_000_000 + bskyId);
 await pg.exec(`select studio.use_voice_free_try(${USED}, 'whole')`);
+// The paid flow (--only=paid): a Farcaster account below the check with a linked wallet holding $2.00, and a Bluesky
+// person below the check whose own wallet holds $0.50 (short of a generation), signed in alongside later.
+const PAYERS = [4246, 4247] as const; // one per size, so each starts from $2.00 with nothing bought
+const BSKY2_DID = 'did:plc:cccccccccccccccccccccccc';
+await pg.exec(`insert into studio.check_decisions (network, account, threshold, passed) values ('farcaster', '${PAYERS[0]}', 'neynar-score>=0.7', false), ('farcaster', '${PAYERS[1]}', 'neynar-score>=0.7', false), ('bluesky', '${BSKY2_DID}', 'age30d+5posts30d', false)`);
+const bsky2Id = (await pg.query<{ id: number }>(`insert into studio.social_accounts (kind, subject, handle) values ('bluesky', '${BSKY2_DID}', 'payer.bsky.social') returning id::int as id`)).rows[0].id;
+const BSKY2 = -(1_000_000_000 + bsky2Id);
+const walletWith = async (address: string, usd: number) => {
+  const id = (await pg.query<{ id: number }>(`insert into studio.wallet_accounts (address) values ($1) returning id::int as id`, [address])).rows[0].id;
+  await pg.query(`insert into studio.wallet_payments (tx_hash, account_id, chain_id, token, amount, usd, block_number) values ($1, $2, 8453, 'USDC', $3, $4, 1)`, [`0x${id.toString(16).padStart(64, '0')}`, id, Math.round(usd * 1e6), usd]);
+  return id;
+};
+const BSKY2_WALLET = '0x00000000000000000000000000000000000000e2';
+for (const [i, fid] of PAYERS.entries()) {
+  const acct = await walletWith(`0x00000000000000000000000000000000000000e${i + 3}`, 2);
+  await pg.query(`insert into studio.wallet_links (account_id, fid, how) values ($1, $2, 'signed')`, [acct, fid]);
+}
+const bsky2Acct = await walletWith(BSKY2_WALLET, 0.5);
+const TICKET_SECRET = 'ephelion-screens-wallet-secret-0123456789';
 const pgServer = new PGLiteSocketServer({ db: pg, port: 54387, host: '127.0.0.1' });
 await pgServer.start();
 const stub = await startStub(54397, { bytesPerSecond: 16500 });
@@ -87,7 +107,8 @@ const env = {
   VOICE_TEST_PICTURE_DIR: PIC_DIR,
   // GPT Image for the free picture (a stand-in card here): a country OpenAI serves, as the local runs set it.
   CLOSED_MODELS_TEST_COUNTRY: 'FR',
-  VOICE_TEST_FID: `${NATE},${PASSING},${USED},${FAILING}`,
+  VOICE_TEST_FID: `${NATE},${PASSING},${USED},${FAILING},${PAYERS.join(',')},${BSKY2}`,
+  ...(only === 'paid' ? { VOICE_TEST_PAID: '1', IMAGES_TICKET_SECRET: TICKET_SECRET } : {}),
   VOICE_TEST_STORE: STORE,
   ELEVENLABS_BASE_URL: 'http://127.0.0.1:54397',
   VOICE_TICKET_SECRET: 'ephelion-screens-secret-0123456789',
@@ -112,7 +133,7 @@ try {
 
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
   const shots: string[] = [];
-  for (const [w, h] of (only === 'passage' ? [] : SIZES)) {
+  for (const [w, h] of (only ? [] : SIZES)) {
     const ctx = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: w, height: h } });
     await ctx.addInitScript((fid) => {
       localStorage.setItem('snowmoon.signin', JSON.stringify({ token: `voice-test-${fid}`, fid, username: 'naaate', exp: Math.floor(Date.now() / 1000) + 86400 }));
@@ -188,7 +209,7 @@ try {
   }
 
   // Full screen (Nate, 2026-11-26): desktop only. At 1440, off and on; at 390, absent.
-  for (const [w, h] of (only === 'passage' ? [] : SIZES)) {
+  for (const [w, h] of (only ? [] : SIZES)) {
     const ctx = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: w, height: h } });
     await ctx.addInitScript((fid) => {
       localStorage.setItem('snowmoon.signin', JSON.stringify({ token: `voice-test-${fid}`, fid, username: 'naaate', exp: Math.floor(Date.now() / 1000) + 86400 }));
@@ -225,7 +246,7 @@ try {
   }
 
   // The four-step recorder (PR 2): every step, phone and desktop (the site's menus and the assistant are hidden there).
-  for (const [w, h] of (only === 'passage' ? [] : SIZES)) {
+  for (const [w, h] of (only ? [] : SIZES)) {
     const ctx = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: w, height: h }, permissions: ['microphone'] });
     await ctx.addInitScript((fid) => {
       localStorage.setItem('snowmoon.signin', JSON.stringify({ token: `voice-test-${fid}`, fid, username: 'naaate', exp: Math.floor(Date.now() / 1000) + 86400 }));
@@ -402,7 +423,7 @@ try {
     await ctx.close();
   }
   // The three cases, phone and desktop: whether the account has a free try, up front, before a speech is chosen.
-  for (const [w, h] of SIZES) {
+  for (const [w, h] of (only ? [] : SIZES)) {
     for (const [who, label] of [[FAILING, 'failing-bluesky'], [PASSING, 'passing'], [USED, 'used']] as const) {
       const ctx = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: w, height: h } });
       await ctx.addInitScript((fid) => {
@@ -450,6 +471,105 @@ try {
         shots.push(path.join(out, `52-carried-${w}.png`));
       }
       await ctx.close();
+    }
+  }
+  // The paid flow (Nate, 2026-12-04), phone and desktop, each size on its own copy of the accounts' state: a Farcaster
+  // account below the check sees Pay with "Use another account" beside it, buys an extra generation ($1.00 from its
+  // linked wallet), records, converts, and is offered "Convert it again" ($0.50); a Bluesky person is asked for a wallet
+  // first, then, with a wallet signed in alongside that holds $0.50, is offered the top-up.
+  if (only === 'paid') {
+    process.env.IMAGES_TICKET_SECRET = TICKET_SECRET;
+    const { signSession } = await import('../src/lib/wallet/session');
+    const walletToken = signSession(bsky2Acct, BSKY2_WALLET)!;
+    for (const fid of [...PAYERS, BSKY2]) {
+      const r = await fetch(`${url}/api/voice/status`, { headers: { authorization: `Bearer voice-test-${fid}` } });
+      const c = ((await r.json()) as { consent: { sha256: string } }).consent;
+      await fetch(`${url}/api/voice/consent`, { method: 'POST', headers: { authorization: `Bearer voice-test-${fid}` }, body: JSON.stringify({ sha256: c.sha256 }) });
+    }
+    for (const [k, [w, h]] of SIZES.entries()) {
+      const PAYER = PAYERS[k];
+      const ctx = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: w, height: h }, permissions: ['microphone'] });
+      await ctx.addInitScript((fid) => {
+        localStorage.setItem('snowmoon.signin', JSON.stringify({ token: `voice-test-${fid}`, fid, username: 'payer', exp: Math.floor(Date.now() / 1000) + 86400 }));
+        localStorage.setItem('snowmoon.intro-seen', 'v2');
+      }, PAYER);
+      await ctx.route('**/api/chat/status', (rt) => rt.fulfill({ status: 200, contentType: 'application/json', body: '{"ready":false}' }));
+      const page = await ctx.newPage();
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(String(e)));
+      const name = (s: string) => path.join(out, `${s}-${w}.png`);
+      const shot = async (s: string, full = w === 390) => {
+        await page.waitForTimeout(500);
+        await page.screenshot({ path: name(s), fullPage: full });
+        shots.push(name(s));
+      };
+      await page.goto(`${url}/ephelion/record`);
+      const card = page.locator('[data-slot="eligibility"]');
+      await card.waitFor({ timeout: 30_000 });
+      await card.scrollIntoViewIfNeeded();
+      console.log(w, 'payer card:', await card.getAttribute('data-eligible'), '|', ((await card.textContent()) ?? '').replace(/\s+/g, ' ').slice(0, 400));
+      await shot('60-pay-offered');
+      await page.getByRole('button', { name: /^Buy an extra generation/ }).first().click();
+      await page.locator('[data-slot="eligibility"][data-eligible="paid"]').waitFor({ timeout: 20_000 }).catch(() => console.log(w, 'NO paid-ready card'));
+      await shot('61-paid-ready');
+      await page.locator('button[data-speech]').first().click();
+      await page.getByRole('button', { name: 'Use this speech' }).click();
+      await page.locator('[data-voice]').first().click();
+      await page.getByRole('button', { name: 'Next: record' }).click();
+      const agree = page.getByRole('button', { name: 'I agree' });
+      if (await agree.count()) await agree.click();
+      await page.getByRole('button', { name: 'Start recording' }).waitFor({ timeout: 30_000 });
+      await page.getByRole('button', { name: 'Start recording' }).click();
+      await page.locator('.er-badge-rec').waitFor({ timeout: 10_000 });
+      await page.waitForTimeout(2600);
+      await page.getByRole('button', { name: 'Stop' }).first().click();
+      await page.getByRole('button', { name: 'Next: listen' }).waitFor({ timeout: 30_000 });
+      await page.getByRole('button', { name: 'Next: listen' }).click();
+      await page.locator('.er-take').waitFor({ timeout: 15_000 });
+      await shot('62-paid-before-convert');
+      await page.locator('.er-tick input[type="checkbox"]').check();
+      await page.getByRole('button', { name: /^Make it his voice/ }).click();
+      await page.locator('.er-converted').waitFor({ timeout: 60_000 });
+      const again = page.locator('[data-slot="pay"]').last();
+      await again.waitFor({ timeout: 15_000 }).catch(() => console.log(w, 'NO Convert it again pay panel'));
+      await again.scrollIntoViewIfNeeded().catch(() => {});
+      await shot('63-convert-again-offered', false);
+      if (w === 390) await shot('63b-convert-again-full', true);
+      const debits = (await pg.query<{ item: string; usd: string }>(`select item, usd::text from studio.wallet_debits where person = ${PAYER} order by id`)).rows;
+      console.log(w, 'payer charges:', JSON.stringify(debits), errors.length ? `page errors: ${errors.join(' | ')}` : 'no page errors');
+      await ctx.close();
+
+      // The Bluesky person: wallet first, then with a wallet alongside that holds $0.50, the top-up.
+      const b = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: w, height: h } });
+      await b.addInitScript((fid) => {
+        localStorage.setItem('snowmoon.social', JSON.stringify({ token: `voice-test-${fid}`, kind: 'bluesky', name: 'payer.bsky.social', exp: Math.floor(Date.now() / 1000) + 86400 }));
+        localStorage.setItem('snowmoon.intro-seen', 'v2');
+      }, BSKY2);
+      await b.route('**/api/chat/status', (rt) => rt.fulfill({ status: 200, contentType: 'application/json', body: '{"ready":false}' }));
+      const bp = await b.newPage();
+      const berr: string[] = [];
+      bp.on('pageerror', (e) => berr.push(String(e)));
+      await bp.goto(`${url}/ephelion/record`);
+      const bcard = bp.locator('[data-slot="eligibility"]');
+      await bcard.waitFor({ timeout: 30_000 }).catch(() => console.log(w, 'bluesky: NO eligibility card'));
+      await bcard.scrollIntoViewIfNeeded().catch(() => {});
+      console.log(w, 'bluesky card:', await bcard.getAttribute('data-eligible').catch(() => null), '|', ((await bcard.textContent().catch(() => '')) ?? '').replace(/\s+/g, ' ').slice(0, 400));
+      await bp.waitForTimeout(500);
+      await bp.screenshot({ path: name('64-bluesky-wallet-first'), fullPage: w === 390 });
+      shots.push(name('64-bluesky-wallet-first'));
+      await bp.evaluate(([token, address]) => localStorage.setItem('snowmoon.wallet', JSON.stringify({ token, address, short: `${address.slice(0, 6)}…${address.slice(-4)}`, exp: Math.floor(Date.now() / 1000) + 86400 })), [walletToken, BSKY2_WALLET] as const);
+      await bp.reload();
+      await bcard.waitFor({ timeout: 30_000 }).catch(() => {});
+      await bcard.scrollIntoViewIfNeeded().catch(() => {});
+      const buy = bp.getByRole('button', { name: /^Buy an extra generation/ }).first();
+      if (await buy.count()) {
+        await buy.click();
+        await bp.waitForTimeout(1500);
+      } else console.log(w, 'bluesky: NO Buy button with the wallet alongside');
+      console.log(w, 'bluesky with wallet:', ((await bcard.textContent().catch(() => '')) ?? '').replace(/\s+/g, ' ').slice(0, 400), berr.length ? `page errors: ${berr.join(' | ')}` : 'no page errors');
+      await bp.screenshot({ path: name('65-bluesky-wallet-alongside-short'), fullPage: w === 390 });
+      shots.push(name('65-bluesky-wallet-alongside-short'));
+      await b.close();
     }
   }
   await browser.close();
