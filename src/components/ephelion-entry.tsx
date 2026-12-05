@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { PART_A, partAOpen } from '~/lib/voice/part-a';
-import { CopyTakeLink, PartABox } from '~/components/part-a';
+import { PartABox, ShareTake } from '~/components/part-a';
 import Link from 'next/link';
 import { authFetch } from '~/lib/client-auth';
 import { PublishedTextField } from '~/components/publish-words';
@@ -102,7 +102,7 @@ export function EphelionEntry({ fid, draftId, speechTitle, voiceName, wide, take
           <Link className="er-btn er-quiet" href={entered.url}>{W.shareIt}</Link>
           <Link className="er-btn" href="/ephelion">{W.back}</Link>
         </div>
-        <CopyTakeLink path={entered.url} buttonClass="er-btn er-quiet er-small" />
+        <ShareTake path={entered.url} speech={speechTitle} buttonClass="er-btn er-quiet er-small" />
         <PartABox />
       </section>
     );

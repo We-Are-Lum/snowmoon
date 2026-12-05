@@ -137,3 +137,7 @@
 .er-elig h3 { margin: 0 0 6px; }
 .er-ways { margin-top: 10px; }
 .er-ways .er-row { display: flex; gap: 8px; flex-wrap: wrap; }
+/* Sharing a take from the published card (Nate, 2026-12-05). */
+.er-entered .share-take { margin-top: 12px; }
+.er-entered .share-take h3 { margin: 0 0 8px; }
+.er-entered .share-take-row { display: flex; gap: 8px; flex-wrap: wrap; }

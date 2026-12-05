@@ -22,3 +22,14 @@ export const PART_A = {
 
 /** Whether Part A is open now (until VOICE.closes). */
 export const partAOpen = (now: Date = new Date()) => now.getTime() < Date.parse(VOICE.closes);
+
+/**
+ * Sharing a take from where it was just published and from its maker's take page (Nate, 2026-12-05: "easy social sharing
+ * after finishing your Ephelion voice recording"): each network's own compose, prefilled; the post is Part A's second
+ * link. DRAFT, for Nate's reread.
+ */
+export const SHARE_TAKE = {
+  head: 'Share your take',
+  text: (speech: string) => `My take of “${speech}”, as Lord Ephelion, in the Snowmoon voice challenge.`,
+  on: (network: string) => `Post it on ${network}`,
+} as const;

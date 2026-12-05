@@ -1,6 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { PART_A, partAOpen } from '~/lib/voice/part-a';
+import { PART_A, partAOpen, SHARE_TAKE } from '~/lib/voice/part-a';
+import { inMiniApp } from '~/lib/client-auth';
+import { sdk } from '@farcaster/miniapp-sdk';
 
 /**
  * "Enter Part A" (Nate, 2026-12-04): the two-link rule, the closing date and the poidh bounty, while it is open; after
@@ -51,5 +53,53 @@ export function CopyTakeLink({ path, buttonClass = 'eph-btn eph-btn-quiet eph-bt
         {done ? PART_A.copied : PART_A.copy}
       </button>
     </div>
+  );
+}
+
+/**
+ * Share a take (Nate, 2026-12-05): Farcaster (inside the Farcaster app, its own compose; on the web, farcaster.xyz's
+ * compose page), Bluesky, Lens (Hey) and X, each prefilled with the line and the take's link, as the remix challenge's
+ * share does: links to each network's own page, no script or request of theirs on ours (P6a). Then the link to copy.
+ */
+export function ShareTake({ path, speech, buttonClass = 'eph-btn eph-btn-quiet eph-btn-small', withCopy = true }: { path: string; speech: string; buttonClass?: string; withCopy?: boolean }) {
+  const [url, setUrl] = useState(`https://snowmoon.party${path}`);
+  const [inApp, setInApp] = useState(false);
+  useEffect(() => {
+    setUrl(`${window.location.origin}${path}`);
+    void inMiniApp().then(setInApp, () => setInApp(false));
+  }, [path]);
+  const text = SHARE_TAKE.text(speech);
+  const farcaster = (() => {
+    const u = new URL('https://farcaster.xyz/~/compose');
+    u.searchParams.set('text', text);
+    u.searchParams.append('embeds[]', url);
+    return u.toString();
+  })();
+  const links: [string, string][] = [
+    ['Bluesky', `https://bsky.app/intent/compose?${new URLSearchParams({ text: `${text} ${url}` })}`],
+    ['Lens', `https://hey.xyz/?${new URLSearchParams({ text: `${text} ${url}` })}`],
+    ['X', `https://x.com/intent/post?${new URLSearchParams({ text, url })}`],
+  ];
+  return (
+    <section className="share-take" data-slot="share-take" aria-labelledby="share-take-h">
+      <h3 id="share-take-h">{SHARE_TAKE.head}</h3>
+      <div className="share-take-row">
+        {inApp ? (
+          <button type="button" className={buttonClass} onClick={() => void sdk.actions.composeCast({ text, embeds: [url] }).catch(() => null)} aria-label={SHARE_TAKE.on('Farcaster')}>
+            Farcaster
+          </button>
+        ) : (
+          <a className={buttonClass} href={farcaster} target="_blank" rel="noopener noreferrer" aria-label={SHARE_TAKE.on('Farcaster')}>
+            Farcaster
+          </a>
+        )}
+        {links.map(([name, href]) => (
+          <a key={name} className={buttonClass} href={href} target="_blank" rel="noopener noreferrer" aria-label={SHARE_TAKE.on(name)}>
+            {name}
+          </a>
+        ))}
+      </div>
+      {withCopy && <CopyTakeLink path={path} buttonClass={buttonClass} />}
+    </section>
   );
 }
