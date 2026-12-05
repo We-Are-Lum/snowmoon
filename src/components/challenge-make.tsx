@@ -13,6 +13,7 @@ import { ConsentScreen, PublishedTextField } from './publish-words';
 import { SignInChoices } from './sign-in-choices';
 import { StyleExamples } from './style-examples';
 import { useChallengeModel } from './challenge-model-row';
+import { flowPaths, type RemixFlow } from '~/lib/character-remix';
 import { oneCharacterProblem } from '~/lib/challenge/one-character';
 import { withReset } from '~/lib/challenge/model-wording';
 import { parseQuotes } from '~/lib/images/lettering';
@@ -51,7 +52,9 @@ import { LetteringMismatch, LetteringWarning, WordsToDraw, mismatchOf, type Mism
 type Wording = { version: string; line: string; title: string; text: string[]; sha256: string };
 type StyleSel = string; // 'same' (the default), a listed style's id, 'random' or 'own'
 
-export function ChallengeMake() {
+export function ChallengeMake({ flow = 'challenge' }: { flow?: RemixFlow } = {}) {
+  // The challenge's screen (as before) or the standing tool's ("Remix a character"): the same screen, its own addresses.
+  const P = flowPaths(flow);
   const router = useRouter();
   const q = useSearchParams();
   const from = q.get('from') ?? '';
@@ -101,7 +104,7 @@ export function ChallengeMake() {
 
   const MOMENTS = view && view !== 'missing' ? view.moments : [];
   const chosen = MOMENTS.find((m) => m.id === moment) ?? null;
-  const go = (id: string) => router.replace(`/challenge/make?from=${from}&moment=${encodeURIComponent(id)}`, { scroll: false });
+  const go = (id: string) => router.replace(`${P.make(from)}&moment=${encodeURIComponent(id)}`, { scroll: false });
   const surprise = () => {
     const next = shuffleFresh(MOMENTS.filter((m) => m.id !== moment))[0];
     if (next) go(next.id);
@@ -128,7 +131,7 @@ export function ChallengeMake() {
   if (view === 'missing') return <NotFound />;
   if (!view) return <div className="mk-page" aria-busy="true" />;
   const w = view.w;
-  const hub = `/challenge#${view.source.character}`;
+  const hub = P.hub(view.source.character);
   const momentsOn = view.moments.length > 0;
   const hasPublished = view.styles.some((s) => s.kind === 'published');
   const style = styleSel === 'same' ? { kind: 'same' as const } : styleSel === 'random' ? { kind: 'random' as const } : styleSel === 'own' ? { kind: 'own' as const, text: ownStyle } : styleSel ? { kind: 'style' as const, id: styleSel } : null;
@@ -177,7 +180,7 @@ export function ChallengeMake() {
       ...(out.lettering ? { lettering: out.lettering, letteringW: L } : {}),
     };
     if (!saveDraft(draft)) return setError('Could not keep the picture in this tab. Try again.');
-    router.push(`/challenge/make/${draft.id}`);
+    router.push(P.preview(draft.id));
   };
   makeRef.current = () => void make();
   const agree = async () => {
@@ -204,7 +207,7 @@ export function ChallengeMake() {
         <button type="button" className="mk-back" onClick={() => router.back()}>
           {w.back}
         </button>
-        <Link className="mk-back-name" href={`/challenge/${view.source.character}`}>
+        <Link className="mk-back-name" href={P.character(view.source.character)}>
           ← {view.source.name}
         </Link>
         <h1 className="mk-title">{w.remixing}</h1>

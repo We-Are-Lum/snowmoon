@@ -219,7 +219,8 @@ check('config: a current default look per challenge character, each a design id 
   const rows = JSON.stringify(v.cards.map((x) => x.c));
   check('hub: no facts, second layer, moments or remixes in its data', !/"(facts|moments|more|remixes|firsts|appears)"/.test(rows) && !JSON.stringify(v).includes('picked by @naaate') && !JSON.stringify(v).includes('May spoil'));
   check('hub: the look is marked as this edition\'s, and the line as its summary', v.cards.every((x) => x.w.look === 'Look invented by this edition: the book doesn’t describe it.' && x.w.summary === 'This edition’s summary'));
-  check('hub: the one line says what to do', /^Pick a character\. Tap a picture to remix it\. Entries /.test(v.line), v.line);
+  // Since the close (2026-11-30) the line says it closed; before, what to do.
+  check('hub: the one line says what to do, or that entries closed', (await import('../src/lib/challenge/rules')).phase() === 'closed' ? /^Entries closed /.test(v.line) : /^Pick a character\. Tap a picture to remix it\. Entries /.test(v.line), v.line);
   const card = read('src/components/challenge-card.tsx');
   check('hub: tapping the name (or the row outside a picture) opens the character\'s page; the bases sit above that link', /<Link href=\{c\.href\} className="cc-name-link" prefetch=\{false\}>/.test(card) && /\.cc-card-row \.cc-name-link \{ position: static; \}/.test(read('src/styles/designs.css')) && /\.cc-card-row \.cc-name-link::after \{ content: ''; position: absolute; inset: 0;[^}]*z-index: 1; \}/.test(read('src/styles/designs.css')) && /\.cc-card-row \.cc-bases \{ position: relative; z-index: 2; \}/.test(read('src/styles/designs.css')));
   check('hub and character page: picture links aren\'t prefetched', /<Link className="cc-tile" href=\{t\.href\} data-version=\{t\.versionId\} prefetch=\{false\}>/.test(card));
@@ -442,12 +443,12 @@ check('config: a current default look per challenge character, each a design id 
   const pic = read('src/components/challenge-picture.tsx');
   const card = read('src/components/challenge-card.tsx');
   check('nav: a picture on the hub opens its remix screen (/challenge/make?from=…), a remix keeps its moment', /export const remixHref = \(versionId: string, moment\?: string \| null\) => `\/challenge\/make\?from=\$\{versionId\}/.test(read('src/lib/challenge/view.ts')) && /href=\{t\.href\}/.test(card));
-  check('nav: choosing a moment replaces the URL (no history per tap)', /router\.replace\(`\/challenge\/make\?from=\$\{from\}&moment=/.test(make) && !/router\.push\(`\/challenge\/make\?from/.test(make));
-  check('nav: Make it pushes the preview, its own URL', /router\.push\(`\/challenge\/make\/\$\{draft\.id\}`\)/.test(make));
+  check('nav: choosing a moment replaces the URL (no history per tap)', /router\.replace\(`\$\{P\.make\(from\)\}&moment=/.test(make) && !/router\.push\(`\$\{P\.make/.test(make));
+  check('nav: Make it pushes the preview, its own URL', /router\.push\(P\.preview\(draft\.id\)\)/.test(make));
   check('nav: ‹ Back is one step (the browser\'s back) on the remix screen and the preview', /onClick=\{\(\) => router\.back\(\)\}/.test(make) && /onClick=\{\(\) => router\.back\(\)\}/.test(prev));
-  check('nav: ✕ goes to the hub at the character\'s card, asking once on the preview when unpublished', /const hub = `\/challenge#\$\{view\.source\.character\}`/.test(make) && /window\.confirm\(w\.leave\)/.test(prev) && /const hub = `\/challenge#\$\{v\.character\}`/.test(pic) && /id=\{c\.slug\}/.test(card));
+  check('nav: ✕ goes to the hub at the character\'s card, asking once on the preview when unpublished', /const hub = P\.hub\(view\.source\.character\);/.test(make) && /window\.confirm\(w\.leave\)/.test(prev) && /const hub = P\.hub\(v\.character\);/.test(pic) && (await import('../src/lib/character-remix')).flowPaths('challenge').hub('zei') === '/challenge#zei' && /id=\{c\.slug\}/.test(card));
   check('nav: the words are kept for the picture in this tab, and found again going back', /sessionStorage\.setItem\(flowKeys\(from\)\.words, words\)/.test(make) && /setWords\(sessionStorage\.getItem\(k\.words\) \?\? ''\)/.test(make));
-  check('nav: Publish replaces the preview with the published picture\'s page, and the remix screen then goes to the hub', /router\.replace\(justPublishedHref\(out\.versionId\)\)/.test(prev) && /markPublished\(d, out\.versionId\)/.test(prev) && /sessionStorage\.getItem\(k\.published\)/.test(make));
+  check('nav: Publish replaces the preview with the published picture\'s page, and the remix screen then goes to the hub', /router\.replace\(justPublishedHref\(out\.versionId, P\.picture\)\)/.test(prev) && /markPublished\(d, out\.versionId\)/.test(prev) && /sessionStorage\.getItem\(k\.published\)/.test(make));
   check('nav: no crumb into References on the flow', ![make, prev, pic].some((x) => /\/references\/designs/.test(x)));
   check('the remix screen\'s box is empty and carries the publication line (P1f); "Write your own" is a published box too', /<PublishedTextField id="mk-words" label=\{w\.wordsLabel\} value=\{words\}/.test(make) && /<PublishedTextField id="mk-own-style" label=\{w\.ownStyleLabel\} value=\{ownStyle\}/.test(make) && /maxLength=\{view\.ownStyleMax\}/.test(make) && /wordsPlaceholder: 'Describe what to change'/.test(read('src/lib/challenge/make-wording.ts')));
   check('the remix screen shows the moments only when the server sends them (with the switch on)', /\{momentsOn && \(\s*<section className="mk-moments"/.test(make) && /const momentsOn = view\.moments\.length > 0;/.test(make));
@@ -650,6 +651,9 @@ check('config: a current default look per challenge character, each a design id 
   }
   // --- The same database with the moments off (owner, 2026-11-08; CHALLENGE.moments as committed) ---------------------
   CHALLENGE.moments = false;
+  // Entries open for this section, as during the challenge (written while it was open; since the close, 2026-11-30, the
+  // clock alone made its pictures non-entries, and "Remix a character"'s close filter, 2026-12-04, leaves them off its pages).
+  CHALLENGE.dates.closes = new Date(Date.now() + 3_600_000).toISOString();
   {
     const styleD = await DS.makeDesign(S as never, { fid: 6786, mode: 'create', kind: 'style', styleName: 'Quiet, warm light', body: { title: 'Quiet, warm light', text: 'Quiet, warm light; soft shadows.', samples: [], views: {}, by_name: 'naaate', by_name_source: 'relay', assist: null, role: null, style: null } as never });
     const styled = await DS.makeDesign(S as never, { fid: 6786, mode: 'create', kind: 'character', character: DS.bookCharacter('bai')!, body: { ...sheet('Bai base, styled', 40), style: { version_id: styleD.versionId, title: 'Quiet, warm light' } } as never });

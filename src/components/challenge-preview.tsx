@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { authFetch, webNameProof } from '~/lib/client-auth';
 import { loadDraft, markPublished, saveDraft, type FlowDraft } from '~/lib/challenge/flow-storage';
 import { justPublishedHref } from '~/lib/challenge/just-published';
+import { flowPaths, type RemixFlow } from '~/lib/character-remix';
 import { AiTag } from './ai-tag';
 import { BackstoryField } from './challenge-backstory';
 import { BACKSTORY_MAX, BACKSTORY_WORDING } from '~/lib/challenge/backstory';
@@ -28,7 +29,9 @@ import { LetteringRecordView, mismatchOf } from './lettering';
  * picture's page (/challenge/p/<version>), so back never returns to a publish button. Its words come with the draft,
  * from the server's answer.
  */
-export function ChallengePreview({ id }: { id: string }) {
+export function ChallengePreview({ id, flow = 'challenge' }: { id: string; flow?: RemixFlow }) {
+  // The challenge's preview (as before) or the standing tool's ("Remix a character"): its own addresses.
+  const P = flowPaths(flow);
   const router = useRouter();
   const [d, setD] = useState<FlowDraft | null | 'gone'>(null);
   const [busy, setBusy] = useState<'again' | 'publish' | null>(null);
@@ -50,12 +53,12 @@ export function ChallengePreview({ id }: { id: string }) {
       <div className="mk-page" data-step="preview">
         <p className="dz-muted">This preview is no longer here.</p>
         <p>
-          <Link href="/challenge">←</Link>
+          <Link href={P.hub('').replace(/#$/, '')}>←</Link>
         </p>
       </div>
     );
   const w = d.w;
-  const hub = `/challenge#${d.character}`;
+  const hub = P.hub(d.character);
 
   const again = async () => {
     setBusy('again');
@@ -85,7 +88,7 @@ export function ChallengePreview({ id }: { id: string }) {
       return setError(out.error ?? 'Could not publish it');
     }
     markPublished(d, out.versionId);
-    router.replace(justPublishedHref(out.versionId));
+    router.replace(justPublishedHref(out.versionId, P.picture));
   };
   const close = () => {
     if (window.confirm(w.leave)) router.push(hub);
