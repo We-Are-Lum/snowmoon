@@ -1,6 +1,6 @@
 -- NEXT_paid_voice.sql: paid extra generations for the Ephelion challenge (Nate, 2026-12-04: "launch with a $1
 -- generation, and then they can pay to add 50 to convert it again"). Branch ephelion-paid-voice, on #245's
--- NEXT_paid_generations.sql (applied 2026-11-25). NOT APPLIED. Numbered at merge. Drafted by the coding agent (Claude,
+-- 0061_paid_generations.sql (applied 2026-11-25). APPLIED by the owner 2026-12-05 (A, B and C passed). Numbered at merge. Drafted by the coding agent (Claude,
 -- a closed model by Anthropic). Tested on in-memory PGlite (npm run test:paid-voice-sql).
 --
 -- MUST RUN AS postgres (the role that owns the `studio` schema), in the Supabase SQL Editor. Four parts, in order:

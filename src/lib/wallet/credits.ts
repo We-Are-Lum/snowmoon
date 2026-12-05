@@ -35,7 +35,7 @@ export async function balanceUsd(sql: Sql, account: number): Promise<number> {
 }
 
 /**
- * What was refunded to this account's wallet in USDC (NEXT_paid_generations.sql, studio.wallet_refunds; owner,
+ * What was refunded to this account's wallet in USDC (0061_paid_generations.sql, studio.wallet_refunds; owner,
  * 2026-11-25): a charge first added back to the balance, then paid out, so it leaves the balance. Balance = payments -
  * debits + credits - refunds. 0 where the table isn't there yet (a database without the migration).
  */

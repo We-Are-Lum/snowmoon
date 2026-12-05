@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
+import { phase } from '~/lib/challenge/rules';
+import { CHARACTER_REMIX, flowPaths } from '~/lib/character-remix';
 import { CHALLENGE } from '~/lib/config';
 import { ChallengeMake } from '~/components/challenge-make';
 
@@ -12,8 +14,15 @@ import { ChallengeMake } from '~/components/challenge-make';
  */
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
-export default function ChallengeMakePage() {
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export default async function ChallengeMakePage({ searchParams }: Props) {
   if (!CHALLENGE.public) notFound();
+  // After entries close (owner, 2026-12-04): the remix screen is "Remix a character"'s, under References.
+  if (phase() === 'closed' && CHARACTER_REMIX.open) {
+    const from = (await searchParams).from;
+    redirect(flowPaths('standing').make(encodeURIComponent(typeof from === 'string' ? from : '')));
+  }
   return (
     <div className="page prose ch-page mk-wrap">
       <Suspense>

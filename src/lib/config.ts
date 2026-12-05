@@ -994,7 +994,8 @@ export const IMAGES = {
   /**
    * Wallet sign-in and prepaid generations (owner, 2026-10-13). A wallet account has no free daily
    * count and no Neynar gate: each Generate is paid from its balance at the estimated cost (the
-   * worst case reserved for it) plus `markup`. Paid in USDC or ETH on Base to `payTo`; the app reads
+   * worst case reserved for it) plus `markup`. Paid in USDC on Base to `payTo` (USDC only since 2026-11-25: owner, option A;
+   * ETH already in a balance stays spendable); the app reads
    * the payment onchain and credits it once. Prepaid spend has its own daily cap, apart from the free one.
    * Off until `payTo` is set.
    */
@@ -1383,7 +1384,7 @@ export const VOICE = {
 /**
  * Paid generations for the Ephelion challenge (owner, 2026-11-25; docs: "Snowmoon: Paid generations … v2"; branch
  * ephelion-paid, PR A). One system: the prepaid balance (Terms §6a), topped up inside the page in USDC on Base. Every
- * paid generation is a charge on the balance (studio.wallet_debits with person, item and ref; NEXT_paid_generations.sql,
+ * paid generation is a charge on the balance (studio.wallet_debits with person, item and ref; 0061_paid_generations.sql,
  * applied 2026-11-25), under the account's lock (src/lib/wallet/lock.ts). A charge for something not made is added
  * back (free retry); if we can't make it, an admin refunds it in USDC to the balance's own wallet (studio.wallet_refunds).
  * Payment buys generations, never standing (P7). OFF: nothing here is reachable until the owner turns it on, in the
