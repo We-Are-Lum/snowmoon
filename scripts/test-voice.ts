@@ -1589,6 +1589,71 @@ for (const id of Object.values(VOICE.models)) {
   check('AS. ... the finish page goes back there once signed in (else its links, as before)', /const back = takeBlueskyReturn\(\);\s*if \(back\) return void window\.location\.replace\(back\);/.test(fin) && /if \(safeReturn\(here\)\) sessionStorage\.setItem\(RETURN_TO, here\);/.test(src('src/lib/social/client.ts')) && /from '\.\/return-path'/.test(src('src/lib/social/client.ts')));
 }
 
+// PV. Paid extra generations (Nate, 2026-12-04; NEXT_paid_voice.sql on #245's paid core): $1.00 an extra generation
+// (one whole conversion and up to 3 redone sentences), $0.50 "Convert it again", from the prepaid balance; a Lens or
+// Bluesky person pays from a wallet signed in alongside. EPHELION_PAID is switched on for these checks only.
+{
+  const { EPHELION_PAID, IMAGES } = await import('../src/lib/config');
+  const { decide } = await import('../src/lib/checks/decisions');
+  const { neynarRule } = await import('../src/lib/images/neynar');
+  const { signSession } = await import('../src/lib/wallet/session');
+  const { PAY_LINES } = await import('../src/lib/voice/pay-wording');
+  if (!process.env.IMAGES_TICKET_SECRET) process.env.IMAGES_TICKET_SECRET = 'voice-test-wallet-session-secret-0123456789';
+  (EPHELION_PAID as { enabled: boolean }).enabled = true;
+  const pay = await route('pay');
+  const PAYER = 4245;
+  process.env.VOICE_TEST_FID = `${process.env.VOICE_TEST_FID},${PAYER}`;
+  await decide(sql, 'farcaster', String(PAYER), false, neynarRule(IMAGES.neynarMinScore));
+  await consent.POST(as(PAYER, { method: 'POST', body: JSON.stringify({ sha256: wording.sha256 }) }));
+  const wallet = async (address: string, usd: number) => {
+    const [a] = await sql`insert into studio.wallet_accounts (address) values (${address}) returning id::int as id`;
+    await sql`insert into studio.wallet_payments (tx_hash, account_id, chain_id, token, amount, usd, block_number) values (${`0x${randomBytes(32).toString('hex')}`}, ${a.id}, 8453, 'USDC', ${Math.round(usd * 1e6)}, ${usd}, 1)`;
+    return a.id as number;
+  };
+  const acct = await wallet('0x00000000000000000000000000000000000000d1', 2.0);
+  await sql`insert into studio.wallet_links (account_id, fid, how) values (${acct}, ${PAYER}, 'signed')`;
+  const buy = (fid: number, item: string, headers: Record<string, string> = {}) => pay.POST(as(fid, { method: 'POST', headers, body: JSON.stringify({ item, speechId: speech.id }) }));
+  const balance = async (a: number) => Number((await sql`select (coalesce((select sum(usd) from studio.wallet_payments where account_id = ${a}), 0) - coalesce((select sum(usd) from studio.wallet_debits where account_id = ${a}), 0))::float8 as b`)[0].b);
+  const st = async (f: number) => ((await (await status.GET(as(f))).json()) as { paid: { open: boolean; prices: { generation: number; again: number }; left: { wholes: number; sentences: number } } }).paid;
+
+  check('PV. status says paying is open, at $1.00 a generation and $0.50 "Convert it again" (Nate, 2026-12-04)', (await st(PAYER)).open === true && (await st(PAYER)).prices.generation === 1 && (await st(PAYER)).prices.again === 0.5);
+  let rr = await convert.POST(as(PAYER, { method: 'POST', body: takeForm(randomBytes(120_000), { seconds: '30' }) }));
+  check('PV. below the free check, with nothing paid for: the conversion is refused, pointing to paying (reason "pay")', rr.status === 403 && (await rr.json()).reason === 'pay');
+  rr = await buy(PAYER, 'ephelion-entry');
+  check('PV. buying an extra generation charges $1.00 to the wallet linked to the account, and it is ready to use', rr.status === 200 && (await balance(acct)) === 1 && (await st(PAYER)).left.wholes === 1, JSON.stringify(await rr.json().catch(() => ({}))));
+  rr = await convert.POST(as(PAYER, { method: 'POST', body: takeForm(randomBytes(120_000), { seconds: '30' }) }));
+  check('PV. the conversion then goes through, using the paid generation (not the free daily pool)', rr.status === 200 && (await st(PAYER)).left.wholes === 0);
+  const redo = () => convert.POST(as(PAYER, { method: 'POST', body: takeForm(randomBytes(40_000), { seconds: '10', sentence: String(speech.sentences[0].n) }) }));
+  const redos: number[] = [];
+  for (let i = 0; i < 4; i++) redos.push((await redo()).status);
+  check('PV. ... with 3 redone sentences, the 4th refused', redos.join() === '200,200,200,429', redos.join());
+  rr = await buy(PAYER, 'ephelion-again');
+  const again = await convert.POST(as(PAYER, { method: 'POST', body: takeForm(randomBytes(120_000), { seconds: '30', again: '1' }) }));
+  check('PV. "Convert it again" charges $0.50 and buys one more whole conversion', rr.status === 200 && (await balance(acct)) === 0.5 && again.status === 200);
+  rr = await buy(PAYER, 'ephelion-entry');
+  const short = (await rr.json()) as { reason?: string };
+  check('PV. with the balance short ($0.50 for $1.00), nothing is charged and the top-up is offered (402 "balance")', rr.status === 402 && short.reason === 'balance' && (await balance(acct)) === 0.5);
+  // A Bluesky person: pays only from a wallet signed in alongside, and stays who they are.
+  const [sa] = await sql`insert into studio.social_accounts (kind, subject, handle) values ('bluesky', 'did:plc:bbbbbbbbbbbbbbbbbbbbbbbb', 'payer.bsky.social') returning id::int as id`;
+  const BSKY = -(1_000_000_000 + sa.id);
+  process.env.VOICE_TEST_FID = `${process.env.VOICE_TEST_FID},${BSKY}`;
+  const bAcct = await wallet('0x00000000000000000000000000000000000000d2', 1.5);
+  rr = await buy(BSKY, 'ephelion-entry');
+  check('PV. a Bluesky person with no wallet alongside can\'t pay (no wallet), nothing charged', rr.status === 403 && (await rr.json()).reason === 'no-wallet' && (await balance(bAcct)) === 1.5);
+  const token = signSession(bAcct, '0x00000000000000000000000000000000000000d2')!;
+  rr = await buy(BSKY, 'ephelion-entry', { 'x-wallet-session': token });
+  const charged = (await sql`select person::text as person from studio.wallet_debits where account_id = ${bAcct}`)[0];
+  check('PV. ... with a wallet signed in alongside: that wallet pays, and the generation is the Bluesky person\'s', rr.status === 200 && (await balance(bAcct)) === 0.5 && charged?.person === String(BSKY) && (await st(BSKY)).left.wholes === 1);
+  const other = signSession(acct, '0x00000000000000000000000000000000000000d1')!;
+  const before = await balance(acct);
+  rr = await buy(BSKY, 'ephelion-entry', { 'x-wallet-session': other });
+  check('PV. ... and only that wallet: another wallet\'s balance is never spent for them unless it is the one signed in', rr.status === 402 && (await balance(acct)) === before);
+  const conv = readFileSync(path.join(ROOT, 'src/app/api/voice/convert/route.ts'), 'utf8');
+  check('PV. a paid conversion that fails before anything is charged gives its part back', /if \(!costed && pu\) await giveBackPaid\(sql, pu\.debit, pu\.part\)/.test(conv));
+  check('PV. the Pay panel says it needs a wallet with USDC on Base, with "Use another account" beside it (Nate, 2026-12-04)', PAY_LINES.needs === 'Paying needs a wallet with USDC on Base.' && /data-slot="pay-switch"/.test(readFileSync(path.join(ROOT, 'src/components/ephelion-pay.tsx'), 'utf8')));
+  (EPHELION_PAID as { enabled: boolean }).enabled = false;
+}
+
 check('T. every transcript made in this run was deleted at ElevenLabs (none left)', stub.kept().length === 0 && stub.deletedTranscripts.length >= 2, `kept ${stub.kept().length}`);
 // P. P1h.
 const proof = await voiceProof(ROOT);
