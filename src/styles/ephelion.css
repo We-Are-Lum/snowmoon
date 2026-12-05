@@ -120,4 +120,4 @@
 .part-a h3 { margin: 0 0 6px; }
 .part-a p { margin: 0 0 6px; }
 .copy-link { display: flex; gap: 8px; align-items: center; margin: 12px 0; flex-wrap: wrap; }
-.copy-link input { flex: 1 1 220px; min-width: 0; font: inherit; font-family: var(--label); font-size: var(--text-label); padding: 8px 10px; border: 1px solid var(--rule); border-radius: 3px; background: var(--card); color: var(--ink); }
+.copy-link-url { user-select: all; overflow-wrap: anywhere; flex: 1 1 220px; min-width: 0; font: inherit; font-family: var(--label); font-size: var(--text-label); padding: 8px 10px; border: 1px solid var(--rule); border-radius: 3px; background: var(--card); color: var(--ink); }

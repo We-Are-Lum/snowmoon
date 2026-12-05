@@ -34,7 +34,8 @@ export function CopyTakeLink({ path, buttonClass = 'eph-btn eph-btn-quiet eph-bt
   useEffect(() => setUrl(`${window.location.origin}${path}`), [path]);
   return (
     <div className="copy-link" data-slot="copy-link">
-      <input readOnly value={url} aria-label="The take’s link" onFocus={(e) => e.currentTarget.select()} />
+      {/* The link as text, not a text box (nothing typed here is published): one tap selects it all. */}
+      <code className="copy-link-url" aria-label="The take’s link">{url}</code>
       <button
         type="button"
         className={buttonClass}
