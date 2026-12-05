@@ -5,6 +5,7 @@
 export const FREE_TRY_LINES = {
   line: 'Your free try: one recording turned into his voice, and up to 3 redone sentences.',
   wholeUsed: 'You’ve used your free try. Extra generations open soon.',
-  closed: 'Submissions closed at 11:59 pm Pacific on 11 December. Thank you for taking part.',
+  // After the close (Nate, 2026-12-04: "stop saying 'Enter' (recording can stay open)"). DRAFT.
+  closed: 'Part A closed on Friday 11 December. You can still record and publish takes.',
   until: 'Submissions close at 11:59 pm Pacific on Friday 11 December.',
 } as const;

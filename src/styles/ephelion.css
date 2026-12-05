@@ -114,3 +114,10 @@
 .eph-hear .eph-audio { display: block; }
 .eph-hear-voice { margin-top: 2px; }
 .eph-hear .eph-btn { white-space: normal; text-align: left; max-width: 100%; min-height: 40px; padding: 6px 12px; }
+
+/* Part A, the poidh bounty (Nate, 2026-12-04), and the take's link to copy. */
+.part-a { flex-basis: 100%; background: var(--card); border: 1px solid var(--rule); border-radius: 3px; padding: 12px 14px; margin: 12px 0 0; font-size: var(--text-small); color: var(--body); }
+.part-a h3 { margin: 0 0 6px; }
+.part-a p { margin: 0 0 6px; }
+.copy-link { display: flex; gap: 8px; align-items: center; margin: 12px 0; flex-wrap: wrap; }
+.copy-link input { flex: 1 1 220px; min-width: 0; font: inherit; font-family: var(--label); font-size: var(--text-label); padding: 8px 10px; border: 1px solid var(--rule); border-radius: 3px; background: var(--card); color: var(--ink); }

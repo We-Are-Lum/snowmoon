@@ -15,7 +15,6 @@ import { keepConvertedTake } from '~/lib/voice/keep-converted';
 import { convertedBefore } from '~/lib/voice/converted-before';
 import { voiceInsider } from '~/lib/voice/flag';
 import { freeTryLeft, giveBackFreeTry, passesFreeCheck, usedRefusal, useFreeTry, type Part } from '~/lib/voice/free-try';
-import { submissionsClosed, CLOSED_WORDING } from '~/lib/voice/closes';
 
 const mmssLimit = (s: number) => (s % 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : `${s / 60} minute${s === 60 ? '' : 's'}`);
 
@@ -30,8 +29,6 @@ export const maxDuration = 300;
 export async function POST(request: Request) {
   const who = await voicePerson(request, 'record');
   if (who instanceof NextResponse) return who;
-  // Submissions close (Nate, 2026-12-04: 11 December): nothing more is converted, but by admins and testers.
-  if (submissionsClosed() && !voiceInsider(who.fid)) return NextResponse.json({ error: CLOSED_WORDING.closed, reason: 'closed' }, { status: 403 });
   const sql = db();
   if (!sql || !voiceReady()) return NextResponse.json({ error: 'Not available right now' }, { status: 503 });
   let form: FormData;

@@ -1535,7 +1535,15 @@ for (const id of Object.values(VOICE.models)) {
   const adminNotClosed = await convert.POST(as(NATE, { method: 'POST', body: takeForm(randomBytes(4_000), { seconds: '1' }) }));
   const stClosed = (await (await status.GET(as(PASS))).json()) as { closed?: boolean };
   (VOICE as { closes: string }).closes = keepCloses;
-  check('FT. after the close: converting and entering are refused (403 closed) for everyone but admins and testers; status says closed', rr.status === 403 && closedJ.reason === 'closed' && enterClosed.status === 403 && adminNotClosed.status !== 403 && stClosed.closed === true, `${rr.status} ${enterClosed.status} ${adminNotClosed.status}`);
+  // Nate, 2026-12-04: after the close only "Enter" goes; recording and publishing stay open.
+  check('FT. after the close: converting and publishing are not refused for being closed (recording stays open); status says closed', closedJ.reason !== 'closed' && enterClosed.status !== 403 && adminNotClosed.status !== 403 && stClosed.closed === true, `${rr.status} ${closedJ.reason} ${enterClosed.status} ${adminNotClosed.status}`);
+  {
+    const { PART_A, partAOpen } = await import('../src/lib/voice/part-a');
+    const src2 = (f: string) => readFileSync(path.join(ROOT, f), 'utf8');
+    check('PA. Part A: the poidh bounty, the two-link rule and the close (Nate, 2026-12-04)', PART_A.url === 'https://poidh.xyz/base/bounty/1582' && /2 links/.test(PART_A.rule) && /Farcaster, Bluesky, Lens or X/.test(PART_A.rule) && /up to 3/.test(PART_A.rule) && /Friday 11 December, 11:59 pm Pacific/.test(PART_A.closes) && partAOpen(new Date('2026-12-12T07:59:59Z')) && !partAOpen(new Date('2026-12-12T08:00:00Z')));
+    check('PA. ... shown on /ephelion (and its after-close line), on the take\'s page to its maker, and on the entered card with the take\'s link to copy', /<PartABox showClosed \/>/.test(src2('src/components/ephelion-landing.tsx')) && /\{mine && <PartABox \/>\}/.test(src2('src/components/ephelion-take.tsx')) && /<CopyTakeLink path=\{`\/ephelion\/take\/\$\{t\.id\}`\} \/>/.test(src2('src/app/ephelion/take/[id]/page.tsx')) && /<CopyTakeLink path=\{entered\.url\}/.test(src2('src/components/ephelion-entry.tsx')) && /<PartABox \/>/.test(src2('src/components/ephelion-entry.tsx')));
+    check('PA. ... after the close, the entry button says "Publish your take", not "Enter"', /partAOpen\(\) \? W\.enter : PART_A\.publish/.test(src2('src/components/ephelion-entry.tsx')) && PART_A.publish === 'Publish your take');
+  }
   check('FT. the close is 11:59 pm Pacific on 11 December 2026 (the first instant after it)', VOICE.closes === '2026-12-12T08:00:00Z');
 }
 
