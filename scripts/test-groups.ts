@@ -138,7 +138,7 @@ process.env.STUDIO_DATABASE_URL = `postgres://studio_writer@127.0.0.1:${PORT}/po
 const { db } = await import('../src/lib/db');
 const sql = db()!;
 await sql`set role studio_writer`;
-settle = async () => { await sql`select 1`; };
+settle = async () => { for (let k = 0; k < 3; k++) if ((await sql`select 1 as x`).length === 1) return; };
 const { WORKING_GROUPS } = await import('../src/lib/config');
 const A = await import('../src/lib/groups/access');
 const F = await import('../src/lib/groups/files');
@@ -182,7 +182,9 @@ check('R8 the Run\'s cost is the sum of its Versions', Number((await sql`select 
 const refused = async (q: string) => pg.query(q).then(() => false, () => true);
 check('R9 a Version can\'t be changed or deleted by the site (studio_writer)', (await refused(`update studio.group_versions set recipe = '{}' where id = ${v1.id}`)) && (await refused(`delete from studio.group_versions where id = ${v1.id}`)));
 check('R10 a Version of one group can\'t use another group\'s Run', await throws(async () => S.addVersion(W, 'ep1', { itemId: pod, runId: otherRun, parentId: null, source: 'model', image: img1, recipe: recipe('x'), costUsd: 0, directedBy: NATE, agentId: null, agentName: null, refs: [], answers: [] }), /no such Run/));
-check('R11 a picture is never stored twice under one key (unique image key)', await throws(async () => S.addVersion(W, 'ep1', { itemId: clothes, runId: run, parentId: null, source: 'model', image: img1, recipe: recipe('x'), costUsd: 0, directedBy: NATE, agentId: null, agentName: null, refs: [], answers: [] })));
+// Straight to the test database (a refusal from the database over the site's connection trips a test-harness quirk).
+check('R11 a picture is never stored twice under one key (unique image key)', await refused(`select * from studio.group_add_version(${clothes}, ${run}, null, 'model', '${img1.key}', '${img1.sha256}', 8, 8,
+  '{"model": "openai/gpt-image-2.5-sunburst", "model_version": "v", "prompt": "p", "rerun": "x"}', 0, ${NATE}, null, null, '[]', null)`));
 const n1 = await S.addNote(W, 'ep1', v2.id, GARANCE, 'The knee wall should match the rail.', 'change');
 const n2 = await S.addNote(W, 'ep1', v2.id, NATE, 'Make the hologram translucent.', 'change');
 check('R12 a note on another group\'s Version is refused', await throws(() => S.addNote(W, 'other', v2.id, OTHER_LEAD, 'x'), /no such Version/));

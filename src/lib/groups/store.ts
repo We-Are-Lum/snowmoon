@@ -228,6 +228,8 @@ export async function addVersion(sql: Sql, group: string, a: { itemId: number; r
   recipe: Record<string, unknown>; costUsd: number; directedBy: number; agentId: string | null; agentName: string | null; refs: RefIn[]; answers: number[] }) {
   const missing = recipeProblem(a.source, a.recipe);
   if (missing) throw new GroupError(`refused, the recipe needs ${missing}`);
+  if (a.source === 'model' && a.runId === null) throw new GroupError('a model\'s picture needs its Run');
+  if (a.source === 'code' && a.costUsd !== 0) throw new GroupError('a picture drawn in code costs nothing');
   const [item] = await sql`select i.id from studio.group_items i join studio.group_boards b on b.id = i.board_id where i.id = ${a.itemId} and b.group_key = ${group}`;
   if (!item) throw new GroupError('no such Shot or Design in this group', 404);
   if (a.runId !== null) {
