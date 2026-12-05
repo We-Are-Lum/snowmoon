@@ -7,7 +7,7 @@ import { authFetch, inMiniApp, signOut, signOutSocial, signOutWallet, useAnySign
 import { EphelionPay } from '~/components/ephelion-pay';
 import { PAY_LINES as PAY } from '~/lib/voice/pay-wording';
 import { HOST_CHECK_MS, withTimeout } from '~/lib/host-timeout';
-import { carryTake, loadTake, removeTake, saveTake, takeCarried, type DeviceTake } from '~/lib/voice/device-takes';
+import { carryTake, latestTakeOf, loadTake, removeTake, saveTake, takeCarried, type DeviceTake } from '~/lib/voice/device-takes';
 import { ELIGIBILITY_LINES as EL, type CheckRules } from '~/lib/voice/free-try-wording';
 import { CONVERT_AGAIN } from '~/lib/voice/convert-again';
 import { IMPROV_WORDING } from '~/lib/voice/improv-wording';
@@ -296,7 +296,9 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
   }, [fid]);
   // "Use another account": the take of the chosen speech goes with them, then every sign-in here ends.
   const switchAccount = async () => {
-    if (onDevice) await carryTake(onDevice).catch(() => undefined);
+    // The take of the chosen speech, or else this person's most recent one on the device (none chosen yet).
+    const t = onDevice ?? (fid !== null ? await latestTakeOf(fid).catch(() => null) : null);
+    if (t) await carryTake(t).catch(() => undefined);
     signOut();
     signOutWallet();
     signOutSocial();
@@ -1172,9 +1174,10 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
   const rules = s.checkRules;
   const waysOn = (
     <div className="er-ways" data-slot="ways-on">
-      <p className="er-kicker">{EL.waysOn}</p>
+      {/* "Two ways on:" and Pay only once paying is live (Nate, 2026-12-04); until then, the switch and the link. */}
+      {s.paid?.open && <p className="er-kicker">{EL.waysOn}</p>}
       <div className="er-row">
-        {!s.paid?.open && <button type="button" className="er-btn er-quiet" disabled aria-describedby="er-pay-note">{EL.pay}</button>}
+        {/* Once paying is live, "Use another account" sits beside Pay (EphelionPay, below). */}
         {!s.paid?.open && <button type="button" className="er-btn" onClick={() => void switchAccount()}>{EL.switchAccount}</button>}
       </div>
       {s.paid?.open && s.paid.prices ? (

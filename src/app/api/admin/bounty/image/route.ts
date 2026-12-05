@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getFid } from '~/lib/auth';
 import { claimPictureFor } from '~/lib/review/review';
 import { claimPicture } from '~/lib/review/remote-image';
+import { isReviewBounty } from '~/lib/config';
 
 /**
  * A bounty claim's picture, for /admin/bounty (owner, 2026-11-23; branch bounty-review). Admins only: everyone else
@@ -13,7 +14,9 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request) {
   const fid = await getFid(request);
-  const a = await claimPictureFor(fid, new URL(request.url).searchParams.get('claim'), { picture: (uri) => claimPicture(uri) });
+  const q = new URL(request.url).searchParams;
+  const b = q.get('bounty');
+  const a = await claimPictureFor(fid, q.get('claim'), { picture: (uri) => claimPicture(uri), bounty: isReviewBounty(b) ? b : 'ephelion' });
   if (a.status !== 200) return NextResponse.json({ error: a.error }, { status: a.status, headers: { 'Cache-Control': 'private, no-store' } });
   return new NextResponse(new Uint8Array(a.jpeg), { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=600', 'X-Content-Type-Options': 'nosniff' } });
 }

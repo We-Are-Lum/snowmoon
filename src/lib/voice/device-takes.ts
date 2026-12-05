@@ -81,6 +81,12 @@ const CARRY = 'carry:';
 export async function carryTake(t: DeviceTake): Promise<void> {
   await tx('readwrite', (s) => s.put({ ...t, key: CARRY }));
 }
+/** This person's most recent take on the device, whatever its speech (the one carried when they switch account). */
+export async function latestTakeOf(fid: number): Promise<DeviceTake | null> {
+  const all = (await tx('readonly', (s) => s.getAll())) as DeviceTake[];
+  return all.filter((t) => t.fid === fid && t.key === takeKey(fid, t.speechId)).sort((a, b) => b.savedAt - a.savedAt)[0] ?? null;
+}
+
 /** The carried recording, for this person: moved under them (unless they have a take of that speech already). */
 export async function takeCarried(fid: number): Promise<DeviceTake | null> {
   const c = (await tx('readonly', (s) => s.get(CARRY))) as DeviceTake | undefined;

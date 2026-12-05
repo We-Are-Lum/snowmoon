@@ -114,6 +114,17 @@ const sharpPng = async () => (await import('sharp')).default({ create: { width: 
   const r = JSON.parse(recordEmbed());
   const sp = JSON.parse(spokenEmbed('11111111-2222-4333-8444-555555555555'));
   check('E. /ephelion opens itself: launch_frame, "Record a speech" (fix 6, Nate 2026-11-24: the new address)', RECORD_BUTTON === 'Record a speech' && r.button.title === RECORD_BUTTON && r.button.action.type === 'launch_frame' && r.button.action.url.endsWith('/ephelion'));
+  {
+    // /ephelion's share image (Nate, 2026-12-04): the poster while Part A is open, without the date after; its files and
+    // recipe; the lettering drawn in code (no model).
+    const { EPHELION_SHARE, shareImages } = await import('../src/lib/voice/ephelion-share');
+    const recipe = JSON.parse(readFileSync(path.join(ROOT, 'public/ephelion/share-recipe.json'), 'utf8')) as { files: Record<string, string>; picture: { versionId: string; credit: string }; lettering: { model: string; words: { title: string; line: string; lineClosed: string } } };
+    const sha = (f: string) => createHash('sha256').update(readFileSync(path.join(ROOT, 'public', f))).digest('hex');
+    const all = [EPHELION_SHARE.open.embed, EPHELION_SHARE.open.og, EPHELION_SHARE.closed.embed, EPHELION_SHARE.closed.og];
+    check('E. /ephelion\'s share image: the poster until the close, the closed picture from 11:59 pm Pacific on 11 December', shareImages(new Date('2026-12-12T07:59:59Z')) === EPHELION_SHARE.open && shareImages(new Date('2026-12-12T08:00:00Z')) === EPHELION_SHARE.closed);
+    check('E. ... its four files are the recipe\'s (sha256), from ge-podium-close, lettering with no model, Nate\'s words', all.every((f) => recipe.files[path.basename(f)] === sha(f)) && recipe.picture.versionId === '4fb6bf5d-ee5a-45d2-b3b3-aee6113e2a0f' && recipe.lettering.model === 'none' && recipe.lettering.words.title === 'Voice Lord Ephelion' && recipe.lettering.words.line === 'Snowmoon challenge · Part A · until Friday 11 December');
+    check('E. ... its alt text, as Nate wrote it', EPHELION_SHARE.alt === 'AI-generated picture of Lord Ephelion at a podium, for the Snowmoon voice challenge');
+  }
   check('E. fix 6: /storyboard/record redirects permanently to /ephelion', /permanentRedirect\('\/ephelion'\)/.test(readFileSync(path.join(ROOT, 'src/app/storyboard/record/page.tsx'), 'utf8')) && !existsSync(path.join(ROOT, 'src/app/storyboard/record/not-found.tsx')) && existsSync(path.join(ROOT, 'src/app/ephelion/page.tsx')));
   {
     // The guide on a phone (Nate, 2026-11-24): the ask box is pinned to the bottom only on wide screens (on a phone it hid
@@ -194,7 +205,7 @@ const sharpPng = async () => (await import('sharp')).default({ create: { width: 
   check('E. a published storyboard opens itself: launch_frame, "Watch this storyboard"', SPOKEN_BUTTON === 'Watch this storyboard' && sp.button.title === SPOKEN_BUTTON && sp.button.action.type === 'launch_frame' && sp.button.action.url.endsWith('/storyboard/spoken/11111111-2222-4333-8444-555555555555'));
   const layout = readFileSync(path.join(ROOT, 'src/app/ephelion/layout.tsx'), 'utf8');
   const spoken = readFileSync(path.join(ROOT, 'src/app/storyboard/spoken/[id]/page.tsx'), 'utf8');
-  check('E. both stay noindex, and the spoken embed is set only for a live publication, never a hidden one', /robots: \{ index: false, follow: false \}, other: embedMeta\(recordEmbed\(\)\)/.test(layout) && /return pub && !pub\.hidden \? \{ robots, other: embedMeta\(spokenEmbed\(pub\.id\)\) \} : \{ robots \}/.test(spoken) && /if \(!publishOn\(\)\) return \{ robots \}/.test(spoken));
+  check('E. both stay noindex, and the spoken embed is set only for a live publication, never a hidden one', /robots: \{ index: false, follow: false \},/.test(layout) && /other: embedMeta\(recordEmbed\(`\$\{appUrl\(\)\}\$\{img\.embed\}`\)\)/.test(layout) && /return pub && !pub\.hidden \? \{ robots, other: embedMeta\(spokenEmbed\(pub\.id\)\) \} : \{ robots \}/.test(spoken) && /if \(!publishOn\(\)\) return \{ robots \}/.test(spoken));
   {
     // React #418 (2026-11-23): the published page read MediaRecorder while rendering, so the server (none) wrote "This
     // browser can't record a video." and the browser didn't. The capability is read only after the page has loaded.
@@ -1547,8 +1558,9 @@ for (const id of Object.values(VOICE.models)) {
     const reasons = ['score', 'lens-score', 'lens-not-open', 'bluesky-new', 'bluesky-idle', 'bluesky-failed', 'link-needed'];
     check('UF. every reason the free check gives has its own plain line, and what would pass is said with the site\'s own thresholds', reasons.every((r) => typeof EL.why[r] === 'function' && EL.why[r](rules).length > 10) && EL.pass(rules).includes(String(rules.neynar)) && EL.pass(rules).includes(`${rules.blueskyPosts} times in the last ${rules.blueskyWindow} days`));
     const rec = readFileSync(path.join(ROOT, 'src/components/ephelion-recorder.tsx'), 'utf8');
-    check('UF. never a dead end: a "no" or "used" card offers paying and another account, and links an account that passes', /data-slot="ways-on"/.test(rec) && /\{EL\.pay\}/.test(rec) && /\{EL\.switchAccount\}/.test(rec) && /href="\/you">\{EL\.link\}/.test(rec) && /\{waysOn\}/.test(rec));
-    check('UF. never lose a recording: "Use another account" carries the take first, and the next account takes it', /if \(onDevice\) await carryTake\(onDevice\)/.test(rec) && rec.indexOf('carryTake(onDevice)') < rec.indexOf('signOut();') && /takeCarried\(fid\)/.test(rec));
+    check('UF. never a dead end: a "no" or "used" card offers another account and links an account that passes; "Two ways on:" and Pay only once paying is live (Nate, 2026-12-04)', /data-slot="ways-on"/.test(rec) && !/\{EL\.pay\}/.test(rec) && !/\{EL\.waysOn\}/.test(rec) && /\{EL\.switchAccount\}/.test(rec) && /href="\/you">\{EL\.link\}/.test(rec) && /\{waysOn\}/.test(rec) && /\{EL\.payNotYet\}/.test(rec));
+    check('UF. the reread lines (Nate, 2026-12-04, his three changes)', EL.why['lens-not-open'](rules) === 'A Lens account on its own doesn’t come with a free try.' && EL.why['link-needed'](rules) === 'A wallet on its own doesn’t come with a free try.' && EL.payNotYet === 'Paying to enter isn’t open yet.');
+    check('UF. never lose a recording: "Use another account" carries the take first (the chosen speech\'s, or the most recent), and the next account takes it', /const t = onDevice \?\? \(fid !== null \? await latestTakeOf\(fid\)/.test(rec) && rec.indexOf('await carryTake(t)') < rec.indexOf('signOut();') && /takeCarried\(fid\)/.test(rec));
     const dt = readFileSync(path.join(ROOT, 'src/lib/voice/device-takes.ts'), 'utf8');
     check('UF. ... the carried take is moved under the new account only if it has none of that speech, and the slot emptied', /if \(await loadTake\(fid, c\.speechId\)\) return null;/.test(dt) && /s\.delete\(CARRY\)/.test(dt) && /if \(!c \|\| c\.fid === fid\) return null;/.test(dt));
   }
