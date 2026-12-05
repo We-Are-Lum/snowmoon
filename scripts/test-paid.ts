@@ -314,6 +314,14 @@ for (const f of ['src/lib/wallet/paid.ts', 'src/components/admin-payments.tsx', 
   check(`${f}: no ordering or scoring by amount`, ![...t.matchAll(/order by[^`'"]{0,200}|\.sort\([^)]{0,200}\)/gi)].some((m) => /\b(amount|usd|cost_usd|price)\b/i.test(m[0])));
 }
 
+// The top-up panel says what the wallet said in words, never its code (2026-12-05: "no-wallet" on screen).
+{
+  const { PAID_WORDING } = await import('../src/lib/wallet/paid-wording');
+  const whys = [...read('src/lib/wallet/client.ts').matchAll(/why: ('[^)]+?)\)?, message/g)][0]?.[1].split('|').map((x) => x.trim().replace(/'/g, '')) ?? [];
+  const tu = read('src/components/top-up.tsx');
+  check('top-up: every wallet error code has its own line, and the panel never shows a bare code', whys.length >= 5 && whys.every((w) => typeof (PAID_WORDING.wallet as Record<string, string>)[w] === 'string' && (PAID_WORDING.wallet as Record<string, string>)[w].length > 10) && !/setNote\([^)]*\.message\)/.test(tu) && (tu.match(/setNote\(walletErrorText\(e\)\)/g) ?? []).length === 2, whys.join(','));
+}
+
 await sql.end();
 await server.stop();
 if (failures.length) {

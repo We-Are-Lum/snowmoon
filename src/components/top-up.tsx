@@ -14,6 +14,9 @@ import { topUpPlan, type TopUpQuote } from '~/lib/wallet/top-up-plan';
  * `onPaid` runs and the caller makes the thing straight away; the page stays put. `verified`: the person is signed in
  * with Farcaster and pays from a wallet verified on their account.
  */
+/** A wallet error in words: the server's own message when it sent one, else the line for its code (never the code). */
+export const walletErrorText = (e: unknown) => (e instanceof WalletError ? (e.message && e.message !== e.why ? e.message : W.wallet[e.why]) : (e as Error)?.message || W.wallet.server);
+
 type Q = TopUpQuote & { payTo: `0x${string}` | null; usdc: `0x${string}` };
 
 export function TopUp({ item, verified, onPaid, onClose }: { item: PaidItem; verified: boolean; onPaid: () => void; onClose?: () => void }) {
@@ -28,7 +31,7 @@ export function TopUp({ item, verified, onPaid, onClose }: { item: PaidItem; ver
         setAddress(a);
         setQ((await topUpQuote(item, a)) as Q | null);
       } catch (e) {
-        setNote((e as Error).message);
+        setNote(walletErrorText(e));
       }
     })();
   }, [item]);
@@ -43,7 +46,7 @@ export function TopUp({ item, verified, onPaid, onClose }: { item: PaidItem; ver
       setNote(W.paid);
       onPaid();
     } catch (e) {
-      setNote(e instanceof WalletError ? e.message : (e as Error).message);
+      setNote(walletErrorText(e));
     } finally {
       setBusy(false);
     }
