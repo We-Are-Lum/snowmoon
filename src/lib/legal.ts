@@ -57,8 +57,8 @@ export const LEGAL: {
   // MERGE DAY: the day the storyboard pictures' allowance (PR #229) merges and goes live, 2026-11-26 (PT). If the merge
   // moves, this moves with it. (Before: 2026-11-26, PR #225, storyboard moderation; 2026-11-26, PR #249, the four-step recorder; 2026-11-24, PR #235, the guided storyboard's fixes; 2026-11-24, PR #230, 30-day sign-ins; 2026-11-23, PR #224, the storyboard guide; 2026-11-22, PR #215;
   // 2026-11-21, the Ephelion voice; 2026-11-21, PR #204; 2026-11-20, PR #196; 2026-11-19, PR #191.)
-  // #274: the merge day, 2026-12-04 (PT).
-  effective: '2026-12-04',
+  // #274: the merge day, 2026-12-04 (PT). #281 ("Remix a character"): its merge day, 2026-12-05 (PT); moves if the merge does.
+  effective: '2026-12-05',
   // The owner said "Reread" on 2026-10-10 (words 3iuvyo, 1r2aajz), and on 2026-10-18 of the drafted
   // changes ("I've read the drafted Terms and Privacy changes and approve them: this is my 'reread'"),
   // covering both pages at these words.
@@ -175,11 +175,11 @@ export const LEGAL: {
     // account, or an account linked to it, passes the site's check can enter, free: one take's conversion and a few
     // redone sentences, once per person, as the recording page says; a conversion that fails doesn't count. …"
     // The words before were cfj30e.
-    // Branch menu-ephelion-remix (2026-12-04), NOT REREAD YET: "Remix a character" reopens the challenge's remix screen
-    // under References. §6e adds "After entries close, remixing its characters stays open under References, as set out
-    // above; those pictures aren't entries."; §8 "chooses one for a challenge picture" → "chooses one when remixing a
-    // character". The key below stays zrm50x until the owner's reread (P6k is red until then); set it at the reread.
-    terms: { words: 'zrm50x', on: '2026-12-04', by: 'FID 6786' },
+    // 2026-12-05, owner's reread for #281 ("Remix a character", branch menu-ephelion-remix), typed in his session:
+    // "Reread of #281: OK, the Terms §6e, §8 and Privacy §7 changes and the new lines". §6e adds "After entries close,
+    // remixing its characters stays open under References, as set out above; those pictures aren't entries."; §8
+    // "chooses one for a challenge picture" → "chooses one when remixing a character". The words before were zrm50x.
+    terms: { words: '1gkutv7', on: '2026-12-05', by: 'FID 6786' },
     // Plus one sentence the drafted list missed (Privacy §4, images): "your name (Farcaster name or wallet
     // address)", the owner's own words for tonight's publish (2026-10-18), so the page stays true for wallet accounts.
     // 2026-10-19, the owner's "Reread is done" for push 3, at these words: My picks in §4 (the owner's own sentence),
@@ -424,9 +424,9 @@ export const LEGAL: {
     // challenge: how much of it you have used, and when."; the Farcaster, Lens and Bluesky check lines add "and the
     // Ephelion challenge's free take"; the described scene's lines (§3 and §7) name "the challenge's emblem" (#274's
     // second reference). The words before were 19fv6m9.
-    // Branch menu-ephelion-remix (2026-12-04), NOT REREAD YET: §7 "If you choose a closed model for a challenge picture"
-    // → "If you choose a closed model when you remix a character". The key stays vhnern until the owner's reread.
-    privacy: { words: 'vhnern', on: '2026-12-04', by: 'FID 6786' },
+    // 2026-12-05, owner's reread for #281 (same words as above): §7 "If you choose a closed model for a challenge picture"
+    // → "If you choose a closed model when you remix a character". The words before were vhnern.
+    privacy: { words: 'pkc93m', on: '2026-12-05', by: 'FID 6786' },
   },
 };
 

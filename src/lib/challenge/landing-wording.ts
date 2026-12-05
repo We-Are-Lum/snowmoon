@@ -102,7 +102,7 @@ export const LANDING_WORDING = {
     pitch: 'Help find the characters you’d love, hate, or can’t stop thinking about.',
     closes: (when: string) => `Entries close ${when}.`,
     /** After the close (owner, 2026-12-04: /challenge stays as the challenge's closed page). DRAFT wording. */
-    closed: (when: string) => `Entries closed ${when}. Every entry is listed; remixing goes on under References.`, // DRAFT (2026-12-04)
+    closed: (when: string) => `Entries closed ${when}. Every entry is listed; remixing goes on under References.`, // reread by the owner (2026-12-05, #281)
     remixLink: 'Remix a character', // the owner's name for the standing tool (2026-12-04)
     ways: [
       // The owner's words (2026-11-12): card 1 is a complete entry on its own. "eligible for prizes" is added only once the

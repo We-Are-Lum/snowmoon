@@ -1,4 +1,4 @@
-# Remix a character: Terms and Privacy lines (DRAFT)
+# Remix a character: Terms and Privacy lines (REREAD 2026-12-05)
 
 Drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-04, branch `menu-ephelion-remix`, for the
 owner's reread. Legal texts describe today: these ship with "Remix a character" in the same release, and the PR
@@ -34,3 +34,9 @@ challenge item and §7's Bluesky item ("publish a remix during the remix challen
 
 `LEGAL.ownerReread` keeps terms `zrm50x` and privacy `vhnern` until the reread, so P6k is red on the branch until then.
 At the reread: set both keys to the new words' keys and `LEGAL.effective` to the merge day.
+
+## Reread
+
+2026-12-05, the owner, typed in his session: "Reread of #281: OK, the Terms §6e, §8 and Privacy §7 changes and the new
+lines ("Entries closed …; remixing goes on under References.", "Remix a character", "My remix of …, on Snowmoon
+Party"). Record the reread keys." Keys recorded: terms `1gkutv7`, privacy `pkc93m`; `LEGAL.effective` 2026-12-05.
