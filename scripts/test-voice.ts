@@ -1668,6 +1668,10 @@ for (const id of Object.values(VOICE.models)) {
   check('PV. ... and only that wallet: another wallet\'s balance is never spent for them unless it is the one signed in', rr.status === 402 && (await balance(acct)) === before);
   const conv = readFileSync(path.join(ROOT, 'src/app/api/voice/convert/route.ts'), 'utf8');
   check('PV. a paid conversion that fails before anything is charged gives its part back', /if \(!costed && pu\) await giveBackPaid\(sql, pu\.debit, pu\.part\)/.test(conv));
+  {
+    const recSrc = readFileSync(path.join(ROOT, 'src/components/ephelion-recorder.tsx'), 'utf8');
+    check('PV. a paid "Convert it again" doesn\'t say it uses one of today\'s takes (its own line)', PAY_LINES.againLine === 'Not happy with it? Convert this recording again.' && /\{againPaid \? PAY\.againLine : CONVERT_AGAIN\.line\}/.test(recSrc) && /\{againPaid && s\.paid\?\.prices \? \(/.test(recSrc));
+  }
   check('PV. the Pay panel says it needs a wallet with USDC on Base, with "Use another account" beside it (Nate, 2026-12-04)', PAY_LINES.needs === 'Paying needs a wallet with USDC on Base.' && /data-slot="pay-switch"/.test(readFileSync(path.join(ROOT, 'src/components/ephelion-pay.tsx'), 'utf8')));
   (EPHELION_PAID as { enabled: boolean }).enabled = false;
   {

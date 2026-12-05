@@ -895,6 +895,8 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
       {deviceNote && <p className="er-warn">{deviceNote}</p>}
     </div>
   );
+  // "Convert it again" is paid for anyone without the admins' daily allowance, once paying is open (Nate, 2026-12-04).
+  const againPaid = Boolean(s.eligibility && s.paid?.open && s.paid.prices && (s.paid.left?.wholes ?? 0) === 0);
   const convertPart = take && picked && (
     convertedBefore && again !== 'yes' && !converted ? (
       <div className="er-card" data-slot="convert-again">
@@ -908,8 +910,8 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
         {again === 'kept' ? null : (
           // A div, not a p: the paid "Convert it again" panel is block content.
           <div className="er-note">
-            {CONVERT_AGAIN.line}{' '}
-            {s.eligibility && s.paid?.open && s.paid.prices && (s.paid.left?.wholes ?? 0) === 0 ? (
+            {againPaid ? PAY.againLine : CONVERT_AGAIN.line}{' '}
+            {againPaid && s.paid?.prices ? (
               // Without the admins' daily allowance: "Convert it again" is a paid conversion (Nate, 2026-12-04: $0.50).
               <EphelionPay item="ephelion-again" speechId={speechId} priceUsd={s.paid.prices.again} signedInAs={social?.name ?? null} walletAlongside={walletAlongside !== null} needsWallet={via === 'lens' || via === 'bluesky'} onPaid={() => { setMessage(PAY.readyAgain); setAgain('yes'); void load(); }} onSwitch={() => void switchAccount()} switchLabel={EL.switchAccount} />
             ) : (
