@@ -530,11 +530,32 @@ try {
       await page.locator('.er-tick input[type="checkbox"]').check();
       await page.getByRole('button', { name: /^Make it his voice/ }).click();
       await page.locator('.er-converted').waitFor({ timeout: 60_000 });
-      const again = page.locator('[data-slot="pay"]').last();
+      await shot('63a-paid-converted');
+      // "Convert it again" is offered on coming back to a take already converted (as for everyone): the page again, the
+      // same speech and voice, to Listen.
+      await page.reload();
+      try {
+        await page.locator('button[data-speech]').first().click({ timeout: 15_000 });
+        await page.getByRole('button', { name: 'Use this speech' }).click({ timeout: 15_000 });
+        await page.locator('[data-voice]').first().click({ timeout: 15_000 });
+        await page.getByRole('button', { name: 'Next: record' }).click({ timeout: 15_000 });
+      } catch (e) {
+        console.log(w, 'coming back:', String(e).split('\n')[0]);
+      }
+      const next = page.getByRole('button', { name: 'Next: listen' });
+      await next.waitFor({ timeout: 30_000 }).catch(() => console.log(w, 'NO Next: listen on coming back'));
+      if (await next.count()) await next.click();
+      const again = page.locator('[data-slot="convert-again"] [data-slot="pay"]');
       await again.waitFor({ timeout: 15_000 }).catch(() => console.log(w, 'NO Convert it again pay panel'));
       await again.scrollIntoViewIfNeeded().catch(() => {});
       await shot('63-convert-again-offered', false);
       if (w === 390) await shot('63b-convert-again-full', true);
+      const againBuy = page.getByRole('button', { name: /^Convert it again ·/ });
+      if (await againBuy.count()) {
+        await againBuy.click();
+        await page.waitForTimeout(1500);
+        await shot('63c-convert-again-paid');
+      } else console.log(w, 'NO paid Convert it again button');
       const debits = (await pg.query<{ item: string; usd: string }>(`select item, usd::text from studio.wallet_debits where person = ${PAYER} order by id`)).rows;
       console.log(w, 'payer charges:', JSON.stringify(debits), errors.length ? `page errors: ${errors.join(' | ')}` : 'no page errors');
       await ctx.close();

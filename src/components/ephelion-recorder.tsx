@@ -906,7 +906,8 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
           </div>
         )}
         {again === 'kept' ? null : (
-          <p className="er-note">
+          // A div, not a p: the paid "Convert it again" panel is block content.
+          <div className="er-note">
             {CONVERT_AGAIN.line}{' '}
             {s.eligibility && s.paid?.open && s.paid.prices && (s.paid.left?.wholes ?? 0) === 0 ? (
               // Without the admins' daily allowance: "Convert it again" is a paid conversion (Nate, 2026-12-04: $0.50).
@@ -915,7 +916,7 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
               <button type="button" className="er-btn er-small" disabled={busy !== null || (!s.eligibility && (s.today?.conversionsLeft ?? 1) <= 0)} onClick={() => setAgain('yes')}>{CONVERT_AGAIN.again}</button>
             )}{' '}
             <button type="button" className="er-btn er-quiet er-small" disabled={busy !== null} onClick={() => setAgain('kept')}>{CONVERT_AGAIN.keep}</button>
-          </p>
+          </div>
         )}
       </div>
     ) : !converted ? (
