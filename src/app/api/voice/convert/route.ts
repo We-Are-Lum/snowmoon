@@ -9,7 +9,10 @@ import { passageMaxSeconds, passageSentences, readPassage, wordsIn } from '~/lib
 import { voiceIdFor } from '~/lib/voice/presets';
 import { elevenLabsBase } from '~/lib/voice/flag';
 import { hasVoiceConsent, voiceConsentWording } from '~/lib/voice/consent';
-import { refusal, refusalExtra, reserve } from '~/lib/voice/costs';
+import { fundedFor, refusal, refusalExtra, reserve, type Funded } from '~/lib/voice/costs';
+import { giveBackPaid, usePaid } from '~/lib/voice/paid-voice';
+import { paidOpen } from '~/lib/wallet/paid';
+import { FREE_TRY_LINES } from '~/lib/voice/free-try-wording';
 import { convertTake, CONVERTED_ALREADY, estimateConvertCredits, FlowError, type CostEntry, type Scope } from '~/lib/voice/take-flow';
 import { keepConvertedTake } from '~/lib/voice/keep-converted';
 import { convertedBefore } from '~/lib/voice/converted-before';
@@ -75,21 +78,40 @@ export async function POST(request: Request) {
   // The free try (0059_voice_every_signin.sql): everyone but admins and testers converts within it, once ever, if they
   // pass the site's free check. A part used here is given back if nothing was charged (the catch below).
   let freeUsed: Part | null = null;
+  // A paid extra generation (NEXT_paid_voice.sql, Nate 2026-12-04): used when the free try isn't, and given back if
+  // nothing was charged (the catch below).
+  let paidUsed: { debit: number; part: Part } | null = null;
   const admit = async (takeSha256: string) => {
     if (scope.kind === 'whole' && !again && (await convertedBefore(sql, who.fid, takeSha256))) throw new FlowError(409, CONVERTED_ALREADY, 'converted');
-    const no = await refusal(sql, who.fid, estimatedCredits, scope.kind === 'whole');
-    if (no) throw new FlowError(429, no);
+    // How it's paid for first (the free try, or a paid generation), then that pool's limits.
+    let funded: Funded = fundedFor(who.fid);
     if (!voiceInsider(who.fid)) {
-      const chk = await passesFreeCheck(sql, who.fid);
-      if (!chk.ok) throw new FlowError(chk.status, chk.error, chk.reason);
       const part: Part = scope.kind === 'whole' ? 'whole' : 'sentence';
-      if (!(await useFreeTry(sql, who.fid, part))) {
-        const left = await freeTryLeft(sql, who.fid);
-        throw new FlowError(429, usedRefusal(part, left ? !left.whole : true), 'free-try-used');
+      const chk = await passesFreeCheck(sql, who.fid);
+      if (chk.ok && (await useFreeTry(sql, who.fid, part))) freeUsed = part;
+      else {
+        const paid = paidOpen() ? await usePaid(sql, who.fid, part) : null;
+        if (paid !== null) {
+          paidUsed = { debit: paid, part };
+          funded = 'prepaid';
+        } else if (!chk.ok) throw new FlowError(chk.status, chk.error, paidOpen() ? 'pay' : chk.reason);
+        else {
+          const left = await freeTryLeft(sql, who.fid);
+          throw new FlowError(429, paidOpen() && part === 'whole' ? FREE_TRY_LINES.wholeUsedPaid : usedRefusal(part, left ? !left.whole : true), paidOpen() ? 'pay' : 'free-try-used');
+        }
       }
-      freeUsed = part;
     }
-    settle = await reserve(sql, who.fid, VOICE.models.convert, estimatedCredits, scope.kind === 'whole');
+    const no = await refusal(sql, who.fid, estimatedCredits, scope.kind === 'whole', funded);
+    if (no) {
+      const f = freeUsed as Part | null;
+      if (f) await giveBackFreeTry(sql, who.fid, f).catch(() => {});
+      const pu = paidUsed as { debit: number; part: Part } | null;
+      if (pu) await giveBackPaid(sql, pu.debit, pu.part).catch(() => {});
+      freeUsed = null;
+      paidUsed = null;
+      throw new FlowError(429, no);
+    }
+    settle = await reserve(sql, who.fid, VOICE.models.convert, estimatedCredits, scope.kind === 'whole', funded);
   };
   let costed = false;
   const cost = async (e: CostEntry) => {
@@ -139,6 +161,8 @@ export async function POST(request: Request) {
     // Nothing was charged: the free try's part comes back.
     const f = freeUsed as Part | null;
     if (!costed && f) await giveBackFreeTry(sql, who.fid, f).catch(() => {});
+    const pu = paidUsed as { debit: number; part: Part } | null;
+    if (!costed && pu) await giveBackPaid(sql, pu.debit, pu.part).catch(() => {});
     // A day's limit (429) carries the allowance's reason code and the reset instant (refusalExtra, Nate 2026-11-23).
     if (e instanceof FlowError) return NextResponse.json({ error: e.message, ...(e.reason ? { reason: e.reason } : {}), ...(e.status === 429 ? refusalExtra(e.message) : {}) }, { status: e.status });
     return NextResponse.json({ error: 'Something went wrong. Your recording was not kept.' }, { status: 500 });

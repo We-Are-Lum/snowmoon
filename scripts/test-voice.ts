@@ -190,8 +190,11 @@ const sharpPng = async () => (await import('sharp')).default({ create: { width: 
     check('E. ... voice samples: gated like every voice route; only an admin makes them (testers: not found); kept in the private store', /voicePerson\(request, 'record'\)/.test(samplesRoute) && /if \(!isAdmin\(who\.fid\)\) return NextResponse\.json\(\{ error: 'Not found' \}, \{ status: 404 \}\);/.test(samplesRoute) && /voice-samples\//.test(readFileSync(path.join(ROOT, 'src/lib/voice/store.ts'), 'utf8')));
     {
       const { PRIVACY, LEGAL, legalKey } = await import('../src/lib/legal');
+      // On a branch whose Privacy changed, the page is a draft until Nate's reread is recorded at merge (P6l shows "Draft
+      // wording" until then): said here, not failed. On main the record must match.
+      const draftNote = (what: string) => { const onMain = execSync('git rev-parse --abbrev-ref HEAD', { cwd: ROOT, encoding: 'utf8' }).trim() === 'main'; if (!onMain) console.log(`note E. ${what} awaits Nate's reread (draft on this branch)`); return !onMain; };
       const p3 = PRIVACY.sections.find((x) => x.n === 3)!.body.flat().join(' ');
-      check('E. ... Privacy §3 carries the edited words, as Nate reread it on 2026-11-26 (the reread record matches these words)', p3.includes('a speech you record, and its words if you edit them, until you remove them or record again, or your browser clears them (the recording is sent to us only to be converted, and we keep only its fingerprint, never the recording; words you edit are never sent)') && LEGAL.ownerReread.privacy?.words === legalKey(PRIVACY) && LEGAL.ownerReread.privacy?.on >= '2026-11-26');
+      check('E. ... Privacy §3 carries the edited words, as Nate reread it on 2026-11-26 (the reread record matches these words)', p3.includes('a speech you record, and its words if you edit them, until you remove them or record again, or your browser clears them (the recording is sent to us only to be converted, and we keep only its fingerprint, never the recording; words you edit are never sent)') && (LEGAL.ownerReread.privacy?.words === legalKey(PRIVACY) ? LEGAL.ownerReread.privacy.on >= '2026-11-26' : draftNote(`Privacy ${legalKey(PRIVACY)}`)));
     }
     check('E. the landing asks the gated status route, draws the not-found for anyone it doesn\'t let in, and links no storyboard', /authFetch\('\/api\/voice\/status'/.test(land) && /status === 'none'\) return <>\{fallback\}<\/>/.test(land) && !/storyboard/i.test(land.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')));
     check('E. ... two equal buttons on one line each ("Record your own", "Listen to his speeches"), a card per speech with its own "Record your own" at step 2', /\.eph-two \{ display: grid; grid-template-columns: 1fr 1fr;/.test(landCss) && /white-space: nowrap/.test(landCss) && /status\.speeches\.map\(\(s\) =>/.test(land) && /\/ephelion\/record\?speech=\$\{encodeURIComponent\(s\.id\)\}/.test(land));
@@ -1568,7 +1571,7 @@ for (const id of Object.values(VOICE.models)) {
     const reasons = ['score', 'lens-score', 'lens-not-open', 'bluesky-new', 'bluesky-idle', 'bluesky-failed', 'link-needed'];
     check('UF. every reason the free check gives has its own plain line, and what would pass is said with the site\'s own thresholds', reasons.every((r) => typeof EL.why[r] === 'function' && EL.why[r](rules).length > 10) && EL.pass(rules).includes(String(rules.neynar)) && EL.pass(rules).includes(`${rules.blueskyPosts} times in the last ${rules.blueskyWindow} days`));
     const rec = readFileSync(path.join(ROOT, 'src/components/ephelion-recorder.tsx'), 'utf8');
-    check('UF. never a dead end: a "no" or "used" card offers another account and links an account that passes; "Two ways on:" and Pay only once paying is live (Nate, 2026-12-04)', /data-slot="ways-on"/.test(rec) && !/\{EL\.pay\}/.test(rec) && !/\{EL\.waysOn\}/.test(rec) && /\{EL\.switchAccount\}/.test(rec) && /href="\/you">\{EL\.link\}/.test(rec) && /\{waysOn\}/.test(rec) && /\{EL\.payNotYet\}/.test(rec));
+    check('UF. never a dead end: a "no" or "used" card offers another account and links an account that passes; "Two ways on:" and Pay only once paying is live (Nate, 2026-12-04)', /data-slot="ways-on"/.test(rec) && !/\{EL\.pay\}/.test(rec) && rec.split('{EL.waysOn}').length === 2 && /\{s\.paid\?\.open && <p className="er-kicker">\{EL\.waysOn\}<\/p>\}/.test(rec) && /\{s\.paid\?\.open && s\.paid\.prices \? \(\s*<EphelionPay /.test(rec) && /\{EL\.switchAccount\}/.test(rec) && /href="\/you">\{EL\.link\}/.test(rec) && /\{waysOn\}/.test(rec) && /\{EL\.payNotYet\}/.test(rec));
     check('UF. the reread lines (Nate, 2026-12-04, his three changes)', EL.why['lens-not-open'](rules) === 'A Lens account on its own doesn’t come with a free try.' && EL.why['link-needed'](rules) === 'A wallet on its own doesn’t come with a free try.' && EL.payNotYet === 'Paying to enter isn’t open yet.');
     check('UF. never lose a recording: "Use another account" carries the take first (the chosen speech\'s, or the most recent), and the next account takes it', /const t = onDevice \?\? \(fid !== null \? await latestTakeOf\(fid\)/.test(rec) && rec.indexOf('await carryTake(t)') < rec.indexOf('signOut();') && /takeCarried\(fid\)/.test(rec));
     const dt = readFileSync(path.join(ROOT, 'src/lib/voice/device-takes.ts'), 'utf8');
@@ -1587,7 +1590,7 @@ for (const id of Object.values(VOICE.models)) {
   const any = (f: string, t = src(f)) => /useAnySignIn\(\)/.test(t) && !/\buseAuth\(\)/.test(t);
   check('AS. the Ephelion pages (landing, recorder, take, report) take any sign-in, not Farcaster only', pages.every((f) => any(f)), pages.filter((f) => !any(f)).join(', '));
   check('AS. proof: a page back on useAuth() is caught', !any(pages[0], src(pages[0]).replace('useAnySignIn()', 'useAuth()')));
-  check('AS. useAnySignIn: Farcaster first, then a wallet, then Lens or Bluesky; loading until both are read', /if \(auth\.kind === 'signed-in'\) return \{ kind: 'signed-in', via: 'farcaster'/.test(ca) && /if \(auth\.kind === 'loading' \|\| other === undefined\) return \{ kind: 'loading' \}/.test(ca) && /readWallet\(\) \? 'wallet' : \(readSocial\(\)\?\.kind \?\? null\)/.test(ca));
+  check('AS. useAnySignIn: Farcaster first, then Lens or Bluesky (a wallet signed in alongside pays for them, Nate 2026-12-04), then a wallet; loading until both are read', /if \(auth\.kind === 'signed-in'\) return \{ kind: 'signed-in', via: 'farcaster'/.test(ca) && /if \(auth\.kind === 'loading' \|\| other === undefined\) return \{ kind: 'loading' \}/.test(ca) && /readSocial\(\)\?\.kind \?\? \(readWallet\(\) \? 'wallet' : null\)/.test(ca));
   const rec = src('src/components/ephelion-recorder.tsx');
   check('AS. the recorder keeps a non-Farcaster person\'s takes under the server\'s person number (status.person)', /auth\.fid \?\? \(status && status !== 'none' \? \(status\.person \?\? null\) : null\)/.test(rec) && /person: who\.fid,/.test(src('src/app/api/voice/status/route.ts')));
   const st = (await (await status.GET(as(STRANGER))).json()) as { person?: number };
@@ -1597,6 +1600,89 @@ for (const id of Object.values(VOICE.models)) {
   check('AS. Bluesky comes back to the page it started from: our paths only', safeReturn('/ephelion') && safeReturn('/ephelion/record?speech=doing-fine-v2') && !safeReturn('//evil.example/x') && !safeReturn('https://evil.example/') && !safeReturn('/sign-in/bluesky') && !safeReturn('/\\evil') && !safeReturn(null));
   const fin = src('src/app/sign-in/bluesky/finish.tsx');
   check('AS. ... the finish page goes back there once signed in (else its links, as before)', /const back = takeBlueskyReturn\(\);\s*if \(back\) return void window\.location\.replace\(back\);/.test(fin) && /if \(safeReturn\(here\)\) sessionStorage\.setItem\(RETURN_TO, here\);/.test(src('src/lib/social/client.ts')) && /from '\.\/return-path'/.test(src('src/lib/social/client.ts')));
+}
+
+// PV. Paid extra generations (Nate, 2026-12-04; NEXT_paid_voice.sql on #245's paid core): $1.00 an extra generation
+// (one whole conversion and up to 3 redone sentences), $0.50 "Convert it again", from the prepaid balance; a Lens or
+// Bluesky person pays from a wallet signed in alongside. EPHELION_PAID is switched on for these checks only.
+{
+  const { EPHELION_PAID, IMAGES } = await import('../src/lib/config');
+  const { decide } = await import('../src/lib/checks/decisions');
+  const { neynarRule } = await import('../src/lib/images/neynar');
+  const { signSession } = await import('../src/lib/wallet/session');
+  const { PAY_LINES } = await import('../src/lib/voice/pay-wording');
+  if (!process.env.IMAGES_TICKET_SECRET) process.env.IMAGES_TICKET_SECRET = 'voice-test-wallet-session-secret-0123456789';
+  (EPHELION_PAID as { enabled: boolean }).enabled = true;
+  const pay = await route('pay');
+  const PAYER = 4245;
+  process.env.VOICE_TEST_FID = `${process.env.VOICE_TEST_FID},${PAYER}`;
+  await decide(sql, 'farcaster', String(PAYER), false, neynarRule(IMAGES.neynarMinScore));
+  await consent.POST(as(PAYER, { method: 'POST', body: JSON.stringify({ sha256: wording.sha256 }) }));
+  const wallet = async (address: string, usd: number) => {
+    const [a] = await sql`insert into studio.wallet_accounts (address) values (${address}) returning id::int as id`;
+    await sql`insert into studio.wallet_payments (tx_hash, account_id, chain_id, token, amount, usd, block_number) values (${`0x${randomBytes(32).toString('hex')}`}, ${a.id}, 8453, 'USDC', ${Math.round(usd * 1e6)}, ${usd}, 1)`;
+    return a.id as number;
+  };
+  const acct = await wallet('0x00000000000000000000000000000000000000d1', 2.0);
+  await sql`insert into studio.wallet_links (account_id, fid, how) values (${acct}, ${PAYER}, 'signed')`;
+  const buy = (fid: number, item: string, headers: Record<string, string> = {}) => pay.POST(as(fid, { method: 'POST', headers, body: JSON.stringify({ item, speechId: speech.id }) }));
+  const balance = async (a: number) => Number((await sql`select (coalesce((select sum(usd) from studio.wallet_payments where account_id = ${a}), 0) - coalesce((select sum(usd) from studio.wallet_debits where account_id = ${a}), 0))::float8 as b`)[0].b);
+  const st = async (f: number) => ((await (await status.GET(as(f))).json()) as { paid: { open: boolean; prices: { generation: number; again: number }; left: { wholes: number; sentences: number } } }).paid;
+
+  check('PV. status says paying is open, at $1.00 a generation and $0.50 "Convert it again" (Nate, 2026-12-04)', (await st(PAYER)).open === true && (await st(PAYER)).prices.generation === 1 && (await st(PAYER)).prices.again === 0.5);
+  let rr = await convert.POST(as(PAYER, { method: 'POST', body: takeForm(randomBytes(120_000), { seconds: '30' }) }));
+  check('PV. below the free check, with nothing paid for: the conversion is refused, pointing to paying (reason "pay")', rr.status === 403 && (await rr.json()).reason === 'pay');
+  rr = await buy(PAYER, 'ephelion-entry');
+  check('PV. buying an extra generation charges $1.00 to the wallet linked to the account, and it is ready to use', rr.status === 200 && (await balance(acct)) === 1 && (await st(PAYER)).left.wholes === 1, JSON.stringify(await rr.json().catch(() => ({}))));
+  rr = await convert.POST(as(PAYER, { method: 'POST', body: takeForm(randomBytes(120_000), { seconds: '30' }) }));
+  check('PV. the conversion then goes through, using the paid generation (not the free daily pool)', rr.status === 200 && (await st(PAYER)).left.wholes === 0);
+  const redo = () => convert.POST(as(PAYER, { method: 'POST', body: takeForm(randomBytes(40_000), { seconds: '10', sentence: String(speech.sentences[0].n) }) }));
+  const redos: number[] = [];
+  let last: { reason?: string } = {};
+  for (let i = 0; i < 4; i++) {
+    const r = await redo();
+    redos.push(r.status);
+    if (i === 3) last = (await r.json().catch(() => ({}))) as { reason?: string };
+  }
+  check('PV. ... with 3 redone sentences, the 4th refused, pointing to paying (below the free check: 403 "pay")', redos.join() === '200,200,200,403' && last.reason === 'pay', `${redos.join()} ${last.reason}`);
+  rr = await buy(PAYER, 'ephelion-again');
+  const again = await convert.POST(as(PAYER, { method: 'POST', body: takeForm(randomBytes(120_000), { seconds: '30', again: '1' }) }));
+  check('PV. "Convert it again" charges $0.50 and buys one more whole conversion', rr.status === 200 && (await balance(acct)) === 0.5 && again.status === 200);
+  rr = await buy(PAYER, 'ephelion-entry');
+  const short = (await rr.json()) as { reason?: string };
+  check('PV. with the balance short ($0.50 for $1.00), nothing is charged and the top-up is offered (402 "balance")', rr.status === 402 && short.reason === 'balance' && (await balance(acct)) === 0.5);
+  // A Bluesky person: pays only from a wallet signed in alongside, and stays who they are.
+  const [sa] = await sql`insert into studio.social_accounts (kind, subject, handle) values ('bluesky', 'did:plc:bbbbbbbbbbbbbbbbbbbbbbbb', 'payer.bsky.social') returning id::int as id`;
+  const BSKY = -(1_000_000_000 + sa.id);
+  process.env.VOICE_TEST_FID = `${process.env.VOICE_TEST_FID},${BSKY}`;
+  const bAcct = await wallet('0x00000000000000000000000000000000000000d2', 1.5);
+  rr = await buy(BSKY, 'ephelion-entry');
+  check('PV. a Bluesky person with no wallet alongside can\'t pay (no wallet), nothing charged', rr.status === 403 && (await rr.json()).reason === 'no-wallet' && (await balance(bAcct)) === 1.5);
+  const token = signSession(bAcct, '0x00000000000000000000000000000000000000d2')!;
+  rr = await buy(BSKY, 'ephelion-entry', { 'x-wallet-session': token });
+  const charged = (await sql`select person::text as person from studio.wallet_debits where account_id = ${bAcct}`)[0];
+  check('PV. ... with a wallet signed in alongside: that wallet pays, and the generation is the Bluesky person\'s', rr.status === 200 && (await balance(bAcct)) === 0.5 && charged?.person === String(BSKY) && (await st(BSKY)).left.wholes === 1);
+  const other = signSession(acct, '0x00000000000000000000000000000000000000d1')!;
+  const before = await balance(acct);
+  rr = await buy(BSKY, 'ephelion-entry', { 'x-wallet-session': other });
+  check('PV. ... and only that wallet: another wallet\'s balance is never spent for them unless it is the one signed in', rr.status === 402 && (await balance(acct)) === before);
+  const conv = readFileSync(path.join(ROOT, 'src/app/api/voice/convert/route.ts'), 'utf8');
+  check('PV. a paid conversion that fails before anything is charged gives its part back', /if \(!costed && pu\) await giveBackPaid\(sql, pu\.debit, pu\.part\)/.test(conv));
+  check('PV. the Pay panel says it needs a wallet with USDC on Base, with "Use another account" beside it (Nate, 2026-12-04)', PAY_LINES.needs === 'Paying needs a wallet with USDC on Base.' && /data-slot="pay-switch"/.test(readFileSync(path.join(ROOT, 'src/components/ephelion-pay.tsx'), 'utf8')));
+  (EPHELION_PAID as { enabled: boolean }).enabled = false;
+  {
+    // The screenshots' switch: VOICE_TEST_PAID=1 opens paying on a local test copy only, never on Vercel.
+    const { paidOpen } = await import('../src/lib/wallet/paid');
+    const was = { p: process.env.VOICE_TEST_PAID, v: process.env.VERCEL };
+    const off = paidOpen();
+    process.env.VOICE_TEST_PAID = '1';
+    const local = paidOpen();
+    process.env.VERCEL = '1';
+    const vercel = paidOpen();
+    if (was.v === undefined) delete process.env.VERCEL; else process.env.VERCEL = was.v;
+    if (was.p === undefined) delete process.env.VOICE_TEST_PAID; else process.env.VOICE_TEST_PAID = was.p;
+    check('PV. the screenshots\' switch (VOICE_TEST_PAID) opens paying on a local test copy only: off without it, never on Vercel', !off && local && !vercel, JSON.stringify({ off, local, vercel }));
+  }
 }
 
 check('T. every transcript made in this run was deleted at ElevenLabs (none left)', stub.kept().length === 0 && stub.deletedTranscripts.length >= 2, `kept ${stub.kept().length}`);

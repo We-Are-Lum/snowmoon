@@ -360,6 +360,21 @@ export async function authFetch(url: string, init?: RequestInit): Promise<Respon
   if (WALLET_ONLY.some((r) => url.startsWith(r)) && readWallet()) return walletFetch(url, init);
   if (await inMiniApp()) return sdk.quickAuth.fetch(url, init);
   const s = readSession();
+  // A Lens or Bluesky person paying with a wallet signed in alongside (Nate, 2026-12-04: "sign with a wallet while signed
+  // in"): on the voice and paid routes they stay who they are (their own token), and the wallet goes alongside as the
+  // payer (X-Wallet-Session, checked by the server like any wallet session).
+  if (!s && (url.startsWith('/api/voice/') || url.startsWith('/api/paid/'))) {
+    const social = readSocial();
+    if (social) {
+      const headers = new Headers(init?.headers);
+      headers.set('Authorization', `Bearer ${social.token}`);
+      const wallet = readWallet();
+      if (wallet) headers.set('X-Wallet-Session', wallet.token);
+      const res = await fetch(url, { ...init, headers });
+      if (res.status === 401) signOutSocial();
+      return res;
+    }
+  }
   if (!s) {
     const w = takesWallet(url) ? readWallet() : null;
     // A Lens or Bluesky sign-in goes where a wallet's would, when there is no wallet one.
@@ -381,7 +396,7 @@ export async function authFetch(url: string, init?: RequestInit): Promise<Respon
 /** Who is signed in, kept current across components and tabs. */
 /**
  * Any sign-in on this device (2026-12-04, for the pages open to every sign-in, like the Ephelion challenge): Farcaster
- * (as useAuth), else a wallet, else a Lens or Bluesky account. `fid` is known for Farcaster only; the others' person
+ * (as useAuth), else a Lens or Bluesky account (a wallet beside it is its payer), else a wallet. `fid` is known for Farcaster only; the others' person
  * number comes from the server (e.g. /api/voice/status's `person`).
  */
 export type AnySignIn = { kind: 'loading' } | { kind: 'signed-out'; inApp: boolean } | { kind: 'signed-in'; via: 'farcaster' | 'wallet' | 'lens' | 'bluesky'; fid: number | null };
@@ -389,7 +404,8 @@ export function useAnySignIn(): AnySignIn {
   const auth = useAuth();
   const [other, setOther] = useState<'wallet' | 'lens' | 'bluesky' | null | undefined>(undefined);
   useEffect(() => {
-    const check = () => setOther(readWallet() ? 'wallet' : (readSocial()?.kind ?? null));
+    // A Lens or Bluesky sign-in stays who they are when a wallet signs in alongside to pay (Nate, 2026-12-04).
+    const check = () => setOther(readSocial()?.kind ?? (readWallet() ? 'wallet' : null));
     check();
     window.addEventListener(EVENT, check);
     window.addEventListener('storage', check);
