@@ -1089,7 +1089,7 @@ check('$. voice_asks from before today are purged; today\'s stay', (await sql`se
   check('T. a tester may use the voice pages; someone else may not', testers.every((f) => F.voiceAllowed(f)) && !F.voiceAllowed(4242) && !F.voiceAllowed(null));
   check('T. a tester\'s takes and pictures come from the admins\' pool', testers.every((f) => C2.fundedFor(f) === 'admin' && SP.realPicturesFor(f)) && C2.fundedFor(4242) === 'free' && !SP.realPicturesFor(4242));
   const src = (f: string) => readFileSync(path.join(ROOT, f), 'utf8');
-  check('T. ... and nothing else of an admin\'s: only the voice code reads VOICE.testers', execSync("git grep -l 'VOICE.testers\\|isVoiceTester\\|voiceInsider' -- src", { cwd: ROOT, encoding: 'utf8' }).trim().split('\n').sort().join(',') === 'src/app/api/voice/convert/route.ts,src/app/api/voice/takes/route.ts,src/lib/voice/costs.ts,src/lib/voice/flag.ts,src/lib/voice/free-try.ts,src/lib/voice/shot-picture.ts' && !/testers/.test(src('src/lib/admins.ts')));
+  check('T. ... and nothing else of an admin\'s: only the voice code reads VOICE.testers', execSync("git grep -l 'VOICE.testers\\|isVoiceTester\\|voiceInsider' -- src", { cwd: ROOT, encoding: 'utf8' }).trim().split('\n').sort().join(',') === 'src/app/api/voice/convert/route.ts,src/lib/voice/costs.ts,src/lib/voice/flag.ts,src/lib/voice/free-try.ts,src/lib/voice/shot-picture.ts' && !/testers/.test(src('src/lib/admins.ts')));
 }
 check('$. the caps (Nate, 2026-11-23): 2 whole takes a person a day, 6,000 credits a day for everyone\'s takes, its dollars at the plan\'s rate', VOICE.caps.dailyCredits === 6000 && Math.abs(VOICE.caps.dailyUsd - (6000 * 22) / 121000) < 0.02 && VOICE.caps.adminDailyCredits > 0 && VOICE.caps.perPersonConversions === 2 && VOICE.caps.overEstimate === 1.2);
 {
@@ -1546,7 +1546,17 @@ for (const id of Object.values(VOICE.models)) {
   const adminNotClosed = await convert.POST(as(NATE, { method: 'POST', body: takeForm(randomBytes(4_000), { seconds: '1' }) }));
   const stClosed = (await (await status.GET(as(PASS))).json()) as { closed?: boolean };
   (VOICE as { closes: string }).closes = keepCloses;
-  check('FT. after the close: converting and entering are refused (403 closed) for everyone but admins and testers; status says closed', rr.status === 403 && closedJ.reason === 'closed' && enterClosed.status === 403 && adminNotClosed.status !== 403 && stClosed.closed === true, `${rr.status} ${enterClosed.status} ${adminNotClosed.status}`);
+  // Nate, 2026-12-04: after the close only "Enter" goes; recording and publishing stay open.
+  check('FT. after the close: converting and publishing are not refused for being closed (recording stays open); status says closed', closedJ.reason !== 'closed' && enterClosed.status !== 403 && adminNotClosed.status !== 403 && stClosed.closed === true, `${rr.status} ${closedJ.reason} ${enterClosed.status} ${adminNotClosed.status}`);
+  {
+    const { PART_A, partAOpen } = await import('../src/lib/voice/part-a');
+    const src2 = (f: string) => readFileSync(path.join(ROOT, f), 'utf8');
+    check('PA. Part A: the poidh bounty, the two-link rule and the close (Nate, 2026-12-04)', PART_A.url === 'https://poidh.xyz/base/bounty/1582' && /2 links/.test(PART_A.rule) && /Farcaster, Bluesky, Lens or X/.test(PART_A.rule) && /up to 3/.test(PART_A.rule) && /Friday 11 December, 11:59 pm Pacific/.test(PART_A.closes) && partAOpen(new Date('2026-12-12T07:59:59Z')) && !partAOpen(new Date('2026-12-12T08:00:00Z')));
+    check('PA. ... shown on /ephelion (and its after-close line), on the take\'s page to its maker, and on the entered card with the take\'s link to copy', /<PartABox showClosed \/>/.test(src2('src/components/ephelion-landing.tsx')) && /\{mine && <PartABox \/>\}/.test(src2('src/components/ephelion-take.tsx')) && /<CopyTakeLink path=\{`\/ephelion\/take\/\$\{t\.id\}`\} \/>/.test(src2('src/app/ephelion/take/[id]/page.tsx')) && /<ShareTake path=\{entered\.url\}/.test(src2('src/components/ephelion-entry.tsx')) && /<PartABox \/>/.test(src2('src/components/ephelion-entry.tsx')));
+    const share = src2('src/components/part-a.tsx');
+    check('PA. sharing a take (Nate, 2026-12-05): after publishing and on its maker\'s page, each network\'s own compose (Farcaster, Bluesky, Lens, X), prefilled, no script of theirs on our page', /farcaster\.xyz\/~\/compose/.test(share) && /bsky\.app\/intent\/compose/.test(share) && /hey\.xyz\/\?/.test(share) && /x\.com\/intent\/post/.test(share) && /sdk\.actions\.composeCast/.test(share) && !/<script/.test(share) && /\{mine && <ShareTake /.test(src2('src/components/ephelion-take.tsx')));
+    check('PA. ... after the close, the entry button says "Publish your take", not "Enter"', /partAOpen\(\) \? W\.enter : PART_A\.publish/.test(src2('src/components/ephelion-entry.tsx')) && PART_A.publish === 'Publish your take');
+  }
   check('FT. the close is 11:59 pm Pacific on 11 December 2026 (the first instant after it)', VOICE.closes === '2026-12-12T08:00:00Z');
   // Up front (Nate, 2026-12-04): status says whether the account has a free try, and why not, before anything is recorded.
   {

@@ -914,7 +914,9 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
         <button type="button" className="er-btn er-wide" onClick={() => void makeHis()} disabled={!agree || !s.ready || busy !== null}>
           {busy === 'convert' ? W.converting : `${again === 'yes' ? CONVERT_AGAIN.again : phone ? W.makeHisVoice(picked.name) : W.makeHis} (≈ ${credits(take.seconds).toLocaleString('en-US')} credits)`}
         </button>
-        {s.closed ? <p className="er-kicker" data-slot="closed">{FT.closed}</p> : s.freeTry ? <p className="er-kicker" data-slot="free-try">{s.freeTry.whole ? FT.line : FT.wholeUsed}</p> : s.today && <p className="er-kicker">{W.today(s.today.credits, s.today.capCredits, s.today.conversionsLeft)}</p>}
+        {/* After Part A closes, recording stays open (Nate, 2026-12-04): the closed line, then the free try as before. */}
+        {s.closed && <p className="er-kicker" data-slot="closed">{FT.closed}</p>}
+        {s.freeTry ? <p className="er-kicker" data-slot="free-try">{s.freeTry.whole ? FT.line : FT.wholeUsed}</p> : s.today && <p className="er-kicker">{W.today(s.today.credits, s.today.capCredits, s.today.conversionsLeft)}</p>}
       </div>
     ) : (
       <div className="er-card er-converted">
@@ -1169,7 +1171,7 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
       <p className="er-note"><Link href="/you">{EL.link}</Link></p>
     </div>
   );
-  const eligibilityCard = !el || s.closed ? null : el.eligible === true && el.whole ? (
+  const eligibilityCard = !el ? null : el.eligible === true && el.whole ? (
     <p className="er-note er-pad er-elig" data-slot="eligibility" data-eligible="yes">{EL.yes}</p>
   ) : el.eligible === 'unknown' ? (
     <p className="er-warn er-pad er-elig" data-slot="eligibility" data-eligible="unknown" role="status">{EL.unknown}</p>
