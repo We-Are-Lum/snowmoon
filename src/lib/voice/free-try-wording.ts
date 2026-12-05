@@ -13,7 +13,7 @@ export const FREE_TRY_LINES = {
  * Whether this account has a free try, said up front (Nate, 2026-12-04: "Check eligibility up front … Say plainly which
  * it is", and "Failing the free-try check must never be a dead end"). The thresholds are the site's free check's
  * (src/lib/config.ts: IMAGES.neynarMinScore, SOCIAL_SIGN_IN.lens.minScore, SOCIAL_SIGN_IN.bluesky.check), passed in
- * so this file stays client-safe. DRAFT, by the coding agent (Claude, a closed model by Anthropic), for Nate's reread.
+ * so this file stays client-safe. Reread by Nate on 2026-12-04, with his three changes (#278).
  */
 export type CheckRules = { neynar: number; lens: number | null; blueskyDays: number; blueskyPosts: number; blueskyWindow: number };
 export const ELIGIBILITY_LINES = {
@@ -24,17 +24,17 @@ export const ELIGIBILITY_LINES = {
   why: {
     score: (r: CheckRules) => `Its Neynar score is below ${r.neynar}.`,
     'lens-score': (r: CheckRules) => `Its Lens score is below ${(r.lens ?? 0).toLocaleString('en-US')}.`,
-    'lens-not-open': () => 'Free tries aren’t open to Lens accounts on their own yet.',
+    'lens-not-open': () => 'A Lens account on its own doesn’t come with a free try.',
     'bluesky-new': (r: CheckRules) => `It is less than ${r.blueskyDays} days old.`,
     'bluesky-idle': (r: CheckRules) => `It posted fewer than ${r.blueskyPosts} times in the last ${r.blueskyWindow} days.`,
     'bluesky-failed': (r: CheckRules) => `It didn’t pass when we last checked (at least ${r.blueskyDays} days old, and ${r.blueskyPosts} posts in the last ${r.blueskyWindow} days). We check again a day later.`,
-    'link-needed': () => 'A wallet, or an account linked to nothing that passes, doesn’t come with a free try.',
+    'link-needed': () => 'A wallet on its own doesn’t come with a free try.',
   } as Record<string, (r: CheckRules) => string>,
   pass: (r: CheckRules) =>
     `A free try comes with a Farcaster account with a Neynar score of ${r.neynar} or more${r.lens !== null ? `, a Lens account with a Lens score of ${r.lens.toLocaleString('en-US')} or more` : ''}, or a Bluesky account at least ${r.blueskyDays} days old that posted at least ${r.blueskyPosts} times in the last ${r.blueskyWindow} days, or with any account linked to one of those.`,
   waysOn: 'Two ways on:',
   pay: 'Pay to enter',
-  payNotYet: 'Paying to enter opens soon.',
+  payNotYet: 'Paying to enter isn’t open yet.',
   switchAccount: 'Use another account',
   switchNote: 'Your recording stays on this device and comes with you.',
   link: 'Link an account that passes',

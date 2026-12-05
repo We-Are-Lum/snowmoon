@@ -1161,9 +1161,8 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
   const rules = s.checkRules;
   const waysOn = (
     <div className="er-ways" data-slot="ways-on">
-      <p className="er-kicker">{EL.waysOn}</p>
+      {/* "Two ways on:" and Pay only once paying is live (Nate, 2026-12-04); until then, the switch and the link. */}
       <div className="er-row">
-        <button type="button" className="er-btn er-quiet" disabled aria-describedby="er-pay-note">{EL.pay}</button>
         <button type="button" className="er-btn" onClick={() => void switchAccount()}>{EL.switchAccount}</button>
       </div>
       <p className="er-note" id="er-pay-note">{EL.payNotYet} {EL.switchNote}</p>
