@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { sdk } from '@farcaster/miniapp-sdk';
 import { authFetch, inMiniApp, signOut, signOutSocial, signOutWallet, useAnySignIn } from '~/lib/client-auth';
 import { HOST_CHECK_MS, withTimeout } from '~/lib/host-timeout';
-import { carryTake, loadTake, removeTake, saveTake, takeCarried, type DeviceTake } from '~/lib/voice/device-takes';
+import { carryTake, latestTakeOf, loadTake, removeTake, saveTake, takeCarried, type DeviceTake } from '~/lib/voice/device-takes';
 import { ELIGIBILITY_LINES as EL, type CheckRules } from '~/lib/voice/free-try-wording';
 import { CONVERT_AGAIN } from '~/lib/voice/convert-again';
 import { IMPROV_WORDING } from '~/lib/voice/improv-wording';
@@ -288,7 +288,9 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
   }, [fid]);
   // "Use another account": the take of the chosen speech goes with them, then every sign-in here ends.
   const switchAccount = async () => {
-    if (onDevice) await carryTake(onDevice).catch(() => undefined);
+    // The take of the chosen speech, or else this person's most recent one on the device (none chosen yet).
+    const t = onDevice ?? (fid !== null ? await latestTakeOf(fid).catch(() => null) : null);
+    if (t) await carryTake(t).catch(() => undefined);
     signOut();
     signOutWallet();
     signOutSocial();
