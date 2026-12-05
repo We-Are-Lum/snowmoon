@@ -531,20 +531,10 @@ try {
       await page.getByRole('button', { name: /^Make it his voice/ }).click();
       await page.locator('.er-converted').waitFor({ timeout: 60_000 });
       await shot('63a-paid-converted');
-      // "Convert it again" is offered on coming back to a take already converted (as for everyone): the page again, the
-      // same speech and voice, to Listen.
+      // "Convert it again" is offered on coming back to a take already converted (as for everyone).
       await page.reload();
-      try {
-        await page.locator('button[data-speech]').first().click({ timeout: 15_000 });
-        await page.getByRole('button', { name: 'Use this speech' }).click({ timeout: 15_000 });
-        await page.locator('[data-voice]').first().click({ timeout: 15_000 });
-        await page.getByRole('button', { name: 'Next: record' }).click({ timeout: 15_000 });
-      } catch (e) {
-        console.log(w, 'coming back:', String(e).split('\n')[0]);
-      }
-      const next = page.getByRole('button', { name: 'Next: listen' });
-      await next.waitFor({ timeout: 30_000 }).catch(() => console.log(w, 'NO Next: listen on coming back'));
-      if (await next.count()) await next.click();
+      // The page comes back at Record with the take kept on this device: on to Listen.
+      await page.locator('button[data-step="4"]:visible').first().click({ timeout: 30_000 }).catch((e) => console.log(w, 'coming back:', String(e).split('\n')[0]));
       const again = page.locator('[data-slot="convert-again"] [data-slot="pay"]');
       await again.waitFor({ timeout: 15_000 }).catch(() => console.log(w, 'NO Convert it again pay panel'));
       await again.scrollIntoViewIfNeeded().catch(() => {});
