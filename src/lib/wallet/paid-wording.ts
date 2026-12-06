@@ -33,7 +33,7 @@ export const PAID_WORDING = {
   // The top-up's button once a payment was sent: asks about that same transaction again, never a new payment. Reread
   // with #285's lines (2026-12-05).
   checkAgain: 'Check again',
-  // The top-up is never blank (2026-12-06): what it is waiting for, and why it stopped. DRAFT, for Nate's reread.
+  // The top-up is never blank (2026-12-06): what it is waiting for, and why it stopped. Reread by Nate on 2026-12-06 (#291).
   gettingPrice: 'Getting the price…',
   walletTimeout: 'Your wallet didn’t answer. Open it, then try again.',
   unavailable: 'Paying isn’t available right now. Try again in a moment.',
