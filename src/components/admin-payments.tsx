@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { authFetch, useAuth } from '~/lib/client-auth';
 import { isAdmin } from '~/lib/admins';
+import { TxHashField } from '~/components/tx-hash-field';
 
 /**
  * /admin/payments for a signed-in admin (owner, 2026-11-25; branch ephelion-paid): the prepaid ledger. Everyone else,
@@ -32,6 +33,7 @@ export function AdminPayments({ fallback }: { fallback: React.ReactNode }) {
   }, [admin, load]);
   if (!admin) return <>{fallback}</>;
   if (!l) return <main className="admin-payments"><p>Loading the ledger…</p></main>;
+  const refundable = l.charges.filter((c) => c.addedBack && !c.refundTx);
   const refund = async () => {
     setNote(null);
     const r = await authFetch('/api/admin/payments/refund', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ debitId: Number(debitId), txHash: tx }) }).catch(() => null);
@@ -61,8 +63,20 @@ export function AdminPayments({ fallback }: { fallback: React.ReactNode }) {
       <h2>Record a refund</h2>
       <p>For a paid charge we couldn’t make, after it was added back. Send the USDC on Base to the balance’s own wallet first, then record its transaction here.</p>
       <form onSubmit={(e) => { e.preventDefault(); void refund(); }}>
-        <label>Charge # <input value={debitId} onChange={(e) => setDebitId(e.target.value)} inputMode="numeric" /></label>
-        <label>Refund transaction <input value={tx} onChange={(e) => setTx(e.target.value)} placeholder="0x…" /></label>
+        {/* Only a charge that was added back and not yet refunded can be refunded (the database checks it too). Chosen
+            from the list, not typed, and the refund's hash in the site's payment-hash box (check:principles P1f). */}
+        <label>
+          Charge{' '}
+          <select value={debitId} onChange={(e) => setDebitId(e.target.value)}>
+            <option value="">Choose a charge added back</option>
+            {refundable.map((c) => (
+              <option key={String(c.id)} value={String(c.id)}>
+                #{c.id} · {day(c.at)} · {c.item ?? 'image or remix'} · {usd(c.usd)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <TxHashField id="refund-tx" label="Refund transaction" value={tx} onChange={setTx} />
         <button type="submit" className="ic-secondary" disabled={!debitId || !tx}>Record the refund</button>
       </form>
       {note && <p role="status">{note}</p>}
