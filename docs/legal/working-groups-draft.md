@@ -1,15 +1,15 @@
-# Working groups, phase 1: Terms and Privacy (DRAFT)
+# Working groups: Terms and Privacy (DRAFT)
 
-DRAFT (v2, 2026-12-04), written by a coding agent (Claude, made by Anthropic) on 2026-12-03 for Nate's reread. v2: the
-review link's line (Nate, 2026-12-04) and the Uploads domain decided. Branch
-`working-groups-phase1`. Nothing here is live. The lines under **Ships with phase 1** are already in `src/lib/legal.ts`
-on the branch, so the phase 1 PR must not merge until Nate says "reread". The lines under **Held** are not in
-`src/lib/legal.ts`: each ships only on the day what it describes is true (legal texts describe today).
+DRAFT (v3, 2026-12-06), written by a coding agent (Claude, made by Anthropic) for Nate's reread. v3: Uploads go on for
+approved groups, each with its recipe (branch `upload-recipes`; Nate, 2026-12-06). The phase 1 lines below went live with
+#273 on 2026-12-05 after his reread. The **upload recipes** section shows every line this branch changes, before and
+after; that PR must not merge until Nate says "reread". The Cloudflare line stays held until Cloudflare confirms.
 
-Brief: `docs/proposals/working-groups-studio.md` (v4). Code: `src/lib/groups/`, `src/app/api/groups/`, `src/app/groups/`,
-`src/app/review/[token]/`, `src/lib/agents/groups.ts`, `supabase/migrations/0060_working_groups.sql`.
+Brief: `docs/proposals/working-groups-studio.md`. Code: `src/lib/groups/`, `src/app/api/groups/`, `src/app/groups/`,
+`src/app/review/[token]/`, `src/lib/agents/groups.ts`, `src/components/groups/`, `supabase/migrations/0060_working_groups.sql`,
+`supabase/migrations/NEXT_upload_recipes.sql`.
 
-## Ships with phase 1
+## Live since #273 (phase 1, reread 2026-12-05)
 
 ### Terms, new section 6g
 
@@ -42,25 +42,62 @@ Not added (already covered): the pictures a group's runs make are the project's 
 Gateway by OpenAI or Google (Privacy section 7 already says "OpenAI and Google receive, through Vercel AI Gateway, the
 prompt and the reference pictures for some of the pictures the project makes itself").
 
+## Upload recipes (this branch; Nate's reread needed)
+
+What the site does once this ships: Uploads are on for groups Nate has approved (today only ours). A member uploads a
+picture with the publishing agreement (its exact words are kept with it) and a recipe: who made it, what kind (an AI
+tool, by hand, a photo, code, other), and for each kind what's needed to closely recreate it, plus "anything else". A
+recipe can be saved unfinished ("Recipe incomplete"); its uploader or the lead edits it until a published work uses the
+picture, then it's frozen; every edit is kept with who and when. The picture is stored on the site's picture domain,
+re-encoded without its embedded data, at a long random address: anyone with that address can open it. Nothing publishes
+yet; the database refuses to call a work publishable while any Upload in its chain lacks its agreement or a complete
+recipe.
+
+### Terms §6g: three sentences added
+
+Before (live):
+
+> Working groups are open only to people we invite. Only a group's members see its pages, except a review page, which
+> shows one of its scenes, studies or runs to anyone with its link until the group's lead revokes it. Nothing a group
+> makes is published.
+
+After (added at the end):
+
+> … Nothing a group makes is published. Members of a group we have approved can upload pictures to it, each with a
+> recipe saying who made it and how. If you upload a picture, you agree that if a work using it is published, the
+> picture is published with it, with its credit, its recipe and the work's full recipe; upload only pictures you have the
+> right to publish that way. A work can't be published while a picture it uses lacks that agreement or a complete recipe.
+
+Why each part is true on the day it ships: approved groups only (`uploadsOpen`, `approved` in config); a recipe with
+every Upload (`group_add_upload`); the agreement (refused without its exact words; kept with each Upload); the last
+sentence (`group_version_publishable` returns false for any chain with an Upload lacking either; there is no publish
+action yet, so nothing is published either way).
+
+### Privacy §4, the working groups item: two sentences added
+
+Before (live):
+
+> If you are in a working group (for now, only people we invite): your notes on the group's pictures, with your name,
+> kept until you delete them; and, if you lead it, the pictures you pick, the runs you approve (with the cost cap and
+> your words approving it) and the review links you make. Only the group's members see them, and the agents they use
+> here, which can read the group's open notes. A review link shows only the pictures, with their titles.
+
+After (added at the end):
+
+> … A review link shows only the pictures, with their titles. If you upload a picture to a group, we keep the picture,
+> without its embedded data such as location, its recipe and every change to it (who made the change and when), its
+> credit, and that you uploaded it and agreed to the publishing rule, and when. The group's members see these, and anyone
+> with the picture's link can open the picture.
+
+Why: `studio.group_uploads` (the picture's key, credit, recipe, `uploaded_by`, `agreement`, `publish_agreed_at`),
+`studio.group_upload_recipe_edits` (every edit, `edited_by`, `edited_at`); pictures are re-encoded with sharp, which
+drops EXIF, XMP and IPTC (tested); the picture is at an unlisted address on `pictures.snowmoon.party` (public bucket),
+while the recipe and credit are shown only on the members' pages. Agents: no agent tool reads Uploads, so they aren't
+named here.
+
+Not changed: Privacy §7 already says Cloudflare stores and serves the pictures.
+
 ## Held
-
-### Uploads (ships the day Nate turns `WORKING_GROUPS.uploads` on)
-
-Terms, section 6g, a second paragraph:
-
-> If you upload a picture to a working group, you agree that if a work using it is published, the picture is published
-> with it, with its credit and the work's full recipe. Only upload what you have the right to publish that way.
-> Publishing a work is refused if any picture it uses lacks that agreement.
-
-The words each uploader ticks, kept with every Upload (`UPLOAD_AGREEMENT`, `src/lib/groups/access.ts`):
-
-> If a work that uses this picture is published, the picture is published with it, with my credit and the work's full
-> recipe. I have the right to publish it this way.
-
-Privacy, section 4, added to the working groups item:
-
-> Pictures you upload to a working group, with who made them and how, as you say, and that you agreed to the publishing
-> rule. Each is served at an unlisted address on our picture domain; anyone with that address can open it.
 
 ### Cloudflare's check (ships only once Cloudflare confirms; `WORKING_GROUPS.privacyCloudflareLine`)
 
