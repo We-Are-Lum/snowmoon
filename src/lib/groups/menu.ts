@@ -20,9 +20,10 @@ export function useGroupsItem(auth: AuthState): boolean {
     // anyone out. A 401 (an ended or made-up session) just means no item.
     const token = webSessionToken();
     if (!token) { setShow(false); return; }
+    // The body is always read, a 401's too: an unread body keeps the request open, and the page never settles.
     fetch('/api/groups', { headers: { Authorization: `Bearer ${token}` } })
-      .then((r) => (r.ok ? (r.json() as Promise<{ groups?: unknown[] }>) : { groups: [] }))
-      .then((b) => { if (alive) setShow(Array.isArray(b.groups) && b.groups.length > 0); })
+      .then(async (r) => ({ ok: r.ok, body: (await r.json().catch(() => ({}))) as { groups?: unknown[] } }))
+      .then(({ ok, body }) => { if (alive) setShow(ok && Array.isArray(body.groups) && body.groups.length > 0); })
       .catch(() => { if (alive) setShow(false); });
     return () => { alive = false; };
   }, [fid]);

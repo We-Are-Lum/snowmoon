@@ -39,6 +39,7 @@ check('N4 asked only when signed in on the website: not while loading, signed ou
   && groupsAskable({ kind: 'signed-in', fid: MEMBER, username: null, via: 'farcaster-app' }) === null && groupsAskable({ kind: 'signed-in', fid: MEMBER, username: null, via: 'website' }) === MEMBER);
 const menuSrc = read('src/lib/groups/menu.ts') + read('src/lib/groups/menu-rule.ts'), shell = read('src/components/app-shell.tsx');
 check('N5 the member list never ships to a browser for this: the menu asks the server, and imports no config', /fetch\('\/api\/groups'/.test(menuSrc) && !/config/.test(menuSrc.replace(/\/\*[\s\S]*?\*\//g, '')));
+check('N8 every answer\'s body is read, a 401\'s too (an unread body keeps the request open and the page never settles)', /await r\.json\(\)\.catch/.test(menuSrc));
 check('N7 asking never signs anyone out: a plain fetch with the website token, not authFetch (which signs out on a 401)', !/authFetch/.test(menuSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')) && /webSessionToken\(\)/.test(menuSrc));
 check('N6 the shell passes the answer to both the phone menu and the desktop rail (one item list)', /const showGroups = useGroupsItem\(auth\)/.test(shell) && /navItems\(last, adaptations, undefined, \{ groups: showGroups \}\)/.test(shell));
 
