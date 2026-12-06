@@ -265,7 +265,7 @@ export async function claimVerified(sql: Sql | null, fid: number | null, body: {
   }
   const p = await deps.read(tx as `0x${string}`, address);
   // In words, as /api/wallet/claim says it (2026-12-05: this route answered with the bare code).
-  if (!p.ok) return { status: p.why === 'pending' || p.why === 'not-found' ? 409 : 422, body: { error: IMAGE_WORDING.prepaid.claim[p.why], reason: p.why, retry: p.why === 'pending' || p.why === 'not-found' } };
+  if (!p.ok) return { status: p.why === 'pending' || p.why === 'not-found' ? 409 : 422, body: { error: IMAGE_WORDING.prepaid.claim[p.why as keyof typeof IMAGE_WORDING.prepaid.claim], reason: p.why, retry: p.why === 'pending' || p.why === 'not-found' } };
   const added = await credit(sql, account, { txHash: tx, token: p.token, amount: p.amount, usd: p.usd, blockNumber: p.blockNumber });
   if (!added) return { status: 409, body: { error: IMAGE_WORDING.prepaid.claim.already, reason: 'already', balanceUsd: await balanceUsd(sql, account) } };
   return { status: 200, body: { added: p.usd, token: p.token, balanceUsd: await balanceUsd(sql, account) } };
