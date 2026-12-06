@@ -119,13 +119,14 @@ check('ETH from another wallet is not mine', (await why(base({ value: 10n ** 16n
 check('a failed transaction pays nothing', (await why(base({ status: 'reverted' }))) === 'failed');
 check('a payment still confirming waits', (await why(base({ head: 101n, logs: [usdcLog(me.address, US, 5_000_000n)] }))) === 'pending');
 check('an old payment is not added here', (await why(base({ ageDays: 8, logs: [usdcLog(me.address, US, 5_000_000n)] }))) === 'old');
-// The smallest payment is one USDC unit (owner, 2026-11-25: was $0.50), so any positive USDC payment is added. Since
-// #244 (USDC only) ETH of any size, even a few wei, is ETH and not added: nothing can pay less than one unit.
+// The smallest payment added is $0.01 (Nate, 2026-12-05; one USDC unit from 2026-11-25, $0.50 before). Since #244 (USDC
+// only) ETH of any size, even a few wei, is ETH and not added.
 {
   const one = await readPayment(hash, me.address, base({ logs: [usdcLog(me.address, US, 1n)] }));
-  check('one USDC unit ($0.000001) is added', one.ok && one.usd === 0.000001, JSON.stringify(one, (_, v) => (typeof v === 'bigint' ? String(v) : v)));
+  check('one USDC unit ($0.000001) is too small', !one.ok && one.why === 'too-small', JSON.stringify(one, (_, v) => (typeof v === 'bigint' ? String(v) : v)));
+  check('$0.009999 is too small; $0.01 is added', (await why(base({ logs: [usdcLog(me.address, US, 9_999n)] }))) === 'too-small' && (await why(base({ logs: [usdcLog(me.address, US, 10_000n)] }))) === 'ok');
   check('$0.10 in USDC is added (it was under the old $0.50 minimum)', (await why(base({ logs: [usdcLog(me.address, US, 100_000n)] }))) === 'ok');
-  check('a few wei of ETH: ETH, not added (USDC only; there is no payment smaller than one USDC unit)', (await why(base({ value: 1n }))) === 'eth');
+  check('a few wei of ETH: ETH, not added (USDC only)', (await why(base({ value: 1n }))) === 'eth');
 }
 
 // Smart wallets: ETH arrives as an internal transfer (2026-10-18, the owner's first ETH payment).

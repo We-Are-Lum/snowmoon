@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { PaidItem } from '~/lib/config';
-import { connectedAddress, payUsdc, topUpQuote, WalletError } from '~/lib/wallet/client';
+import { claim, claimVerifiedPayment, connectedAddress, payUsdc, topUpQuote, WalletError } from '~/lib/wallet/client';
 import { PAID_WORDING as W } from '~/lib/wallet/paid-wording';
 import { topUpPlan, type TopUpQuote } from '~/lib/wallet/top-up-plan';
 
@@ -24,6 +24,9 @@ export function TopUp({ item, verified, onPaid, onClose }: { item: PaidItem; ver
   const [q, setQ] = useState<Q | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  // The payment's transaction once the wallet has sent it (Nate, 2026-12-05): from then on the panel only re-checks that
+  // transaction ("Check again"), never starts a new payment, unless Base says it failed or the answer is final.
+  const [sent, setSent] = useState<`0x${string}` | null>(null);
   useEffect(() => {
     void (async () => {
       try {
@@ -38,15 +41,35 @@ export function TopUp({ item, verified, onPaid, onClose }: { item: PaidItem; ver
   if (!q || !q.payTo || !address) return note ? <p role="status" className="ic-note">{note}</p> : null;
   const payTo = q.payTo;
   const refused = topUpPlan(q, 0);
+  // After an error: keep the sent transaction to re-check, unless it never went through or can never be added.
+  const afterError = (e: unknown) => {
+    setNote(walletErrorText(e));
+    if (e instanceof WalletError && (e.why === 'pay-failed' || e.final)) setSent(null);
+  };
   const go = async (extraUsd: number) => {
     setBusy(true);
     setNote(W.waiting);
     try {
-      await payUsdc({ item, extraUsd, payTo, usdc: q.usdc, verified, onWaiting: () => setNote(W.checking) });
+      await payUsdc({ item, extraUsd, payTo, usdc: q.usdc, verified, onSent: setSent, onWaiting: () => setNote(W.checking) });
+      setSent(null);
       setNote(W.paid);
       onPaid();
     } catch (e) {
-      setNote(walletErrorText(e));
+      afterError(e);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const recheck = async (hash: `0x${string}`) => {
+    setBusy(true);
+    setNote(W.checking);
+    try {
+      await (verified ? claimVerifiedPayment(hash, address) : claim(hash));
+      setSent(null);
+      setNote(W.paid);
+      onPaid();
+    } catch (e) {
+      afterError(e);
     } finally {
       setBusy(false);
     }
@@ -54,7 +77,13 @@ export function TopUp({ item, verified, onPaid, onClose }: { item: PaidItem; ver
   const more = Math.round((q.payUsd + q.extraUsd) * 1e6) / 1e6;
   return (
     <div className="top-up" role="dialog" aria-label={W.costs(q.priceUsd, q.balanceUsd)}>
-      {!refused.send ? (
+      {sent ? (
+        <div className="top-up-choices">
+          <button type="button" className="ic-primary" disabled={busy} onClick={() => void recheck(sent)} data-slot="top-up-recheck">
+            {W.checkAgain}
+          </button>
+        </div>
+      ) : !refused.send ? (
         <p role="status">{refused.note}</p>
       ) : (
         <>

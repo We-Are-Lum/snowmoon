@@ -25,14 +25,18 @@ export const PAID_WORDING = {
   cantCheck: 'We couldn’t check this wallet just now, so nothing was sent. Try again in a moment.',
   noQuote: 'We couldn’t get the price just now, so nothing was sent. Try again in a moment.',
   enough: 'Your balance already covers this.',
+  // The top-up's button once a payment was sent: asks about that same transaction again, never a new payment. DRAFT.
+  checkAgain: 'Check again',
   forWallet: (short: string) => `For the wallet connected now (${short}).`,
   // What the wallet said, in words, never its code (2026-12-05: the panel showed "no-wallet" in a browser without one).
-  // 'no-wallet' reread by Nate on 2026-12-05; the other four are DRAFT.
+  // All five reread by Nate on 2026-12-05 ("server" in his words, as it can show after the payment left the wallet).
   wallet: {
     'no-wallet': 'There’s no wallet in this browser. Open this page in your wallet app’s browser to pay.',
     declined: 'Nothing was sent: your wallet didn’t approve it.',
     'wrong-network': 'Switch your wallet to Base, then try again. Nothing was sent.',
     'pay-failed': 'The payment didn’t go through on Base, so nothing was added. Try again.',
-    server: 'Something went wrong on our side. Try again in a moment.',
+    // Shown after the payment left the wallet too (a lost answer while it is added), so it says not to pay again; its
+    // button re-checks the same transaction (Nate's reread, 2026-12-05).
+    server: 'Something went wrong on our side. If your wallet shows the payment as sent, don’t pay again: reload to check your balance, or write to us.',
   },
 } as const;
