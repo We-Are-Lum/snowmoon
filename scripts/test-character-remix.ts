@@ -29,6 +29,9 @@ const menuOk = (items: ReturnType<typeof navItems>, at: Date) => {
   return at < new Date(VOICE.closes) ? c?.label === 'Voice Lord Ephelion' && c.href === '/ephelion' && c.meta === 'Until 11 Dec' : c?.label === 'Challenges' && c.href === '/challenges' && !c.meta;
 };
 check('menu: "Voice Lord Ephelion" → /ephelion, "Until 11 Dec" beside it, before Part A closes', menuOk(navItems(1, 0, before), before));
+// First in the menu, above everything else, in both states (owner, 2026-12-06); the rest in the same order as before.
+const keys = (at: Date) => navItems(1, 0, at).map((i) => i.key).join(',');
+check('menu: the challenge item is first in both states, and the rest keep their order', [before, after].every((t) => keys(t) === ['challenge', ...navItems(1, 0, t).filter((i) => i.key !== 'challenge').map((i) => i.key)].join(',') && navItems(1, 0, t)[0].key === 'challenge') && keys(before).split(',').slice(1).join(',') === 'book,pictures,minpentai,assistant');
 check('menu: "Challenges" → /challenges from the close', menuOk(navItems(1, 0, after), after));
 check('menu: the date beside it is written from VOICE.closes', challengeItem(new Date(Date.parse('2026-12-01T00:00:00Z'))).meta === 'Until 11 Dec');
 proof('a menu still saying "Remix challenge" is caught', !menuOk([{ key: 'challenge', label: 'Remix challenge', href: '/challenge' }], before));
