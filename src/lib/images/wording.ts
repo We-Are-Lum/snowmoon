@@ -351,9 +351,9 @@ export const IMAGE_WORDING = {
     tryAgain: 'Try again',
     signOut: 'sign out',
     menuSignIn: 'Sign in with Farcaster',
-    // USDC or ETH (ETH through the payment contract, Nate 2026-12-05). DRAFT wording for the owner's reread.
+    // USDC or ETH (ETH through the payment contract). Reread by Nate on 2026-12-05 (#287).
     payWith: 'Pay in USDC or ETH on Base. It’s added to your balance once the payment confirms.',
-    // Before an ETH payment is sent: no fresh price on Base (an hour at most). DRAFT.
+    // Before an ETH payment is sent: no fresh price on Base (an hour at most). Reread by Nate on 2026-12-05 (#287).
     noPrice: 'We couldn’t get the ETH price just now, so nothing was sent. Try again in a moment, or pay in USDC.',
     terms:
       'You’re paying for image generation on this site. Each Generate is charged when you press it, whatever comes back, including a blocked prompt or an image the safety checker drops. No refunds.',
@@ -378,10 +378,11 @@ export const IMAGE_WORDING = {
       'not-from-you': 'That payment came from a different wallet than the one signed in.',
       'too-small': 'That payment is below the smallest amount added.',
       // ETH sent straight to the address, not through the pay buttons (from 2026-12-05 ETH is added only through the
-      // payment contract). DRAFT wording for the owner's reread, with Terms 6a's matching sentence.
-      eth: 'That ETH was sent straight to this project’s address, so it wasn’t added. To pay in ETH, use the pay buttons here. Write to us and we’ll send it back.',
-      // An ETH payment through the contract whose block had no fresh ETH/USD price on Base (rare). Kept. DRAFT.
-      price: 'We couldn’t read the ETH price on Base for that payment, so it isn’t added yet. It’s safe: write to us and we’ll add it.',
+      // payment contract). Nate's words, 2026-12-05: no promise to send anything back, as in Terms 6a.
+      eth: 'That ETH was sent straight to this project’s address, so it wasn’t added. Don’t send funds directly: pay only with the pay buttons here.',
+      // An ETH payment made the right way, through the contract, whose block had no fresh ETH/USD price on Base (rare).
+      // Kept and never forgotten. Nate's words, 2026-12-05 ("Write to us.", no promise): if it happens, we credit them.
+      price: 'We couldn’t read the ETH price on Base for that payment, so it isn’t added yet. Write to us.',
       already: 'That payment was already added.',
     },
   },

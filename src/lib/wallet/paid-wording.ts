@@ -15,7 +15,7 @@ export const PAID_WORDING = {
   // A picture is made once paid; in the voice challenge a generation is bought, then used (Nate's reread, 2026-12-05).
   how: 'Paid in USDC on Base from your wallet, to Lum. Then it’s made straight away.',
   howVoice: 'Paid in USDC on Base from your wallet, to Lum. Then your generation is ready straight away.',
-  // With ETH (2026-12-05, through the payment contract). DRAFT, for Nate's reread with the ETH PR.
+  // With ETH (2026-12-05, through the payment contract). Reread by Nate on 2026-12-05 (#287).
   howEth: 'Paid in ETH on Base from your wallet, through our payment contract, to Lum.',
   payIn: 'Pay in',
   ethEstimate: (eth: string, usd: string) => `≈ ${eth} ETH (about ${usd}; anything over stays in your balance)`,

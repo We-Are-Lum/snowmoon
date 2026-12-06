@@ -151,6 +151,9 @@ check('an old payment is not added here', (await why(base({ ageDays: 8, logs: [u
   check('odd prices round the send up, so it is never short at the same price', [123456789012n, 314159265358n, 99999999999n].every((a) => usdOf(weiFor(0.65, a, 0.01), a) >= 0.6565));
   check('the estimate on screen is rounded up, never less than what is sent', ethText(404000000000000n) === '0.000404' && ethText(404000000000001n) === '0.000405' && ethText(10n ** 18n) === '1');
   check('a price is fresh up to an hour before, and not from the future', priceFresh(1000, 4600, 3600) && !priceFresh(1000, 4601, 3600) && !priceFresh(0, 10, 3600) && !priceFresh(5000, 1000, 3600));
+  // Nate's reread (2026-12-05, #287): no promise to send anything back, or to add it.
+  const { IMAGE_WORDING: IW } = await import('../src/lib/images/wording');
+  check('#287 reread: straight-to-address ETH and an unpriced payment, in Nate\'s words; no "send it back" anywhere on screen', IW.prepaid.claim.eth === 'That ETH was sent straight to this project’s address, so it wasn’t added. Don’t send funds directly: pay only with the pay buttons here.' && IW.prepaid.claim.price === 'We couldn’t read the ETH price on Base for that payment, so it isn’t added yet. Write to us.' && !/send it back/i.test(JSON.stringify(IW)));
   const P2 = IMAGES.prepaid as { ethPay: `0x${string}` | null };
   P2.ethPay = null;
   check('with no payment contract set, its events aren\'t read', (await why(base({ logs: [paidLog(me.address, 4n * 10n ** 14n, ETH_PAY)] }))) === 'not-to-us');
