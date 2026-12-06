@@ -10,9 +10,16 @@
  */
 export type ClosedImageModel = 'gemini-3.1-flash-image' | 'gpt-image-2.5-sunburst';
 
-export const CLOSED_IMAGE_MODELS: Record<ClosedImageModel, { slug: string; maker: 'Google' | 'OpenAI'; provider: 'vertex' | 'openai'; requireZdr: boolean; worstUsd: number }> = {
-  'gemini-3.1-flash-image': { slug: 'google/gemini-3.1-flash-image', maker: 'Google', provider: 'vertex', requireZdr: true, worstUsd: 0.09 },
-  'gpt-image-2.5-sunburst': { slug: 'openai/gpt-image-2.5-sunburst', maker: 'OpenAI', provider: 'openai', requireZdr: false, worstUsd: 0.08 },
+/**
+ * `takesSeed`: whether the model's request takes a seed, from its maker's own reference (`seedSource`), so a recipe can say
+ * how close a re-run gets (Nate, 2026-12-06): false → "a re-run gives a close match, not the same picture"; null → not
+ * confirmed, and the studio kit won't run the model until it is.
+ */
+export const CLOSED_IMAGE_MODELS: Record<ClosedImageModel, { slug: string; maker: 'Google' | 'OpenAI'; provider: 'vertex' | 'openai'; requireZdr: boolean; worstUsd: number; takesSeed: boolean | null; seedSource: string }> = {
+  'gemini-3.1-flash-image': { slug: 'google/gemini-3.1-flash-image', maker: 'Google', provider: 'vertex', requireZdr: true, worstUsd: 0.09,
+    takesSeed: null, seedSource: 'not confirmed: Google\'s Gemini API documentation doesn\'t say whether its image generation takes a seed (looked 2026-12-06)' },
+  'gpt-image-2.5-sunburst': { slug: 'openai/gpt-image-2.5-sunburst', maker: 'OpenAI', provider: 'openai', requireZdr: false, worstUsd: 0.08,
+    takesSeed: false, seedSource: 'OpenAI API reference, Create image (images.generate): the request takes no seed parameter (https://developers.openai.com/api/reference/resources/images/methods/generate, read 2026-12-06)' },
 };
 
 /**
