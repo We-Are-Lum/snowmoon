@@ -81,6 +81,11 @@ export function saveWebSession(token: string, username?: string | null, nameProo
 }
 
 /** The signed name from a website sign-in, if there is one. */
+/** The website sign-in's own token, for a question that must not sign anyone out on a 401 (the menu's working groups). */
+export function webSessionToken(): string | null {
+  return readSession()?.token ?? null;
+}
+
 export function webNameProof(): string | null {
   return readSession()?.nameProof ?? null;
 }

@@ -38,7 +38,8 @@ check('N4 asked only when signed in on the website: not while loading, signed ou
   groupsAskable({ kind: 'loading' }) === null && groupsAskable({ kind: 'signed-out', inApp: false }) === null && groupsAskable({ kind: 'signed-out', inApp: true }) === null
   && groupsAskable({ kind: 'signed-in', fid: MEMBER, username: null, via: 'farcaster-app' }) === null && groupsAskable({ kind: 'signed-in', fid: MEMBER, username: null, via: 'website' }) === MEMBER);
 const menuSrc = read('src/lib/groups/menu.ts') + read('src/lib/groups/menu-rule.ts'), shell = read('src/components/app-shell.tsx');
-check('N5 the member list never ships to a browser for this: the menu asks the server, and imports no config', /authFetch\('\/api\/groups'\)/.test(menuSrc) && !/config/.test(menuSrc.replace(/\/\*[\s\S]*?\*\//g, '')));
+check('N5 the member list never ships to a browser for this: the menu asks the server, and imports no config', /fetch\('\/api\/groups'/.test(menuSrc) && !/config/.test(menuSrc.replace(/\/\*[\s\S]*?\*\//g, '')));
+check('N7 asking never signs anyone out: a plain fetch with the website token, not authFetch (which signs out on a 401)', !/authFetch/.test(menuSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')) && /webSessionToken\(\)/.test(menuSrc));
 check('N6 the shell passes the answer to both the phone menu and the desktop rail (one item list)', /const showGroups = useGroupsItem\(auth\)/.test(shell) && /navItems\(last, adaptations, undefined, \{ groups: showGroups \}\)/.test(shell));
 
 // The server's answers (unchanged): signed out 401, a non-member no groups, a member theirs.
@@ -65,6 +66,19 @@ if (url) {
   const { chromium } = await import('playwright-core');
   const browser = await chromium.launch();
   const session = (fid: number) => JSON.stringify({ token: sign(fid), fid, username: null, nameProof: null, exp: Math.floor(Date.now() / 1000 + 3600) });
+  // A made-up sign-in (as check:ui's stage uses): the server answers 401; no item, and the page stays signed in.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const exp = Math.floor(Date.now() / 1000) + 3600;
+    const fake = `a.${Buffer.from(JSON.stringify({ sub: MEMBER, exp })).toString('base64url')}.c`;
+    await ctx.addInitScript((s) => localStorage.setItem('snowmoon.signin', s), JSON.stringify({ token: fake, fid: MEMBER, username: null, nameProof: null, exp }));
+    const page = await ctx.newPage();
+    const settled = await page.goto(`${url}/glossary`, { waitUntil: 'networkidle', timeout: 30000 }).then(() => true, () => false);
+    await page.waitForTimeout(800);
+    const still = await page.evaluate(() => localStorage.getItem('snowmoon.signin'));
+    check('B a made-up sign-in: the page settles, shows no item, and is not signed out by the menu', settled && !(await page.content()).includes('Working groups') && Boolean(still));
+    await ctx.close();
+  }
   for (const [who, fid] of [['signed out', null], ['a non-member', STRANGER], ['a member', MEMBER]] as const) {
     for (const [w, h] of [[390, 844], [1440, 900]]) {
       const ctx = await browser.newContext({ viewport: { width: w, height: h } });
