@@ -30,7 +30,8 @@ async function connect() {
 
 export class WalletError extends Error {
   /** final: this payment can never be added (already added, failed onchain, too old; forgetsPending), so stop offering to retry. */
-  constructor(public why: 'no-wallet' | 'declined' | 'server' | 'pay-failed' | 'wrong-network', message?: string, public final = false) {
+  /** reason: the server's code for a refused claim ('already': the payment is in the balance already). */
+  constructor(public why: 'no-wallet' | 'declined' | 'server' | 'pay-failed' | 'wrong-network', message?: string, public final = false, public reason?: string) {
     super(message ?? why);
   }
 }
@@ -197,7 +198,7 @@ export async function claim(hash: `0x${string}`, tries = 20): Promise<{ added: n
     const res = await authFetch('/api/wallet/claim', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ txHash: hash }) }).catch(() => null);
     const out = (await res?.json().catch(() => ({}))) as { added?: number; balanceUsd?: number; error?: string; retry?: boolean; reason?: string };
     if (res?.ok && out.added !== undefined) return { added: out.added, balanceUsd: out.balanceUsd ?? 0 };
-    if (!out.retry) throw new WalletError('server', out.error, forgetsPending(out.reason));
+    if (!out.retry) throw new WalletError('server', out.error, forgetsPending(out.reason), out.reason);
     await new Promise((r) => setTimeout(r, 3000));
   }
   throw new WalletError('server', IMAGE_WORDING.prepaid.claimLater);
@@ -235,7 +236,7 @@ export async function claimVerifiedPayment(hash: `0x${string}`, address: string,
     const res = await authFetch('/api/wallet/claim-verified', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ txHash: hash, address }) }).catch(() => null);
     const out = (await res?.json().catch(() => ({}))) as { added?: number; balanceUsd?: number; error?: string; retry?: boolean; reason?: string };
     if (res?.ok && out.added !== undefined) return { added: out.added, balanceUsd: out.balanceUsd ?? 0 };
-    if (!out.retry) throw new WalletError('server', out.error, forgetsPending(out.reason));
+    if (!out.retry) throw new WalletError('server', out.error, forgetsPending(out.reason), out.reason);
     await new Promise((r) => setTimeout(r, 3000));
   }
   throw new WalletError('server', IMAGE_WORDING.prepaid.claimLater);

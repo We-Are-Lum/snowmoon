@@ -261,7 +261,16 @@ const vAcct = await accountFor(S, vAddr);
 check('a payment from a wallet verified on the account is added to that wallet’s balance', v1.status === 200 && v1.body.added === 1 && (await balanceUsd(S, vAcct)) === 1, JSON.stringify(v1));
 const vTx = newTx();
 await claimVerified(S, FID, { txHash: vTx, address: vAddr }, { read: usdcPaid, fidsFor: linkedTo(FID) });
-check('the same payment twice: added once', (await claimVerified(S, FID, { txHash: vTx, address: vAddr }, { read: usdcPaid, fidsFor: linkedTo(FID) })).status === 409);
+{
+  // In words, never the bare code (2026-12-05); "already" carries the balance, and the top-up goes on as paid.
+  const twice = await claimVerified(S, FID, { txHash: vTx, address: vAddr }, { read: usdcPaid, fidsFor: linkedTo(FID) });
+  check('the same payment twice: added once, said in words, with the balance', twice.status === 409 && twice.body.reason === 'already' && twice.body.error === 'That payment was already added.' && typeof twice.body.balanceUsd === 'number', JSON.stringify(twice));
+  const notMine = await claimVerified(S, FID, { txHash: newTx(), address: vAddr }, { read: async () => ({ ok: false as const, why: 'not-from-you' as const }), fidsFor: linkedTo(FID) });
+  check('a refused verified-wallet claim says why in words', notMine.status === 422 && notMine.body.error === 'That payment came from a different wallet than the one signed in.' && notMine.body.reason === 'not-from-you', JSON.stringify(notMine));
+  const tu = read('src/components/top-up.tsx');
+  const cl = read('src/lib/wallet/client.ts');
+  check('"already added" after a lost answer goes on as paid, never offers paying again', /e\.reason === 'already'\) \{\s*setSent\(null\);\s*setNote\(voice \? W\.paidVoice : W\.paid\);\s*onPaid\(\);\s*return;/.test(tu) && (cl.match(/forgetsPending\(out\.reason\), out\.reason\)/g) ?? []).length === 2);
+}
 check('a wallet verified on someone else’s account: refused, nothing added', (await claimVerified(S, 2147483645, { txHash: newTx(), address: hex('9c', 40) }, { read: usdcPaid, fidsFor: linkedTo(42) })).status === 403);
 check('signed out: 401', (await claimVerified(S, null, { txHash: newTx(), address: vAddr }, { read: usdcPaid, fidsFor: linkedTo(FID) })).status === 401);
 E.enabled = false;
@@ -367,7 +376,7 @@ for (const f of ['src/lib/wallet/paid.ts', 'src/components/admin-payments.tsx', 
   check('top-up: the sent transaction is kept (onSent), and once sent only "Check again" shows, never the pay buttons', /payUsdc\(\{[^}]*onSent: setSent/.test(tu) && tu.indexOf('{sent ? (') >= 0 && tu.indexOf('{sent ? (') < tu.indexOf('W.payMissing(') && /onClick=\{\(\) => void recheck\(sent\)\}/.test(tu));
   check('top-up: "Check again" asks about the same transaction (claim or claimVerifiedPayment with its hash), and never pays', /claimVerifiedPayment\(hash, address\) : claim\(hash\)/.test(recheck) && !/payUsdc|sendOnBase/.test(recheck));
   check('top-up: a payment Base says failed, or a final answer, lets the person pay again', /e\.why === 'pay-failed' \|\| e\.final\)\) setSent\(null\)/.test(tu));
-  check('#285 reread (Nate, 2026-12-05): his changes, and the voice challenge says "ready", not "made"', PAID_WORDING.payMore(5, 5.5) === 'Pay $5.50 ($5.00 stays in your balance)' && PAID_WORDING.siteCap === 'Paid generations have reached today’s limit for everyone. They come back at 00:00 UTC.' && PAID_WORDING.howVoice === 'Paid in USDC on Base from your wallet, to Lum. Then your generation is ready straight away.' && PAID_WORDING.paidVoice === 'Paid. Your generation is ready.' && /voice \? W\.howVoice : W\.how/.test(tu) && (tu.match(/voice \? W\.paidVoice : W\.paid\)/g) ?? []).length === 2 && /const voice = item === 'ephelion-entry' \|\| item === 'ephelion-again';/.test(tu));
+  check('#285 reread (Nate, 2026-12-05): his changes, and the voice challenge says "ready", not "made"', PAID_WORDING.payMore(5, 5.5) === 'Pay $5.50 ($5.00 stays in your balance)' && PAID_WORDING.siteCap === 'Paid generations have reached today’s limit for everyone. They come back at 00:00 UTC.' && PAID_WORDING.howVoice === 'Paid in USDC on Base from your wallet, to Lum. Then your generation is ready straight away.' && PAID_WORDING.paidVoice === 'Paid. Your generation is ready.' && /voice \? W\.howVoice : W\.how/.test(tu) && (tu.match(/voice \? W\.paidVoice : W\.paid\)/g) ?? []).length === 3 && /const voice = item === 'ephelion-entry' \|\| item === 'ephelion-again';/.test(tu));
   check('"Our error" says not to pay again (Nate\'s words, 2026-12-05)', PAID_WORDING.wallet.server === 'Something went wrong on our side. If your wallet shows the payment as sent, don’t pay again: reload to check your balance, or write to us.');
 }
 // The top-up panel says what the wallet said in words, never its code (2026-12-05: "no-wallet" on screen).
