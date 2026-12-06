@@ -758,8 +758,11 @@ owner: 2026-10-30, the site no longer says "no token"; 2026-10-31, this wording,
   owner-approved line "Independent adaptation · Not affiliated with the
   author", `config/intro.json`; the owner moved it from
   Design's footer into the hero, 2026-10-10). No ERC-20, ERC-721 or airdrop code exists in the site's
-  code; the only contract (outside its own libraries) is `contracts/snowmoon-wip`, with no royalty
-  (ERC-2981) code, no function that sets a price, and a price written only in `createToken`.
+  code; the only contracts (outside their own libraries) are `contracts/snowmoon-wip`, with no royalty
+  (ERC-2981) code, no function that sets a price, and a price written only in `createToken`; and
+  `contracts/snowmoon-eth-pay` (owner, 2026-12-05: the ETH payment contract for prepaid generations), with no
+  token or royalty code, no owner and no stored state, whose fixed recipient (in its deploy script and, once
+  deployed, on Base at `IMAGES.prepaid.ethPay`) equals `IMAGES.prepaid.payTo`.
   `npm run check:ui` also checks the first screen at phone size.
 - `npm run check:intro`: the first-visit intro's disclaimer (`config/intro.json`),
   shown on card 1 and at the top of /about, keeps "not affiliated with the

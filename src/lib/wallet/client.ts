@@ -7,6 +7,7 @@ import { authFetch, refreshWalletLink, saveWalletSession } from '../client-auth'
 import { IMAGES, SUPPORT, type SupportNetwork } from '../config';
 import { IMAGE_WORDING } from '../images/wording';
 import { forgetsPending } from './pending';
+import { priceFresh, weiFor } from './eth-price';
 import { topUpPlan, type TopUpQuote } from './top-up-plan';
 
 /**
@@ -59,24 +60,34 @@ export async function signInWithWallet(): Promise<string> {
 
 const USDC = parseAbi(['function transfer(address to, uint256 value) returns (bool)', 'function balanceOf(address owner) view returns (uint256)']);
 const FEED = parseAbi(['function latestRoundData() view returns (uint80, int256, uint256, uint256, uint80)']);
+/** SnowmoonEthPay (contracts/snowmoon-eth-pay): pay() forwards the ETH to payTo and records who paid. */
+const ETH_PAY = parseAbi(['function pay() payable']);
 
 /**
- * Send `usd` in USDC or ETH on Base to `to`, from this browser's wallet, and wait for it to land (3 confirmations).
- * Used by prepaid images (pay). Returns the transaction's hash.
+ * Send `usd` in USDC or ETH on Base from this browser's wallet, and wait for it to land (3 confirmations). Returns the
+ * transaction's hash. USDC: a transfer to `to` (payTo). ETH (Nate, 2026-12-05): a call to SnowmoonEthPay's pay() with
+ * `usd` plus IMAGES.prepaid.ethHeadroom at Chainlink's ETH/USD now; never at a price older than ethPriceMaxAgeSeconds,
+ * and never straight to payTo (that isn't added).
  */
 async function sendOnBase(opts: { usd: number; token: 'USDC' | 'ETH'; to: `0x${string}`; usdc?: `0x${string}`; onSent?: (hash: `0x${string}`) => void; onWaiting?: () => void }): Promise<`0x${string}`> {
   const { p, wallet, account } = await connect();
   await wallet.switchChain({ id: base.id }).catch(() => wallet.addChain({ chain: base }));
   const reader = createPublicClient({ chain: base, transport: custom(p) });
+  // ETH: the price first, before the wallet is asked for anything; a stale or missing price sends nothing.
+  const ethPay = IMAGES.prepaid.ethPay;
+  let value = 0n;
+  if (opts.token === 'ETH') {
+    if (!ethPay) throw new WalletError('server', IMAGE_WORDING.prepaid.noPrice);
+    const feed = await reader.readContract({ address: IMAGES.prepaid.ethUsdFeed, abi: FEED, functionName: 'latestRoundData' }).catch(() => null);
+    if (!feed || feed[1] <= 0n || !priceFresh(feed[3], Math.floor(Date.now() / 1000), IMAGES.prepaid.ethPriceMaxAgeSeconds)) throw new WalletError('server', IMAGE_WORDING.prepaid.noPrice);
+    value = weiFor(opts.usd, feed[1], IMAGES.prepaid.ethHeadroom);
+  }
   let hash: `0x${string}`;
   try {
-    if (opts.token === 'USDC') {
+    if (opts.token === 'USDC' || !ethPay) {
       hash = await wallet.writeContract({ account, address: opts.usdc ?? IMAGES.prepaid.usdc, abi: USDC, functionName: 'transfer', args: [opts.to, parseUnits(opts.usd.toFixed(6), 6)] });
     } else {
-      const [, answer] = await reader.readContract({ address: IMAGES.prepaid.ethUsdFeed, abi: FEED, functionName: 'latestRoundData' });
-      // usd / (price / 1e8) ETH, in wei.
-      const value = (BigInt(Math.round(opts.usd * 1e6)) * 10n ** 20n) / answer;
-      hash = await wallet.sendTransaction({ account, to: opts.to, value });
+      hash = await wallet.writeContract({ account, address: ethPay, abi: ETH_PAY, functionName: 'pay', value });
     }
   } catch {
     throw new WalletError('declined');
@@ -89,11 +100,11 @@ async function sendOnBase(opts: { usd: number; token: 'USDC' | 'ETH'; to: `0x${s
 }
 
 /**
- * Pay `usd` in USDC on Base to the project's address, wait for it to land, then ask our server to add it (it reads
- * the payment on Base and credits it once). Retries while it confirms. USDC only (owner, 2026-11-25, option A).
+ * Pay `usd` in USDC or ETH on Base (ETH through SnowmoonEthPay), wait for it to land, then ask our server to add it (it
+ * reads the payment on Base and credits it once). Retries while it confirms.
  */
-export async function pay(opts: { usd: number; payTo: `0x${string}`; usdc: `0x${string}`; onSent?: (hash: `0x${string}`) => void; onWaiting?: () => void }): Promise<{ added: number; balanceUsd: number }> {
-  return claim(await sendOnBase({ usd: opts.usd, token: 'USDC', to: opts.payTo, usdc: opts.usdc, onSent: opts.onSent, onWaiting: opts.onWaiting }));
+export async function pay(opts: { usd: number; token: 'USDC' | 'ETH'; payTo: `0x${string}`; usdc: `0x${string}`; onSent?: (hash: `0x${string}`) => void; onWaiting?: () => void }): Promise<{ added: number; balanceUsd: number }> {
+  return claim(await sendOnBase({ usd: opts.usd, token: opts.token, to: opts.payTo, usdc: opts.usdc, onSent: opts.onSent, onWaiting: opts.onWaiting }));
 }
 
 /**
@@ -218,15 +229,15 @@ export async function topUpQuote(item: string, address: string): Promise<TopUpQu
 /**
  * Paid generations' top-up (owner, 2026-11-25; EPHELION_PAID, off). First the server is asked about the wallet
  * connected now (topUpQuote): a wallet this person can't pay from is refused here, and nothing is sent (topUpPlan).
- * Then exactly what's missing (plus `extraUsd`, "for later") is sent in USDC on Base and added: `verified`, a
+ * Then exactly what's missing (plus `extraUsd`, "for later") is sent in USDC or ETH on Base (ETH with its headroom) and added: `verified`, a
  * Farcaster person's wallet verified on their account (/api/wallet/claim-verified); otherwise the signed-in wallet's
  * own balance (claim).
  */
-export async function payUsdc(opts: { item: string; extraUsd: number; payTo: `0x${string}`; usdc: `0x${string}`; verified: boolean; onSent?: (hash: `0x${string}`) => void; onWaiting?: () => void }): Promise<{ added: number; balanceUsd: number }> {
+export async function payTopUp(opts: { item: string; extraUsd: number; token: 'USDC' | 'ETH'; payTo: `0x${string}`; usdc: `0x${string}`; verified: boolean; onSent?: (hash: `0x${string}`) => void; onWaiting?: () => void }): Promise<{ added: number; balanceUsd: number }> {
   const { account } = await connect();
   const plan = topUpPlan(await topUpQuote(opts.item, account), opts.extraUsd);
   if (!plan.send) throw new WalletError('server', plan.note, true);
-  const hash = await sendOnBase({ usd: plan.usd, token: 'USDC', to: opts.payTo, usdc: opts.usdc, onSent: opts.onSent, onWaiting: opts.onWaiting });
+  const hash = await sendOnBase({ usd: plan.usd, token: opts.token, to: opts.payTo, usdc: opts.usdc, onSent: opts.onSent, onWaiting: opts.onWaiting });
   return opts.verified ? claimVerifiedPayment(hash, account) : claim(hash);
 }
 
