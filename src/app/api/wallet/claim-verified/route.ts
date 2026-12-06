@@ -14,6 +14,7 @@ const NO_STORE = { 'Cache-Control': 'no-store' };
 
 export async function POST(request: Request) {
   const fid = await getPerson(request);
+  if (fid === null) return NextResponse.json({ error: 'Sign in' }, { status: 401, headers: NO_STORE });
   const body = (await request.json().catch(() => ({}))) as { txHash?: unknown; address?: unknown };
   const a = await claimVerified(db(), fid, body, { read: readPayment, fidsFor: neynarFids });
   return NextResponse.json(a.body, { status: a.status, headers: NO_STORE });
