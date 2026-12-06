@@ -7,7 +7,7 @@ import { PAID_WORDING as PW } from '~/lib/wallet/paid-wording';
 import { alongsideAccount, paidLeft, recordPaid } from '~/lib/voice/paid-voice';
 
 /**
- * Buy an extra generation for the Ephelion challenge (Nate, 2026-12-04; NEXT_paid_voice.sql): POST { item, speechId }.
+ * Buy an extra generation for the Ephelion challenge (Nate, 2026-12-04; 0062_paid_voice.sql): POST { item, speechId }.
  * 'ephelion-entry' ($1.00): one whole conversion and up to 3 redone sentences; 'ephelion-again' ($0.50): one more whole
  * conversion. Charged to the prepaid balance (#245's charge: caps, locks), then recorded as this person's to use; if
  * recording fails, the charge goes back to the balance. A Lens or Bluesky person pays from the wallet signed in alongside

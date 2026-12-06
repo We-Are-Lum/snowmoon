@@ -78,7 +78,7 @@ export async function POST(request: Request) {
   // The free try (0059_voice_every_signin.sql): everyone but admins and testers converts within it, once ever, if they
   // pass the site's free check. A part used here is given back if nothing was charged (the catch below).
   let freeUsed: Part | null = null;
-  // A paid extra generation (NEXT_paid_voice.sql, Nate 2026-12-04): used when the free try isn't, and given back if
+  // A paid extra generation (0062_paid_voice.sql, Nate 2026-12-04): used when the free try isn't, and given back if
   // nothing was charged (the catch below).
   let paidUsed: { debit: number; part: Part } | null = null;
   const admit = async (takeSha256: string) => {

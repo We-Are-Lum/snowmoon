@@ -1,4 +1,4 @@
-# Writes NEXT_paid_voice.sql (A and B from one body, so the dry run is the migration word for word; C and D commented).
+# Writes 0062_paid_voice.sql (NEXT_paid_voice.sql until its merge, 2026-12-05) (A and B from one body, so the dry run is the migration word for word; C and D commented).
 # Drafted by the coding agent (Claude, a closed model by Anthropic).
 BODY = r"""-- "Convert again" is a paid item of its own (Nate, 2026-12-04: "pay to add 50 to convert it again").
 alter table studio.wallet_debits drop constraint if exists wallet_debits_item_check;
@@ -78,9 +78,10 @@ revoke all on function studio.record_paid_voice(bigint, bigint), studio.use_paid
 grant execute on function studio.record_paid_voice(bigint, bigint), studio.use_paid_voice(bigint, text), studio.give_back_paid_voice(bigint, text) to studio_writer;
 """
 
-HEAD = r"""-- NEXT_paid_voice.sql: paid extra generations for the Ephelion challenge (Nate, 2026-12-04: "launch with a $1
+HEAD = r"""-- 0062_paid_voice.sql (NEXT_paid_voice.sql until its merge, 2026-12-05: the next free number after main's 0061):
+-- paid extra generations for the Ephelion challenge (Nate, 2026-12-04: "launch with a $1
 -- generation, and then they can pay to add 50 to convert it again"). Branch ephelion-paid-voice, on #245's
--- 0061_paid_generations.sql (applied 2026-11-25). APPLIED by the owner 2026-12-05 (A, B and C passed). Numbered at merge. Drafted by the coding agent (Claude,
+-- 0061_paid_generations.sql (applied 2026-11-25). APPLIED by the owner 2026-12-05 (A, B and C passed; confirmed by a read-only check). Drafted by the coding agent (Claude,
 -- a closed model by Anthropic). Tested on in-memory PGlite (npm run test:paid-voice-sql).
 --
 -- MUST RUN AS postgres (the role that owns the `studio` schema), in the Supabase SQL Editor. Four parts, in order:
@@ -162,5 +163,5 @@ def commented(block):
     return '\n'.join(out)
 
 out = HEAD + BODY + "rollback;\n\n-- B. MIGRATION.\nbegin;\n" + BODY + "commit;\n" + commented(READBACK)
-open('supabase/migrations/NEXT_paid_voice.sql', 'w').write(out)
+open('supabase/migrations/0062_paid_voice.sql', 'w').write(out)
 print('written', len(out.splitlines()), 'lines')

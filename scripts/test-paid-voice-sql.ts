@@ -10,7 +10,7 @@ import path from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const FILE = 'supabase/migrations/NEXT_paid_voice.sql';
+const FILE = 'supabase/migrations/0062_paid_voice.sql';
 let failed = 0;
 const check = (label: string, ok: boolean, why = '') => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${ok || !why ? '' : ` (${why})`}`);
@@ -37,7 +37,7 @@ check('the read-back inserts and deletes realistic rows, and sets no role', /ins
 
 const pg = new PGlite();
 await pg.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;`);
-for (const f of readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort()) await pg.exec(read(`supabase/migrations/${f}`));
+for (const f of readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => /^\d{4}_.*\.sql$/.test(f) && f < '0062_').sort()) await pg.exec(read(`supabase/migrations/${f}`));
 // #245's paid core (0061_paid_generations.sql, on main since #245) comes with main's migrations above.
 await pg.exec(`insert into studio.works values ('snowmoon','Snowmoon','GPL-3.0','x') on conflict do nothing`);
 const tryExec = async (sql: string) => {

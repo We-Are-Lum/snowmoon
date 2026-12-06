@@ -1602,7 +1602,7 @@ for (const id of Object.values(VOICE.models)) {
   check('AS. ... the finish page goes back there once signed in (else its links, as before)', /const back = takeBlueskyReturn\(\);\s*if \(back\) return void window\.location\.replace\(back\);/.test(fin) && /if \(safeReturn\(here\)\) sessionStorage\.setItem\(RETURN_TO, here\);/.test(src('src/lib/social/client.ts')) && /from '\.\/return-path'/.test(src('src/lib/social/client.ts')));
 }
 
-// PV. Paid extra generations (Nate, 2026-12-04; NEXT_paid_voice.sql on #245's paid core): $1.00 an extra generation
+// PV. Paid extra generations (Nate, 2026-12-04; 0062_paid_voice.sql on #245's paid core): $1.00 an extra generation
 // (one whole conversion and up to 3 redone sentences), $0.50 "Convert it again", from the prepaid balance; a Lens or
 // Bluesky person pays from a wallet signed in alongside. EPHELION_PAID is switched on for these checks only.
 {

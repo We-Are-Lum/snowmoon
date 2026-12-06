@@ -61,7 +61,7 @@ interface Status {
   /** Up front: whether this account has a free try (null for admins and testers). */
   eligibility?: { eligible: true | false | 'unknown'; reason: string | null; whole: boolean; sentences: number } | null;
   checkRules?: CheckRules;
-  /** Paid extra generations (EPHELION_PAID; NEXT_paid_voice.sql): open, their prices, and what's paid for and unused. */
+  /** Paid extra generations (EPHELION_PAID; 0062_paid_voice.sql): open, their prices, and what's paid for and unused. */
   paid?: { open: boolean; prices?: { generation: number; again: number }; left?: { wholes: number; sentences: number } } | null;
   closed?: boolean;
   drafts: { id: string; kind: string; speechId: string; presetId: string; madeAt: string; recipe: Record<string, unknown> }[];

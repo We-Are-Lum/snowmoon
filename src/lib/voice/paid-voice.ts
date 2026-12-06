@@ -4,7 +4,7 @@ import { walletFrom } from '../auth';
 import { isSocialPerson } from '../people';
 
 /**
- * Paid extra generations for the Ephelion challenge (Nate, 2026-12-04; NEXT_paid_voice.sql, on #245's paid core):
+ * Paid extra generations for the Ephelion challenge (Nate, 2026-12-04; 0062_paid_voice.sql, on #245's paid core):
  * 'ephelion-entry' ($1.00) is one whole conversion and up to 3 redone sentences; 'ephelion-again' ($0.50) one more whole
  * conversion. Bought first (POST /api/voice/pay), then used by the conversions, oldest first; a part whose conversion
  * failed before anything was charged comes back. A charge added back to the balance is never used.
