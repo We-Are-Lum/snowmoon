@@ -1,7 +1,8 @@
 /**
  * The recorder's Pay panel (Nate, 2026-12-04: "launch with a $1 generation, and then they can pay to add 50 to convert
  * it again"; "blue sky and lens people would pay by signing with a wallet while signed in"). Paying buys generations,
- * never entries (P7). DRAFT, by the coding agent (Claude, a closed model by Anthropic), for Nate's reread.
+ * never entries (P7). Drafted by the coding agent (Claude, a closed model by Anthropic); reread by Nate on 2026-12-05
+ * for #285 (turning paying on), as drafted.
  */
 export const PAY_LINES = {
   generation: (usd: string) => `Buy an extra generation · ${usd}`,

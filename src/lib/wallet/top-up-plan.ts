@@ -1,3 +1,4 @@
+import { IMAGES } from '../config';
 import { PAID_WORDING as W } from './paid-wording';
 
 /**
@@ -13,5 +14,6 @@ export function topUpPlan(q: TopUpQuote | null, extraUsd: number): Plan {
   if (!q.payable) return { send: false, note: q.why === 'lookup' ? W.cantCheck : W.notYours };
   const usd = Math.round((q.payUsd + Math.max(0, extraUsd)) * 1e6) / 1e6;
   if (usd <= 0) return { send: false, note: W.enough };
-  return { send: true, usd };
+  // Never less than the smallest payment that is added ($0.01): less would reach us and not be added.
+  return { send: true, usd: Math.max(usd, IMAGES.prepaid.minUsd) };
 }

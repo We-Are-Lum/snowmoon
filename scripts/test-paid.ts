@@ -162,7 +162,7 @@ E.enabled = true;
 const r0 = await charge(S, -w1, 'ephelion-entry', 'doing-fine');
 check('an empty balance: refused, with what is missing', !r0.ok && r0.refusal === 'balance' && r0.shortUsd === 1, JSON.stringify(r0));
 const q0 = await quote(S, -w1, 'ephelion-picture', hex('2b', 40), noFids);
-check('the quote for the paying wallet: price, balance, and exactly what is missing (the smallest payment is one USDC unit)', q0.payable && q0.priceUsd === 0.2 && q0.balanceUsd === 0 && q0.shortUsd === 0.2 && q0.payUsd === 0.2 && IMAGES.prepaid.minUsd === 0.000001, JSON.stringify(q0));
+check('the quote for the paying wallet: price, balance, and exactly what is missing (the smallest payment is $0.01)', q0.payable && q0.priceUsd === 0.2 && q0.balanceUsd === 0 && q0.shortUsd === 0.2 && q0.payUsd === 0.2 && IMAGES.prepaid.minUsd === 0.01, JSON.stringify(q0));
 await fund(w1, 0.35);
 const q1 = await quote(S, -w1, 'ephelion-entry', hex('2b', 40), noFids);
 check('the quote after a top-up: $0.65 missing', Math.abs(q1.shortUsd - 0.65) < 1e-9 && q1.payUsd === 0.65, JSON.stringify(q1));
@@ -301,6 +301,13 @@ E.enabled = true;
   const cb = await charge(S, fid2, 'ephelion-entry', 'doing-fine');
   check('paying exactly that, the charge goes through', cb.ok, JSON.stringify(cb));
   check('what’s missing is rounded up to one USDC unit', paidLib.usdcUp(0.1234561) === 0.123457 && paidLib.usdcUp(0.65) === 0.65 && paidLib.usdcUp(-1) === 0);
+  // The $0.01 minimum (Nate, 2026-12-05): a balance a micro-dollar short sends $0.01, never less; it then pays.
+  const c = await accountFor(S, hex('e9', 40));
+  await sql`insert into studio.wallet_links (account_id, fid, how) values (${c}, ${fid2}, 'verified')`;
+  await fund(c, 0.999999);
+  const qt = await quote(S, fid2, 'ephelion-entry', hex('e9', 40), noFids);
+  check('a micro-dollar missing: the quote asks for $0.01 (the smallest payment added), not $0.000001', qt.payable && Math.abs(qt.shortUsd - 0.000001) < 1e-12 && qt.payUsd === 0.01, JSON.stringify(qt));
+  check('the plan never sends less than $0.01', (topUpPlan({ ...qt, extraUsd: 0 }, 0) as { usd?: number }).usd === 0.01 && (topUpPlan({ ...qt, payUsd: 0.004, extraUsd: 0 }, 0) as { usd?: number }).usd === 0.01 && (topUpPlan({ ...qt, payUsd: 0.65, extraUsd: 0 }, 0) as { usd?: number }).usd === 0.65);
 }
 // 4. Only real items; no account row for a wallet that isn't the person's.
 check('only the priced items are items ("constructor" is not)', isPaidItem('ephelion-entry') && isPaidItem('ephelion-picture') && !isPaidItem('constructor') && !isPaidItem('toString') && !isPaidItem('__proto__'));
@@ -351,6 +358,18 @@ for (const f of ['src/lib/wallet/paid.ts', 'src/components/admin-payments.tsx', 
   check(`${f}: no ordering or scoring by amount`, ![...t.matchAll(/order by[^`'"]{0,200}|\.sort\([^)]{0,200}\)/gi)].some((m) => /\b(amount|usd|cost_usd|price)\b/i.test(m[0])));
 }
 
+// After the payment left the wallet (Nate, 2026-12-05): the panel re-checks that same transaction, never a new payment;
+// "Our error" says not to pay again.
+{
+  const { PAID_WORDING } = await import('../src/lib/wallet/paid-wording');
+  const tu = read('src/components/top-up.tsx');
+  const recheck = tu.slice(tu.indexOf('const recheck = async'), tu.indexOf('};', tu.indexOf('const recheck = async')));
+  check('top-up: the sent transaction is kept (onSent), and once sent only "Check again" shows, never the pay buttons', /payUsdc\(\{[^}]*onSent: setSent/.test(tu) && tu.indexOf('{sent ? (') >= 0 && tu.indexOf('{sent ? (') < tu.indexOf('W.payMissing(') && /onClick=\{\(\) => void recheck\(sent\)\}/.test(tu));
+  check('top-up: "Check again" asks about the same transaction (claim or claimVerifiedPayment with its hash), and never pays', /claimVerifiedPayment\(hash, address\) : claim\(hash\)/.test(recheck) && !/payUsdc|sendOnBase/.test(recheck));
+  check('top-up: a payment Base says failed, or a final answer, lets the person pay again', /e\.why === 'pay-failed' \|\| e\.final\)\) setSent\(null\)/.test(tu));
+  check('#285 reread (Nate, 2026-12-05): his changes, and the voice challenge says "ready", not "made"', PAID_WORDING.payMore(5, 5.5) === 'Pay $5.50 ($5.00 stays in your balance)' && PAID_WORDING.siteCap === 'Paid generations have reached today’s limit for everyone. They come back at 00:00 UTC.' && PAID_WORDING.howVoice === 'Paid in USDC on Base from your wallet, to Lum. Then your generation is ready straight away.' && PAID_WORDING.paidVoice === 'Paid. Your generation is ready.' && /voice \? W\.howVoice : W\.how/.test(tu) && (tu.match(/voice \? W\.paidVoice : W\.paid\)/g) ?? []).length === 2 && /const voice = item === 'ephelion-entry' \|\| item === 'ephelion-again';/.test(tu));
+  check('"Our error" says not to pay again (Nate\'s words, 2026-12-05)', PAID_WORDING.wallet.server === 'Something went wrong on our side. If your wallet shows the payment as sent, don’t pay again: reload to check your balance, or write to us.');
+}
 // The top-up panel says what the wallet said in words, never its code (2026-12-05: "no-wallet" on screen).
 {
   const { PAID_WORDING } = await import('../src/lib/wallet/paid-wording');

@@ -109,7 +109,8 @@ export async function quote(sql: Sql, person: number, item: PaidItem, address: u
   if (!payer.yours) return { priceUsd: price, balanceUsd: 0, shortUsd: price, payUsd: 0, payable: false, why: payer.why };
   const balance = payer.account === null ? 0 : await balanceUsd(sql, payer.account);
   const short = usdcUp(price - balance);
-  return { priceUsd: price, balanceUsd: balance, shortUsd: short, payUsd: short, payable: true };
+  // What to send: what's missing, but never less than the smallest payment that is added (IMAGES.prepaid.minUsd).
+  return { priceUsd: price, balanceUsd: balance, shortUsd: short, payUsd: short > 0 ? Math.max(short, IMAGES.prepaid.minUsd) : 0, payable: true };
 }
 
 /** Today's paid charges not added back: for one person and item, or across the site. */

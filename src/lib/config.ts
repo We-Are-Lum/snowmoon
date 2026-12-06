@@ -1006,8 +1006,11 @@ export const IMAGES = {
     markup: 0.3,
     /** Suggested amounts in USD; any amount of at least minUsd is credited. */
     packsUsd: [1, 5, 20] as readonly number[],
-    /** One USDC unit (owner, 2026-11-25: "lower minUsd so what's missing is exact"): any positive USDC payment is added. Was 0.5. */
-    minUsd: 0.000001,
+    /**
+     * The smallest payment added: $0.01 (Nate, 2026-11-26 and 2026-12-05: "set the minimum to $0.01 (not one USDC
+     * unit)"). A top-up sends what's missing, or $0.01 when less is missing. Was one USDC unit from 2026-11-25; $0.50 before.
+     */
+    minUsd: 0.01,
     dailyCapUsd: 25,
     chainId: 8453,
     /** Base's own public endpoint unless BASE_RPC_URL is set. */
@@ -1392,7 +1395,8 @@ export const VOICE = {
  * rewards.
  */
 export const EPHELION_PAID = {
-  enabled: false as boolean,
+  // ON (Nate, 2026-12-05: "Turning paying on"), in the release after #283's Terms §6a/§6f and Privacy lines went live.
+  enabled: true as boolean,
   /** The price of each thing, in US dollars (owner, 2026-11-25). */
   /**
    * 'ephelion-entry' is one extra generation (Nate, 2026-12-04: "It's not 'paid entry' it's paid extra generation"):

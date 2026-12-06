@@ -1511,6 +1511,10 @@ for (const id of Object.values(VOICE.models)) {
 // 0059_voice_every_signin.sql). A non-admin who passes the site's check converts one whole take and up to 3 sentences,
 // once; one who doesn't is refused before anything is used; admins and testers keep their daily allowance.
 {
+  // Paying off for these checks (the free try's own refusals); PV checks them with paying on.
+  const { EPHELION_PAID: PAID_SWITCH } = await import('../src/lib/config');
+  const paidWas = PAID_SWITCH.enabled;
+  (PAID_SWITCH as { enabled: boolean }).enabled = false;
   const { decide } = await import('../src/lib/checks/decisions');
   const { neynarRule } = await import('../src/lib/images/neynar');
   const { IMAGES } = await import('../src/lib/config');
@@ -1577,6 +1581,7 @@ for (const id of Object.values(VOICE.models)) {
     const dt = readFileSync(path.join(ROOT, 'src/lib/voice/device-takes.ts'), 'utf8');
     check('UF. ... the carried take is moved under the new account only if it has none of that speech, and the slot emptied', /if \(await loadTake\(fid, c\.speechId\)\) return null;/.test(dt) && /s\.delete\(CARRY\)/.test(dt) && /if \(!c \|\| c\.fid === fid\) return null;/.test(dt));
   }
+  (PAID_SWITCH as { enabled: boolean }).enabled = paidWas;
 }
 
 // AS. Every sign-in in the browser (Nate, 2026-12-04: "Signed in with wearelum on bluesky, and when i go to /ephelion it
