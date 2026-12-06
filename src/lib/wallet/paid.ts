@@ -8,6 +8,7 @@ import { accountFor, balanceUsd, credit, creditBack, prepaidOpen, type CreditRea
 import { chain } from './chain';
 import { NEYNAR_BY_ADDRESS, fidsIn, isPayTo, link as linkWallet, readLink, soleFid, walletLinksOf } from './links';
 import { lockAccounts } from './lock';
+import { IMAGE_WORDING } from '../images/wording';
 import { voiceTestOn } from '../voice/flag';
 
 /**
@@ -263,8 +264,9 @@ export async function claimVerified(sql: Sql | null, fid: number | null, body: {
     if (!l.ok) return { status: 403, body: { error: 'That wallet isn’t verified on your Farcaster account.', reason: l.why } };
   }
   const p = await deps.read(tx as `0x${string}`, address);
-  if (!p.ok) return { status: p.why === 'pending' || p.why === 'not-found' ? 409 : 422, body: { error: p.why, reason: p.why, retry: p.why === 'pending' || p.why === 'not-found' } };
+  // In words, as /api/wallet/claim says it (2026-12-05: this route answered with the bare code).
+  if (!p.ok) return { status: p.why === 'pending' || p.why === 'not-found' ? 409 : 422, body: { error: IMAGE_WORDING.prepaid.claim[p.why], reason: p.why, retry: p.why === 'pending' || p.why === 'not-found' } };
   const added = await credit(sql, account, { txHash: tx, token: p.token, amount: p.amount, usd: p.usd, blockNumber: p.blockNumber });
-  if (!added) return { status: 409, body: { error: 'already', reason: 'already' } };
+  if (!added) return { status: 409, body: { error: IMAGE_WORDING.prepaid.claim.already, reason: 'already', balanceUsd: await balanceUsd(sql, account) } };
   return { status: 200, body: { added: p.usd, token: p.token, balanceUsd: await balanceUsd(sql, account) } };
 }
