@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { CopyTakeLink } from '~/components/part-a';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { db } from '~/lib/db';
@@ -8,6 +9,8 @@ import { embedMeta, takeEmbed } from '~/lib/voice/embeds';
 import { TAKES_WORDING as W } from '~/lib/voice/takes-wording';
 import { spokenSentences, type Spoken } from '~/lib/voice/spoken';
 import { recipePassageLabel } from '~/lib/voice/passage';
+import { offeredSpeeches } from '~/lib/voice/speech';
+import { recordHref } from '~/lib/voice/record-link';
 import { VoiceHiddenForMaker, VoiceReport } from '~/components/voice-report';
 import { TakeActions, TakePlayer } from '~/components/ephelion-take';
 import '~/styles/ephelion.css';
@@ -70,8 +73,11 @@ export default async function TakePage({ params }: { params: Promise<{ id: strin
       </p>
       <div className="eph-take-actions">
         <TakeActions id={t.id} title={passage ? `${title}, ${passage}` : title} />
-        <Link className="eph-btn" href="/ephelion/record">{W.recordOwn}</Link>
+        {/* The take's own speech (Nate, 2026-12-04), or its newest version, or the speech list. */}
+        <Link className="eph-btn" href={recordHref(t.speechId, offeredSpeeches())}>{W.recordOwn}</Link>
       </div>
+      {/* The take's link, easy to copy (Nate, 2026-12-04: Part A's first link). */}
+      <CopyTakeLink path={`/ephelion/take/${t.id}`} />
       <VoiceReport id={t.id} />
       {words?.length ? (
         <section>

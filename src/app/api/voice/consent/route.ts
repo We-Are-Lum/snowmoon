@@ -5,7 +5,7 @@ import { recordVoiceConsent } from '~/lib/voice/consent';
 
 /** Agreeing to the own-voice screen (once per wording). Each conversion still needs its own tick. */
 export async function POST(request: Request) {
-  const who = await voicePerson(request);
+  const who = await voicePerson(request, 'record');
   if (who instanceof NextResponse) return who;
   const sql = db();
   if (!sql) return NextResponse.json({ error: 'Not available right now' }, { status: 503 });

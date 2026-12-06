@@ -13,6 +13,8 @@ export const TAKES_WORDING = {
   yours: 'Your pictures',
   noneYours: 'You have no published pictures of Lord Ephelion yet.',
   freeNote: 'Free and ready now. Only your published pictures of Lord Ephelion are listed.',
+  // Without people's own pictures (Nate, 2026-12-04). DRAFT.
+  freeNoteReady: 'Free and ready now.',
   placeholderNote: 'No ready pictures here yet.',
   // Each scene in a few framings (Nate, 2026-12-02). DRAFT.
   framingHead: 'How close?',
@@ -22,7 +24,8 @@ export const TAKES_WORDING = {
   describePlaceholder: 'For example: a grey overcoat, on a windy rooftop at night',
   makeButton: 'Make the picture · your 1 free one',
   making: 'Making the picture…',
-  checkedNote: 'Checked against the site’s rules; no real people, no words in quotation marks. His face comes from his character profile.',
+  // The emblem's half of the last sentence: Nate's words, 2026-12-04 (the book has no emblem: marked as this edition's).
+  checkedNote: 'Checked against the site’s rules; no real people, no words in quotation marks. His face comes from his character profile, and the emblem, invented for this edition, from @garance’s picture.',
   preview: 'Preview',
   // #250's preview, folded in (Nate, 2026-11-27). Reread by Nate as listed in #256 (2026-11-27).
   previewLine: 'Your take in his voice, with Lord Ephelion in the picture you chose.',

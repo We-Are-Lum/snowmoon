@@ -8,7 +8,7 @@
 export const JUST_PUBLISHED_PARAM = 'published';
 
 /** The address publishing goes to: the picture's page, marked as just published. */
-export const justPublishedHref = (versionId: string) => `/challenge/p/${versionId}?${JUST_PUBLISHED_PARAM}=1`;
+export const justPublishedHref = (versionId: string, page: (versionId: string) => string = (v) => `/challenge/p/${v}`) => `${page(versionId)}?${JUST_PUBLISHED_PARAM}=1`;
 
 /**
  * Whether `search` (window.location.search) marks the page as just published, and the same search without the mark

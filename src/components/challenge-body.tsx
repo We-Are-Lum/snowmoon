@@ -24,6 +24,17 @@ export function ChallengeBody({ v }: { v: ChallengeView }) {
         <div className="chh-when">
           <p className="chh-window">{v.window}</p>
           {v.closes && <p className="chh-closes">{v.closes}</p>}
+          {v.closed && (
+            <p className="chh-closes" data-slot="closed">
+              {v.closed.text}
+              {v.closed.link && (
+                <>
+                  {' '}
+                  <Link href={v.closed.link.href}>{v.closed.link.text} →</Link>
+                </>
+              )}
+            </p>
+          )}
           {/* "Rules" and "Every entry" as outlined buttons side by side under the dates (the design pass, owner
               2026-11-16). There's no "Yours" link on the challenge to add. */}
           <p className="ch-top-links chh-links">
@@ -37,6 +48,7 @@ export function ChallengeBody({ v }: { v: ChallengeView }) {
           </p>
         </div>
       </header>
+      {v.ways.length > 0 && (
       <div className="chh-ways">
         {v.ways.map((w) => (
           <details key={w.n} className="chh-way">
@@ -60,6 +72,7 @@ export function ChallengeBody({ v }: { v: ChallengeView }) {
           </details>
         ))}
       </div>
+      )}
       <ul className="chh-grid" role="list">
         {v.cards.map(({ c, w, home }) => (
           <li key={c.slug} className="cc-card chh-tile" data-character={c.slug}>

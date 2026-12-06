@@ -62,7 +62,11 @@ const row = (r: Record<string, unknown>): ChallengePicture => {
  * one of the fifteen; with them off (CHALLENGE.moments; owner, 2026-11-08), a picture needs no moment (one made with a
  * moment is still a challenge picture, shown without it).
  */
-export async function challengePictures(sql: Sql, opts: { versionId?: string; includeHidden?: boolean; momentsOn?: boolean } = {}): Promise<ChallengePicture[]> {
+/**
+ * `until` (owner, 2026-12-04): only pictures made before that instant. The challenge's own pages pass its close, so a
+ * picture made after it with "Remix a character" (src/lib/character-remix.ts) isn't one of the challenge's remixes.
+ */
+export async function challengePictures(sql: Sql, opts: { versionId?: string; includeHidden?: boolean; momentsOn?: boolean; until?: string } = {}): Promise<ChallengePicture[]> {
   const momentsOn = opts.momentsOn ?? CHALLENGE.moments;
   const rows = await sql`
     select e.id as element_id, e.created_by_fid, e.status, v.id as version_id, v.asset_url, date_trunc('milliseconds', v.created_at) as created_at, r.params
@@ -72,6 +76,7 @@ export async function challengePictures(sql: Sql, opts: { versionId?: string; in
     where e.element_type = 'image' and e.work_id = ${WORK_ID} and r.params ? 'challenge'
       ${opts.includeHidden ? sql`` : sql`and e.status = 'published'`}
       ${opts.versionId ? sql`and v.id = ${opts.versionId}` : sql``}
+      ${opts.until ? sql`and v.created_at < ${opts.until}::timestamptz` : sql``}
     order by date_trunc('milliseconds', v.created_at) desc, e.id desc`;
   return rows.map(row).filter((p) => CHALLENGE.characters.includes(p.character) && (!momentsOn || momentById(p.moment) !== null));
 }

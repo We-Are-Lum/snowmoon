@@ -23,7 +23,7 @@ export type Src = { file: string; src: string };
 /** Shared sign-in wrappers routes may call instead of checking getFid themselves (P4a reads each one). */
 export const P4A_WRAPPERS = [
   { module: '~/lib/minpentai/play-server/route', file: 'src/lib/minpentai/play-server/route.ts', call: 'play' },
-  // The Ephelion voice routes (branch ephelion-voice, 2026-11-21): voicePerson answers 401 signed out (getPerson), then
+  // The Ephelion voice routes (branch ephelion-voice, 2026-11-21; its 'record' scope for every sign-in, #276): voicePerson answers 401 signed out (getPerson), then
   // 404 to anyone the switch doesn't let in; each route returns its answer before doing anything else.
   { module: '~/lib/voice/server', file: 'src/lib/voice/server.ts', call: 'voicePerson' },
 ];
@@ -99,7 +99,9 @@ const TOOLS = 'src/lib/agents/tools.ts';
 const PIECES = 'src/lib/agents/pieces.ts';
 const READ_TOOLS = 'src/lib/agent/tools.ts';
 /** Modules the agent tools import from ./ (each scanned for publish and keep). */
-const TOOL_MODULES = new Set(['core', 'accounts', 'filter', 'images', 'pieces', 'requests', 'edits', 'direction', 'suggestions']);
+const TOOL_MODULES = new Set(['core', 'accounts', 'filter', 'images', 'pieces', 'requests', 'edits', 'direction', 'suggestions', 'groups']);
+// Working groups' tools (Nate, 2026-12-03, phase 1): read a group's open notes, record a Run, add a Version; all private
+// to the group, never published. ./groups is scanned for publish and keep like the others (Nate's yes, 2026-12-04).
 // Direction notes and line rewrites (owner, 2026-10-20) are private to their person and never published; ./direction is
 // scanned for publish and keep like the others. Added to the inspected list by the coding agent; the owner's yes pending.
 // Suggestions (owner, 2026-10-22) go to the owner only and are never published; ./suggestions is scanned like the
@@ -199,7 +201,7 @@ export function p4aProblems(routes: Src[], read: (rel: string) => string): strin
     if (P4A_WRAPPERS.some((w) => r.src.includes(`from '${w.module}'`) && new RegExp(`\\b${w.call}\\(request,`).test(r.src) && /getFid\(/.test(read(w.file)) && /\b401\)/.test(read(w.file)))) continue;
     // A wrapper that hands back its 401/404 answer: the route must return it before anything else (`if (x instanceof
     // NextResponse) return x;` right after the call), and the wrapper must answer 401 when getPerson finds nobody.
-    if (P4A_WRAPPERS.some((w) => r.src.includes(`from '${w.module}'`) && new RegExp(`const (\\w+) = await ${w.call}\\(request\\);\\s*if \\(\\1 instanceof NextResponse\\) return \\1;`).test(stripComments(r.src)) && /if \(fid === null\) return NextResponse\.json\([^)]*\{ status: 401 \}\)/.test(stripComments(read(w.file))) && /getPerson\(/.test(read(w.file)))) continue;
+    if (P4A_WRAPPERS.some((w) => r.src.includes(`from '${w.module}'`) && new RegExp(`const (\\w+) = await ${w.call}\\(request(?:, '(?:record|all)')?\\);\\s*if \\(\\1 instanceof NextResponse\\) return \\1;`).test(stripComments(r.src)) && /if \(fid === null\) return NextResponse\.json\([^)]*\{ status: 401 \}\)/.test(stripComments(read(w.file))) && /getPerson\(/.test(read(w.file)))) continue;
     problems.push(`${r.file}: writes without requiring sign-in`);
   }
   return [...new Set(problems)];

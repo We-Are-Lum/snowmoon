@@ -20,13 +20,21 @@ export function voiceAllowed(fid: number | null): boolean {
   return (VOICE.adminTrial || voiceTestOn()) && voiceInsider(fid);
 }
 
+/** Whether this person may use the recording challenge's routes (VOICE.recordingOpen: everyone signed in). */
+export function voiceRecordAllowed(fid: number | null): boolean {
+  if (fid === null) return false;
+  return voiceAllowed(fid) || VOICE.recordingOpen;
+}
+
 /**
  * The local screenshot run's sign-in (as src/lib/make/flag.ts): with VOICE_TEST_ON=1 and VOICE_TEST_FID set, never on
  * Vercel, the bearer token "voice-test-<fid>" counts as that FID on the /api/voice routes only.
  */
 export function voiceTestPerson(request: Request): number | null {
   if (!voiceTestOn() || !process.env.VOICE_TEST_FID) return null;
-  const m = (request.headers.get('authorization') ?? '').match(/^Bearer\s+voice-test-([1-9]\d*)$/i);
+  // "voice-test-<n>" is a FID; "voice-test--<n>" a negative person number (a wallet, Lens or Bluesky person: the
+  // screenshots' failing Bluesky account, 2026-12-04), only if VOICE_TEST_FID lists it with its minus sign.
+  const m = (request.headers.get('authorization') ?? '').match(/^Bearer\s+voice-test-(-?[1-9]\d*)$/i);
   return m && process.env.VOICE_TEST_FID.split(',').includes(m[1]) ? Number(m[1]) : null;
 }
 

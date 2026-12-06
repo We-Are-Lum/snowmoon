@@ -1,10 +1,14 @@
 'use client';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { FREE_TRY_LINES as FT } from '~/lib/voice/free-try-wording';
 import Link from 'next/link';
 import { sdk } from '@farcaster/miniapp-sdk';
-import { authFetch, inMiniApp, useAuth } from '~/lib/client-auth';
+import { authFetch, inMiniApp, signOut, signOutSocial, signOutWallet, useAnySignIn, useSocialDevice, useWalletAlongside } from '~/lib/client-auth';
+import { EphelionPay } from '~/components/ephelion-pay';
+import { PAY_LINES as PAY } from '~/lib/voice/pay-wording';
 import { HOST_CHECK_MS, withTimeout } from '~/lib/host-timeout';
-import { loadTake, removeTake, saveTake, type DeviceTake } from '~/lib/voice/device-takes';
+import { carryTake, latestTakeOf, loadTake, removeTake, saveTake, takeCarried, type DeviceTake } from '~/lib/voice/device-takes';
+import { ELIGIBILITY_LINES as EL, type CheckRules } from '~/lib/voice/free-try-wording';
 import { CONVERT_AGAIN } from '~/lib/voice/convert-again';
 import { IMPROV_WORDING } from '~/lib/voice/improv-wording';
 import { RECORDER as W } from '~/lib/voice/recorder-wording';
@@ -50,6 +54,16 @@ interface Status {
   consent: { version: string; reread: string | null; line: string; title: string; text: string[]; sha256: string; agreed: boolean };
   limits: { maxTakeSeconds: number; maxSentenceSeconds: number; maxTakeBytes: number; creditsPerMinute: number };
   today: { funded: string; credits: number; capCredits: number; conversionsLeft: number } | null;
+  /** The free try (0059_voice_every_signin.sql): null for admins and testers. */
+  freeTry?: { whole: boolean; sentences: number } | null;
+  /** The signed-in person's number (a FID, or a wallet, Lens or Bluesky person). */
+  person?: number;
+  /** Up front: whether this account has a free try (null for admins and testers). */
+  eligibility?: { eligible: true | false | 'unknown'; reason: string | null; whole: boolean; sentences: number } | null;
+  checkRules?: CheckRules;
+  /** Paid extra generations (EPHELION_PAID; 0062_paid_voice.sql): open, their prices, and what's paid for and unused. */
+  paid?: { open: boolean; prices?: { generation: number; again: number }; left?: { wholes: number; sentences: number } } | null;
+  closed?: boolean;
   drafts: { id: string; kind: string; speechId: string; presetId: string; madeAt: string; recipe: Record<string, unknown> }[];
 }
 interface Samples { samples: { speechId: string; presetId: string; ready: boolean }[]; canMake: boolean; missing: number; missingCredits: number }
@@ -135,10 +149,16 @@ function SamplePlay({ speechId, presetId, ready, label }: { speechId: string; pr
 }
 
 export function EphelionRecorder({ fallback, signedOut }: { fallback: React.ReactNode; signedOut: React.ReactNode }) {
-  const auth = useAuth();
+  const auth = useAnySignIn();
   const signedIn = auth.kind === 'signed-in';
-  const fid = signedIn ? auth.fid : null;
+  // Who is signed in, for the Pay panel: a Lens or Bluesky person pays with a wallet signed in alongside.
+  const via = auth.kind === 'signed-in' ? auth.via : null;
+  const social = useSocialDevice().main;
+  const walletAlongside = useWalletAlongside();
   const [status, setStatus] = useState<Status | 'none' | null>(null);
+  // The person this device's takes are kept under: the FID, or the server's person number for a wallet, Lens or
+  // Bluesky sign-in (any sign-in, 2026-12-04).
+  const fid = signedIn ? (auth.fid ?? (status && status !== 'none' ? (status.person ?? null) : null)) : null;
   const [samples, setSamples] = useState<Samples | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -189,7 +209,13 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
   useEffect(() => {
     if (!status || status === 'none' || fromLink.current) return;
     fromLink.current = true;
-    const id = new URLSearchParams(window.location.search).get('speech');
+    const q = new URLSearchParams(window.location.search);
+    const id = q.get('speech');
+    // ?speeches=1 (a take page whose speech has no offered version): the speech list, nothing chosen (Nate, 2026-12-04).
+    if (q.get('speeches') === '1') {
+      setViewing(status.speeches[0]?.id ?? null);
+      return;
+    }
     // The speech and voice this person last chose here (kept on this device, a setting), for after a reload.
     const kept = fid === null ? null : readChoice(fid);
     const keptVoice = (sid: string) => (kept && kept.speechId === sid && kept.voiceKey && status.choices.some((c) => c.saved && `${c.presetId}#${c.candidate}` === kept.voiceKey) ? kept.voiceKey : '');
@@ -255,6 +281,28 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
       alive = false;
     };
   }, [fid, speechId]);
+
+  // A recording carried from another account on this device (Nate, 2026-12-04: "Never lose a recording"): moved under
+  // this person, its speech chosen, and said so.
+  const [carried, setCarried] = useState(false);
+  useEffect(() => {
+    if (fid === null) return;
+    void takeCarried(fid).then((t) => {
+      if (!t) return;
+      setSpeechId(t.speechId);
+      setViewing(t.speechId);
+      setCarried(true);
+    }, () => undefined);
+  }, [fid]);
+  // "Use another account": the take of the chosen speech goes with them, then every sign-in here ends.
+  const switchAccount = async () => {
+    // The take of the chosen speech, or else this person's most recent one on the device (none chosen yet).
+    const t = onDevice ?? (fid !== null ? await latestTakeOf(fid).catch(() => null) : null);
+    if (t) await carryTake(t).catch(() => undefined);
+    signOut();
+    signOutWallet();
+    signOutSocial();
+  };
 
   // The words read: the speech as written, or this person's own edit of it, kept on this device.
   const [editedWords, setEditedWords] = useState<string | null>(null);
@@ -454,7 +502,8 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
       // today's N takes. …" / "Today's voice conversions for everyone are used up. …") and the reset instant; {reset} is
       // written here, in the person's own time (withReset), never by the server.
       const j = ((await r?.json().catch(() => ({}))) ?? {}) as { error?: string; resetAt?: string };
-      if (r?.status === 409) void load();
+      // A free try refused or used (Nate, 2026-12-04): the card above shows the ways on; the recording stays on this device.
+      if (r?.status === 409 || r?.status === 403 || r?.status === 429) void load();
       setMessage(j.error ? withReset(j.error, j.resetAt) : W.convertFailed);
       return null;
     }
@@ -846,6 +895,8 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
       {deviceNote && <p className="er-warn">{deviceNote}</p>}
     </div>
   );
+  // "Convert it again" is paid for anyone without the admins' daily allowance, once paying is open (Nate, 2026-12-04).
+  const againPaid = Boolean(s.eligibility && s.paid?.open && s.paid.prices && (s.paid.left?.wholes ?? 0) === 0);
   const convertPart = take && picked && (
     convertedBefore && again !== 'yes' && !converted ? (
       <div className="er-card" data-slot="convert-again">
@@ -857,11 +908,17 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
           </div>
         )}
         {again === 'kept' ? null : (
-          <p className="er-note">
-            {CONVERT_AGAIN.line}{' '}
-            <button type="button" className="er-btn er-small" disabled={busy !== null || (s.today?.conversionsLeft ?? 1) <= 0} onClick={() => setAgain('yes')}>{CONVERT_AGAIN.again}</button>{' '}
+          // A div, not a p: the paid "Convert it again" panel is block content.
+          <div className="er-note">
+            {againPaid ? PAY.againLine : CONVERT_AGAIN.line}{' '}
+            {againPaid && s.paid?.prices ? (
+              // Without the admins' daily allowance: "Convert it again" is a paid conversion (Nate, 2026-12-04: $0.50).
+              <EphelionPay item="ephelion-again" speechId={speechId} priceUsd={s.paid.prices.again} signedInAs={social?.name ?? null} walletAlongside={walletAlongside !== null} needsWallet={via === 'lens' || via === 'bluesky'} onPaid={() => { setMessage(PAY.readyAgain); setAgain('yes'); void load(); }} onSwitch={() => void switchAccount()} switchLabel={EL.switchAccount} />
+            ) : (
+              <button type="button" className="er-btn er-small" disabled={busy !== null || (!s.eligibility && (s.today?.conversionsLeft ?? 1) <= 0)} onClick={() => setAgain('yes')}>{CONVERT_AGAIN.again}</button>
+            )}{' '}
             <button type="button" className="er-btn er-quiet er-small" disabled={busy !== null} onClick={() => setAgain('kept')}>{CONVERT_AGAIN.keep}</button>
-          </p>
+          </div>
         )}
       </div>
     ) : !converted ? (
@@ -873,7 +930,9 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
         <button type="button" className="er-btn er-wide" onClick={() => void makeHis()} disabled={!agree || !s.ready || busy !== null}>
           {busy === 'convert' ? W.converting : `${again === 'yes' ? CONVERT_AGAIN.again : phone ? W.makeHisVoice(picked.name) : W.makeHis} (≈ ${credits(take.seconds).toLocaleString('en-US')} credits)`}
         </button>
-        {s.today && <p className="er-kicker">{W.today(s.today.credits, s.today.capCredits, s.today.conversionsLeft)}</p>}
+        {/* After Part A closes, recording stays open (Nate, 2026-12-04): the closed line, then the free try as before. */}
+        {s.closed && <p className="er-kicker" data-slot="closed">{FT.closed}</p>}
+        {s.freeTry ? <p className="er-kicker" data-slot="free-try">{s.freeTry.whole ? FT.line : s.paid?.open ? FT.wholeUsedPaid : FT.wholeUsed}</p> : s.today && <p className="er-kicker">{W.today(s.today.credits, s.today.capCredits, s.today.conversionsLeft)}</p>}
       </div>
     ) : (
       <div className="er-card er-converted">
@@ -1115,6 +1174,40 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
     }
   }
 
+  // Up front (Nate, 2026-12-04): whether this account has a free try, before a speech is chosen; and never a dead end.
+  const el = s.eligibility;
+  const rules = s.checkRules;
+  const waysOn = (
+    <div className="er-ways" data-slot="ways-on">
+      {/* "Two ways on:" and Pay only once paying is live (Nate, 2026-12-04); until then, the switch and the link. */}
+      {s.paid?.open && <p className="er-kicker">{EL.waysOn}</p>}
+      <div className="er-row">
+        {/* Once paying is live, "Use another account" sits beside Pay (EphelionPay, below). */}
+        {!s.paid?.open && <button type="button" className="er-btn" onClick={() => void switchAccount()}>{EL.switchAccount}</button>}
+      </div>
+      {s.paid?.open && s.paid.prices ? (
+        <EphelionPay item="ephelion-entry" speechId={speechId} priceUsd={s.paid.prices.generation} signedInAs={social?.name ?? null} walletAlongside={walletAlongside !== null} needsWallet={via === 'lens' || via === 'bluesky'} onPaid={() => { setMessage(PAY.ready(1)); void load(); }} onSwitch={() => void switchAccount()} switchLabel={EL.switchAccount} />
+      ) : null}
+      <p className="er-note" id="er-pay-note">{s.paid?.open ? '' : `${EL.payNotYet} `}{EL.switchNote}</p>
+      <p className="er-note"><Link href="/you">{EL.link}</Link></p>
+    </div>
+  );
+  const paidReady = s.paid?.open && (s.paid.left?.wholes ?? 0) > 0;
+  const eligibilityCard = !el ? null : paidReady ? (
+    <p className="er-note er-pad er-elig" data-slot="eligibility" data-eligible="paid">{PAY.ready(s.paid!.left!.wholes)}</p>
+  ) : el.eligible === true && el.whole ? (
+    <p className="er-note er-pad er-elig" data-slot="eligibility" data-eligible="yes">{EL.yes}</p>
+  ) : el.eligible === 'unknown' ? (
+    <p className="er-warn er-pad er-elig" data-slot="eligibility" data-eligible="unknown" role="status">{EL.unknown}</p>
+  ) : (
+    <section className="er-card er-pad er-elig" data-slot="eligibility" data-eligible={el.eligible === true ? 'used' : 'no'} aria-labelledby="er-elig-h">
+      <h3 id="er-elig-h">{el.eligible === true ? EL.used : EL.no}</h3>
+      {el.eligible === false && rules && el.reason && EL.why[el.reason] && <p className="er-note">{EL.why[el.reason](rules)}</p>}
+      {el.eligible === false && rules && <p className="er-note">{EL.pass(rules)}</p>}
+      {waysOn}
+    </section>
+  );
+
   return (
     <div className={`er-wrap${wide ? ' er-wide-page' : ' er-phone'}`} ref={wrap}>
       <header className="er-top">
@@ -1125,6 +1218,8 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
       {!wide && <div className="er-pin">{stepBar}</div>}
       {!s.ready && <p className="er-warn er-pad" role="status">{W.notReady}</p>}
       {message && <p className="er-warn er-pad" role="alert">{message}</p>}
+      {carried && <p className="er-note er-pad" role="status" data-slot="carried">{EL.carried}</p>}
+      {eligibilityCard}
       <div className="er">
         {wide && (
           <aside className="er-side">

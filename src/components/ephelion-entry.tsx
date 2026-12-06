@@ -1,5 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { PART_A, partAOpen } from '~/lib/voice/part-a';
+import { PartABox, ShareTake } from '~/components/part-a';
 import Link from 'next/link';
 import { authFetch } from '~/lib/client-auth';
 import { PublishedTextField } from '~/components/publish-words';
@@ -14,7 +16,7 @@ import { TAKES_WORDING as W } from '~/lib/voice/takes-wording';
  * this device (the take-store, under the person) until a take uses it; the site keeps only that it was made.
  */
 type Option = { id: string; title: string; url: string | null; by?: string; placeholder?: boolean; at?: string; scene?: string; framing?: 'wide' | 'medium' | 'close' };
-interface Options { placeholder: boolean; set: Option[]; scenes: Option[]; own: Option[]; freeSceneMade: boolean }
+interface Options { placeholder: boolean; set: Option[]; scenes: Option[]; ownOffered?: boolean; own: Option[]; freeSceneMade: boolean }
 type Choice = { source: 'set' | 'own' | 'preset' | 'own-scene'; id: string; url: string; title: string; labels: string[] } | null;
 const SCENE_SLOT = 'ephelion-own-scene';
 const ticketKey = (fid: number) => `snowmoon.ephelion.scene.${fid}`;
@@ -93,13 +95,15 @@ export function EphelionEntry({ fid, draftId, speechTitle, voiceName, wide, take
     return (
       <section className="er-card er-entered" aria-labelledby="er-entered-h">
         <p className="er-kicker">{W.entered}</p>
-        <h3 id="er-entered-h">{W.enteredTitle(speechTitle)}</h3>
+        <h3 id="er-entered-h">{partAOpen() ? W.enteredTitle(speechTitle) : PART_A.published(speechTitle)}</h3>
         {passage && <p className="er-kicker" data-slot="passage-label">{passage}</p>}
         <p className="er-note">{W.enteredNote(voiceName)}</p>
         <div className="er-row">
           <Link className="er-btn er-quiet" href={entered.url}>{W.shareIt}</Link>
           <Link className="er-btn" href="/ephelion">{W.back}</Link>
         </div>
+        <ShareTake path={entered.url} speech={speechTitle} buttonClass="er-btn er-quiet er-small" />
+        <PartABox />
       </section>
     );
 
@@ -152,9 +156,14 @@ export function EphelionEntry({ fid, draftId, speechTitle, voiceName, wide, take
             </>
           ) : <p className="er-note">{W.placeholderNote}</p>}
           {opts.scenes.length > 0 && <div className="er-pics">{opts.scenes.map((o) => tile(o, 'preset', [W.labelScene, ...(o.placeholder ? [W.labelPlaceholder] : [])], W.labelScene))}</div>}
-          <p className="er-kicker">{W.yours}</p>
-          {opts.own.length ? <div className="er-pics">{opts.own.map((o) => tile({ ...o, title: W.ownTitle }, 'own', [W.labelAi, W.labelYours], o.at ? o.at.slice(0, 10) : null))}</div> : <p className="er-note">{W.noneYours}</p>}
-          <p className="er-note">{W.freeNote}{opts.placeholder ? ` ${W.placeholderNote}` : ''}</p>
+          {/* People's own pictures: off while only the new look is used (Nate, 2026-12-04). */}
+          {opts.ownOffered !== false && (
+            <>
+              <p className="er-kicker">{W.yours}</p>
+              {opts.own.length ? <div className="er-pics">{opts.own.map((o) => tile({ ...o, title: W.ownTitle }, 'own', [W.labelAi, W.labelYours], o.at ? o.at.slice(0, 10) : null))}</div> : <p className="er-note">{W.noneYours}</p>}
+            </>
+          )}
+          <p className="er-note">{opts.ownOffered === false ? W.freeNoteReady : W.freeNote}</p>
         </div>
       ) : (
         <div className="er-pick" data-slot="describe">
@@ -218,7 +227,7 @@ export function EphelionEntry({ fid, draftId, speechTitle, voiceName, wide, take
         </div>
       ) : (
         <>
-          <button type="button" className="er-btn er-wide" onClick={() => void enter(false)} disabled={busy !== null || !choice}>{busy === 'enter' ? W.entering : W.enter}</button>
+          <button type="button" className="er-btn er-wide" onClick={() => void enter(false)} disabled={busy !== null || !choice}>{busy === 'enter' ? W.entering : partAOpen() ? W.enter : PART_A.publish}</button>
           <p className="er-note">{W.enterNote}</p>
         </>
       )}

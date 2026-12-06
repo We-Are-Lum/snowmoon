@@ -13,6 +13,7 @@ import { homeOf } from './homes';
 import { CHALLENGE_WORDING as W } from './wording';
 import { CHALLENGE_LINKS, LANDING_WORDING as L } from './landing-wording';
 import { callNameOf } from './names';
+import { CHARACTER_REMIX } from '../character-remix';
 import { styleLabel } from './make-wording';
 
 /**
@@ -47,6 +48,8 @@ export interface ChallengeView {
   pitch: string;
   window: string;
   closes: string | null;
+  /** After the close (owner, 2026-12-04): that it closed, and the link to "Remix a character"; the ways to take part go. */
+  closed: { text: string; link: { href: string; text: string } | null } | null;
   ways: { n: string; title: string; tag: string; body: string; href: string | null; pending: string | null }[];
   details: { title: string; body: string[]; link?: { href: string; text: string } }[];
   joining: { slug: string; name: string; text: string; note: string }[];
@@ -148,7 +151,8 @@ export async function challengeView(sql: Sql | null): Promise<ChallengeView> {
     pitch: H.pitch,
     window: windowText(),
     closes: ph === 'closed' ? null : H.closes(shortDateText('closes')),
-    ways: H.ways.map((w) => {
+    closed: ph === 'closed' ? { text: H.closed(shortDateText('closes')), link: CHARACTER_REMIX.open ? { href: CHARACTER_REMIX.base, text: H.remixLink } : null } : null,
+    ways: (ph === 'closed' ? [] : H.ways).map((w) => {
       const x = w as { link?: keyof typeof CHALLENGE_LINKS; pending?: string };
       const href = x.link ? CHALLENGE_LINKS[x.link] : null;
       return { n: w.n, title: w.title, tag: w.tag, body: w.body, href, pending: x.link && !href ? (x.pending ?? null) : null };
@@ -174,7 +178,7 @@ export async function characterView(sql: Sql | null, slug: string): Promise<Char
   const { bases, note } = await basesTiles(sql, slug);
   // Every published challenge picture (no filter, limit or order beyond the database's newest first), then this
   // character's: its remixes, the viewer's own and the owner's first remixes included.
-  const all = sql ? await challengePictures(sql).catch(() => []) : [];
+  const all = sql ? await challengePictures(sql, { until: CHALLENGE.dates.closes }).catch(() => []) : [];
   const mine = all.filter((p) => p.character === slug);
   const remixes = mine.slice(0, FEED_PAGE).map(pictureTile);
   const c: CharacterData = { ...cardFor(slug, bases, note), remixes };
