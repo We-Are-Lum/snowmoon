@@ -45,6 +45,13 @@ export function TopUp({ item, verified, onPaid, onClose }: { item: PaidItem; ver
   const refused = topUpPlan(q, 0);
   // After an error: keep the sent transaction to re-check, unless it never went through or can never be added.
   const afterError = (e: unknown) => {
+    // "Already added": the payment is in the balance (an earlier answer was lost), so go on as paid; never pay again.
+    if (e instanceof WalletError && e.reason === 'already') {
+      setSent(null);
+      setNote(voice ? W.paidVoice : W.paid);
+      onPaid();
+      return;
+    }
     setNote(walletErrorText(e));
     if (e instanceof WalletError && (e.why === 'pay-failed' || e.final)) setSent(null);
   };
