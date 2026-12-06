@@ -27,6 +27,8 @@ export function TopUp({ item, verified, onPaid, onClose }: { item: PaidItem; ver
   // The payment's transaction once the wallet has sent it (Nate, 2026-12-05): from then on the panel only re-checks that
   // transaction ("Check again"), never starts a new payment, unless Base says it failed or the answer is final.
   const [sent, setSent] = useState<`0x${string}` | null>(null);
+  // The voice challenge buys generations, used afterwards; a picture is made once paid (Nate's reread, 2026-12-05).
+  const voice = item === 'ephelion-entry' || item === 'ephelion-again';
   useEffect(() => {
     void (async () => {
       try {
@@ -52,7 +54,7 @@ export function TopUp({ item, verified, onPaid, onClose }: { item: PaidItem; ver
     try {
       await payUsdc({ item, extraUsd, payTo, usdc: q.usdc, verified, onSent: setSent, onWaiting: () => setNote(W.checking) });
       setSent(null);
-      setNote(W.paid);
+      setNote(voice ? W.paidVoice : W.paid);
       onPaid();
     } catch (e) {
       afterError(e);
@@ -66,7 +68,7 @@ export function TopUp({ item, verified, onPaid, onClose }: { item: PaidItem; ver
     try {
       await (verified ? claimVerifiedPayment(hash, address) : claim(hash));
       setSent(null);
-      setNote(W.paid);
+      setNote(voice ? W.paidVoice : W.paid);
       onPaid();
     } catch (e) {
       afterError(e);
@@ -97,7 +99,7 @@ export function TopUp({ item, verified, onPaid, onClose }: { item: PaidItem; ver
               {W.payMore(q.extraUsd, more)}
             </button>
           </div>
-          <p className="ic-note">{W.how}</p>
+          <p className="ic-note">{voice ? W.howVoice : W.how}</p>
         </>
       )}
       <p className="ic-note">{W.whichWallet}</p>
