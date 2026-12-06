@@ -598,21 +598,23 @@ try {
       const acct = (await pg.query<{ id: number }>(`insert into studio.wallet_accounts (address) values ($1) returning id::int as id`, [address])).rows[0].id;
       const token = signSession(acct, address)!;
       const ctx = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: 390, height: 844 } });
-      await ctx.addInitScript(([tok, addr, hang]) => {
-        localStorage.setItem('snowmoon.wallet', JSON.stringify({ token: tok, address: addr, short: `${addr.slice(0, 6)}…${addr.slice(-4)}`, exp: Math.floor(Date.now() / 1000) + 86400 }));
+      // As plain script text: a function would be compiled here with helpers (__name) the page doesn't have.
+      await ctx.addInitScript({ content: `
+        localStorage.setItem('snowmoon.wallet', JSON.stringify({ token: ${JSON.stringify('TOK')}, address: ${JSON.stringify('ADDR')}, short: ${JSON.stringify('SHORT')}, exp: Math.floor(Date.now() / 1000) + 86400 }));
         localStorage.setItem('snowmoon.intro-seen', 'v2');
-        (window as unknown as { __hang: boolean }).__hang = hang;
-        (window as unknown as { ethereum: unknown }).ethereum = {
-          request: async ({ method }: { method: string }) => {
-            if (method === 'eth_requestAccounts' || method === 'eth_accounts') return (window as unknown as { __hang: boolean }).__hang ? new Promise(() => {}) : [addr];
-            if (method === 'eth_chainId') return '0x2105';
-            if (method === 'wallet_switchEthereumChain') return null;
-            throw new Error(`not in this test: ${method}`);
+        window.__hang = HANG;
+        window.ethereum = {
+          request: async function (a) {
+            var m = a && a.method;
+            if (m === 'eth_requestAccounts' || m === 'eth_accounts') return window.__hang ? new Promise(function () {}) : [${JSON.stringify('ADDR')}];
+            if (m === 'eth_chainId') return '0x2105';
+            if (m === 'wallet_switchEthereumChain') return null;
+            throw new Error('not in this test: ' + m);
           },
-          on: () => {},
-          removeListener: () => {},
+          on: function () {},
+          removeListener: function () {},
         };
-      }, [token, address, Boolean(opts.hang)] as const);
+      `.replaceAll('"TOK"', JSON.stringify(token)).replaceAll('"ADDR"', JSON.stringify(address)).replaceAll('"SHORT"', JSON.stringify(`${address.slice(0, 6)}…${address.slice(-4)}`)).replace('HANG', String(Boolean(opts.hang))) });
       await ctx.route('**/api/chat/status', (rt) => rt.fulfill({ status: 200, contentType: 'application/json', body: '{"ready":false}' }));
       let release: (() => void) | null = null;
       if (opts.quote === 'fail-message') await ctx.route('**/api/paid/quote**', (rt) => rt.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: 'A refusal from the server, in words.' }) }));
@@ -645,7 +647,7 @@ try {
         await page.locator('[data-slot="top-up"][data-phase="stopped"]').waitFor({ timeout: 10_000 }).catch(() => {});
         verdict(`${label}: after 45 seconds, the wallet didn't answer, with Try again`, (await status()).includes('Your wallet didn’t answer. Open it, then try again.') && (await page.locator('[data-slot="top-up-retry"]').count()) === 1, await status());
         await shot('71-topup-wallet-timeout');
-        await page.evaluate(() => { (window as unknown as { __hang: boolean }).__hang = false; });
+        await page.evaluate('window.__hang = false');
         await page.locator('[data-slot="top-up-retry"]').click();
         await page.locator('[data-slot="top-up"][data-phase="ready"]').waitFor({ timeout: 15_000 }).catch(() => {});
         verdict(`${label}: Try again asks the wallet again, and the price comes`, (await status()).includes('This costs $1.00'), await status());
