@@ -3,6 +3,7 @@ import { getPerson } from '~/lib/auth';
 import { EPHELION_PAID, IMAGES } from '~/lib/config';
 import { db } from '~/lib/db';
 import { isPaidItem, paidOpen, quote } from '~/lib/wallet/paid';
+import { alongsideAccount } from '~/lib/voice/paid-voice';
 
 /**
  * What the top-up panel shows before anyone pays (owner, 2026-11-25), for the connected wallet (?address=): whether this
@@ -22,6 +23,7 @@ export async function GET(request: Request) {
   const sql = db();
   if (!sql) return NextResponse.json({ error: 'No database' }, { status: 503, headers: NO_STORE });
   // For the wallet that will pay: the connected address (answered before anything is sent).
-  const q = await quote(sql, person, item, params.get('address'));
+  // A Lens or Bluesky person pays from the wallet signed in alongside (X-Wallet-Session; Nate, 2026-12-04).
+  const q = await quote(sql, person, item, params.get('address'), undefined, await alongsideAccount(request, person));
   return NextResponse.json({ ...q, extraUsd: EPHELION_PAID.topUpExtraUsd, payTo: IMAGES.prepaid.payTo, usdc: IMAGES.prepaid.usdc, chainId: IMAGES.prepaid.chainId }, { headers: NO_STORE });
 }

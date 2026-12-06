@@ -3,11 +3,12 @@ import type postgres from 'postgres';
 import { decodeEventLog, parseAbi, type Hash, type PublicClient } from 'viem';
 import { EPHELION_PAID, IMAGES, WALLET_LINKS, type PaidItem } from '../config';
 import { isAdmin } from '../admins';
-import { isFarcasterPerson, isWalletPerson } from '../people';
+import { isFarcasterPerson, isSocialPerson, isWalletPerson } from '../people';
 import { accountFor, balanceUsd, credit, creditBack, prepaidOpen, type CreditReason } from './credits';
 import { chain } from './chain';
 import { NEYNAR_BY_ADDRESS, fidsIn, isPayTo, link as linkWallet, readLink, soleFid, walletLinksOf } from './links';
 import { lockAccounts } from './lock';
+import { voiceTestOn } from '../voice/flag';
 
 /**
  * Paid generations for the Ephelion challenge, on the prepaid balance (owner, 2026-11-25; EPHELION_PAID, OFF; PR A).
@@ -25,7 +26,11 @@ type Sql = postgres.Sql;
 const TODAY = "((now() at time zone 'utc')::date)";
 const SPEND_LOCK = 'snowmoon.paid.spend';
 
-export const paidOpen = () => EPHELION_PAID.enabled && prepaidOpen();
+/**
+ * On only with Nate's word (EPHELION_PAID.enabled). The local screenshots of the paid flow turn it on with
+ * VOICE_TEST_PAID=1 on a local test copy only (VOICE_TEST_ON, never on Vercel): their throwaway database, no real money.
+ */
+export const paidOpen = () => (EPHELION_PAID.enabled || (voiceTestOn() && process.env.VOICE_TEST_PAID === '1')) && prepaidOpen();
 export const priceOf = (item: PaidItem) => EPHELION_PAID.prices[item];
 /** Only the items with a price (Object.hasOwn: not 'constructor', 'toString' or anything else an object inherits). */
 export const isPaidItem = (x: unknown): x is PaidItem => typeof x === 'string' && Object.hasOwn(EPHELION_PAID.prices, x);
@@ -61,12 +66,15 @@ export const neynarFids: FidsFor = async (address) => {
  * row: the wallet's account (if any) is only looked up.
  */
 export type Payer = { yours: true; account: number | null } | { yours: false; why: 'no-address' | 'not-yours' | 'lookup' };
-export async function payerCheck(sql: Sql, person: number, address: unknown, fidsFor: FidsFor): Promise<Payer> {
+export async function payerCheck(sql: Sql, person: number, address: unknown, fidsFor: FidsFor, alongside: number | null = null): Promise<Payer> {
   const a = typeof address === 'string' ? address.trim().toLowerCase() : '';
   if (!/^0x[0-9a-f]{40}$/.test(a) || isPayTo(a)) return { yours: false, why: 'no-address' };
   const [row] = await sql`select id::int as id from studio.wallet_accounts where address = ${a}`;
   const account: number | null = row ? row.id : null;
   if (isWalletPerson(person)) return account === -person ? { yours: true, account } : { yours: false, why: 'not-yours' };
+  // A Lens or Bluesky person pays from the wallet they signed in with alongside (Nate, 2026-12-04: "sign with a wallet
+  // while signed in"): that wallet's session, checked by the route, and only that wallet.
+  if (isSocialPerson(person)) return alongside !== null && account === alongside ? { yours: true, account } : { yours: false, why: 'not-yours' };
   if (!isFarcasterPerson(person)) return { yours: false, why: 'not-yours' };
   if (account !== null) {
     if ((await walletLinksOf(sql, person)).some((l) => l.account === account)) return { yours: true, account };
@@ -79,8 +87,9 @@ export async function payerCheck(sql: Sql, person: number, address: unknown, fid
 }
 
 /** The wallet accounts whose balance this person may spend, in a fixed order (the oldest link first). */
-export async function spendableAccounts(sql: Sql, person: number): Promise<number[]> {
+export async function spendableAccounts(sql: Sql, person: number, alongside: number | null = null): Promise<number[]> {
   if (isWalletPerson(person)) return [-person];
+  if (isSocialPerson(person)) return alongside !== null ? [alongside] : [];
   if (isFarcasterPerson(person)) return (await walletLinksOf(sql, person)).map((l) => l.account);
   return [];
 }
@@ -94,9 +103,9 @@ export type Charge = { ok: true; debitId: number; account: number; usd: number }
  * wallet that pays, and a charge is taken from one wallet that holds the whole price). Rounded up to one USDC unit.
  */
 export type Quote = { priceUsd: number; balanceUsd: number; shortUsd: number; payUsd: number; payable: boolean; why?: 'no-address' | 'not-yours' | 'lookup' };
-export async function quote(sql: Sql, person: number, item: PaidItem, address: unknown, fidsFor: FidsFor = neynarFids): Promise<Quote> {
+export async function quote(sql: Sql, person: number, item: PaidItem, address: unknown, fidsFor: FidsFor = neynarFids, alongside: number | null = null): Promise<Quote> {
   const price = priceOf(item);
-  const payer = await payerCheck(sql, person, address, fidsFor);
+  const payer = await payerCheck(sql, person, address, fidsFor, alongside);
   if (!payer.yours) return { priceUsd: price, balanceUsd: 0, shortUsd: price, payUsd: 0, payable: false, why: payer.why };
   const balance = payer.account === null ? 0 : await balanceUsd(sql, payer.account);
   const short = usdcUp(price - balance);
@@ -113,13 +122,13 @@ async function chargedToday(sql: Sql, person: number | null, item: PaidItem | nu
 }
 
 /** Charge this person for one paid item (ref: the speech, or the take the picture is for). */
-export async function charge(sql: Sql, person: number, item: PaidItem, ref: string | null): Promise<Charge> {
+export async function charge(sql: Sql, person: number, item: PaidItem, ref: string | null, alongside: number | null = null): Promise<Charge> {
   if (!paidOpen()) return { ok: false, refusal: 'off' };
   if (ref !== null && !/^[a-z0-9-]{1,80}$/.test(ref)) throw new Error('bad ref');
   const price = priceOf(item);
   return sql.begin(async (tx) => {
     const t = tx as unknown as Sql;
-    const accounts = await spendableAccounts(t, person);
+    const accounts = await spendableAccounts(t, person, alongside);
     if (!accounts.length) return { ok: false as const, refusal: 'no-wallet' as const };
     await tx`select pg_advisory_xact_lock(hashtext(${SPEND_LOCK}))`;
     await lockAccounts(t, accounts);
