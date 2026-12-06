@@ -16,7 +16,8 @@ export const PAY_LINES = {
   walletFirst: (name: string) => `Pay from a wallet: sign in with it here. You stay signed in as ${name}; the wallet only pays.`,
   // Wherever Pay appears (Nate, 2026-12-04): what paying needs, with "Use another account" beside it, so no one without a
   // wallet is stuck.
-  needs: 'Paying needs a wallet with USDC on Base.',
+  // With ETH (2026-12-05). DRAFT, for Nate's reread with the ETH PR (was "…with USDC on Base.").
+  needs: 'Paying needs a wallet with USDC or ETH on Base.',
   paying: 'Paying…',
   notOpen: 'Paying to enter opens soon.',
 } as const;

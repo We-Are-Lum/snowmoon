@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import type { PaidItem } from '~/lib/config';
-import { claim, claimVerifiedPayment, connectedAddress, payUsdc, topUpQuote, WalletError } from '~/lib/wallet/client';
+import { claim, claimVerifiedPayment, connectedAddress, payTopUp, topUpQuote, WalletError } from '~/lib/wallet/client';
+import { IMAGES } from '~/lib/config';
+import { ethText, weiFor } from '~/lib/wallet/eth-price';
 import { PAID_WORDING as W } from '~/lib/wallet/paid-wording';
 import { topUpPlan, type TopUpQuote } from '~/lib/wallet/top-up-plan';
 
@@ -29,6 +31,17 @@ export function TopUp({ item, verified, onPaid, onClose }: { item: PaidItem; ver
   const [sent, setSent] = useState<`0x${string}` | null>(null);
   // The voice challenge buys generations, used afterwards; a picture is made once paid (Nate's reread, 2026-12-05).
   const voice = item === 'ephelion-entry' || item === 'ephelion-again';
+  // USDC or ETH (ETH through SnowmoonEthPay, Nate 2026-12-05). The ETH estimate uses the site's own price read on Base
+  // (/api/eth-usd); what is sent is priced again in the wallet's own read, just before sending.
+  const ethOn = Boolean(IMAGES.prepaid.ethPay);
+  const [token, setToken] = useState<'USDC' | 'ETH'>('USDC');
+  const [ethUsd, setEthUsd] = useState<number | null>(null);
+  useEffect(() => {
+    if (token !== 'ETH' || ethUsd !== null) return;
+    void fetch('/api/eth-usd')
+      .then((r) => (r.ok ? (r.json() as Promise<{ usd: number }>) : null))
+      .then((p) => setEthUsd(p && p.usd > 0 ? p.usd : null), () => setEthUsd(null));
+  }, [token, ethUsd]);
   useEffect(() => {
     void (async () => {
       try {
@@ -59,7 +72,7 @@ export function TopUp({ item, verified, onPaid, onClose }: { item: PaidItem; ver
     setBusy(true);
     setNote(W.waiting);
     try {
-      await payUsdc({ item, extraUsd, payTo, usdc: q.usdc, verified, onSent: setSent, onWaiting: () => setNote(W.checking) });
+      await payTopUp({ item, extraUsd, token, payTo, usdc: q.usdc, verified, onSent: setSent, onWaiting: () => setNote(W.checking) });
       setSent(null);
       setNote(voice ? W.paidVoice : W.paid);
       onPaid();
@@ -97,6 +110,16 @@ export function TopUp({ item, verified, onPaid, onClose }: { item: PaidItem; ver
       ) : (
         <>
           <p>{W.costs(q.priceUsd, q.balanceUsd)}</p>
+          {ethOn && (
+            <div className="top-up-tokens" role="radiogroup" aria-label={W.payIn}>
+              <span className="ic-note">{W.payIn}</span>{' '}
+              {(['USDC', 'ETH'] as const).map((t) => (
+                <button key={t} type="button" role="radio" aria-checked={token === t} className={token === t ? 'ic-primary' : 'ic-secondary'} disabled={busy} onClick={() => setToken(t)}>
+                  {t}
+                </button>
+              ))}
+            </div>
+          )}
           <p className="ic-note">{W.forWallet(`${address.slice(0, 6)}…${address.slice(-4)}`)}</p>
           <div className="top-up-choices">
             <button type="button" className="ic-primary" disabled={busy} onClick={() => void go(0)}>
@@ -106,7 +129,12 @@ export function TopUp({ item, verified, onPaid, onClose }: { item: PaidItem; ver
               {W.payMore(q.extraUsd, more)}
             </button>
           </div>
-          <p className="ic-note">{voice ? W.howVoice : W.how}</p>
+          {token === 'ETH' && ethUsd !== null && (
+            <p className="ic-note" data-slot="eth-estimate">
+              {W.ethEstimate(ethText(weiFor(q.payUsd, BigInt(Math.round(ethUsd * 1e8)), IMAGES.prepaid.ethHeadroom)), `$${(q.payUsd * (1 + IMAGES.prepaid.ethHeadroom)).toFixed(2)}`)}
+            </p>
+          )}
+          <p className="ic-note">{token === 'ETH' ? W.howEth : voice ? W.howVoice : W.how}</p>
         </>
       )}
       <p className="ic-note">{W.whichWallet}</p>
