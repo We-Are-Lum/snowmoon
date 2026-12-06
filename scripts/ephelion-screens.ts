@@ -21,6 +21,7 @@ const url = arg('url');
 const out = arg('out');
 // --only=passage: only the passage flow (2026-11-27), so its two conversions fit the day's limit.
 // --only=paid: only the paid flow (Nate, 2026-12-04), with paying switched on for this local copy (VOICE_TEST_PAID).
+// --only=topup: the top-up's states at phone width (2026-12-06), paying on for this local copy too.
 const only = arg('only');
 const SIZES = [[390, 844], [1440, 900]] as const;
 if (!url || !out || !/^http:\/\/127\.0\.0\.1:\d+$/.test(url)) throw new Error('--url=http://127.0.0.1:<port> and --out are required');
@@ -108,7 +109,7 @@ const env = {
   // GPT Image for the free picture (a stand-in card here): a country OpenAI serves, as the local runs set it.
   CLOSED_MODELS_TEST_COUNTRY: 'FR',
   VOICE_TEST_FID: `${NATE},${PASSING},${USED},${FAILING},${PAYERS.join(',')},${BSKY2}`,
-  ...(only === 'paid' ? { VOICE_TEST_PAID: '1', IMAGES_TICKET_SECRET: TICKET_SECRET } : {}),
+  ...(only === 'paid' || only === 'topup' ? { VOICE_TEST_PAID: '1', IMAGES_TICKET_SECRET: TICKET_SECRET } : {}),
   VOICE_TEST_STORE: STORE,
   ELEVENLABS_BASE_URL: 'http://127.0.0.1:54397',
   VOICE_TICKET_SECRET: 'ephelion-screens-secret-0123456789',
@@ -582,6 +583,102 @@ try {
       shots.push(name('65-bluesky-wallet-alongside-short'));
       await b.close();
     }
+  }
+  // The top-up is never blank (2026-12-06, Nate's phone in MetaMask's browser: a wallet-only sign-in's quote went out
+  // without its token, and the panel showed nothing). At phone width, a wallet-only sign-in with $0, a stand-in wallet
+  // that can hang, the clock moved past the wallet's time limit, and the quote answered by the server or replaced:
+  // every state says something, directly under the button.
+  if (only === 'topup') {
+    process.env.IMAGES_TICKET_SECRET = TICKET_SECRET;
+    const { signSession } = await import('../src/lib/wallet/session');
+    const results: string[] = [];
+    const verdict = (name: string, ok: boolean, detail = '') => { results.push(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` (${detail})` : ''}`); };
+    const run = async (label: string, opts: { hang?: boolean; quote?: 'real' | 'fail-message' | 'fail-bare' | 'no-payto' | 'slow' }) => {
+      const address = `0x${(0xe00 + results.length + Math.floor(Math.random() * 1000)).toString(16).padStart(40, '0')}`;
+      const acct = (await pg.query<{ id: number }>(`insert into studio.wallet_accounts (address) values ($1) returning id::int as id`, [address])).rows[0].id;
+      const token = signSession(acct, address)!;
+      const ctx = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: 390, height: 844 } });
+      await ctx.addInitScript(([tok, addr, hang]) => {
+        localStorage.setItem('snowmoon.wallet', JSON.stringify({ token: tok, address: addr, short: `${addr.slice(0, 6)}…${addr.slice(-4)}`, exp: Math.floor(Date.now() / 1000) + 86400 }));
+        localStorage.setItem('snowmoon.intro-seen', 'v2');
+        (window as unknown as { __hang: boolean }).__hang = hang;
+        (window as unknown as { ethereum: unknown }).ethereum = {
+          request: async ({ method }: { method: string }) => {
+            if (method === 'eth_requestAccounts' || method === 'eth_accounts') return (window as unknown as { __hang: boolean }).__hang ? new Promise(() => {}) : [addr];
+            if (method === 'eth_chainId') return '0x2105';
+            if (method === 'wallet_switchEthereumChain') return null;
+            throw new Error(`not in this test: ${method}`);
+          },
+          on: () => {},
+          removeListener: () => {},
+        };
+      }, [token, address, Boolean(opts.hang)] as const);
+      await ctx.route('**/api/chat/status', (rt) => rt.fulfill({ status: 200, contentType: 'application/json', body: '{"ready":false}' }));
+      let release: (() => void) | null = null;
+      if (opts.quote === 'fail-message') await ctx.route('**/api/paid/quote**', (rt) => rt.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: 'A refusal from the server, in words.' }) }));
+      if (opts.quote === 'fail-bare') await ctx.route('**/api/paid/quote**', (rt) => rt.fulfill({ status: 502, contentType: 'text/html', body: '<html>Bad gateway</html>' }));
+      if (opts.quote === 'no-payto') await ctx.route('**/api/paid/quote**', async (rt) => { const r = await rt.fetch(); const j = await r.json(); await rt.fulfill({ response: r, json: { ...j, payTo: null } }); });
+      if (opts.quote === 'slow') await ctx.route('**/api/paid/quote**', async (rt) => { await new Promise<void>((r) => { release = r; }); await rt.continue(); });
+      const page = await ctx.newPage();
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(String(e)));
+      await page.clock.install();
+      await page.goto(`${url}/ephelion/record`);
+      const buy = page.getByRole('button', { name: /^Buy an extra generation/ }).first();
+      await buy.waitFor({ timeout: 30_000 });
+      await buy.click();
+      const panel = page.locator('[data-slot="top-up"]').first();
+      await panel.waitFor({ timeout: 15_000 });
+      const status = async () => ((await panel.textContent()) ?? '').replace(/\s+/g, ' ').trim();
+      const under = async () => {
+        const b = await buy.boundingBox();
+        const t = await panel.boundingBox();
+        return Boolean(b && t && t.y >= b.y + b.height - 1 && t.y - (b.y + b.height) < 140);
+      };
+      const shot = async (name: string) => { await page.waitForTimeout(300); await page.screenshot({ path: path.join(out, `${name}-390.png`), fullPage: false }); shots.push(path.join(out, `${name}-390.png`)); };
+      await buy.scrollIntoViewIfNeeded();
+      if (opts.hang) {
+        await page.waitForTimeout(500);
+        verdict(`${label}: waiting on the wallet, it says so, under the button`, (await status()).includes('Waiting for your wallet…') && (await under()), await status());
+        await shot('70-topup-waiting-wallet');
+        await page.clock.fastForward(46_000);
+        await page.locator('[data-slot="top-up"][data-phase="stopped"]').waitFor({ timeout: 10_000 }).catch(() => {});
+        verdict(`${label}: after 45 seconds, the wallet didn't answer, with Try again`, (await status()).includes('Your wallet didn’t answer. Open it, then try again.') && (await page.locator('[data-slot="top-up-retry"]').count()) === 1, await status());
+        await shot('71-topup-wallet-timeout');
+        await page.evaluate(() => { (window as unknown as { __hang: boolean }).__hang = false; });
+        await page.locator('[data-slot="top-up-retry"]').click();
+        await page.locator('[data-slot="top-up"][data-phase="ready"]').waitFor({ timeout: 15_000 }).catch(() => {});
+        verdict(`${label}: Try again asks the wallet again, and the price comes`, (await status()).includes('This costs $1.00'), await status());
+      } else if (opts.quote === 'slow') {
+        await page.locator('[data-slot="top-up"][data-phase="quote"]').waitFor({ timeout: 10_000 }).catch(() => {});
+        verdict(`${label}: waiting on the price, it says so`, (await status()).includes('Getting the price…') && (await under()), await status());
+        await shot('72-topup-getting-price');
+        (release as (() => void) | null)?.();
+        await page.locator('[data-slot="top-up"][data-phase="ready"]').waitFor({ timeout: 15_000 }).catch(() => {});
+      } else {
+        await page.locator('[data-slot="top-up"][data-phase="ready"], [data-slot="top-up"][data-phase="stopped"]').first().waitFor({ timeout: 15_000 }).catch(() => {});
+        const want = opts.quote === 'fail-message' ? 'A refusal from the server, in words.' : opts.quote === 'fail-bare' || opts.quote === 'no-payto' ? 'Paying isn’t available right now. Try again in a moment.' : 'This costs $1.00. Your balance: $0.00.';
+        verdict(`${label}`, (await status()).includes(want) && (await under()), await status());
+        await shot({ 'fail-message': '73-topup-quote-failed', 'fail-bare': '74-topup-quote-no-answer', 'no-payto': '75-topup-no-payto', real: '76-topup-ready', slow: '' }[opts.quote ?? 'real']);
+      }
+      // A second tap shows something straight away too (later taps showed nothing).
+      if (opts.quote === 'real') {
+        await buy.click();
+        await page.waitForTimeout(200);
+        const text = ((await page.locator('[data-slot="pay"]').first().textContent()) ?? '').replace(/\s+/g, ' ');
+        verdict(`${label}: a second tap shows something at once`, /Paying…|Waiting for your wallet…|Getting the price…|This costs/.test(text), text.slice(0, 120));
+      }
+      if (errors.length) verdict(`${label}: no page errors`, false, errors.join(' | '));
+      await ctx.close();
+    };
+    await run('a wallet-only sign-in: the quote is answered (it went out without its token before)', { quote: 'real' });
+    await run('the wallet never answers', { hang: true });
+    await run('the price takes a while', { quote: 'slow' });
+    await run('a refused quote shows the server\'s sentence', { quote: 'fail-message' });
+    await run('a quote with no answer in words: paying isn\'t available right now', { quote: 'fail-bare' });
+    await run('no payTo: paying isn\'t available right now', { quote: 'no-payto' });
+    console.log(results.join('\n'));
+    console.log(`topup: ${results.filter((r) => r.startsWith('ok')).length} ok, ${results.filter((r) => r.startsWith('FAIL')).length} failed`);
   }
   await browser.close();
   console.log(shots.join('\n'));
