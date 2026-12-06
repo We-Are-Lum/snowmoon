@@ -1641,7 +1641,7 @@ check('as committed, CHALLENGE.entries, posts and openSheets are on (owner\'s re
   const IW = (await import('../src/lib/images/wording')).IMAGE_WORDING.designs;
   const { navItems } = await import('../src/lib/nav');
   // b. /challenge from the menu and the home page.
-  check('b the menu\'s challenge item comes last, after the owner\'s order', navItems(1, 0).at(-1)?.key === 'challenge');
+  check('b the menu\'s challenge item comes first, above everything else (owner, 2026-12-06)', navItems(1, 0)[0]?.key === 'challenge');
   const home = read('src/app/page.tsx');
   const homeRow = (src: string) => /\{ href: '\/challenge', name: CW\.title, what: CW\.homeLine\(\), meta: '→', draft: true \}/.test(src) && /\{r\.draft && <span className="as-draft ic-draftline">\{CW\.draftShort\}<\/span>\}/.test(src);
   check('b the home page links to /challenge, its new line marked Draft wording', homeRow(home) && /remix/.test(CW.homeLine()) && CW.draftShort === 'Draft wording');
@@ -1662,7 +1662,9 @@ check('as committed, CHALLENGE.entries, posts and openSheets are on (owner\'s re
   proof('c the refusal back under the rules is caught', !beside(form.replace('if (note) noteRef.current?.scrollIntoView(', 'if (note) void (')));
   const lookups = walk('src').filter((f) => /\bcheckNeynar\(/.test(read(f))).sort();
   // The assistant's gate (main, assistant step 1, approved 2026-11-05: Privacy §7 says Neynar is asked when you ask the assistant).
-  check('c no new Neynar lookup: only the Generate gate, the assistant\'s gate and the publish recorder call it (and its own file)', lookups.join() === ['src/lib/challenge/record.ts', 'src/lib/chat/gate.ts', 'src/lib/images/gate.ts', 'src/lib/images/neynar.ts'].join(), lookups.join());
+  // The Ephelion free try's check (#276, reread 2026-12-04: Privacy's Farcaster check line names "the Ephelion challenge's
+  // free take"): src/lib/voice/free-try.ts asks it for a Farcaster account's score, and nothing else does.
+  check('c no new Neynar lookup: only the Generate gate, the assistant\'s gate, the publish recorder and the Ephelion free try call it (and its own file)', lookups.join() === ['src/lib/challenge/record.ts', 'src/lib/chat/gate.ts', 'src/lib/images/gate.ts', 'src/lib/images/neynar.ts', 'src/lib/voice/free-try.ts'].join(), lookups.join());
   // d. The rule says an account below the check can't remix.
   const rules = CW.rules().join(' ');
   // Owner, 2026-11-12: the rules are much shorter; who can enter is said once, up front, on the rules page (whoCanEnter).

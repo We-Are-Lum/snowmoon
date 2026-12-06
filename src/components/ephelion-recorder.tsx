@@ -913,7 +913,7 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
             {againPaid ? PAY.againLine : CONVERT_AGAIN.line}{' '}
             {againPaid && s.paid?.prices ? (
               // Without the admins' daily allowance: "Convert it again" is a paid conversion (Nate, 2026-12-04: $0.50).
-              <EphelionPay item="ephelion-again" speechId={speechId} priceUsd={s.paid.prices.again} signedInAs={social?.name ?? null} walletAlongside={walletAlongside !== null} needsWallet={via === 'lens' || via === 'bluesky'} onPaid={() => { setMessage(PAY.readyAgain); setAgain('yes'); void load(); }} onSwitch={() => void switchAccount()} switchLabel={EL.switchAccount} />
+              <EphelionPay item="ephelion-again" speechId={speechId} priceUsd={s.paid.prices.again} signedInAs={social?.name ?? null} walletAlongside={walletAlongside !== null} needsWallet={via === 'lens' || via === 'bluesky'} verified={via === 'farcaster'} onPaid={() => { setMessage(PAY.readyAgain); setAgain('yes'); void load(); }} onSwitch={() => void switchAccount()} switchLabel={EL.switchAccount} />
             ) : (
               <button type="button" className="er-btn er-small" disabled={busy !== null || (!s.eligibility && (s.today?.conversionsLeft ?? 1) <= 0)} onClick={() => setAgain('yes')}>{CONVERT_AGAIN.again}</button>
             )}{' '}
@@ -1186,7 +1186,7 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
         {!s.paid?.open && <button type="button" className="er-btn" onClick={() => void switchAccount()}>{EL.switchAccount}</button>}
       </div>
       {s.paid?.open && s.paid.prices ? (
-        <EphelionPay item="ephelion-entry" speechId={speechId} priceUsd={s.paid.prices.generation} signedInAs={social?.name ?? null} walletAlongside={walletAlongside !== null} needsWallet={via === 'lens' || via === 'bluesky'} onPaid={() => { setMessage(PAY.ready(1)); void load(); }} onSwitch={() => void switchAccount()} switchLabel={EL.switchAccount} />
+        <EphelionPay item="ephelion-entry" speechId={speechId} priceUsd={s.paid.prices.generation} signedInAs={social?.name ?? null} walletAlongside={walletAlongside !== null} needsWallet={via === 'lens' || via === 'bluesky'} verified={via === 'farcaster'} onPaid={() => { setMessage(PAY.ready(1)); void load(); }} onSwitch={() => void switchAccount()} switchLabel={EL.switchAccount} />
       ) : null}
       <p className="er-note" id="er-pay-note">{s.paid?.open ? '' : `${EL.payNotYet} `}{EL.switchNote}</p>
       <p className="er-note"><Link href="/you">{EL.link}</Link></p>

@@ -389,12 +389,32 @@ for (const f of ['src/lib/wallet/paid.ts', 'src/components/admin-payments.tsx', 
   const tu = read('src/components/top-up.tsx');
   check('the top-up offers USDC or ETH only when the payment contract is set, and sends the chosen one', /const ethOn = Boolean\(IMAGES\.prepaid\.ethPay\)/.test(tu) && /\{ethOn && \(/.test(tu) && /payTopUp\(\{ item, extraUsd, token,/.test(tu));
 }
+// Never a blank top-up (2026-12-06, Nate's phone: a wallet-only sign-in tapped Buy and saw nothing). The browser
+// states themselves are checked at phone width by scripts/ephelion-screens.ts --only=topup.
+{
+  const ca = read('src/lib/client-auth.ts');
+  const routes = ca.slice(ca.indexOf('const WALLET_ROUTES = ['), ca.indexOf('];', ca.indexOf('const WALLET_ROUTES = [')));
+  check('a wallet sign-in\'s token goes to /api/paid/ (the quote was sent signed out, answered 401, and the panel stayed blank)', routes.includes("'/api/paid/'"));
+  const { PAID_WORDING: PW2 } = await import('../src/lib/wallet/paid-wording');
+  const tu = read('src/components/top-up.tsx');
+  check('the top-up says what it waits for (the wallet, then the price) and why it stopped, never nothing', /phase\.at === 'wallet' \? W\.waiting : phase\.at === 'quote' \? W\.gettingPrice : phase\.at === 'stopped' \? phase\.why/.test(tu) && !/return note \? <p role="status" className="ic-note">\{note\}<\/p> : null;/.test(tu));
+  check('the wallet has 45 seconds; then "didn\'t answer", with Try again that asks again', /export const WALLET_WAIT_MS = 45_000;/.test(tu) && /setPhase\(\{ at: 'stopped', why: W\.walletTimeout \}\)/.test(tu) && /onClick=\{\(\) => setAttempt\(\(n\) => n \+ 1\)\}/.test(tu) && /\[item, attempt\]/.test(tu));
+  check('a refused quote shows the server\'s sentence, else "isn\'t available right now"; no payTo says so too', /why: answer\.error \?\? W\.unavailable/.test(tu) && /if \(!got\.payTo\) return setPhase\(\{ at: 'stopped', why: W\.unavailable \}\)/.test(tu));
+  const qr = read('src/app/api/paid/quote/route.ts');
+  check('the quote route refuses in sentences (no "Sign in", "Not found", "No database")', !/error: '(Sign in|Not found|Bad request|No database)'/.test(qr) && (qr.match(/W\.unavailable/g) ?? []).length === 3 && /W\.signInAgain/.test(qr));
+  const ep = read('src/components/ephelion-pay.tsx');
+  check('the Pay panel: its status and the top-up directly under the button; a fresh top-up on every tap', ep.indexOf('data-slot="pay-status"') < ep.lastIndexOf('data-slot="pay-needs"') && ep.indexOf('<TopUp key={topUpRun}') < ep.lastIndexOf('data-slot="pay-needs"') && ep.indexOf('data-slot="pay-status"') > ep.indexOf('data-slot="pay"') && /setTopUpRun\(\(n\) => n \+ 1\)/.test(ep));
+  const rec = read('src/components/ephelion-recorder.tsx');
+  check('a Farcaster payer\'s top-up is added through claim-verified (claim takes only a wallet sign-in)', (rec.match(/verified=\{via === 'farcaster'\}/g) ?? []).length === 2 && /verified=\{verified\}/.test(ep));
+  check('the new lines (DRAFT for Nate\'s reread)', PW2.gettingPrice === 'Getting the price…' && PW2.walletTimeout === 'Your wallet didn’t answer. Open it, then try again.' && PW2.unavailable === 'Paying isn’t available right now. Try again in a moment.' && PW2.signInAgain === 'Sign in again to pay.');
+}
+
 // The top-up panel says what the wallet said in words, never its code (2026-12-05: "no-wallet" on screen).
 {
   const { PAID_WORDING } = await import('../src/lib/wallet/paid-wording');
   const whys = [...read('src/lib/wallet/client.ts').matchAll(/why: ('[^)]+?)\)?, message/g)][0]?.[1].split('|').map((x) => x.trim().replace(/'/g, '')) ?? [];
   const tu = read('src/components/top-up.tsx');
-  check('top-up: every wallet error code has its own line, and the panel never shows a bare code', whys.length >= 5 && whys.every((w) => typeof (PAID_WORDING.wallet as Record<string, string>)[w] === 'string' && (PAID_WORDING.wallet as Record<string, string>)[w].length > 10) && !/setNote\([^)]*\.message\)/.test(tu) && (tu.match(/setNote\(walletErrorText\(e\)\)/g) ?? []).length === 2, whys.join(','));
+  check('top-up: every wallet error code has its own line, and the panel never shows a bare code', whys.length >= 5 && whys.every((w) => typeof (PAID_WORDING.wallet as Record<string, string>)[w] === 'string' && (PAID_WORDING.wallet as Record<string, string>)[w].length > 10) && !/setNote\([^)]*\.message\)/.test(tu) && (tu.match(/setNote\(walletErrorText\(e\)\)/g) ?? []).length === 1 && /setPhase\(\{ at: 'stopped', why: walletErrorText\(e\) \}\)/.test(tu), whys.join(','));
 }
 
 await sql.end();

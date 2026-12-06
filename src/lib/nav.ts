@@ -30,9 +30,11 @@ export function challengeItem(now: Date = new Date()): NavItem {
 }
 
 export function navItems(last: number, adaptations: number, now: Date = new Date()): NavItem[] {
-  // The order (owner, 2026-10-29, the next-version plan): Adaptations first, then the Book, References (once
-  // Pictures), Minpentai and the Assistant. Read stays one tap away on the home page and in the reader.
+  // The challenge of the moment first, above everything else, in both its states (owner, 2026-12-06). Then the order
+  // of 2026-10-29 (the next-version plan): Adaptations, the Book, References (once Pictures), Minpentai and the
+  // Assistant. Read stays one tap away on the home page and in the reader.
   const items: NavItem[] = [
+    challengeItem(now),
     { key: 'adaptations', label: 'Adaptations', href: '/adaptations', meta: adaptations ? 'Watch · remix' : undefined },
     {
       key: 'book',
@@ -66,8 +68,6 @@ export function navItems(last: number, adaptations: number, now: Date = new Date
       ],
     },
     { key: 'assistant', label: 'Assistant', href: '/assistant' },
-    // The challenge of the moment, last, so the owner's order above is unchanged (owner, 2026-11-03; 2026-12-04).
-    challengeItem(now),
   ];
   // Adaptations are out of view for now (ADAPTATIONS.visible).
   return items.filter((i) => i.key !== 'adaptations' || ADAPTATIONS.visible);

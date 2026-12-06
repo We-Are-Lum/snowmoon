@@ -222,8 +222,19 @@ export async function connectedAddress(): Promise<`0x${string}`> {
 
 /** The top-up's quote for the connected wallet: may this person pay from it, its balance, exactly what's missing. */
 export async function topUpQuote(item: string, address: string): Promise<TopUpQuote | null> {
+  return (await topUpQuoteAnswer(item, address)).quote;
+}
+
+/**
+ * The quote, or why there is none (2026-12-06: a refused quote left the top-up blank): the server's own sentence when it
+ * sent one, else null (no answer at all).
+ */
+export async function topUpQuoteAnswer(item: string, address: string): Promise<{ quote: TopUpQuote | null; error: string | null }> {
   const r = await authFetch(`/api/paid/quote?item=${encodeURIComponent(item)}&address=${encodeURIComponent(address)}`, { cache: 'no-store' }).catch(() => null);
-  return r?.ok ? ((await r.json()) as TopUpQuote) : null;
+  if (!r) return { quote: null, error: null };
+  const j = (await r.json().catch(() => null)) as (TopUpQuote & { error?: string }) | null;
+  if (r.ok && j) return { quote: j, error: null };
+  return { quote: null, error: typeof j?.error === 'string' && j.error ? j.error : null };
 }
 
 /**

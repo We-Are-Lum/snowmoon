@@ -37,6 +37,11 @@ export const PAID_WORDING = {
   // The top-up's button once a payment was sent: asks about that same transaction again, never a new payment. Reread
   // with #285's lines (2026-12-05).
   checkAgain: 'Check again',
+  // The top-up is never blank (2026-12-06): what it is waiting for, and why it stopped. Reread by Nate on 2026-12-06 (#291).
+  gettingPrice: 'Getting the price…',
+  walletTimeout: 'Your wallet didn’t answer. Open it, then try again.',
+  unavailable: 'Paying isn’t available right now. Try again in a moment.',
+  signInAgain: 'Sign in again to pay.',
   forWallet: (short: string) => `For the wallet connected now (${short}).`,
   // What the wallet said, in words, never its code (2026-12-05: the panel showed "no-wallet" in a browser without one).
   // All five reread by Nate on 2026-12-05 ("server" in his words, as it can show after the payment left the wallet).
