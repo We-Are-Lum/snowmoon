@@ -593,7 +593,7 @@ try {
     const { signSession } = await import('../src/lib/wallet/session');
     const results: string[] = [];
     const verdict = (name: string, ok: boolean, detail = '') => { results.push(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` (${detail})` : ''}`); };
-    const run = async (label: string, opts: { hang?: boolean; quote?: 'real' | 'fail-message' | 'fail-bare' | 'no-payto' | 'slow' }) => {
+    const run = async (label: string, opts: { hang?: boolean; quote?: 'real' | 'fail-message' | 'fail-bare' | 'no-payto' | 'slow'; funds?: 'enough' | 'short-usdc' | 'short-gas' | 'check-fails' }) => {
       const address = `0x${(0xe00 + results.length + Math.floor(Math.random() * 1000)).toString(16).padStart(40, '0')}`;
       const acct = (await pg.query<{ id: number }>(`insert into studio.wallet_accounts (address) values ($1) returning id::int as id`, [address])).rows[0].id;
       const token = signSession(acct, address)!;
@@ -609,6 +609,23 @@ try {
             if (m === 'eth_requestAccounts' || m === 'eth_accounts') return window.__hang ? new Promise(function () {}) : [${JSON.stringify('ADDR')}];
             if (m === 'eth_chainId') return '0x2105';
             if (m === 'wallet_switchEthereumChain') return null;
+            // The balance check (2026-12-06): USDC and ETH balances, gas and fees, by window.__funds.
+            var f = window.__funds || { usdc: '0x4c4b40', eth: '0x38d7ea4c68000', fail: false };
+            if (m === 'eth_call') {
+              if (f.fail) throw new Error('rpc down');
+              var c = a.params && a.params[0] || {};
+              var to = String(c.to || '').toLowerCase();
+              if (to === '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913') return '0x' + f.usdc.slice(2).padStart(64, '0');
+              if (to === '0x420000000000000000000000000000000000000f') return '0x' + '3b9aca00'.padStart(64, '0');
+              throw new Error('eth_call not in this test');
+            }
+            if (m === 'eth_getBalance') { if (f.fail) throw new Error('rpc down'); return f.eth; }
+            if (m === 'eth_estimateGas') return '0xc350';
+            if (m === 'eth_maxPriorityFeePerGas') return '0xf4240';
+            if (m === 'eth_gasPrice') return '0x5f5e100';
+            if (m === 'eth_blockNumber') return '0x1';
+            if (m === 'eth_getBlockByNumber') return { number: '0x1', hash: '0x' + '1'.repeat(64), parentHash: '0x' + '0'.repeat(64), timestamp: '0x0', baseFeePerGas: '0x5f5e100', gasLimit: '0x1c9c380', gasUsed: '0x0', transactions: [] };
+            if (m === 'eth_sendTransaction') { window.__asked = true; var err = new Error('User rejected the request.'); err.code = 4001; throw err; }
             throw new Error('not in this test: ' + m);
           },
           on: function () {},
@@ -663,8 +680,37 @@ try {
         verdict(`${label}`, (await status()).includes(want) && (await under()), await status());
         await shot({ 'fail-message': '73-topup-quote-failed', 'fail-bare': '74-topup-quote-no-answer', 'no-payto': '75-topup-no-payto', real: '76-topup-ready', slow: '' }[opts.quote ?? 'real']);
       }
+      // The price in: the first pay button on screen at 390 px, focus on the panel (2026-12-06).
+      if (opts.quote === 'real' && !opts.funds) {
+        const pay = page.getByRole('button', { name: /^Pay \$1\.00, what's missing/ });
+        const box = await pay.boundingBox();
+        const focused = await page.evaluate('document.activeElement && document.activeElement.getAttribute("data-slot")');
+        verdict(`${label}: the first pay button is on screen at 390 px, and focus is on the panel`, Boolean(box && box.y >= 0 && box.y + box.height <= 844) && focused === 'top-up', `${box ? Math.round(box.y) : 'none'} / ${focused}`);
+        await shot('76b-topup-pay-on-screen');
+      }
+      // Before the wallet is asked to send: its balances on Base (2026-12-06).
+      if (opts.funds) {
+        const funds = { enough: { usdc: '0x4c4b40', eth: '0x38d7ea4c68000', fail: false }, 'short-usdc': { usdc: '0x61a80', eth: '0x38d7ea4c68000', fail: false }, 'short-gas': { usdc: '0x4c4b40', eth: '0xe8d4a51000', fail: false }, 'check-fails': { usdc: '0x0', eth: '0x0', fail: true } }[opts.funds];
+        await page.evaluate(`window.__funds = ${JSON.stringify(funds)}; window.__asked = false;`);
+        await page.getByRole('button', { name: /^Pay \$1\.00, what's missing/ }).click();
+        const statusLine = page.locator('[data-slot="top-up-status"]').first();
+        await statusLine.waitFor({ timeout: 15_000 }).catch(() => {});
+        await page.waitForTimeout(600);
+        const said = ((await statusLine.textContent().catch(() => '')) ?? '').trim();
+        const asked = await page.evaluate('Boolean(window.__asked)');
+        if (opts.funds === 'enough') verdict(`${label}: enough on Base: the wallet is asked to send`, asked === true, `${said} / asked ${asked}`);
+        if (opts.funds === 'short-usdc') verdict(`${label}: short on USDC: the wallet isn't opened; its balance and the need, in words`, asked === false && said === 'This wallet has 0.40 USDC on Base; this payment needs 1.00 USDC. Nothing was sent.', said);
+        if (opts.funds === 'short-gas') verdict(`${label}: short on ETH for the fee: the wallet isn't opened; its ETH and the fee, in words`, asked === false && /^This wallet has 0\.000001 ETH on Base for the network fee; it needs about 0\.0000\d+ ETH\. Nothing was sent\.$/.test(said), said);
+        if (opts.funds === 'check-fails') {
+          verdict(`${label}: the check fails: it says so, with Try anyway, and the wallet isn't opened yet`, asked === false && said === 'We couldn’t check this wallet’s balance on Base. You can try anyway.' && (await page.locator('[data-slot="top-up-try-anyway"]').count()) === 1, said);
+          await shot('79-topup-check-failed');
+          await page.locator('[data-slot="top-up-try-anyway"]').click();
+          await page.waitForTimeout(1200);
+          verdict(`${label}: Try anyway asks the wallet`, Boolean(await page.evaluate('Boolean(window.__asked)')));
+        } else await shot({ enough: '77-topup-enough-wallet-asked', 'short-usdc': '78-topup-short-usdc', 'short-gas': '78b-topup-short-gas' }[opts.funds]);
+      }
       // A second tap shows something straight away too (later taps showed nothing).
-      if (opts.quote === 'real') {
+      if (opts.quote === 'real' && !opts.funds) {
         await buy.click();
         await page.waitForTimeout(200);
         const text = ((await page.locator('[data-slot="pay"]').first().textContent()) ?? '').replace(/\s+/g, ' ');
@@ -679,6 +725,10 @@ try {
     await run('a refused quote shows the server\'s sentence', { quote: 'fail-message' });
     await run('a quote with no answer in words: paying isn\'t available right now', { quote: 'fail-bare' });
     await run('no payTo: paying isn\'t available right now', { quote: 'no-payto' });
+    await run('enough USDC and ETH', { quote: 'real', funds: 'enough' });
+    await run('short on USDC', { quote: 'real', funds: 'short-usdc' });
+    await run('short on ETH for the fee', { quote: 'real', funds: 'short-gas' });
+    await run('the balance check fails', { quote: 'real', funds: 'check-fails' });
     console.log(results.join('\n'));
     console.log(`topup: ${results.filter((r) => r.startsWith('ok')).length} ok, ${results.filter((r) => r.startsWith('FAIL')).length} failed`);
   }
