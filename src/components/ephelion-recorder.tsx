@@ -1263,7 +1263,8 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
       {!s.ready && <p className="er-warn er-pad" role="status">{W.notReady}</p>}
       {message && <p className="er-warn er-pad" role="alert">{message}</p>}
       {carried && <p className="er-note er-pad" role="status" data-slot="carried">{EL.carried}</p>}
-      {eligibilityCard}
+      {/* On Record and Listen with no way to convert, the pay step stands in the page itself (Buy once, where it's used). */}
+      {step >= 3 && convertWay === 'none' ? null : eligibilityCard}
       <div className="er">
         {wide && (
           <aside className="er-side">

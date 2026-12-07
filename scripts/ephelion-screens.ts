@@ -779,6 +779,9 @@ try {
           await new Promise((res, rej) => { const t = db.transaction('takes', 'readwrite'); t.objectStore('takes').put({ key: '${c.fid}:${sid}', fid: ${c.fid}, speechId: '${sid}', blob, seconds: 10, type: blob.type, savedAt: Date.now(), sha256: '${'b'.repeat(64)}', passage: null }); t.oncomplete = () => res(null); t.onerror = () => rej(t.error); });
           db.close();
         })()`);
+        // The page reads this device's recordings when it loads.
+        await page.reload();
+        await page.locator('button[data-speech]').first().waitFor({ timeout: 30_000 });
       }
       // Steps 1 and 2 stay open to everyone.
       await page.locator('button[data-speech]').first().click();
@@ -846,6 +849,7 @@ try {
       await pay.waitFor({ timeout: 15_000 }).catch(() => {});
       await pay.scrollIntoViewIfNeeded().catch(() => {});
       const text = ((await pay.textContent().catch(() => '')) ?? '').replace(/\s+/g, ' ').trim();
+      verdict('neither: one Buy on the Record step (the top card gives way to the pay step)', (await page.getByRole('button', { name: /^Buy an extra generation/ }).count()) === 1);
       verdict('neither, nothing on this device: the pay step in place of the record button, with why, Buy and "Use another account"', (await page.getByRole('button', { name: 'Start recording' }).count()) === 0 && text.startsWith('This account has no free try and no paid generation') && /Buy an extra generation · \$1\.00/.test(text) && /Use another account/.test(text), text.slice(0, 200));
       await page.screenshot({ path: name('82-gate-record-pay'), fullPage: false });
       shots.push(name('82-gate-record-pay'));
