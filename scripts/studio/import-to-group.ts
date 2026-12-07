@@ -25,7 +25,13 @@
  * - The parent step is the earlier take of the same Shot or Design the plan says it was made from (a reference to it).
  * - Picks: only Nate's, from --picks (a file he confirms); none are guessed.
  * - Old feedback doesn't become notes.
+ * - A picture drawn in code (a blocking render or schematic) comes in only when its recipe is recorded in
+ *   adaptations/episode-1/code-drawings.json: the script, the commit it ran at and its inputs, kept only because a
+ *   re-run at that commit gave the bytes that were sent, byte for byte (Nate, 2026-12-06). Each comes in as a code-drawn
+ *   Version in the Study "The arena: drawn in code"; the picture read must match the recorded sha256. A drawing that no
+ *   recorded commit reproduces stays out, and so does every Version that used it.
  */
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -76,11 +82,18 @@ type Recipe = {
   book?: unknown; lettering?: unknown;
 };
 type Call = { id: string; endpoint: string; cost_usd: number; at: string; request_id: string | null };
+export type CodeDrawing = {
+  name: string; label: string; file: string; sha256: string; stored_as: string; code: string; commit: string; committed_at: string;
+  run: string; inputs: Record<string, unknown>; inputs_note: string; reproduced: string; also_reproduced_at: string[]; used_by: string[];
+};
+export const CODE_DRAWINGS = 'adaptations/episode-1/code-drawings.json';
+export const CODE_STUDY = 'The arena: drawn in code';
 export type Planned = {
   key: string; pass: string; id: string; job: string; take: string; stage: string; date: string; board: { kind: 'scene' | 'study'; title: string } | null;
   recipe: Recipe; call: Call | null; image: string; refs: { key: string; what: string; file: string; sha256?: string; crop: string | null }[];
-  parent: string | null; reasons: string[];
+  parent: string | null; reasons: string[]; code?: CodeDrawing;
 };
+const sha256Of = (file: string) => createHash('sha256').update(readFileSync(file)).digest('hex');
 
 /** Reads every pass and decides, for each picture made, whether it goes in and if not why. Writes nothing. */
 export function plan(from: string) {
@@ -100,7 +113,22 @@ export function plan(from: string) {
       if (r.frame_file) byFrame.set(r.frame_file.file, { key, crop: r.frame_file.crop, sha256: r.frame_file.sha256 });
     }
   }
+  // Pictures drawn in code whose recipe is recorded (reproduced byte for byte at the recorded commit).
+  const byCode = new Map<string, string>();
+  const codeFile = path.join(from, CODE_DRAWINGS);
+  const drawings = existsSync(codeFile) ? (JSON.parse(readFileSync(codeFile, 'utf8')) as { drawings: CodeDrawing[]; not_reproduced: { file: string; sha256: string; used_by: string[]; why: string }[] }) : { drawings: [], not_reproduced: [] };
+  for (const d of drawings.drawings) {
+    const key = `code/${d.name}@${d.commit.slice(0, 8)}`, image = path.join(from, d.stored_as);
+    const reasons: string[] = [];
+    if (!d.code?.trim() || !/^[0-9a-f]{40}$/.test(d.commit) || !d.inputs || typeof d.inputs !== 'object') reasons.push('its recipe lacks the script, the commit or the inputs');
+    if (!existsSync(image)) reasons.push('the picture is not on this machine');
+    else if (sha256Of(image) !== d.sha256) reasons.push('the picture on this machine is not the one recorded (sha256 differs)');
+    all.set(key, { key, pass: 'code', id: key, job: d.label, take: d.commit.slice(0, 8), stage: 'code', date: d.committed_at, board: { kind: 'study', title: CODE_STUDY },
+      recipe: {} as Recipe, call: null, image, refs: [], parent: null, reasons, code: d });
+    byCode.set(`${d.file}|${d.sha256}`, key);
+  }
   for (const v of all.values()) {
+    if (v.code) continue;
     const r = v.recipe;
     if (!v.board) v.reasons.push(`no Scene or Study for ${v.job} (${v.stage})`);
     if (!v.call) v.reasons.push('no ledger entry');
@@ -116,7 +144,9 @@ export function plan(from: string) {
       if (raw) { v.refs.push({ key: raw, what: ref.what, file: ref.file, sha256: ref.sha256, crop: null }); continue; }
       const fr = byFrame.get(ref.file);
       if (fr && (!ref.sha256 || ref.sha256 === fr.sha256)) { v.refs.push({ key: fr.key, what: ref.what, file: ref.file, sha256: ref.sha256, crop: fr.crop }); continue; }
-      if (/\/(previs|schematic)\//.test(ref.file)) v.reasons.push(`a code drawing with no recipe (script, commit, inputs): ${ref.file.split('/').slice(-2).join('/')}`);
+      const cd = byCode.get(`${ref.file}|${ref.sha256}`);
+      if (cd) { v.refs.push({ key: cd, what: ref.what, file: ref.file, sha256: ref.sha256, crop: null }); continue; }
+      if (/\/(previs|schematic)\//.test(ref.file)) v.reasons.push(`a code drawing that no recorded commit reproduces byte for byte: ${ref.file.split('/').slice(-2).join('/')} (sha256 ${ref.sha256?.slice(0, 12) ?? 'not recorded'})`);
       else v.reasons.push(`a crop or picture with no recorded recipe: ${ref.file.split('/').slice(-2).join('/')}`);
     }
     // The parent: the one earlier take of the same Shot or Design among the pictures it used (the plan sent it as the
@@ -134,9 +164,21 @@ export function plan(from: string) {
     return false;
   };
   for (const k of all.keys()) out(k);
-  const going = [...all.values()].filter((v) => !v.reasons.length).sort((a, b) => a.date.localeCompare(b.date) || a.key.localeCompare(b.key));
+  // Code drawings first (they use nothing; Versions that used them need their ids), then oldest first.
+  const going = [...all.values()].filter((v) => !v.reasons.length).sort((a, b) => Number(!a.code) - Number(!b.code) || a.date.localeCompare(b.date) || a.key.localeCompare(b.key));
   const left = [...all.values()].filter((v) => v.reasons.length);
-  return { all, going, left, ledgers };
+  return { all, going, left, ledgers, notReproduced: drawings.not_reproduced };
+}
+
+/** A code-drawn Version's recipe: the script, the commit it ran at, its inputs, and the check that it reproduces. */
+export function codeRecipeFor(v: Planned, commit: string) {
+  const d = v.code!;
+  return {
+    code: d.code, commit: d.commit, committed_at: d.committed_at, run: d.run, inputs: d.inputs, inputs_note: d.inputs_note,
+    output: { file: d.file, sha256: d.sha256 }, reproduced: d.reproduced, also_reproduced_at: d.also_reproduced_at,
+    used_as_reference_by: d.used_by, model: null, cost_usd: 0,
+    imported: { id: v.key, on: DATE, from: `${CODE_DRAWINGS} of branch ep1-cold-open-storyboard at ${commit}`, by: AGENT },
+  };
 }
 
 /** The Version's recipe as the group keeps it: everything needed to closely recreate it, and where each part came from. */
@@ -160,7 +202,7 @@ export function recipeFor(v: Planned, ids: Map<string, number>, commit: string) 
 async function main() {
   if (!FROM || !existsSync(path.join(FROM, PASSES[0].dir))) { console.log('Usage: --from=<the storyboard checkout> [--group=ep1] [--go]. Nothing done.'); process.exit(2); }
   const commit = execFileSync('git', ['-C', FROM, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-  const { going, left, ledgers } = plan(FROM);
+  const { going, left, ledgers, notReproduced } = plan(FROM);
   const boards = new Map<string, { kind: 'scene' | 'study'; title: string; items: Set<string> }>();
   for (const v of going) {
     const b = boards.get(v.board!.title) ?? { ...v.board!, items: new Set<string>() };
@@ -171,7 +213,9 @@ async function main() {
     counts: { versions_in: going.length, versions_left_out: left.length, scenes: [...boards.values()].filter((b) => b.kind === 'scene').length, studies: [...boards.values()].filter((b) => b.kind === 'study').length,
       shots: [...boards.values()].filter((b) => b.kind === 'scene').reduce((n, b) => n + b.items.size, 0), designs: [...boards.values()].filter((b) => b.kind === 'study').reduce((n, b) => n + b.items.size, 0),
       runs: Object.keys(ledgers).length, calls: Object.values(ledgers).reduce((n, l) => n + l.calls.length, 0), spent_usd: Number(Object.values(ledgers).reduce((n, l) => n + l.spent, 0).toFixed(6)),
-      with_parent: going.filter((v) => v.parent).length, references: going.reduce((n, v) => n + v.refs.length, 0) },
+      with_parent: going.filter((v) => v.parent).length, references: going.reduce((n, v) => n + v.refs.length, 0),
+      code_drawings_in: going.filter((v) => v.code).length, model_versions_in: going.filter((v) => !v.code).length },
+    code_drawings_not_reproduced: notReproduced,
     boards: [...boards.values()].map((b) => ({ kind: b.kind, title: b.title, items: [...b.items].sort() })),
     left_out: left.map((v) => ({ version: v.key, reasons: [...new Set(v.reasons)] })),
     outside_pictures: (() => {
@@ -230,6 +274,19 @@ async function write(going: Planned[], left: Planned[], ledgers: ReturnType<type
     const [f] = await sql<{ id: string }[]>`select gv.id from studio.group_versions gv join studio.group_items gi on gi.id = gv.item_id join studio.group_boards gb on gb.id = gi.board_id
       where gb.group_key = ${GROUP} and gv.recipe->'imported'->>'id' = ${v.key}`;
     if (f) { ids.set(v.key, Number(f.id)); made.skipped_existing++; continue; }
+    if (v.code) {
+      const bytes = readFileSync(v.image);
+      if (createHash('sha256').update(bytes).digest('hex') !== v.code.sha256) throw new Error(`${v.key}: the picture is not the one recorded`);
+      const image = await F.saveVersionImage(GROUP, bytes);
+      const r = await S.addVersion(W, GROUP, {
+        itemId: itemIds.get(`${v.board!.title}/${v.job}`)!, runId: null, parentId: null, source: 'code', image,
+        recipe: { ...codeRecipeFor(v, commit), stored: { sha256: image.sha256, note: 're-encoded on the way in, metadata dropped; output.sha256 is the file as the script drew it' } },
+        costUsd: 0, directedBy: LEAD, agentId: null, agentName: AGENT, refs: [], answers: [],
+      });
+      ids.set(v.key, r.id);
+      made.versions++;
+      continue;
+    }
     const image = await F.saveVersionImage(GROUP, readFileSync(v.image));
     const recipe = recipeFor(v, ids, commit);
     const r = await S.addVersion(W, GROUP, {

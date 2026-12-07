@@ -6,6 +6,7 @@
  *   npm run test:group-import -- --from=/Users/nathan/snowmoon-ep1-storyboard
  */
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -64,7 +65,17 @@ const runs = await q<{ cost: string; cap: string; words: string }>(`select cost_
 const spent = runs.reduce((n, r) => n + Number(r.cost), 0);
 check('I4 each Run\'s cost is its ledger\'s; together $22.481097', Math.abs(spent - plan.counts.spent_usd) < 0.0005 && runs.length === 4, `${spent}`);
 check('I5 a Run says where its cap came from: Nate\'s words where the ledger has them, else that they weren\'t recorded', runs.some((r) => /I'm fine with going up to 20/.test(r.words)) && runs.filter((r) => /weren't recorded/.test(r.words)).length === 3);
-const recipes = await q<{ r: Record<string, unknown> }>(`select recipe as r from studio.group_versions`);
+const recipes = await q<{ r: Record<string, unknown> }>(`select recipe as r from studio.group_versions where source = 'model'`);
+const coded = await q<{ r: Record<string, unknown>; run: string | null; parent: string | null; cost: string; title: string }>(`select gv.recipe as r, gv.run_id as run, gv.parent_version_id as parent, gv.cost_usd as cost, gb.title
+  from studio.group_versions gv join studio.group_items gi on gi.id = gv.item_id join studio.group_boards gb on gb.id = gi.board_id where gv.source = 'code'`);
+const drawings = existsSync(path.join(FROM, 'adaptations/episode-1/code-drawings.json')) ? (JSON.parse(readFileSync(path.join(FROM, 'adaptations/episode-1/code-drawings.json'), 'utf8')) as { drawings: { sha256: string; stored_as: string }[] }).drawings : [];
+const fileSha = (f: string) => createHash('sha256').update(readFileSync(f)).digest('hex');
+check('C1 each picture drawn in code with a recorded recipe comes in as a code-drawn Version, in "The arena: drawn in code": no Run, no parent, no cost',
+  coded.length === drawings.length && coded.length === (plan.counts as Record<string, number>).code_drawings_in && coded.every((c) => c.run === null && c.parent === null && Number(c.cost) === 0 && c.title === 'The arena: drawn in code'), `${coded.length} of ${drawings.length}`);
+check('C2 its recipe has the script, the commit (in full), the inputs and the reproduced line; its output is the recorded file, byte for byte',
+  coded.every(({ r }) => typeof r.code === 'string' && /^[0-9a-f]{40}$/.test(String(r.commit)) && typeof r.inputs === 'object' && /byte for byte/.test(String(r.reproduced))
+    && drawings.some((d) => d.sha256 === (r.output as { sha256: string }).sha256 && fileSha(path.join(FROM, d.stored_as)) === d.sha256)));
+check('C3 a Version that used a drawing no recorded commit reproduces stays out, and says so', plan.left_out.some((x) => x.reasons.some((y) => /no recorded commit reproduces byte for byte/.test(y))));
 check('I6 every Version\'s recipe has the model, its version filled from the ledger (and says so), endpoint, settings, prompt, the close-match line and where it came from',
   recipes.every(({ r }) => typeof r.model === 'string' && /, as sent on \d{4}-\d{2}-\d{2}$/.test(String(r.model_version)) && /filled from the ledger at import/.test(String(r.model_version_source))
     && /^ai-gateway /.test(String(r.endpoint)) && r.settings && String(r.prompt).length > 0 && r.rerun === 'a re-run gives a close match, not the same picture' && (r.imported as { id?: string })?.id));
