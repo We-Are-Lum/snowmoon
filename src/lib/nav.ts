@@ -29,7 +29,11 @@ export function challengeItem(now: Date = new Date()): NavItem {
   return { key: 'challenge', label: 'Voice Lord Ephelion', href: '/ephelion', meta: `Until ${day}` };
 }
 
-export function navItems(last: number, adaptations: number, now: Date = new Date()): NavItem[] {
+/**
+ * `groups`: the person signed in on the website is a member of a working group (src/lib/groups/menu.ts asks the server).
+ * Then "Working groups" comes last (Nate, 2026-12-06); for everyone else it isn't there at all.
+ */
+export function navItems(last: number, adaptations: number, now: Date = new Date(), opts: { groups?: boolean } = {}): NavItem[] {
   // The challenge of the moment first, above everything else, in both its states (owner, 2026-12-06). Then the order
   // of 2026-10-29 (the next-version plan): Adaptations, the Book, References (once Pictures), Minpentai and the
   // Assistant. Read stays one tap away on the home page and in the reader.
@@ -69,6 +73,7 @@ export function navItems(last: number, adaptations: number, now: Date = new Date
     },
     { key: 'assistant', label: 'Assistant', href: '/assistant' },
   ];
+  if (opts.groups) items.push({ key: 'groups', label: 'Working groups', href: '/groups' });
   // Adaptations are out of view for now (ADAPTATIONS.visible).
   return items.filter((i) => i.key !== 'adaptations' || ADAPTATIONS.visible);
 }
