@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { PaidItem } from '~/lib/config';
 import { claim, claimVerifiedPayment, connectedAddress, payUsdc, topUpQuoteAnswer, WalletError } from '~/lib/wallet/client';
 import { PAID_WORDING as W } from '~/lib/wallet/paid-wording';
@@ -39,6 +39,12 @@ export function TopUp({ item, verified, onPaid, onClose }: { item: PaidItem; ver
   // The payment's transaction once the wallet has sent it (Nate, 2026-12-05): from then on the panel only re-checks that
   // transaction ("Check again"), never starts a new payment, unless Base says it failed or the answer is final.
   const [sent, setSent] = useState<`0x${string}` | null>(null);
+  // The balance check couldn't be done (2026-12-06): the person may try that same payment anyway, unchecked.
+  const [unchecked, setUnchecked] = useState<number | null>(null);
+  // Opened under "Buy": its pay buttons could sit below the fold on a phone (Nate, 2026-12-06). Once the price is in,
+  // the first pay button is scrolled into view and focus moves to the panel.
+  const panelRef = useRef<HTMLDivElement>(null);
+  const firstPayRef = useRef<HTMLButtonElement>(null);
   // The voice challenge buys generations, used afterwards; a picture is made once paid (Nate's reread, 2026-12-05).
   const voice = item === 'ephelion-entry' || item === 'ephelion-again';
   useEffect(() => {
@@ -68,6 +74,11 @@ export function TopUp({ item, verified, onPaid, onClose }: { item: PaidItem; ver
       live = false;
     };
   }, [item, attempt]);
+  useEffect(() => {
+    if (phase.at !== 'ready') return;
+    firstPayRef.current?.scrollIntoView({ block: 'center' });
+    panelRef.current?.focus({ preventScroll: true });
+  }, [phase.at]);
   // Never blank (2026-12-06): until the price is in, say what it waits for; if it stopped, say why and offer to try again.
   if (phase.at !== 'ready' || !q || !q.payTo || !address)
     return (
@@ -87,7 +98,13 @@ export function TopUp({ item, verified, onPaid, onClose }: { item: PaidItem; ver
   const payTo = q.payTo;
   const refused = topUpPlan(q, 0);
   // After an error: keep the sent transaction to re-check, unless it never went through or can never be added.
-  const afterError = (e: unknown) => {
+  const afterError = (e: unknown, extraUsd?: number) => {
+    if (e instanceof WalletError && e.reason === 'unchecked' && extraUsd !== undefined) {
+      setNote(walletErrorText(e));
+      setUnchecked(extraUsd);
+      return;
+    }
+    setUnchecked(null);
     // "Already added": the payment is in the balance (an earlier answer was lost), so go on as paid; never pay again.
     if (e instanceof WalletError && e.reason === 'already') {
       setSent(null);
@@ -98,16 +115,17 @@ export function TopUp({ item, verified, onPaid, onClose }: { item: PaidItem; ver
     setNote(walletErrorText(e));
     if (e instanceof WalletError && (e.why === 'pay-failed' || e.final)) setSent(null);
   };
-  const go = async (extraUsd: number) => {
+  const go = async (extraUsd: number, skipCheck = false) => {
+    setUnchecked(null);
     setBusy(true);
     setNote(W.waiting);
     try {
-      await payUsdc({ item, extraUsd, payTo, usdc: q.usdc, verified, onSent: setSent, onWaiting: () => setNote(W.checking) });
+      await payUsdc({ item, extraUsd, payTo, usdc: q.usdc, verified, skipCheck, onSent: setSent, onWaiting: () => setNote(W.checking) });
       setSent(null);
       setNote(voice ? W.paidVoice : W.paid);
       onPaid();
     } catch (e) {
-      afterError(e);
+      afterError(e, extraUsd);
     } finally {
       setBusy(false);
     }
@@ -128,7 +146,7 @@ export function TopUp({ item, verified, onPaid, onClose }: { item: PaidItem; ver
   };
   const more = Math.round((q.payUsd + q.extraUsd) * 1e6) / 1e6;
   return (
-    <div className="top-up" role="dialog" aria-label={W.costs(q.priceUsd, q.balanceUsd)} data-slot="top-up" data-phase="ready">
+    <div className="top-up" role="dialog" aria-label={W.costs(q.priceUsd, q.balanceUsd)} data-slot="top-up" data-phase="ready" ref={panelRef} tabIndex={-1}>
       {sent ? (
         <div className="top-up-choices">
           <button type="button" className="ic-primary" disabled={busy} onClick={() => void recheck(sent)} data-slot="top-up-recheck">
@@ -142,7 +160,7 @@ export function TopUp({ item, verified, onPaid, onClose }: { item: PaidItem; ver
           <p>{W.costs(q.priceUsd, q.balanceUsd)}</p>
           <p className="ic-note">{W.forWallet(`${address.slice(0, 6)}…${address.slice(-4)}`)}</p>
           <div className="top-up-choices">
-            <button type="button" className="ic-primary" disabled={busy} onClick={() => void go(0)}>
+            <button type="button" className="ic-primary" disabled={busy} onClick={() => void go(0)} ref={firstPayRef}>
               {W.payMissing(q.payUsd)}
             </button>
             <button type="button" className="ic-secondary" disabled={busy} onClick={() => void go(q.extraUsd)}>
@@ -151,6 +169,13 @@ export function TopUp({ item, verified, onPaid, onClose }: { item: PaidItem; ver
           </div>
           {/* The status, directly under the buttons, where it's seen (2026-12-06). */}
           {note && <p role="status" className="ic-note" data-slot="top-up-status">{note}</p>}
+          {unchecked !== null && !busy && (
+            <div className="top-up-choices">
+              <button type="button" className="ic-secondary" onClick={() => void go(unchecked, true)} data-slot="top-up-try-anyway">
+                {W.tryAnyway}
+              </button>
+            </div>
+          )}
           <p className="ic-note">{voice ? W.howVoice : W.how}</p>
         </>
       )}
