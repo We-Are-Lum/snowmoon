@@ -698,7 +698,9 @@ try {
         await page.getByRole('button', { name: /^Pay \$1\.00, what's missing/ }).click();
         const statusLine = page.locator('[data-slot="top-up-status"]').first();
         await statusLine.waitFor({ timeout: 15_000 }).catch(() => {});
-        await page.waitForTimeout(600);
+        // Wait for the answer, not the first "Waiting for your wallet…": a refusal line, or the wallet being asked.
+        await page.waitForFunction(`(() => { const t = (document.querySelector('[data-slot="top-up-status"]') || {}).textContent || ''; return window.__asked || /Nothing was sent|couldn’t check/.test(t); })()`, undefined, { timeout: 15_000 }).catch(() => {});
+        await page.waitForTimeout(300);
         const said = ((await statusLine.textContent().catch(() => '')) ?? '').trim();
         const asked = await page.evaluate('Boolean(window.__asked)');
         if (opts.funds === 'enough') verdict(`${label}: enough on Base: the wallet is asked to send`, asked === true, `${said} / asked ${asked}`);
@@ -757,7 +759,9 @@ try {
       { fid: NATE, label: 'an admin', record: true, listen: 'insider' },
     ] as const;
     for (const c of cases) {
+      let step = 'start';
       const ctx = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: 390, height: 844 }, permissions: ['microphone'] });
+      try {
       await ctx.addInitScript({ content: `localStorage.setItem('snowmoon.signin', JSON.stringify({ token: 'voice-test-${c.fid}', fid: ${c.fid}, username: 'gate', exp: Math.floor(Date.now() / 1000) + 86400 })); localStorage.setItem('snowmoon.intro-seen', 'v2');` });
       await ctx.route('**/api/chat/status', (rt) => rt.fulfill({ status: 200, contentType: 'application/json', body: '{"ready":false}' }));
       const page = await ctx.newPage();
@@ -792,12 +796,14 @@ try {
       }
       await page.screenshot({ path: name(`80-gate-record-${c.fid}`), fullPage: false });
       shots.push(name(`80-gate-record-${c.fid}`));
+      step = 'recording';
       if (c.listen && c.listen !== 'none') {
         await recBtn.click();
         await page.locator('.er-badge-rec').waitFor({ timeout: 10_000 });
         await page.waitForTimeout(2600);
         await page.getByRole('button', { name: 'Stop' }).first().click();
       }
+      step = 'to Listen';
       if (c.listen) {
         await page.getByRole('button', { name: 'Next: listen' }).waitFor({ timeout: 30_000 });
         await page.getByRole('button', { name: 'Next: listen' }).click();
@@ -816,6 +822,11 @@ try {
         shots.push(name(`81-gate-listen-${c.fid}`));
       }
       if (errors.length) verdict(`${c.label}: no page errors`, false, errors.join(' | '));
+      } catch (e) {
+        verdict(`${c.label}: ran to the end`, false, `stopped at ${step}: ${String(e).split('\n')[0]}`);
+        const pages = ctx.pages();
+        if (pages[0]) await pages[0].screenshot({ path: path.join(out, `89-gate-stopped-${c.fid}-390.png`) }).catch(() => {});
+      }
       await ctx.close();
     }
     // Neither, with nothing on the device: the pay step stands where the record button would be.
