@@ -18,5 +18,9 @@ export const PAY_LINES = {
   // wallet is stuck.
   needs: 'Paying needs a wallet with USDC on Base.',
   paying: 'Paying…',
+  // Where the record button would be, when nothing can turn a recording into his voice yet (2026-12-06). DRAFT.
+  recordNeeds: 'This account has no free try and no paid generation, so a recording can’t be turned into his voice yet. Buy an extra generation to record, or use another account.',
+  // On the Listen step, under "Make it his voice", for the same account (2026-12-06). DRAFT.
+  convertNeeds: 'Turning this recording into his voice needs an extra generation.',
   notOpen: 'Paying to enter opens soon.',
 } as const;

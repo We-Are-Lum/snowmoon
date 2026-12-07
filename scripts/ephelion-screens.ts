@@ -79,6 +79,9 @@ await pg.exec(`select studio.use_voice_free_try(${USED}, 'whole')`);
 // The paid flow (--only=paid): a Farcaster account below the check with a linked wallet holding $2.00, and a Bluesky
 // person below the check whose own wallet holds $0.50 (short of a generation), signed in alongside later.
 const PAYERS = [4246, 4247] as const; // one per size, so each starts from $2.00 with nothing bought
+// --only=gate (2026-12-06): one account with a paid generation (PAYERS[0]'s linked wallet), one the check can't answer for.
+const GATE_PAID = PAYERS[0];
+const GATE_UNKNOWN = 4250;
 const BSKY2_DID = 'did:plc:cccccccccccccccccccccccc';
 await pg.exec(`insert into studio.check_decisions (network, account, threshold, passed) values ('farcaster', '${PAYERS[0]}', 'neynar-score>=0.7', false), ('farcaster', '${PAYERS[1]}', 'neynar-score>=0.7', false), ('bluesky', '${BSKY2_DID}', 'age30d+5posts30d', false)`);
 const bsky2Id = (await pg.query<{ id: number }>(`insert into studio.social_accounts (kind, subject, handle) values ('bluesky', '${BSKY2_DID}', 'payer.bsky.social') returning id::int as id`)).rows[0].id;
@@ -108,8 +111,8 @@ const env = {
   VOICE_TEST_PICTURE_DIR: PIC_DIR,
   // GPT Image for the free picture (a stand-in card here): a country OpenAI serves, as the local runs set it.
   CLOSED_MODELS_TEST_COUNTRY: 'FR',
-  VOICE_TEST_FID: `${NATE},${PASSING},${USED},${FAILING},${PAYERS.join(',')},${BSKY2}`,
-  ...(only === 'paid' || only === 'topup' ? { VOICE_TEST_PAID: '1', IMAGES_TICKET_SECRET: TICKET_SECRET } : {}),
+  VOICE_TEST_FID: `${NATE},${PASSING},${USED},${FAILING},${PAYERS.join(',')},${BSKY2},${GATE_UNKNOWN}`,
+  ...(only === 'paid' || only === 'topup' || only === 'gate' ? { VOICE_TEST_PAID: '1', IMAGES_TICKET_SECRET: TICKET_SECRET } : {}),
   VOICE_TEST_STORE: STORE,
   ELEVENLABS_BASE_URL: 'http://127.0.0.1:54397',
   VOICE_TICKET_SECRET: 'ephelion-screens-secret-0123456789',
@@ -731,6 +734,113 @@ try {
     await run('the balance check fails', { quote: 'real', funds: 'check-fails' });
     console.log(results.join('\n'));
     console.log(`topup: ${results.filter((r) => r.startsWith('ok')).length} ok, ${results.filter((r) => r.startsWith('FAIL')).length} failed`);
+  }
+  // Recording needs a way to convert it (Nate, 2026-12-06): the Record step and the Listen line at 390 px, for an
+  // account with its free try, with a paid generation, with neither, with the check not answering, and an admin.
+  if (only === 'gate') {
+    const results: string[] = [];
+    const verdict = (name: string, ok: boolean, detail = '') => { results.push(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` (${detail})` : ''}`); };
+    // A paid generation in GATE_PAID's balance: its linked wallet charged $1.00 and the charge recorded as a generation.
+    const acct = (await pg.query<{ id: number }>(`select account_id::int as id from studio.wallet_links where fid = $1 limit 1`, [GATE_PAID])).rows[0].id;
+    const debit = (await pg.query<{ id: number }>(`insert into studio.wallet_debits (account_id, usd, person, item, ref) values ($1, 1.00, $2, 'ephelion-entry', 'gate') returning id::int as id`, [acct, GATE_PAID])).rows[0].id;
+    await pg.query(`select studio.record_paid_voice($1::bigint, $2::bigint)`, [debit, GATE_PAID]);
+    for (const fid of [PASSING, GATE_PAID, USED, GATE_UNKNOWN, NATE]) {
+      const r = await fetch(`${url}/api/voice/status`, { headers: { authorization: `Bearer voice-test-${fid}` } });
+      const c = ((await r.json()) as { consent: { sha256: string } }).consent;
+      await fetch(`${url}/api/voice/consent`, { method: 'POST', headers: { authorization: `Bearer voice-test-${fid}` }, body: JSON.stringify({ sha256: c.sha256 }) });
+    }
+    const cases = [
+      { fid: PASSING, label: 'free try (qualifies, unused)', record: true, listen: 'free' },
+      { fid: GATE_PAID, label: 'a paid generation waiting', record: true, listen: 'paid' },
+      { fid: USED, label: 'neither (free try used, nothing paid)', record: false, listen: 'none' },
+      { fid: GATE_UNKNOWN, label: 'the check can\'t answer (unknown)', record: true, listen: null },
+      { fid: NATE, label: 'an admin', record: true, listen: 'insider' },
+    ] as const;
+    for (const c of cases) {
+      const ctx = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: 390, height: 844 }, permissions: ['microphone'] });
+      await ctx.addInitScript({ content: `localStorage.setItem('snowmoon.signin', JSON.stringify({ token: 'voice-test-${c.fid}', fid: ${c.fid}, username: 'gate', exp: Math.floor(Date.now() / 1000) + 86400 })); localStorage.setItem('snowmoon.intro-seen', 'v2');` });
+      await ctx.route('**/api/chat/status', (rt) => rt.fulfill({ status: 200, contentType: 'application/json', body: '{"ready":false}' }));
+      const page = await ctx.newPage();
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(String(e)));
+      const name = (s: string) => path.join(out, `${s}-390.png`);
+      await page.goto(`${url}/ephelion/record`);
+      await page.locator('button[data-speech]').first().waitFor({ timeout: 30_000 });
+      // "Neither": a recording already on this device is kept (the Listen step then shows its line).
+      if (c.listen === 'none') {
+        const sid = (await (await fetch(`${url}/api/voice/status`, { headers: { authorization: `Bearer voice-test-${c.fid}` } })).json() as { speeches: { id: string }[] }).speeches[0].id;
+        await page.evaluate(`(async () => {
+          const db = await new Promise((res, rej) => { const r = indexedDB.open('snowmoon-voice-takes', 1); r.onupgradeneeded = () => r.result.createObjectStore('takes', { keyPath: 'key' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+          const blob = new Blob([new Uint8Array(40000)], { type: 'audio/webm' });
+          await new Promise((res, rej) => { const t = db.transaction('takes', 'readwrite'); t.objectStore('takes').put({ key: '${c.fid}:${sid}', fid: ${c.fid}, speechId: '${sid}', blob, seconds: 10, type: blob.type, savedAt: Date.now(), sha256: '${'b'.repeat(64)}', passage: null }); t.oncomplete = () => res(null); t.onerror = () => rej(t.error); });
+          db.close();
+        })()`);
+      }
+      // Steps 1 and 2 stay open to everyone.
+      await page.locator('button[data-speech]').first().click();
+      await page.getByRole('button', { name: 'Use this speech' }).click();
+      await page.locator('[data-voice]').first().click();
+      await page.getByRole('button', { name: 'Next: record' }).click();
+      await page.waitForTimeout(800);
+      const pay = page.locator('[data-slot="record-pay"]');
+      const recBtn = page.getByRole('button', { name: 'Start recording' });
+      if (c.listen === 'none') {
+        // With a recording kept on the device, the Record step shows it (no pay step in its place).
+        verdict(`${c.label}, with a recording already on this device: it's kept`, (await page.getByRole('button', { name: 'Next: listen' }).count()) > 0, '');
+      } else if (c.record) {
+        verdict(`${c.label}: the Record step has the record button`, (await recBtn.count()) > 0 && (await pay.count()) === 0);
+      }
+      await page.screenshot({ path: name(`80-gate-record-${c.fid}`), fullPage: false });
+      shots.push(name(`80-gate-record-${c.fid}`));
+      if (c.listen && c.listen !== 'none') {
+        await recBtn.click();
+        await page.locator('.er-badge-rec').waitFor({ timeout: 10_000 });
+        await page.waitForTimeout(2600);
+        await page.getByRole('button', { name: 'Stop' }).first().click();
+      }
+      if (c.listen) {
+        await page.getByRole('button', { name: 'Next: listen' }).waitFor({ timeout: 30_000 });
+        await page.getByRole('button', { name: 'Next: listen' }).click();
+        await page.locator('.er-take').waitFor({ timeout: 15_000 });
+        const line = page.locator('[data-way]').first();
+        await line.waitFor({ timeout: 10_000 }).catch(() => {});
+        await line.scrollIntoViewIfNeeded().catch(() => {});
+        const way = await line.getAttribute('data-way').catch(() => null);
+        const text = ((await line.textContent().catch(() => '')) ?? '').replace(/\s+/g, ' ').trim();
+        const want = { free: 'Your free try: one recording turned into his voice, and up to 3 redone sentences.', paid: 'Paid: one generation is ready. Turn your recording into his voice.', none: 'Turning this recording into his voice needs an extra generation.', insider: '' }[c.listen];
+        const convert = page.getByRole('button', { name: /^Make it his voice/ });
+        if (c.listen === 'none') verdict(`${c.label}: Listen says it needs an extra generation, with Buy right there, and "Make it his voice" waits`, way === 'none' && text.startsWith(want) && /Buy an extra generation · \$1\.00/.test(text) && (await convert.isDisabled()), text.slice(0, 160));
+        else if (c.listen === 'insider') verdict(`${c.label}: Listen shows the day's allowance, not a free try`, way === 'insider', `${way}: ${text.slice(0, 100)}`);
+        else verdict(`${c.label}: Listen says what's true`, way === c.listen && text === want, `${way}: ${text}`);
+        await page.screenshot({ path: name(`81-gate-listen-${c.fid}`), fullPage: false });
+        shots.push(name(`81-gate-listen-${c.fid}`));
+      }
+      if (errors.length) verdict(`${c.label}: no page errors`, false, errors.join(' | '));
+      await ctx.close();
+    }
+    // Neither, with nothing on the device: the pay step stands where the record button would be.
+    {
+      const ctx = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: 390, height: 844 }, permissions: ['microphone'] });
+      await ctx.addInitScript({ content: `localStorage.setItem('snowmoon.signin', JSON.stringify({ token: 'voice-test-${USED}', fid: ${USED}, username: 'gate', exp: Math.floor(Date.now() / 1000) + 86400 })); localStorage.setItem('snowmoon.intro-seen', 'v2');` });
+      await ctx.route('**/api/chat/status', (rt) => rt.fulfill({ status: 200, contentType: 'application/json', body: '{"ready":false}' }));
+      const page = await ctx.newPage();
+      await page.goto(`${url}/ephelion/record`);
+      await page.locator('button[data-speech]').nth(1).waitFor({ timeout: 30_000 });
+      await page.locator('button[data-speech]').nth(1).click();
+      await page.getByRole('button', { name: 'Use this speech' }).click();
+      await page.locator('[data-voice]').first().click();
+      await page.getByRole('button', { name: 'Next: record' }).click();
+      const pay = page.locator('[data-slot="record-pay"]');
+      await pay.waitFor({ timeout: 15_000 }).catch(() => {});
+      await pay.scrollIntoViewIfNeeded().catch(() => {});
+      const text = ((await pay.textContent().catch(() => '')) ?? '').replace(/\s+/g, ' ').trim();
+      verdict('neither, nothing on this device: the pay step in place of the record button, with why, Buy and "Use another account"', (await page.getByRole('button', { name: 'Start recording' }).count()) === 0 && text.startsWith('This account has no free try and no paid generation') && /Buy an extra generation · \$1\.00/.test(text) && /Use another account/.test(text), text.slice(0, 200));
+      await page.screenshot({ path: name('82-gate-record-pay'), fullPage: false });
+      shots.push(name('82-gate-record-pay'));
+      await ctx.close();
+    }
+    console.log(results.join('\n'));
+    console.log(`gate: ${results.filter((r) => r.startsWith('ok')).length} ok, ${results.filter((r) => r.startsWith('FAIL')).length} failed`);
   }
   await browser.close();
   console.log(shots.join('\n'));

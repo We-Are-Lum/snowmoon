@@ -425,6 +425,21 @@ for (const f of ['src/lib/wallet/paid.ts', 'src/components/admin-payments.tsx', 
   check('once the price is in, the first pay button is scrolled into view and focus moves to the panel', /firstPayRef\.current\?\.scrollIntoView\(\{ block: 'center' \}\)/.test(tu) && /panelRef\.current\?\.focus\(\{ preventScroll: true \}\)/.test(tu) && /ref=\{firstPayRef\}/.test(tu) && /ref=\{panelRef\} tabIndex=\{-1\}/.test(tu));
 }
 
+// Recording needs a way to convert it (Nate, 2026-12-06): one rule (convertWay) for the Record step, the Listen line and
+// "Make it his voice"; the free try's refusals point to buying while paying is open. Browser cases at 390 px:
+// scripts/ephelion-screens.ts --only=gate.
+{
+  const rec = read('src/components/ephelion-recorder.tsx');
+  check('convertWay: admins and testers (no eligibility), then the free try only if it qualifies and is unused, then a paid generation, then "unknown", else none', /const convertWay: 'insider' \| 'unknown' \| 'free' \| 'paid' \| 'none' = !s\.eligibility\s*\? 'insider'\s*: s\.eligibility\.eligible === true && s\.eligibility\.whole\s*\? 'free'\s*: s\.paid\?\.open && \(s\.paid\.left\?\.wholes \?\? 0\) > 0\s*\? 'paid'\s*: s\.eligibility\.eligible === 'unknown'\s*\? 'unknown'\s*: 'none';/.test(rec));
+  check('the Record step: the pay step in place of the record button when none (and no recording in progress or kept)', /convertWay === 'none' && state === 'ready' \? \(\s*<div className="er-card er-record-pay" data-slot="record-pay">/.test(rec) && (rec.match(/\{recordOrPay\}/g) ?? []).length === 2 && !/\{recButton\}/.test(rec));
+  check('the Listen line: free only if it qualifies and is unused, paid with its count, none with Buy right there; "Make it his voice" waits when none', /convertWay === 'free' \? \(\s*<p className="er-kicker" data-slot="free-try" data-way="free">\{FT\.line\}<\/p>/.test(rec) && /data-way="paid">\{PAY\.ready\(s\.paid!\.left!\.wholes\)\}/.test(rec) && /data-way="none">\s*<p className="er-kicker">\{PAY\.convertNeeds\}<\/p>\s*\{buyGeneration\}/.test(rec) && /\(convertWay === 'none' && again !== 'yes'\)/.test(rec) && !/s\.freeTry\.whole \? FT\.line/.test(rec));
+  const FTm = await import('../src/lib/voice/free-try');
+  const { FREE_TRY_LINES } = await import('../src/lib/voice/free-try-wording');
+  check('the free try\'s refusals point to buying while paying is open, never "open soon"', FTm.usedRefusal('whole', true, true) === FREE_TRY_LINES.wholeUsedPaid && FTm.usedRefusal('sentence', true, true) === 'You’ve redone the 3 sentences your free try includes. Buy an extra generation to redo more.' && !/open soon/.test(FTm.usedRefusal('whole', true, true) + FTm.usedRefusal('sentence', true, true)) && /open soon/.test(FTm.usedRefusal('sentence', true, false)));
+  const { PAY_LINES } = await import('../src/lib/voice/pay-wording');
+  check('the new lines (DRAFT for Nate\'s reread)', PAY_LINES.recordNeeds === 'This account has no free try and no paid generation, so a recording can’t be turned into his voice yet. Buy an extra generation to record, or use another account.' && PAY_LINES.convertNeeds === 'Turning this recording into his voice needs an extra generation.');
+}
+
 // The top-up panel says what the wallet said in words, never its code (2026-12-05: "no-wallet" on screen).
 {
   const { PAID_WORDING } = await import('../src/lib/wallet/paid-wording');

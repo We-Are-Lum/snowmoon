@@ -7,6 +7,7 @@ import { isSocialPerson } from '../people';
 import { freeFor } from '../social/free';
 import { voiceInsider } from './flag';
 import { FREE_TRY_LINES } from './free-try-wording';
+import { paidOpen } from '../wallet/paid';
 
 /**
  * The free try (Nate, 2026-12-04: "one free entry ever"; 0059_voice_every_signin.sql): one whole conversion and up to
@@ -25,6 +26,8 @@ export const FREE_TRY_WORDING = {
   wallet: 'Your free try comes with a Farcaster, Lens or Bluesky account that passes the site’s check. Link one to this wallet to record.',
   wholeUsed: FREE_TRY_LINES.wholeUsed,
   sentencesUsed: 'You’ve redone the 3 sentences your free try includes. Extra generations open soon.',
+  // With paying open (2026-12-06): point to buying, as wholeUsedPaid does. DRAFT.
+  sentencesUsedPaid: 'You’ve redone the 3 sentences your free try includes. Buy an extra generation to redo more.',
   sentenceFirst: 'Turn your whole recording into his voice first; then you can redo up to 3 sentences.',
   unreachable: 'We can’t check your account right now. Try again in a minute.',
   line: FREE_TRY_LINES.line,
@@ -76,4 +79,6 @@ export async function eligibility(sql: Sql, person: number): Promise<{ eligible:
 }
 
 /** The refusal when a part is used. */
-export const usedRefusal = (part: Part, wholeUsed: boolean) => (part === 'whole' ? FREE_TRY_WORDING.wholeUsed : wholeUsed ? FREE_TRY_WORDING.sentencesUsed : FREE_TRY_WORDING.sentenceFirst);
+/** The free try's refusal; while paying is open, it points to buying an extra generation (2026-12-06), never "open soon". */
+export const usedRefusal = (part: Part, wholeUsed: boolean, paying: boolean = paidOpen()) =>
+  part === 'whole' ? (paying ? FREE_TRY_LINES.wholeUsedPaid : FREE_TRY_WORDING.wholeUsed) : wholeUsed ? (paying ? FREE_TRY_WORDING.sentencesUsedPaid : FREE_TRY_WORDING.sentencesUsed) : FREE_TRY_WORDING.sentenceFirst;
