@@ -556,6 +556,9 @@ export const PRIVACY: LegalDoc = {
           'ntfy delivers a short alert to us when an image, a storyboard or a take is reported. It carries no content and nothing about you.',
           'If you listen as a podcast, your podcast app fetches the audio from our media host; Spotify serves its own copy.',
           'If you prepay: Base\'s public network endpoint receives the transaction we look up to confirm your payment.',
+          // X posts, release 2 (owner, 2026-12-07; branch x-posts-post; docs/legal/x-posts-draft.md): DRAFT, pending the owner's
+          // reread. Ships only with X_POSTS.post on (P6ad).
+          'X receives the posts our team approves for the project\'s X account, @snowmoon_party, which are public there under its terms.',
           'A "report" or "share" link may open GitHub, Farcaster, X, Bluesky or Lens (through hey.xyz), where what you post is public and under their terms.',
         ],
         'Each of these companies has its own privacy policy.',

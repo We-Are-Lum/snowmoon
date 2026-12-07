@@ -24,6 +24,20 @@ export async function siteTest(pg: PGlite, sql: postgres.Sql, check: Check, proo
   // need more than the site's rights run as postgres, then hand the session back.
   const asOwner = (q: string) => pg.exec(`reset role; ${q}; set role studio_writer;`);
 
+  // --- Nothing leaves this machine ---------------------------------------------------------------------------------
+  // Every request the site's code makes during this test must go to the local stand-in. Anything else (X, Discord) is
+  // refused before it is sent and counted; the test fails on any (owner, 2026-12-07: "nothing reaches X").
+  const outside: string[] = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = ((input: string | URL | Request, init?: RequestInit) => {
+    const url = new URL(input instanceof Request ? input.url : String(input));
+    if (url.hostname !== '127.0.0.1') {
+      outside.push(`${init?.method ?? 'GET'} ${url.host}${url.pathname}`);
+      return Promise.reject(new Error(`blocked by the test: ${url.host}`));
+    }
+    return realFetch(input, init);
+  }) as typeof fetch;
+
   // --- A stub for Discord and X -----------------------------------------------------------------------------------
   type Seen = { method: string; path: string; body: unknown; auth: string; id?: string };
   const seen: Seen[] = [];
@@ -352,5 +366,21 @@ export async function siteTest(pg: PGlite, sql: postgres.Sql, check: Check, proo
   check("only src/lib/x-posts/apis.ts calls Discord's or X's API (server side)", fetchers.length === 0, fetchers.join(', '));
   check('the switches as release 1 ships them: cards on, posting off, suggestions off', X_POSTS.cards === true && X_POSTS.post === false && (X_POSTS as unknown as { suggest: boolean }).suggest === false);
 
+  // --- Release 2: the Privacy line and its gate (owner, 2026-12-07) -------------------------------------------------
+  const { PRIVACY } = await import('../../src/lib/legal');
+  const s7 = (PRIVACY.sections.find((x) => x.n === 7)?.body ?? []).flat().join(' ');
+  check('Privacy §7 says X receives the posts the team approves, for @snowmoon_party (the line P6ad requires)', /\bX receives the posts our team approves\b[^.]*@snowmoon_party/.test(s7));
+  check('release 2 ships with posting OFF until the owner has reread that line', X_POSTS.post === false);
+  check('site suggestions stay off in release 2 (the team\'s own posts only)', (X_POSTS as unknown as { suggest: boolean }).suggest === false);
+  const xAsked = seen.filter((x) => x.path.startsWith('/x/'));
+  check('posting was tested against the stand-in X: posts and deletes reached it, all on this machine', xAsked.some((x) => x.method === 'POST') && xAsked.some((x) => x.method === 'DELETE'));
+
+  // Proof: a planted request to X is refused before it is sent, and counted.
+  const counted = outside.length;
+  const plantedX = await fetch('https://api.x.com/2/tweets', { method: 'POST', body: '{}' }).then(() => 'sent', (e) => String(e));
+  proof('the guard refuses and counts a request to api.x.com before it is sent', /blocked by the test/.test(plantedX) && outside.length === counted + 1 && outside.at(-1) === 'POST api.x.com/2/tweets');
+  outside.pop();
+  globalThis.fetch = realFetch;
+  check('nothing reached X, Discord or any host but the local stand-in', outside.length === 0, outside.join(', '));
   await new Promise<void>((r) => server.close(() => r()));
 }
