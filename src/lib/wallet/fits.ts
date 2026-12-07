@@ -23,6 +23,13 @@ export function judgeFit(o: { token: 'USDC' | 'ETH'; amount: bigint; usdcBalance
   return { ok: true };
 }
 
+/**
+ * When the fee can't be estimated (2026-12-06): a conservative gas limit for a USDC transfer on Base (one usually takes
+ * about 45,000 to 65,000), and a fee per gas well above Base's usual (0.1 gwei; it is usually under 0.01).
+ */
+export const USDC_TRANSFER_GAS = 100_000n;
+export const FEE_PER_GAS_FALLBACK = 100_000_000n;
+
 /** The fee to expect: the estimated gas at the network's maximum fee per gas, plus a fifth, plus Base's L1 data fee. */
 export function feeFor(gas: bigint, maxFeePerGas: bigint, l1Fee: bigint): bigint {
   return ((gas * 12n) / 10n) * maxFeePerGas + l1Fee;

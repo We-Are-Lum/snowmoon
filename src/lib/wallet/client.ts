@@ -7,7 +7,7 @@ import { authFetch, refreshWalletLink, saveWalletSession } from '../client-auth'
 import { IMAGES, SUPPORT, type SupportNetwork } from '../config';
 import { IMAGE_WORDING } from '../images/wording';
 import { forgetsPending } from './pending';
-import { ethAmountText, feeFor, judgeFit, usdcText } from './fits';
+import { ethAmountText, FEE_PER_GAS_FALLBACK, feeFor, judgeFit, USDC_TRANSFER_GAS, usdcText } from './fits';
 import { PAID_WORDING } from './paid-wording';
 import { topUpPlan, type TopUpQuote } from './top-up-plan';
 
@@ -79,17 +79,21 @@ async function sendOnBase(opts: { usd: number; token: 'USDC' | 'ETH'; to: `0x${s
   if (opts.check && !opts.skipCheck && opts.token === 'USDC') {
     const amount = parseUnits(opts.usd.toFixed(6), 6);
     const usdcAddress = opts.usdc ?? IMAGES.prepaid.usdc;
+    // The order matters (Nate, 2026-12-06): on Base, estimating a USDC transfer larger than the balance reverts. So the
+    // balances first (if they can't be read: "couldn't check"); USDC short is said without estimating anything; the fee
+    // is estimated only once the USDC covers the amount, with a fixed conservative gas limit if that estimate fails.
     const fit = await (async () => {
       if (Number(await p.request({ method: 'eth_chainId' })) !== base.id) return null;
-      const [usdcBalance, ethBalance, gas, fees] = await Promise.all([
+      const [usdcBalance, ethBalance] = await Promise.all([
         reader.readContract({ address: usdcAddress, abi: USDC, functionName: 'balanceOf', args: [account] }),
         reader.getBalance({ address: account }),
-        reader.estimateContractGas({ account, address: usdcAddress, abi: USDC, functionName: 'transfer', args: [opts.to, amount] }),
-        reader.estimateFeesPerGas(),
       ]);
+      if (usdcBalance < amount) return judgeFit({ token: 'USDC', amount, usdcBalance, ethBalance, feeWei: 0n });
+      const gas = await reader.estimateContractGas({ account, address: usdcAddress, abi: USDC, functionName: 'transfer', args: [opts.to, amount] }).catch(() => USDC_TRANSFER_GAS);
+      const perGas = await reader.estimateFeesPerGas().then((f) => f.maxFeePerGas ?? null, () => null) ?? (await reader.getGasPrice().catch(() => FEE_PER_GAS_FALLBACK));
       const data = encodeFunctionData({ abi: USDC, functionName: 'transfer', args: [opts.to, amount] });
       const l1 = await reader.readContract({ address: L1_ORACLE, abi: ORACLE, functionName: 'getL1Fee', args: [data] }).catch(() => 0n);
-      return judgeFit({ token: 'USDC', amount, usdcBalance, ethBalance, feeWei: feeFor(gas, fees.maxFeePerGas ?? (await reader.getGasPrice()), l1) });
+      return judgeFit({ token: 'USDC', amount, usdcBalance, ethBalance, feeWei: feeFor(gas, perGas, l1) });
     })().catch(() => null);
     if (!fit) throw new WalletError('server', PAID_WORDING.unchecked, false, 'unchecked');
     if (!fit.ok && fit.short === 'usdc') throw new WalletError('server', PAID_WORDING.usdcShort(usdcText(fit.have), usdcText(fit.need, true)), false, 'short');

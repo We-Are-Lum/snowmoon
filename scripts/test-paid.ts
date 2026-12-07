@@ -419,6 +419,12 @@ for (const f of ['src/lib/wallet/paid.ts', 'src/components/admin-payments.tsx', 
   check('the lines (DRAFT for Nate\'s reread)', PW3.usdcShort('0.40', '1.00') === 'This wallet has 0.40 USDC on Base; this payment needs 1.00 USDC. Nothing was sent.' && PW3.gasShort('0.000001', '0.000008') === 'This wallet has 0.000001 ETH on Base for the network fee; it needs about 0.000008 ETH. Nothing was sent.' && PW3.unchecked === 'We couldn’t check this wallet’s balance on Base. You can try anyway.' && PW3.tryAnyway === 'Try anyway' && PW3.howVoice === 'Paid in USDC on Base from your wallet. Then your generation is ready straight away.');
   const cl = read('src/lib/wallet/client.ts');
   const send = cl.slice(cl.indexOf('async function sendOnBase'), cl.indexOf('\n}\n', cl.indexOf('async function sendOnBase')));
+  check('the order: balances first; USDC short said without estimating; the fee estimated only when the USDC covers it, with a fixed gas limit if that fails', (() => {
+    const i = send.indexOf('const [usdcBalance, ethBalance] = await Promise.all(');
+    const short = send.indexOf('if (usdcBalance < amount) return judgeFit(');
+    const est = send.indexOf('reader.estimateContractGas(');
+    return i > 0 && short > i && est > short && /\.catch\(\(\) => USDC_TRANSFER_GAS\)/.test(send) && !/Promise\.all\(\[[^\]]*estimateContractGas/.test(send);
+  })());
   check('the check runs on Base before the wallet is asked to send, and stops it when short or unchecked', send.indexOf('judgeFit(') > 0 && send.indexOf('judgeFit(') < send.indexOf('wallet.writeContract(') && /if \(Number\(await p\.request\(\{ method: 'eth_chainId' \}\)\) !== base\.id\) return null;/.test(send) && /throw new WalletError\('server', PAID_WORDING\.unchecked, false, 'unchecked'\)/.test(send));
   check('the top-up asks for the check; "Try anyway" sends the same choice without it', /check: true, skipCheck: opts\.skipCheck/.test(cl) && /onClick=\{\(\) => void go\(unchecked, true\)\}/.test(read('src/components/top-up.tsx')));
   const tu = read('src/components/top-up.tsx');

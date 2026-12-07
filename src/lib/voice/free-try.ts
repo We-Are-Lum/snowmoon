@@ -26,7 +26,7 @@ export const FREE_TRY_WORDING = {
   wallet: 'Your free try comes with a Farcaster, Lens or Bluesky account that passes the site’s check. Link one to this wallet to record.',
   wholeUsed: FREE_TRY_LINES.wholeUsed,
   sentencesUsed: 'You’ve redone the 3 sentences your free try includes. Extra generations open soon.',
-  // With paying open (2026-12-06): point to buying, as wholeUsedPaid does. DRAFT.
+  // With paying open (2026-12-06): point to buying, as wholeUsedPaid does. Reread by Nate on 2026-12-06 (#296).
   sentencesUsedPaid: 'You’ve redone the 3 sentences your free try includes. Buy an extra generation to redo more.',
   sentenceFirst: 'Turn your whole recording into his voice first; then you can redo up to 3 sentences.',
   unreachable: 'We can’t check your account right now. Try again in a minute.',
