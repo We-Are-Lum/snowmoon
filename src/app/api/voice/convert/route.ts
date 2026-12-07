@@ -12,7 +12,6 @@ import { hasVoiceConsent, voiceConsentWording } from '~/lib/voice/consent';
 import { fundedFor, refusal, refusalExtra, reserve, type Funded } from '~/lib/voice/costs';
 import { giveBackPaid, usePaid } from '~/lib/voice/paid-voice';
 import { paidOpen } from '~/lib/wallet/paid';
-import { FREE_TRY_LINES } from '~/lib/voice/free-try-wording';
 import { convertTake, CONVERTED_ALREADY, estimateConvertCredits, FlowError, type CostEntry, type Scope } from '~/lib/voice/take-flow';
 import { keepConvertedTake } from '~/lib/voice/keep-converted';
 import { convertedBefore } from '~/lib/voice/converted-before';
@@ -97,7 +96,7 @@ export async function POST(request: Request) {
         } else if (!chk.ok) throw new FlowError(chk.status, chk.error, paidOpen() ? 'pay' : chk.reason);
         else {
           const left = await freeTryLeft(sql, who.fid);
-          throw new FlowError(429, paidOpen() && part === 'whole' ? FREE_TRY_LINES.wholeUsedPaid : usedRefusal(part, left ? !left.whole : true), paidOpen() ? 'pay' : 'free-try-used');
+          throw new FlowError(429, usedRefusal(part, left ? !left.whole : true), paidOpen() ? 'pay' : 'free-try-used');
         }
       }
     }

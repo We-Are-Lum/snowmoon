@@ -1,6 +1,6 @@
 'use client';
 
-import { createPublicClient, createWalletClient, custom, parseAbi, parseUnits, type EIP1193Provider } from 'viem';
+import { createPublicClient, createWalletClient, custom, encodeFunctionData, parseAbi, parseUnits, type EIP1193Provider } from 'viem';
 import { base, ethereum } from './base-chain';
 import { createSiweMessage } from 'viem/siwe';
 import { authFetch, refreshWalletLink, saveWalletSession } from '../client-auth';
@@ -8,6 +8,8 @@ import { IMAGES, SUPPORT, type SupportNetwork } from '../config';
 import { IMAGE_WORDING } from '../images/wording';
 import { forgetsPending } from './pending';
 import { priceFresh, weiFor } from './eth-price';
+import { ETH_PAY_GAS, ethAmountText, FEE_PER_GAS_FALLBACK, feeFor, judgeFit, USDC_TRANSFER_GAS, usdcText } from './fits';
+import { PAID_WORDING } from './paid-wording';
 import { topUpPlan, type TopUpQuote } from './top-up-plan';
 
 /**
@@ -62,6 +64,9 @@ const USDC = parseAbi(['function transfer(address to, uint256 value) returns (bo
 const FEED = parseAbi(['function latestRoundData() view returns (uint80, int256, uint256, uint256, uint80)']);
 /** SnowmoonEthPay (contracts/snowmoon-eth-pay): pay() forwards the ETH to payTo and records who paid. */
 const ETH_PAY = parseAbi(['function pay() payable']);
+/** Base's fee oracle (OP stack): the L1 data fee of a transaction's data. */
+const L1_ORACLE = '0x420000000000000000000000000000000000000F' as const;
+const ORACLE = parseAbi(['function getL1Fee(bytes) view returns (uint256)']);
 
 /**
  * Send `usd` in USDC or ETH on Base from this browser's wallet, and wait for it to land (3 confirmations). Returns the
@@ -69,7 +74,7 @@ const ETH_PAY = parseAbi(['function pay() payable']);
  * `usd` plus IMAGES.prepaid.ethHeadroom at Chainlink's ETH/USD now; never at a price older than ethPriceMaxAgeSeconds,
  * and never straight to payTo (that isn't added).
  */
-async function sendOnBase(opts: { usd: number; token: 'USDC' | 'ETH'; to: `0x${string}`; usdc?: `0x${string}`; onSent?: (hash: `0x${string}`) => void; onWaiting?: () => void }): Promise<`0x${string}`> {
+async function sendOnBase(opts: { usd: number; token: 'USDC' | 'ETH'; to: `0x${string}`; usdc?: `0x${string}`; onSent?: (hash: `0x${string}`) => void; onWaiting?: () => void; check?: boolean; skipCheck?: boolean }): Promise<`0x${string}`> {
   const { p, wallet, account } = await connect();
   await wallet.switchChain({ id: base.id }).catch(() => wallet.addChain({ chain: base }));
   const reader = createPublicClient({ chain: base, transport: custom(p) });
@@ -81,6 +86,48 @@ async function sendOnBase(opts: { usd: number; token: 'USDC' | 'ETH'; to: `0x${s
     const feed = await reader.readContract({ address: IMAGES.prepaid.ethUsdFeed, abi: FEED, functionName: 'latestRoundData' }).catch(() => null);
     if (!feed || feed[1] <= 0n || !priceFresh(feed[3], Math.floor(Date.now() / 1000), IMAGES.prepaid.ethPriceMaxAgeSeconds)) throw new WalletError('server', IMAGE_WORDING.prepaid.noPrice);
     value = weiFor(opts.usd, feed[1], IMAGES.prepaid.ethHeadroom);
+  }
+  // Before the wallet is asked to send (Nate, 2026-12-06): the wallet's USDC against the amount, and its ETH against
+  // the estimated network fee, read on Base. Short: nothing is opened in the wallet, and the panel says so in words.
+  // The check itself failing: say so, and the person may try anyway (skipCheck).
+  if (opts.check && !opts.skipCheck && opts.token === 'USDC') {
+    const amount = parseUnits(opts.usd.toFixed(6), 6);
+    const usdcAddress = opts.usdc ?? IMAGES.prepaid.usdc;
+    // The order matters (Nate, 2026-12-06): on Base, estimating a USDC transfer larger than the balance reverts. So the
+    // balances first (if they can't be read: "couldn't check"); USDC short is said without estimating anything; the fee
+    // is estimated only once the USDC covers the amount, with a fixed conservative gas limit if that estimate fails.
+    const fit = await (async () => {
+      if (Number(await p.request({ method: 'eth_chainId' })) !== base.id) return null;
+      const [usdcBalance, ethBalance] = await Promise.all([
+        reader.readContract({ address: usdcAddress, abi: USDC, functionName: 'balanceOf', args: [account] }),
+        reader.getBalance({ address: account }),
+      ]);
+      if (usdcBalance < amount) return judgeFit({ token: 'USDC', amount, usdcBalance, ethBalance, feeWei: 0n });
+      const gas = await reader.estimateContractGas({ account, address: usdcAddress, abi: USDC, functionName: 'transfer', args: [opts.to, amount] }).catch(() => USDC_TRANSFER_GAS);
+      const perGas = await reader.estimateFeesPerGas().then((f) => f.maxFeePerGas ?? null, () => null) ?? (await reader.getGasPrice().catch(() => FEE_PER_GAS_FALLBACK));
+      const data = encodeFunctionData({ abi: USDC, functionName: 'transfer', args: [opts.to, amount] });
+      const l1 = await reader.readContract({ address: L1_ORACLE, abi: ORACLE, functionName: 'getL1Fee', args: [data] }).catch(() => 0n);
+      return judgeFit({ token: 'USDC', amount, usdcBalance, ethBalance, feeWei: feeFor(gas, perGas, l1) });
+    })().catch(() => null);
+    if (!fit) throw new WalletError('server', PAID_WORDING.unchecked, false, 'unchecked');
+    if (!fit.ok && fit.short === 'usdc') throw new WalletError('server', PAID_WORDING.usdcShort(usdcText(fit.have), usdcText(fit.need, true)), false, 'short');
+    if (!fit.ok) throw new WalletError('server', PAID_WORDING.gasShort(ethAmountText(fit.have), ethAmountText(fit.need, true)), false, 'short');
+  }
+  // ETH (2026-12-06, the same order as USDC): the balance first ("couldn't check" only if it can't be read); the gas for
+  // pay() estimated only when the balance covers the amount (an estimate above it would revert), else, or if the
+  // estimate fails, a fixed limit; then the amount plus the fee.
+  if (opts.check && !opts.skipCheck && opts.token === 'ETH' && ethPay) {
+    const fit = await (async () => {
+      if (Number(await p.request({ method: 'eth_chainId' })) !== base.id) return null;
+      const ethBalance = await reader.getBalance({ address: account });
+      const gas = ethBalance >= value ? await reader.estimateContractGas({ account, address: ethPay, abi: ETH_PAY, functionName: 'pay', value }).catch(() => ETH_PAY_GAS) : ETH_PAY_GAS;
+      const perGas = await reader.estimateFeesPerGas().then((f) => f.maxFeePerGas ?? null, () => null) ?? (await reader.getGasPrice().catch(() => FEE_PER_GAS_FALLBACK));
+      const data = encodeFunctionData({ abi: ETH_PAY, functionName: 'pay' });
+      const l1 = await reader.readContract({ address: L1_ORACLE, abi: ORACLE, functionName: 'getL1Fee', args: [data] }).catch(() => 0n);
+      return judgeFit({ token: 'ETH', amount: value, usdcBalance: 0n, ethBalance, feeWei: feeFor(gas, perGas, l1) });
+    })().catch(() => null);
+    if (!fit) throw new WalletError('server', PAID_WORDING.unchecked, false, 'unchecked');
+    if (!fit.ok) throw new WalletError('server', PAID_WORDING.ethShort(ethAmountText(fit.have), ethAmountText(fit.need, true)), false, 'short');
   }
   let hash: `0x${string}`;
   try {
@@ -244,11 +291,11 @@ export async function topUpQuoteAnswer(item: string, address: string): Promise<{
  * Farcaster person's wallet verified on their account (/api/wallet/claim-verified); otherwise the signed-in wallet's
  * own balance (claim).
  */
-export async function payTopUp(opts: { item: string; extraUsd: number; token: 'USDC' | 'ETH'; payTo: `0x${string}`; usdc: `0x${string}`; verified: boolean; onSent?: (hash: `0x${string}`) => void; onWaiting?: () => void }): Promise<{ added: number; balanceUsd: number }> {
+export async function payTopUp(opts: { item: string; extraUsd: number; token: 'USDC' | 'ETH'; payTo: `0x${string}`; usdc: `0x${string}`; verified: boolean; skipCheck?: boolean; onSent?: (hash: `0x${string}`) => void; onWaiting?: () => void }): Promise<{ added: number; balanceUsd: number }> {
   const { account } = await connect();
   const plan = topUpPlan(await topUpQuote(opts.item, account), opts.extraUsd);
   if (!plan.send) throw new WalletError('server', plan.note, true);
-  const hash = await sendOnBase({ usd: plan.usd, token: opts.token, to: opts.payTo, usdc: opts.usdc, onSent: opts.onSent, onWaiting: opts.onWaiting });
+  const hash = await sendOnBase({ usd: plan.usd, token: opts.token, to: opts.payTo, usdc: opts.usdc, onSent: opts.onSent, onWaiting: opts.onWaiting, check: true, skipCheck: opts.skipCheck });
   return opts.verified ? claimVerifiedPayment(hash, account) : claim(hash);
 }
 
