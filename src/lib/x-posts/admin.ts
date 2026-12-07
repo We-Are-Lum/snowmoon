@@ -23,5 +23,5 @@ export async function registerFor(fid: number | null, env: XEnv): Promise<{ stat
   if (!X_POSTS.registerBy.includes(fid)) return { status: 404, body: { ok: false, error: 'Not found' } };
   if (!env.applicationId || !env.guildId || !env.botToken) return { status: 503, body: { ok: false, error: 'The Discord settings are missing in Vercel.' } };
   const r = await registerCommands(env, COMMANDS);
-  return r.ok ? { status: 200, body: { ok: true } } : { status: 502, body: { ok: false, error: `Discord answered ${r.status}.` } };
+  return r.ok ? { status: 200, body: { ok: true } } : { status: 502, body: { ok: false, error: `Not added: ${r.failed.join(', ')}.` } };
 }

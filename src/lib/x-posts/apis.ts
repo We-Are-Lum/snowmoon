@@ -105,10 +105,18 @@ export async function editCard(env: XEnv, messageId: string, msg: DiscordMessage
   return (await discord(env, 'PATCH', `/channels/${env.channelId}/messages/${messageId}`, { ...msg, allowed_mentions: NO_PINGS })).ok;
 }
 
-/** Replaces the server's slash commands with this list (Discord's bulk overwrite). */
-export async function registerCommands(env: XEnv, commands: unknown[]): Promise<{ ok: boolean; status: number }> {
-  const r = await discord(env, 'PUT', `/applications/${env.applicationId}/guilds/${env.guildId}/commands`, commands);
-  return { ok: r.ok, status: r.status };
+/**
+ * Adds or updates each command in the server by name, one at a time (Discord's create-or-update), so every other
+ * command of the app is left as it is: the working groups' commands share this Discord app (PR #297). Never the bulk
+ * overwrite (PUT), which would remove them (owner, 2026-12-07).
+ */
+export async function registerCommands(env: XEnv, commands: readonly { name: string }[]): Promise<{ ok: boolean; failed: string[] }> {
+  const failed: string[] = [];
+  for (const c of commands) {
+    const r = await discord(env, 'POST', `/applications/${env.applicationId}/guilds/${env.guildId}/commands`, c);
+    if (!r.ok) failed.push(`/${c.name} (${r.status ? `Discord answered ${r.status}` : 'no answer'})`);
+  }
+  return { ok: failed.length === 0, failed };
 }
 
 /** Edits the reply only the clicker sees (an interaction's own message), within the 15 minutes its token lasts. */

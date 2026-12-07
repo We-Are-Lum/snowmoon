@@ -27,6 +27,9 @@ export async function siteTest(pg: PGlite, sql: postgres.Sql, check: Check, proo
   // --- A stub for Discord and X -----------------------------------------------------------------------------------
   type Seen = { method: string; path: string; body: unknown; auth: string; id?: string };
   const seen: Seen[] = [];
+  /** The server's slash commands as the stand-in Discord holds them: the working groups' six are already there (PR #297). */
+  const GROUP_COMMANDS = ['note', 'notes', 'show', 'link', 'unlink', 'Add as note'];
+  const serverCommands: { name: string; options?: { name: string }[] }[] = GROUP_COMMANDS.map((name) => ({ name }));
   let nextMessage = 1400000000000000000n;
   let nextPost = 1994000000000000000n;
   let xCreate: () => { status: number; body: unknown } = () => ({ status: 201, body: { data: { id: String(nextPost++), text: '' } } });
@@ -43,7 +46,18 @@ export async function siteTest(pg: PGlite, sql: postgres.Sql, check: Check, proo
         seen[seen.length - 1].id = id;
         out = { status: 200, body: { id } };
       }
-      else if (path.startsWith('/discord/') && (req.method === 'PATCH' || req.method === 'PUT')) out = { status: 200, body: {} };
+      else if (path.endsWith('/commands') && req.method === 'POST') {
+        // Discord's create-or-update by name: the command with this name is replaced, every other one stays.
+        const c = JSON.parse(raw) as { name: string };
+        const i = serverCommands.findIndex((x) => x.name === c.name);
+        if (i >= 0) serverCommands[i] = c;
+        else serverCommands.push(c);
+        out = { status: i >= 0 ? 200 : 201, body: c };
+      } else if (path.endsWith('/commands') && req.method === 'PUT') {
+        // Discord's bulk overwrite: the list becomes exactly what was sent.
+        serverCommands.splice(0, serverCommands.length, ...(JSON.parse(raw) as { name: string }[]));
+        out = { status: 200, body: serverCommands };
+      } else if (path.startsWith('/discord/') && req.method === 'PATCH') out = { status: 200, body: {} };
       else if (path === '/x/2/tweets' && req.method === 'POST') out = xCreate();
       else if (path.startsWith('/x/2/tweets/') && req.method === 'DELETE') out = xDelete();
       res.writeHead(out.status, { 'Content-Type': 'application/json' });
@@ -309,8 +323,19 @@ export async function siteTest(pg: PGlite, sql: postgres.Sql, check: Check, proo
   check('/admin/x-posts: an admin sees the log, the month and today; only the owner can register', v.status === 200 && 'rows' in v.body && v.body.rows.length > 0 && v.body.canRegister === false && ((await A.xPostsView(sql, 6786)).body as { canRegister: boolean }).canRegister === true);
   check('Register commands: signed out 401, an admin who is not the owner 404', (await A.registerFor(null, env)).status === 401 && (await A.registerFor(193912, env)).status === 404);
   const reg = await A.registerFor(6786, env);
-  const put = seen.find((s) => s.method === 'PUT');
-  check('Register commands by the owner: /xpost in the Snowmoon server, with its three options', reg.status === 200 && put?.path === `/discord/applications/${env.applicationId}/guilds/${env.guildId}/commands` && JSON.stringify((put?.body as { name: string; options: { name: string }[] }[])[0].options.map((o) => o.name)) === '["text","link","confirm"]');
+  const added = seen.filter((s) => s.path === `/discord/applications/${env.applicationId}/guilds/${env.guildId}/commands`);
+  const xpost = serverCommands.find((c) => c.name === 'xpost');
+  check('Register commands by the owner: /xpost is added to the Snowmoon server, with its three options', reg.status === 200 && JSON.stringify(xpost?.options?.map((o) => o.name)) === '["text","link","confirm"]');
+  check('Register commands adds by name (one POST per command), never replaces the list (no PUT)', added.length === 1 && added.every((s) => s.method === 'POST') && !seen.some((s) => s.method === 'PUT'));
+  check("the working groups' commands are all still there afterwards (PR #297)", GROUP_COMMANDS.every((n) => serverCommands.some((c) => c.name === n)) && serverCommands.length === GROUP_COMMANDS.length + 1);
+  const again = await A.registerFor(6786, env);
+  check('registering again updates /xpost in place: still one /xpost, the groups\' commands untouched', again.status === 200 && serverCommands.filter((c) => c.name === 'xpost').length === 1 && serverCommands.length === GROUP_COMMANDS.length + 1);
+  const apisSrc = read('src/lib/x-posts/apis.ts').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  check("X posts' code never sends Discord's bulk overwrite (no PUT anywhere in src/lib/x-posts)", !/'PUT'/.test(apisSrc) && !walk('src/lib/x-posts').some((f) => /method:\s*'PUT'|'PUT'/.test(read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, ''))));
+  // Proof: the bulk overwrite, as #246 first had it, would have wiped the groups' commands.
+  const before = serverCommands.length;
+  await fetch(`${env.discordApi}/applications/${env.applicationId}/guilds/${env.guildId}/commands`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(I.COMMANDS) });
+  proof('the old bulk overwrite would have removed the working groups\' commands', before === GROUP_COMMANDS.length + 1 && serverCommands.length === 1 && !serverCommands.some((c) => c.name === 'note'));
 
   // --- P4a and who reads the tables ---------------------------------------------------------------------------------
   const route = { file: 'src/app/api/discord/interactions/route.ts', src: read('src/app/api/discord/interactions/route.ts') };
