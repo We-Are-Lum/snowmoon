@@ -16,11 +16,11 @@ export const PAID_WORDING = {
   how: 'Paid in USDC on Base from your wallet, to Lum. Then it’s made straight away.',
   // Without "to Lum" (Nate, 2026-12-06). Reread by Nate on 2026-12-06 (#296).
   howVoice: 'Paid in USDC on Base from your wallet. Then your generation is ready straight away.',
-  // With ETH (2026-12-05, through the payment contract); without "to Lum" (Nate, 2026-12-06). DRAFT, for his reread.
+  // With ETH (2026-12-05, through the payment contract); without "to Lum" (Nate, 2026-12-06). Reread by Nate on 2026-12-07 (#287).
   howEth: 'Paid in ETH on Base from your wallet, through our payment contract.',
   payIn: 'Pay in',
   ethEstimate: (eth: string, usd: string) => `≈ ${eth} ETH (about ${usd}; anything over stays in your balance)`,
-  // ETH short before the wallet is asked (2026-12-06): the amount plus the network fee. DRAFT, for Nate's reread.
+  // ETH short before the wallet is asked (2026-12-06): the amount plus the network fee. Reread by Nate on 2026-12-07 (#287).
   ethShort: (have: string, need: string) => `This wallet has ${have} ETH on Base; this payment and its network fee need about ${need} ETH. Nothing was sent.`,
   waiting: 'Waiting for your wallet…',
   checking: 'Checking your payment on Base…',
