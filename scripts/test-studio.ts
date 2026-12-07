@@ -12,7 +12,8 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { closedImageRequest } from './lib/batch-model';
 import { Ledger, committed, type LedgerData } from './studio/ledger';
-import { forVersion, writeNew, type Job } from './studio/run';
+import { CLOSE_MATCH, forVersion, versionFacts, writeNew, type Job } from './studio/run';
+import { CLOSED_IMAGE_MODELS } from './lib/batch-model';
 import { build, whole } from './studio/review-page';
 import { box, dir, facing, project, render, type Cam } from './studio/blocking';
 
@@ -143,6 +144,37 @@ for (let i = 0; i < 15; i++) { const id = process.argv[3] + '-' + i; const r = a
   const s = render(box([0, 0, 0], 1, 1, 1, '#aaaaaa'), cam);
   assert.equal((s.match(/<path /g) ?? []).length, 5);
   ok('blocking: projection, facing words, render');
+}
+
+// The model's exact version and how close a re-run gets (Nate, 2026-12-06): recorded with every picture the kit makes.
+{
+  const at = new Date('2026-12-06T18:00:00Z');
+  const gpt = versionFacts(CLOSED_IMAGE_MODELS['gpt-image-2.5-sunburst'], at, null);
+  assert.ok(!('refuse' in gpt));
+  if (!('refuse' in gpt)) {
+    assert.equal(gpt.model_sent, 'openai/gpt-image-2.5-sunburst');
+    assert.equal(gpt.model_version, 'openai/gpt-image-2.5-sunburst, as sent on 2026-12-06');
+    assert.equal(gpt.rerun, 'a re-run gives a close match, not the same picture');
+    assert.equal(gpt.seed, null);
+    assert.match(gpt.seed_basis, /takes no seed parameter/);
+  }
+  assert.equal(CLOSE_MATCH, 'a re-run gives a close match, not the same picture');
+  ok('a GPT Image recipe records the model sent, its version with the date, and the close-match line (it takes no seed)');
+  const withResponse = versionFacts(CLOSED_IMAGE_MODELS['gpt-image-2.5-sunburst'], at, 'gpt-image-2.5-sunburst-2026-09-08');
+  assert.ok(!('refuse' in withResponse) && withResponse.response_model === 'gpt-image-2.5-sunburst-2026-09-08');
+  ok('the model the response names is kept beside it, when it names one');
+  const gem = versionFacts(CLOSED_IMAGE_MODELS['gemini-3.1-flash-image'], at);
+  assert.ok('refuse' in gem && /isn't recorded/.test(String((gem as { refuse?: string }).refuse)));
+  assert.ok('refuse' in versionFacts({ slug: 'x/seeded', takesSeed: true, seedSource: 'test' }, at));
+  ok('a model whose seed behaviour isn\'t recorded, or one that takes a seed (none is sent yet), is refused');
+  const gpass = path.join(tmp, 'seed-pass');
+  mkdirSync(gpass, { recursive: true });
+  writeFileSync(path.join(gpass, 'plan.json'), JSON.stringify({ about: 'test', model: 'gemini-3.1-flash-image', jobs: [{ id: 'A', prompt: 'p', refs: [] }] }));
+  const dry = spawnSync(path.join(ROOT, 'node_modules/.bin/tsx'), [path.join(ROOT, 'scripts/studio/run.ts'), `--pass=${gpass}`, '--ids=A'], { encoding: 'utf8' });
+  assert.notEqual(dry.status, 0);
+  assert.match(dry.stdout, /isn't recorded/, dry.stdout + dry.stderr);
+  assert.ok(!/DRY RUN|SENDING/.test(dry.stdout), 'it stops before the dry run or any sending');
+  ok('the runner stops before anything else for a model it would refuse');
 }
 
 console.log(`\n${n} passed`);
