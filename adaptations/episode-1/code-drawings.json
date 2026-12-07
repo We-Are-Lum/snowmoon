@@ -1,0 +1,329 @@
+{
+ "about": "DRAFT. Recipes for the pictures drawn in code that were sent to the image model as references (blocking renders and schematics; this edition's inventions). Each was re-run at the commit below, in a separate checkout, and kept only if the output matched the bytes sent, byte for byte. Coding agent (Claude, by Anthropic), 2026-12-06, at Nate's request.",
+ "checked_on": "2026-12-06",
+ "runtime": {
+  "node": "v22.14.0",
+  "sharp": "0.35.5",
+  "libvips": "8.18.7"
+ },
+ "how": "git worktree add --detach <dir> <commit>; in <dir>: npx tsx <code>; sha256 of the output file compared with the recipes' sha256.",
+ "drawings": [
+  {
+   "name": "bai-pod-front",
+   "label": "bai-pod-front (blocking render)",
+   "file": "images-out/ep1-arena-design/previs/bai-pod-front.png",
+   "sha256": "2201c7e31aa11ea4d580bb11a6be6f2736c495336cf390c6b16d3c3d01206b38",
+   "stored_as": "images-out/code-drawings/2201c7e31aa11ea4d580bb11a6be6f2736c495336cf390c6b16d3c3d01206b38.png",
+   "code": "adaptations/episode-1/arena-design/arena3d.ts",
+   "commit": "4aca1cdb4b92d6cd5fc10616b5583a966c1c6456",
+   "committed_at": "2026-12-03T00:05:12-08:00",
+   "run": "npx tsx adaptations/episode-1/arena-design/arena3d.ts",
+   "inputs": {},
+   "inputs_note": "the script reads no files and takes no arguments: everything it draws is written in the script",
+   "reproduced": "2026-12-06: re-run at 4aca1cdb gave the same bytes, byte for byte (sha256 above, as the recipes that sent it recorded it)",
+   "also_reproduced_at": [],
+   "used_by": [
+    "arena-design/K7-bai-pod-front-g2"
+   ]
+  },
+  {
+   "name": "bai-pod-front",
+   "label": "bai-pod-front (blocking render)",
+   "file": "images-out/ep1-arena-design/previs/bai-pod-front.png",
+   "sha256": "eecf4ac4f319addf08c183972293f45883eecff580d4f7736d4c8df98c2959f4",
+   "stored_as": "images-out/code-drawings/eecf4ac4f319addf08c183972293f45883eecff580d4f7736d4c8df98c2959f4.png",
+   "code": "adaptations/episode-1/arena-design/arena3d.ts",
+   "commit": "38e9764359506403788c63dde032dd1be921222d",
+   "committed_at": "2026-12-03T10:09:35-08:00",
+   "run": "npx tsx adaptations/episode-1/arena-design/arena3d.ts",
+   "inputs": {},
+   "inputs_note": "the script reads no files and takes no arguments: everything it draws is written in the script",
+   "reproduced": "2026-12-06: re-run at 38e97643 gave the same bytes, byte for byte (sha256 above, as the recipes that sent it recorded it)",
+   "also_reproduced_at": [],
+   "used_by": [
+    "arena-design/K7-bai-pod-front-g3"
+   ]
+  },
+  {
+   "name": "rise-low",
+   "label": "rise-low (blocking render)",
+   "file": "images-out/ep1-arena-design/previs/rise-low.png",
+   "sha256": "584def05a2d9213c4b65d6534d9cffa52bcba50c8be939fb475692bd873578b0",
+   "stored_as": "images-out/code-drawings/584def05a2d9213c4b65d6534d9cffa52bcba50c8be939fb475692bd873578b0.png",
+   "code": "adaptations/episode-1/arena-design/arena3d.ts",
+   "commit": "38e9764359506403788c63dde032dd1be921222d",
+   "committed_at": "2026-12-03T10:09:35-08:00",
+   "run": "npx tsx adaptations/episode-1/arena-design/arena3d.ts",
+   "inputs": {},
+   "inputs_note": "the script reads no files and takes no arguments: everything it draws is written in the script",
+   "reproduced": "2026-12-06: re-run at 38e97643 gave the same bytes, byte for byte (sha256 above, as the recipes that sent it recorded it)",
+   "also_reproduced_at": [],
+   "used_by": [
+    "design-pass-2/Q03b-g3"
+   ]
+  },
+  {
+   "name": "rise-low",
+   "label": "rise-low (blocking render)",
+   "file": "images-out/ep1-arena-design/previs/rise-low.png",
+   "sha256": "a4bed1bfe2594fa8de3c2b839809ecb26f49c3a261d4e1674ab3119fcbf910b7",
+   "stored_as": "images-out/code-drawings/a4bed1bfe2594fa8de3c2b839809ecb26f49c3a261d4e1674ab3119fcbf910b7.png",
+   "code": "adaptations/episode-1/arena-design/arena3d.ts",
+   "commit": "4aca1cdb4b92d6cd5fc10616b5583a966c1c6456",
+   "committed_at": "2026-12-03T00:05:12-08:00",
+   "run": "npx tsx adaptations/episode-1/arena-design/arena3d.ts",
+   "inputs": {},
+   "inputs_note": "the script reads no files and takes no arguments: everything it draws is written in the script",
+   "reproduced": "2026-12-06: re-run at 4aca1cdb gave the same bytes, byte for byte (sha256 above, as the recipes that sent it recorded it)",
+   "also_reproduced_at": [],
+   "used_by": [
+    "arena-design/K3-rise-low-g1",
+    "arena-design/K3-rise-low-g2"
+   ]
+  },
+  {
+   "name": "walk-overhead",
+   "label": "walk-overhead (blocking render)",
+   "file": "images-out/ep1-arena-design/previs/walk-overhead.png",
+   "sha256": "675c8862046ca5bbc42eff5e40558cef8fdd1f8b33628dcf70f3d35788be57f7",
+   "stored_as": "images-out/code-drawings/675c8862046ca5bbc42eff5e40558cef8fdd1f8b33628dcf70f3d35788be57f7.png",
+   "code": "adaptations/episode-1/arena-design/arena3d.ts",
+   "commit": "4aca1cdb4b92d6cd5fc10616b5583a966c1c6456",
+   "committed_at": "2026-12-03T00:05:12-08:00",
+   "run": "npx tsx adaptations/episode-1/arena-design/arena3d.ts",
+   "inputs": {},
+   "inputs_note": "the script reads no files and takes no arguments: everything it draws is written in the script",
+   "reproduced": "2026-12-06: re-run at 4aca1cdb gave the same bytes, byte for byte (sha256 above, as the recipes that sent it recorded it)",
+   "also_reproduced_at": [],
+   "used_by": [
+    "arena-design/K4-walk-overhead-g1"
+   ]
+  },
+  {
+   "name": "walk-overhead",
+   "label": "walk-overhead (blocking render)",
+   "file": "images-out/ep1-arena-design/previs/walk-overhead.png",
+   "sha256": "f836555a3b994f5f73d4a0c3ed577e465ba227c32ee8039dcfbc1212327cc423",
+   "stored_as": "images-out/code-drawings/f836555a3b994f5f73d4a0c3ed577e465ba227c32ee8039dcfbc1212327cc423.png",
+   "code": "adaptations/episode-1/arena-design/arena3d.ts",
+   "commit": "38e9764359506403788c63dde032dd1be921222d",
+   "committed_at": "2026-12-03T10:09:35-08:00",
+   "run": "npx tsx adaptations/episode-1/arena-design/arena3d.ts",
+   "inputs": {},
+   "inputs_note": "the script reads no files and takes no arguments: everything it draws is written in the script",
+   "reproduced": "2026-12-06: re-run at 38e97643 gave the same bytes, byte for byte (sha256 above, as the recipes that sent it recorded it)",
+   "also_reproduced_at": [],
+   "used_by": [
+    "arena-design/K4-walk-overhead-g3"
+   ]
+  },
+  {
+   "name": "wide-play",
+   "label": "wide-play (blocking render)",
+   "file": "images-out/ep1-arena-design/previs/wide-play.png",
+   "sha256": "0aba78aaa2923d77d092de1f6c6398cd2a754a7d0c022efde803d08420bfb998",
+   "stored_as": "images-out/code-drawings/0aba78aaa2923d77d092de1f6c6398cd2a754a7d0c022efde803d08420bfb998.png",
+   "code": "adaptations/episode-1/arena-design/arena3d.ts",
+   "commit": "38e9764359506403788c63dde032dd1be921222d",
+   "committed_at": "2026-12-03T10:09:35-08:00",
+   "run": "npx tsx adaptations/episode-1/arena-design/arena3d.ts",
+   "inputs": {},
+   "inputs_note": "the script reads no files and takes no arguments: everything it draws is written in the script",
+   "reproduced": "2026-12-06: re-run at 38e97643 gave the same bytes, byte for byte (sha256 above, as the recipes that sent it recorded it)",
+   "also_reproduced_at": [],
+   "used_by": [
+    "arena-design/K1-wide-play-g3"
+   ]
+  },
+  {
+   "name": "wide-rise",
+   "label": "wide-rise (blocking render)",
+   "file": "images-out/ep1-arena-design/previs/wide-rise.png",
+   "sha256": "024db422e0d3c45d5d7b26cdd07333c7b60b34dc80c33aa0babf945248cc65ff",
+   "stored_as": "images-out/code-drawings/024db422e0d3c45d5d7b26cdd07333c7b60b34dc80c33aa0babf945248cc65ff.png",
+   "code": "adaptations/episode-1/arena-design/arena3d.ts",
+   "commit": "4aca1cdb4b92d6cd5fc10616b5583a966c1c6456",
+   "committed_at": "2026-12-03T00:05:12-08:00",
+   "run": "npx tsx adaptations/episode-1/arena-design/arena3d.ts",
+   "inputs": {},
+   "inputs_note": "the script reads no files and takes no arguments: everything it draws is written in the script",
+   "reproduced": "2026-12-06: re-run at 4aca1cdb gave the same bytes, byte for byte (sha256 above, as the recipes that sent it recorded it)",
+   "also_reproduced_at": [],
+   "used_by": [
+    "arena-design/K2-wide-rise-g1"
+   ]
+  },
+  {
+   "name": "wide-rise",
+   "label": "wide-rise (blocking render)",
+   "file": "images-out/ep1-arena-design/previs/wide-rise.png",
+   "sha256": "b73769ab7ea39dfc2ceb4830683995fd27c26d7c2d2eded10787253d01906dcf",
+   "stored_as": "images-out/code-drawings/b73769ab7ea39dfc2ceb4830683995fd27c26d7c2d2eded10787253d01906dcf.png",
+   "code": "adaptations/episode-1/arena-design/arena3d.ts",
+   "commit": "38e9764359506403788c63dde032dd1be921222d",
+   "committed_at": "2026-12-03T10:09:35-08:00",
+   "run": "npx tsx adaptations/episode-1/arena-design/arena3d.ts",
+   "inputs": {},
+   "inputs_note": "the script reads no files and takes no arguments: everything it draws is written in the script",
+   "reproduced": "2026-12-06: re-run at 38e97643 gave the same bytes, byte for byte (sha256 above, as the recipes that sent it recorded it)",
+   "also_reproduced_at": [],
+   "used_by": [
+    "arena-design/K2-wide-rise-g3"
+   ]
+  },
+  {
+   "name": "zei-front-row",
+   "label": "zei-front-row (blocking render)",
+   "file": "images-out/ep1-arena-design/previs/zei-front-row.png",
+   "sha256": "7d7c0351525e03ce356db5d264a9f2ad78afc718341b9b96bba8428643040458",
+   "stored_as": "images-out/code-drawings/7d7c0351525e03ce356db5d264a9f2ad78afc718341b9b96bba8428643040458.png",
+   "code": "adaptations/episode-1/arena-design/arena3d.ts",
+   "commit": "38e9764359506403788c63dde032dd1be921222d",
+   "committed_at": "2026-12-03T10:09:35-08:00",
+   "run": "npx tsx adaptations/episode-1/arena-design/arena3d.ts",
+   "inputs": {},
+   "inputs_note": "the script reads no files and takes no arguments: everything it draws is written in the script",
+   "reproduced": "2026-12-06: re-run at 38e97643 gave the same bytes, byte for byte (sha256 above, as the recipes that sent it recorded it)",
+   "also_reproduced_at": [],
+   "used_by": [
+    "arena-design/K6-zei-front-row-g3"
+   ]
+  },
+  {
+   "name": "zei-pod-front",
+   "label": "zei-pod-front (blocking render)",
+   "file": "images-out/ep1-arena-design/previs/zei-pod-front.png",
+   "sha256": "921f7e16bf3b6081e23b0f759c092853f06d1a646e58caf20cbd957c6db167c3",
+   "stored_as": "images-out/code-drawings/921f7e16bf3b6081e23b0f759c092853f06d1a646e58caf20cbd957c6db167c3.png",
+   "code": "adaptations/episode-1/arena-design/arena3d.ts",
+   "commit": "4aca1cdb4b92d6cd5fc10616b5583a966c1c6456",
+   "committed_at": "2026-12-03T00:05:12-08:00",
+   "run": "npx tsx adaptations/episode-1/arena-design/arena3d.ts",
+   "inputs": {},
+   "inputs_note": "the script reads no files and takes no arguments: everything it draws is written in the script",
+   "reproduced": "2026-12-06: re-run at 4aca1cdb gave the same bytes, byte for byte (sha256 above, as the recipes that sent it recorded it)",
+   "also_reproduced_at": [],
+   "used_by": [
+    "arena-design/K5-zei-pod-front-g2"
+   ]
+  },
+  {
+   "name": "holograms-ref",
+   "label": "hologram sheet (drawing)",
+   "file": "images-out/ep1-arena-design/schematic/holograms-ref.png",
+   "sha256": "3d3fdf686888aeecf1aa49a2a9c619a6cac74ce2bd247d8417ea7c21d4c31db2",
+   "stored_as": "images-out/code-drawings/3d3fdf686888aeecf1aa49a2a9c619a6cac74ce2bd247d8417ea7c21d4c31db2.png",
+   "code": "adaptations/episode-1/arena-design/pod-schematic.ts",
+   "commit": "4aca1cdb4b92d6cd5fc10616b5583a966c1c6456",
+   "committed_at": "2026-12-03T00:05:12-08:00",
+   "run": "npx tsx adaptations/episode-1/arena-design/pod-schematic.ts",
+   "inputs": {},
+   "inputs_note": "the script reads no files and takes no arguments: everything it draws is written in the script",
+   "reproduced": "2026-12-06: re-run at 4aca1cdb gave the same bytes, byte for byte (sha256 above, as the recipes that sent it recorded it)",
+   "also_reproduced_at": [
+    "38e9764359506403788c63dde032dd1be921222d"
+   ],
+   "used_by": [
+    "arena-design/P2-holo-sheet-g1"
+   ]
+  },
+  {
+   "name": "pod-ref",
+   "label": "pod sheet (drawing)",
+   "file": "images-out/ep1-arena-design/schematic/pod-ref.png",
+   "sha256": "6796205b7e3de1c30c3251a0595b274bc6029949a1939020956062e21015d62f",
+   "stored_as": "images-out/code-drawings/6796205b7e3de1c30c3251a0595b274bc6029949a1939020956062e21015d62f.png",
+   "code": "adaptations/episode-1/arena-design/pod-schematic.ts",
+   "commit": "4aca1cdb4b92d6cd5fc10616b5583a966c1c6456",
+   "committed_at": "2026-12-03T00:05:12-08:00",
+   "run": "npx tsx adaptations/episode-1/arena-design/pod-schematic.ts",
+   "inputs": {},
+   "inputs_note": "the script reads no files and takes no arguments: everything it draws is written in the script",
+   "reproduced": "2026-12-06: re-run at 4aca1cdb gave the same bytes, byte for byte (sha256 above, as the recipes that sent it recorded it)",
+   "also_reproduced_at": [],
+   "used_by": [
+    "arena-design/P1-pod-sheet-g1",
+    "arena-design/P1-pod-sheet-g2"
+   ]
+  },
+  {
+   "name": "arena-schematic-ref",
+   "label": "arena schematic (drawing)",
+   "file": "images-out/ep1-design-pass-2/schematic/arena-schematic-ref.png",
+   "sha256": "ed35d4566bb222f9d74ce7621ae9708d2a90ec799c231c30ca3462ce56e0adac",
+   "stored_as": "images-out/code-drawings/ed35d4566bb222f9d74ce7621ae9708d2a90ec799c231c30ca3462ce56e0adac.png",
+   "code": "adaptations/episode-1/design-pass-2/schematic.ts",
+   "commit": "ec2ad994d1c4d2f89df768f241b2f5602de8051d",
+   "committed_at": "2026-12-02T23:46:57-08:00",
+   "run": "npx tsx adaptations/episode-1/design-pass-2/schematic.ts",
+   "inputs": {},
+   "inputs_note": "the script reads no files and takes no arguments: everything it draws is written in the script",
+   "reproduced": "2026-12-06: re-run at ec2ad994 gave the same bytes, byte for byte (sha256 above, as the recipes that sent it recorded it)",
+   "also_reproduced_at": [
+    "4aca1cdb4b92d6cd5fc10616b5583a966c1c6456",
+    "38e9764359506403788c63dde032dd1be921222d"
+   ],
+   "used_by": [
+    "design-pass-2/Q10-g8",
+    "design-pass-2/Q10-g9",
+    "design-pass-2/X20-map-g4",
+    "design-pass-2/X20-map-g5",
+    "design-pass-2/X22-arena-g6"
+   ]
+  }
+ ],
+ "not_reproduced": [
+  {
+   "file": "images-out/ep1-arena-design/previs/bai-pod-front.png",
+   "sha256": "a11dfeab1539162b73b3db0f37d67a33382c1fdbe9cbfabb4920185280f3be63",
+   "used_by": [
+    "arena-design/K7-bai-pod-front-g1"
+   ],
+   "tried": [
+    "ec2ad994d1c4d2f89df768f241b2f5602de8051d",
+    "4aca1cdb4b92d6cd5fc10616b5583a966c1c6456",
+    "38e9764359506403788c63dde032dd1be921222d"
+   ],
+   "why": "no recorded commit of the script draws these bytes: re-run at each of the three commits that hold the drawing scripts, none matched (an uncommitted version of the script drew it)"
+  },
+  {
+   "file": "images-out/ep1-arena-design/previs/wide-play.png",
+   "sha256": "6b4fc7412bab8cbd2f1a1d78a9c79c0f643cad5466fbba73be7b3520ce5186a0",
+   "used_by": [
+    "arena-design/K1-wide-play-g1"
+   ],
+   "tried": [
+    "ec2ad994d1c4d2f89df768f241b2f5602de8051d",
+    "4aca1cdb4b92d6cd5fc10616b5583a966c1c6456",
+    "38e9764359506403788c63dde032dd1be921222d"
+   ],
+   "why": "no recorded commit of the script draws these bytes: re-run at each of the three commits that hold the drawing scripts, none matched (an uncommitted version of the script drew it)"
+  },
+  {
+   "file": "images-out/ep1-arena-design/previs/zei-front-row.png",
+   "sha256": "54b156094a0432de78c1e927d558686e73f5d83ee5e7a692ff431cfa20f8cef9",
+   "used_by": [
+    "arena-design/K6-zei-front-row-g1"
+   ],
+   "tried": [
+    "ec2ad994d1c4d2f89df768f241b2f5602de8051d",
+    "4aca1cdb4b92d6cd5fc10616b5583a966c1c6456",
+    "38e9764359506403788c63dde032dd1be921222d"
+   ],
+   "why": "no recorded commit of the script draws these bytes: re-run at each of the three commits that hold the drawing scripts, none matched (an uncommitted version of the script drew it)"
+  },
+  {
+   "file": "images-out/ep1-arena-design/previs/zei-pod-front.png",
+   "sha256": "a71ac92068ab9b374b4ff09b5e1c9610e4f91d5834708709d253c291ff28701c",
+   "used_by": [
+    "arena-design/K5-zei-pod-front-g1"
+   ],
+   "tried": [
+    "ec2ad994d1c4d2f89df768f241b2f5602de8051d",
+    "4aca1cdb4b92d6cd5fc10616b5583a966c1c6456",
+    "38e9764359506403788c63dde032dd1be921222d"
+   ],
+   "why": "no recorded commit of the script draws these bytes: re-run at each of the three commits that hold the drawing scripts, none matched (an uncommitted version of the script drew it)"
+  }
+ ]
+}
