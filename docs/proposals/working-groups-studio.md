@@ -20,7 +20,7 @@ Part 1 describes how the session actually worked, with its numbers, so the featu
 
 - Nate's script (the cold open, fountain draft 3) and beats sheets, written by him.
 - The book's text, quoted word for word with block ids (`c4-b82`).
-- Pictures people brought in: Nate's Midjourney picture of Zei, Garance's character sheets, later Garance's "Dzego look 2" clothing sheet and her picture of the four players.
+- Pictures people brought in: Nate's Midjourney picture of Zei, Garance's character sheets, later Garance's "Dzego look 2" clothing sheet and his picture of the four players.
 - Nate's notes, almost always voice-typed on his phone, slide by slide ("6 of 22…"), sometimes long and thinking aloud; one 50-minute Zoom review with Garance.
 
 ### The loop
@@ -312,7 +312,7 @@ Each phase: its own branch and worktree, `NEXT_<topic>.sql` migrations confirmed
 12. **The publishing rule (a Terms line, drafted for Nate's reread):** whoever uploads a picture agrees that if a work using it is published, the picture is published with the work, with its credit and the full recipe. Only upload what you have the right to publish that way. Publishing a work is refused if any of its references lacks that agreement (enforced in the database, not only on the screen).
 13. ~~Phase 1 ships with Uploads built but closed until the scanner (D1) and counsel question 3 are settled.~~ Replaced by 17.
 14. Publishing a Study: later.
-15. Garance's person number is 193912: her Farcaster ID; the config also maps her wallet (garance.eth) to it (read from `src/lib/people.ts` and `src/lib/config.ts`).
+15. Garance's person number is 193912: his Farcaster ID; the config also maps his wallet (garance.eth) to it (read from `src/lib/people.ts` and `src/lib/config.ts`).
 16. Discord, later: Notes only through interactions, as above.
 17. **The scanner, for now (Nate, 3 December):** Cloudflare's CSAM Scanning Tool, while Nate approves every group by hand (today, just ours). Phase 1 opens Uploads for approved groups. Every uploaded picture is served through `media.snowmoon.party`, so the tool sees it (replaced by 22: `pictures.snowmoon.party`). A Privacy line says pictures are checked against lists of known child sexual abuse material (drafted in Part 4, for his reread). The match procedure is in Part 2: block, keep what's needed, report, with reporting still counsel question 3. **Before any group opens to people he hasn't approved: D1, a scanner that checks before storing.**
 
