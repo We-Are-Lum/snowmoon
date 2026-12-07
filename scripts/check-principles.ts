@@ -365,6 +365,15 @@ add({
         if (/fetch\(|supabase|\/api\//.test(text)) problems.push(`${file}: the note box must not send its text anywhere itself`);
         continue;
       }
+      // Working groups' text boxes (Nate, 2026-12-03, phase 1; docs/proposals/working-groups-studio.md): notes, titles and
+      // a block's reason are read only by the group and never published; an Upload's credit goes with its picture if a work
+      // using it is published (the publishing rule), and the box says so.
+      if (file.endsWith('components/groups/group-text-field.tsx')) {
+        for (const [what, re] of [['private', /Private:/], ['read only by the group', /only this group reads it/], ['never published', /Never published/], ['published with the picture as its credit', /published with it, as its credit/], ['described to screen readers', /aria-describedby/]] as const)
+          if (!re.test(text)) problems.push(`${file}: the group's text box must say it is ${what}`);
+        if (/fetch\(|supabase|\/api\//.test(text)) problems.push(`${file}: the group's text box must not send its text anywhere itself`);
+        continue;
+      }
       if (file.endsWith('components/private-draft-field.tsx')) {
         for (const [what, re] of [['private', /Private:/], ['only theirs', /only you can open/], ['never published', /Never published/], ['sent only with a message to the coach', /only with a message to the coach/], ['described to screen readers', /aria-describedby/]] as const)
           if (!re.test(text)) problems.push(`${file}: the draft box must say it is ${what}`);
@@ -462,6 +471,15 @@ add({
           if (!re.test(text)) problems.push(`${file}: the reference search box must say it is ${what}`);
         if (/fetch\(|supabase|\/api\//.test(text)) problems.push(`${file}: the reference search box must not send its text anywhere itself`);
         if (/<textarea\b/.test(text)) problems.push(`${file}: the reference search box must be a single-line input`);
+        continue;
+      }
+      if (file.endsWith('components/person-number-field.tsx')) {
+        // An admin's box for a person's number (the Ephelion free picture's reset, Nate 2026-11-27): sent to our server,
+        // kept in the reset's log, never published.
+        for (const [what, re] of [['sent to us to reset their free picture', /Sent to us to reset their free picture/], ['kept in the log', /kept in the reset&rsquo;s log with who did it/], ['never published', /Never published\./], ['described to screen readers', /aria-describedby/]] as const)
+          if (!re.test(text)) problems.push(`${file}: the person number box must say it is ${what}`);
+        if (/fetch\(|supabase|\/api\//.test(text)) problems.push(`${file}: the person number box must not send its text anywhere itself`);
+        if (/<textarea\b/.test(text)) problems.push(`${file}: the person number box must be a single-line input`);
         continue;
       }
       if (file.endsWith('components/tx-hash-field.tsx')) {
@@ -1700,6 +1718,48 @@ add({
   },
 });
 
+add({
+  id: 'P5k',
+  principle: 5,
+  name: "a hidden storyboard's page shows only the notice, and its files are not public (moderation, 2026-11-23)",
+  load: async () => {
+    const url = process.env.STUDIO_DATABASE_URL;
+    if (!url) return { skipped: true, items: [] as { id: string; page: number; notice: boolean; keysInPage: number; filesPublic: number }[] };
+    const sql = postgres(url, { prepare: false, max: 1 });
+    try {
+      const [col] = await sql`select 1 from information_schema.columns where table_schema = 'studio' and table_name = 'voice_publications' and column_name = 'hidden_at'`;
+      if (!col) return { skipped: true, items: [] };
+      const rows = await sql<{ id: string; files: { key: string }[] }[]>`select id, files from studio.voice_publications where hidden_at is not null and taken_down_at is null limit 20`;
+      // The public bucket's address: production's, or the local test copy's route.
+      const local = /^http:\/\/(localhost|127\.0\.0\.1)/.test(BASE);
+      const base = (process.env.R2_IMAGES_PUBLIC_URL ?? (local ? `${BASE}/api/voice/public` : 'https://pictures.snowmoon.party')).replace(/\/$/, '');
+      const items = [];
+      for (const r of rows) {
+        const res = await fetch(`${BASE}/storyboard/spoken/${r.id}`);
+        const html = await res.text();
+        let filesPublic = 0;
+        for (const f of r.files) if ((await fetch(`${base}/${f.key}`, { method: 'HEAD' })).status === 200) filesPublic++;
+        items.push({ id: r.id, page: res.status, notice: /This storyboard was hidden by a moderator\./.test(html), keysInPage: r.files.filter((f) => html.includes(f.key)).length, filesPublic });
+      }
+      return { skipped: false, items };
+    } finally {
+      await sql.end();
+    }
+  },
+  run: ({ skipped, items }) => {
+    if (skipped) return ['skipped: no database, or the moderation migration is not applied there'];
+    return (items as { id: string; page: number; notice: boolean; keysInPage: number; filesPublic: number }[]).flatMap((i) => [
+      ...(i.page === 200 && i.notice ? [] : [`hidden storyboard ${i.id}: its page doesn't show the notice (${i.page})`]),
+      ...(i.keysInPage === 0 ? [] : [`hidden storyboard ${i.id}: its page still names ${i.keysInPage} of its files`]),
+      ...(i.filesPublic === 0 ? [] : [`hidden storyboard ${i.id}: ${i.filesPublic} of its files are still public`]),
+    ]);
+  },
+  plant: (c) => {
+    c.skipped = false;
+    c.items.push({ id: 'planted', page: 200, notice: true, keysInPage: 0, filesPublic: 1 });
+  },
+});
+
 // ---------------------------------------------------------------------------
 // P6. No third-party requests; individual ratings not publicly readable.
 // ---------------------------------------------------------------------------
@@ -1744,9 +1804,11 @@ add({
     seen.push({ page: '/chapter/1', host: 'fonts.googleapis.com', url: 'https://fonts.googleapis.com/css2?family=Inter', type: 'stylesheet' });
   },
 });
-const PRIVATE_FID_TABLES = ['ratings', 'likes', 'take_likes', 'picks', 'contributor_consents', 'image_asks', 'removal_log', 'image_scores', 'wallet_links', 'challenge_marks', 'version_posts', 'challenge_eligibility', 'check_decisions', 'sheet_remix_asks', 'social_links'];
-/** How each private table names the person: a FID, except check_decisions (the account, as text). */
-const personIs42 = (t: string) => (t === 'check_decisions' ? `account = '42'` : 'fid = 42');
+// Working groups (0060_working_groups.sql, phase 1): a member's notes and uploads, and the group's versions, are the group's only.
+const PRIVATE_FID_TABLES = ['ratings', 'likes', 'take_likes', 'picks', 'contributor_consents', 'image_asks', 'removal_log', 'image_scores', 'wallet_links', 'challenge_marks', 'version_posts', 'challenge_eligibility', 'check_decisions', 'sheet_remix_asks', 'social_links', 'group_notes', 'group_uploads', 'group_versions', 'group_picks'];
+/** How each private table names the person: a FID, except check_decisions (the account, as text) and the group tables. */
+const GROUP_PERSON: Record<string, string> = { group_notes: 'person = 42', group_uploads: 'uploaded_by = 42', group_versions: 'directed_by = 42', group_picks: 'picked_by = 42' };
+const personIs42 = (t: string) => (t === 'check_decisions' ? `account = '42'` : GROUP_PERSON[t] ?? 'fid = 42');
 add({
   id: 'P6b',
   principle: 6,
@@ -1786,6 +1848,18 @@ add({
       -- Free remixes (0037_remix_count.sql, branch remix-submit): one view of a remix, by FID 42.
       do $$ begin if to_regclass('studio.sheet_remix_asks') is not null then
         insert into studio.sheet_remix_asks (remix, fid, units, slot) values ('00000000-0000-4000-8000-0000000000a1', 42, 1, 'front');
+      end if; end $$;
+      -- Working groups (0060_working_groups.sql): a Study with a Design, a Run, a Version, a note, a pick and an Upload by person 42.
+      do $$ declare b bigint; i bigint; r bigint; v bigint; begin if to_regclass('studio.group_notes') is not null then
+        insert into studio.group_boards (group_key, kind, title, created_by) values ('ep1', 'study', 'Arena', 42) returning id into b;
+        insert into studio.group_items (board_id, board_kind, kind, label, created_by) values (b, 'study', 'design', 'Pod', 42) returning id into i;
+        insert into studio.group_runs (group_key, changes, cap_usd, approved_by, approved_words) values ('ep1', '[]', 1, 42, 'go, up to a dollar') returning id into r;
+        select id into v from studio.group_add_version(i, r, null, 'model', 'groups/versions/ep1/${'a'.repeat(32)}.png', '${'b'.repeat(64)}', 10, 10,
+          '{"model":"openai/gpt-image-2.5-sunburst","prompt":"a pod"}', 0.05, 42, null, null, '[]', '{}');
+        insert into studio.group_notes (version_id, person, body) values (v, 42, 'the knee wall is too high');
+        insert into studio.group_picks (item_id, version_id, picked_by) values (i, v, 42);
+        insert into studio.group_uploads (group_key, uploaded_by, media_key, sha256, width, height, credit, made_how, publish_agreed_at, agreement)
+          values ('ep1', 42, 'groups/uploads/ep1/${'c'.repeat(32)}.png', '${'d'.repeat(64)}', 10, 10, 'someone', 'a drawing', now(), '${'I agree to the publishing rule. '.repeat(2)}');
       end if; end $$;`);
     const problems: string[] = [];
     for (const role of ['anon', 'authenticated']) {

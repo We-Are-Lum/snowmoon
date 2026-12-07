@@ -35,8 +35,10 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 import postgres from 'postgres';
+import { settleAfterRefusal } from './lib/pglite-refusal';
 import { execFileSync } from 'node:child_process';
-import { ADMINS, CHALLENGE, IMAGES } from '../src/lib/config';
+import { ADMINS, CHALLENGE, IMAGES, VOICE } from '../src/lib/config';
+import { LANDING_WORDING as LW } from '../src/lib/challenge/landing-wording';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const failures: string[] = [];
@@ -95,7 +97,6 @@ CHALLENGE.pictureEntries = false;
     ['src/app/api/challenge/view/route.ts', /if \(!challengeVisibleTo\(fid\)\) return NextResponse\.json\(\{ error: 'Not found' \}, \{ status: 404 \}\);/],
     ['src/app/api/challenge/standing/route.ts', /if \(!challengeVisibleTo\(fid\)\) return NextResponse\.json\(\{ error: 'Not found' \}, \{ status: 404 \}\);/],
     ['src/app/page.tsx', /\.\.\.\(CHALLENGE\.public \? \[\{ href: '\/challenge'/],
-    ['src/components/app-shell.tsx', /navItems\(last, adaptations, CHALLENGE\.public \|\| \(auth\.kind === 'signed-in' && isAdmin\(auth\.fid\)\)\)/],
     ['src/app/references/designs/[id]/page.tsx', /const ch = CHALLENGE\.public \? await sheetChallenge\(/],
     ['src/app/references/designs/[id]/page.tsx', /posts=\{CHALLENGE\.public && CHALLENGE\.posts\}/],
     ['src/app/references/designs/[id]/page.tsx', /const inChallenge = d\.kind === 'character' && isChallengeCharacter\(d\.entity\) && remixingOpenNow\(\);[\s\S]*inChallenge\s*\? sameTexts\(CW\.shareTextOpen\(callName\)\)/],
@@ -112,9 +113,17 @@ CHALLENGE.pictureEntries = false;
   check('switch: /api/challenge/posts answers 404 to non-admins for GET, POST and DELETE', (posts.match(/const no404 = hidden\(person\);\s*if \(no404\) return no404;/g) ?? []).length === 3 && /challengeVisibleTo\(person\) \? null : NextResponse\.json\(\{ error: 'Not found' \}, \{ status: 404 \}\)/.test(posts));
   proof('a page that shows the challenge to everyone is caught', !gated[0][1].test(read('src/app/challenge/page.tsx').replace('if (!CHALLENGE.public) notFound();', '')));
   const { navItems } = await import('../src/lib/nav');
-  check('switch: the menu has no challenge item unless told to show it', !navItems(1, 0).some((i) => i.href === '/challenge') && navItems(1, 0, true).some((i) => i.href === '/challenge'));
+  // Owner, 2026-12-04: the menu's challenge item is "Voice Lord Ephelion" (/ephelion) until Part A closes, then
+  // "Challenges" (/challenges); the remix challenge's page stays, linked from Challenges, not from the menu.
+  const beforeVoice = new Date(Date.parse(VOICE.closes) - 1000), afterVoice = new Date(Date.parse(VOICE.closes));
+  const ci = (now: Date) => navItems(1, 0, now).find((i) => i.key === 'challenge');
+  check('menu: "Voice Lord Ephelion" → /ephelion, "Until 11 Dec" beside it, until Part A closes', ci(beforeVoice)?.label === 'Voice Lord Ephelion' && ci(beforeVoice)?.href === '/ephelion' && ci(beforeVoice)?.meta === 'Until 11 Dec');
+  check('menu: from the close, "Challenges" → /challenges, no date', ci(afterVoice)?.label === 'Challenges' && ci(afterVoice)?.href === '/challenges' && !ci(afterVoice)?.meta);
+  check('menu: no item links to /challenge itself any more', [beforeVoice, afterVoice].every((t) => !navItems(1, 0, t).some((i) => i.href === '/challenge')));
+  const refs = navItems(1, 0).find((i) => i.key === 'pictures');
+  check('menu: References holds "Remix a character" at an address under /references (not plain "Remix", not /remix)', Boolean(refs?.children?.some((c) => c.label === 'Remix a character' && c.href.startsWith('/references/') && c.href !== '/remix')) && !navItems(1, 0).flatMap((i) => [i, ...(i.children ?? [])]).some((i) => i.label === 'Remix' || i.href === '/remix'));
   // Scripts everyone is served carry no challenge words: the share buttons, "Posted on", Submit, the fork form.
-  const clientFiles = ['src/components/challenge-share.tsx', 'src/components/posted-on.tsx', 'src/components/challenge-submit.tsx', 'src/components/design-form.tsx', 'src/components/challenge-admin.tsx', 'src/components/challenge-admin-sheet.tsx', 'src/components/challenge-body.tsx', 'src/components/challenge-lines.tsx', 'src/components/challenge-card.tsx', 'src/components/challenge-remix-card.tsx', 'src/components/challenge-entries-list.tsx', 'src/components/challenge-rules-body.tsx', 'src/components/challenge-remixes-body.tsx'];
+  const clientFiles = ['src/components/challenge-share.tsx', 'src/components/posted-on.tsx', 'src/components/challenge-submit.tsx', 'src/components/design-form.tsx', 'src/components/challenge-admin.tsx', 'src/components/challenge-admin-sheet.tsx', 'src/components/challenge-body.tsx', 'src/components/challenge-lines.tsx', 'src/components/challenge-card.tsx', 'src/components/challenge-remix-card.tsx', 'src/components/challenge-entries-list.tsx', 'src/components/challenge-rules-body.tsx', 'src/components/challenge-remixes-body.tsx', 'src/components/challenge-enter-it.tsx', 'src/components/challenge-not-entered.tsx'];
   const wordy = clientFiles.filter((f) => /challenge\/(landing-)?wording'/.test(read(f)));
   check('switch: no script served to everyone imports the challenge\'s words', wordy.length === 0, wordy.join());
 }
@@ -127,10 +136,12 @@ CHALLENGE.pictureEntries = false;
   const D = CHALLENGE.defaultLooks as Record<string, string | null>;
   // Lord Ephelion joins (owner, 2026-11-11) before his bases are published (publish-bases refuses a character the challenge
   // doesn't have): his list stays empty until the config PR after the owner's run; every other list is full.
-  check('committed bases: one per base slot for each character, each a version id', CHALLENGE.characters.every((c) => B[c].length === CHALLENGE.baseCount[c] && B[c].every((id) => uuid.test(id))), JSON.stringify(B));
+  check('committed bases: version ids, none over its limit; 4 each, Gladias 5 and Deluin 6 (owner, 2026-11-27: limits 6 and 7, one slot each open for the first passes)', CHALLENGE.characters.every((c) => B[c].length <= CHALLENGE.baseCount[c] && B[c].every((id) => uuid.test(id))) && CHALLENGE.characters.map((c) => `${c}:${B[c].length}`).join() === 'zei:4,gladias:5,bai:4,seila:4,deluin:6,mu:4,ephelion:4', JSON.stringify(B));
+  check('committed bases: the owner\'s eight Midjourney sheets of 2026-11-27, each on its own character', [['zei', '69026c8f-5843-45b1-84a2-763d68a4bf15'], ['gladias', '99d19ff8-496f-4f6c-a6ca-b5065fa9e953'], ['gladias', 'c1db9f38-ea43-4e29-b5d1-c49ac230266f'], ['bai', 'a360632a-abcb-4a51-a352-7ead0c201d29'], ['seila', '8297dcbb-05eb-4070-a4a1-7ec1277186b1'], ['deluin', '50cef5cb-327e-4f8b-b482-c8ede34b0f96'], ['mu', 'c224688e-2bb9-4617-a41b-8626402c12e4'], ['ephelion', 'deb30fee-5adc-4df8-9c0e-f8db12b50467']].every(([c, id]) => B[c].includes(id) && CHALLENGE.characters.every((o) => o === c || !B[o].includes(id))));
   check('committed default looks: each character\'s first base (its current default)', CHALLENGE.characters.every((c) => D[c] === (B[c][0] ?? null)), JSON.stringify(D));
   check('committed first remixes: version ids, never a base', CHALLENGE.characters.every((c) => F[c].every((id) => uuid.test(id) && !B[c].includes(id))), JSON.stringify(F));
   check('committed first remixes: within the limit (firstRemixesProblems finds nothing)', R.firstRemixesProblems().length === 0, R.firstRemixesProblems().join('; '));
+  check('Deluin\'s five bases include the ledge and the game board, and neither is a first remix', ['ced288e6-1c3f-4d58-bb4c-839ef774bb71', '42588f48-6673-478e-ab54-8e30372743c0'].every((id) => B.deluin.includes(id) && !F.deluin.includes(id)) && B.deluin.length === 6);
   for (const c of CHALLENGE.characters) { B[c] = []; F[c] = []; D[c] = null; }
 }
 // The tests below are the challenge once the owner has opened it.
@@ -187,8 +198,9 @@ check('dateText builds the deadline from the config', R.dateText('closes', { tim
   proof('spend cap: a cap that waits for the open date with the switch on is caught', ((t: Date) => (CHALLENGE.public && t.getTime() >= Date.parse(D0.opens) && t.getTime() < Date.parse(D0.closes) ? 25 : 2))(at(D0.opens, -1)) !== C.imagesDailySpendCapUsd(at(D0.opens, -1)));
   check('the base caps are unchanged ($2 outside; IMAGES.invited unchanged)', IMAGES.dailySpendCapUsd === 2 && CHALLENGE.dailySpendCapUsd === 25 && IMAGES.invited.join() === '6786,6852');
   const limits = read('src/lib/images/limits.ts');
-  // Three reads: a picture's, a remix's view (owner, 2026-11-04: the cap unchanged for remixes) and the words check's.
-  check('the spend check reads the cap through imagesDailySpendCapUsd()', (limits.match(/imagesDailySpendCapUsd\(\)/g) ?? []).length === 3 && !/IMAGES\.dailySpendCapUsd/.test(limits));
+  // Four reads: a picture's, a remix's view (owner, 2026-11-04: the cap unchanged for remixes), the words check's, and the
+  // Ephelion free picture's (#255; Nate, 2026-11-27: "The free picture counts only in the site's daily free image budget").
+  check('the spend check reads the cap through imagesDailySpendCapUsd()', (limits.match(/imagesDailySpendCapUsd\(\)/g) ?? []).length === 4 && !/IMAGES\.dailySpendCapUsd/.test(limits));
   proof('a cap read straight from IMAGES (never $25) is caught', /IMAGES\.dailySpendCapUsd/.test(limits.replace('imagesDailySpendCapUsd()', 'IMAGES.dailySpendCapUsd')));
   proof('a cap that stays at $25 after the close is caught', ((t: Date) => (t.getTime() >= Date.parse(D0.opens) ? 25 : 2))(at(D0.closes, 0)) !== C.imagesDailySpendCapUsd(at(D0.closes, 0)));
 }
@@ -312,11 +324,19 @@ proof('S4 a share counted per submission is caught', [...one, ...people].length 
 }
 
 // --- The bases (owner, 2026-11-03: three; 2026-11-04 after the restart: one per character) -----------------------
+// Garance's feedback (owner, 2026-11-26): a version that isn't a starting point says so on its Remix, and the admins'
+// activity page finds bases named by a version id (the committed ones are).
+{
+  const page = read('src/app/references/designs/[id]/page.tsx');
+  check('a version that isn\'t a base: its button reads "Choose a starting point" and its note says why', /remixLabel=\{notStart \? HUB\.chooseStart : undefined\}/.test(page) && /notStart \? HUB\.notStartingPoint\(callName\)/.test(page) && /const notStart = picturesOpen && !isBase;/.test(page));
+  check('the note names the character', LW.notStartingPoint('Deluin') === 'This version isn’t a starting point. Choose one of Deluin’s on the challenge page.' && LW.chooseStart === 'Choose a starting point');
+  check('admin activity: a base is found by its element id or a version\'s id', /e\.id::text = \$\{id\} or e\.id = \(select x\.element_id from studio\.element_versions x where x\.id::text = \$\{id\}\)/.test(read('src/lib/admin-activity.ts')));
+}
 {
   const committedMax = CHALLENGE.maxBases;
-  check('committed: three bases for every character (owner, 2026-11-11), three at most', committedMax === 3 && CHALLENGE.characters.map((c) => `${c}:${R.baseCountOf(c)}`).join() === 'zei:3,gladias:3,bai:3,seila:3,deluin:3,mu:3,ephelion:3', CHALLENGE.characters.map((c) => `${c}:${R.baseCountOf(c)}`).join());
-  check('committed: at most three bases are used for Zei, as for Deluin', R.basesOf('zei', { zei: ['11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', '33333333-3333-4333-8333-333333333333', '44444444-4444-4444-8444-444444444444'] }).length === 3 && R.basesOf('deluin', { deluin: ['11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', '33333333-3333-4333-8333-333333333333', '44444444-4444-4444-8444-444444444444'] }).length === 3);
-  proof('a fourth base for a character is caught', R.basesProblems({ ...Object.fromEntries(CHALLENGE.characters.map((c) => [c, []])), mu: ['11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', '33333333-3333-4333-8333-333333333333', '44444444-4444-4444-8444-444444444444'] }).length === 1);
+  check('committed limits (owner, 2026-11-27): Deluin 7, Gladias 6, the others 4, seven at most', committedMax === 7 && CHALLENGE.characters.map((c) => `${c}:${R.baseCountOf(c)}`).join() === 'zei:4,gladias:6,bai:4,seila:4,deluin:7,mu:4,ephelion:4', CHALLENGE.characters.map((c) => `${c}:${R.baseCountOf(c)}`).join());
+  check('committed: at most four bases are used for Zei, seven for Deluin (owner, 2026-11-27)', R.basesOf('zei', { zei: ['11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', '33333333-3333-4333-8333-333333333333', '44444444-4444-4444-8444-444444444444', '55555555-5555-4555-8555-555555555555'] }).length === 4 && R.basesOf('deluin', { deluin: ['11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', '33333333-3333-4333-8333-333333333333', '44444444-4444-4444-8444-444444444444', '55555555-5555-4555-8555-555555555555', '66666666-6666-4666-8666-666666666666', '77777777-7777-4777-8777-777777777777', '88888888-8888-4888-8888-888888888888'] }).length === 7);
+  proof('a fifth base for Mu (over its four) is caught', R.basesProblems({ ...Object.fromEntries(CHALLENGE.characters.map((c) => [c, []])), mu: ['11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', '33333333-3333-4333-8333-333333333333', '44444444-4444-4444-8444-444444444444', '55555555-5555-4555-8555-555555555555'] }).length === 1);
   check('no look is called canonical or official (the word is "current default")', !/\b(canonical|official)\b/i.test(read('src/lib/config.ts')) && !/\b(canonical|official)\b/i.test(read('src/lib/challenge/landing-wording.ts')));
   // The rule itself works for any number; the checks below exercise it with three.
   CHALLENGE.maxBases = 3;
@@ -448,7 +468,7 @@ proof('S4 a share counted per submission is caught', [...one, ...people].length 
   // The plain list and the character's page (owner, 2026-11-08): only a character's whole list of bases is shuffled; its
   // remixes are every published one, newest first, with no "Show more".
   const charPage = read('src/components/challenge-character.tsx');
-  check('a character\'s bases are shuffled afresh in the browser, the whole list; its remixes are not shuffled (owner, 2026-11-08)', /setBases\(c\.bases\.length > 1 \? shuffleFresh\(c\.bases\) : c\.bases\)/.test(card) && /'use client'/.test(card) && !/shuffleFresh\(c\.remixes\)/.test(card + charPage) && /await (remixes|challengePictures)\(sql\)/.test(read('src/lib/challenge/view.ts')));
+  check('a character\'s bases are shuffled afresh in the browser, the whole list; its remixes are not shuffled (owner, 2026-11-08)', /setBases\(c\.bases\.length > 1 \? shuffleFresh\(c\.bases\) : c\.bases\)/.test(card) && /'use client'/.test(card) && !/shuffleFresh\(c\.remixes\)/.test(card + charPage) && /await (remixes|challengePictures)\(sql(, \{ until: CHALLENGE\.dates\.closes \})?\)/.test(read('src/lib/challenge/view.ts')));
   // The redesign (screen 2, owner-approved 2026-11-11): the newest FEED_PAGE, in the database's order, then "Older remixes"
   // to the rest in the feed (/challenge/remixes, a page at a time); no "Show more", no infinite scroll.
   const viewSrc = read('src/lib/challenge/view.ts');
@@ -459,7 +479,7 @@ proof('S4 a share counted per submission is caught', [...one, ...people].length 
   proof('P5g: a shuffle with weights fails', p5gProblems(plantIn('src/lib/challenge/shuffle.ts', (x) => x.replace('const j = below(i + 1, random);', 'const j = below(i + 1, () => random() ** weight);'))).length > 0);
   proof('P5g: a sort by chance on the page (outside the shuffle) fails', p5gProblems(plantIn('src/app/challenge/page.tsx', (x) => `${x}\nexport const planted = (e: number[]) => e.sort(() => Math.random() - 0.5);`)).length > 0);
   proof('P5g: a character\'s remixes shuffled (a featured few) fails', p5gProblems(plantIn('src/components/challenge-character.tsx', (x) => `${x}\nconst featured = shuffleFresh(c.remixes.slice(0, 6));`)).length > 0);
-  proof('P5g: the cards\' remixes drawn from a limited list fails', p5gProblems(plantIn('src/lib/challenge/view.ts', (x) => x.replace('await challengePictures(sql)', 'await challengePictures(sql, { limit: 12 })'))).length > 0);
+  proof('P5g: the cards\' remixes drawn from a limited list fails', p5gProblems(plantIn('src/lib/challenge/view.ts', (x) => x.replace('await challengePictures(sql, { until: CHALLENGE.dates.closes })', 'await challengePictures(sql, { until: CHALLENGE.dates.closes, limit: 12 })'))).length > 0);
   proof('P5g: a shuffle elsewhere (the feed) fails', p5gProblems([...files, { file: 'src/app/challenge/remixes/page.tsx', text: `${read('src/app/challenge/remixes/page.tsx')}\nconst x = shuffleFresh(cards);` }].filter((f, i, a) => a.findIndex((y) => y.file === f.file) === i || f.text.includes('const x = shuffleFresh'))).length > 0);
   // P5i: no counts on cards, no "most remixed" sort.
   const p5i = P5I_FILES.map((f) => ({ file: f, text: read(f) }));
@@ -793,6 +813,7 @@ async function reconnect() {
   await sql.end();
   sql = connect();
   S = sql as unknown as Sql;
+  await settleAfterRefusal(sql);
 }
 const DS = await import('../src/lib/images/designs');
 type Sql = Parameters<typeof DS.listDesigns>[0];
@@ -1038,6 +1059,28 @@ check('the version page: Entry once submitted, Submit offered on an unsubmitted 
 }
 await E.startingSheets(S, 'bai');
 check('viewing pages (the challenge, version pages, starting sheets) made no outside call at all', calls.length === 0, calls.join(' '));
+{
+  // The one named exception (owner, 2026-11-27; docs/principles.md, principle 6, "Exception: /admin/bounty"): on
+  // /admin/bounty only, which answers "not found" to everyone but admins, the server reads entries' and claims' linked
+  // posts and their writers' profiles when an admin opens it. Only the review's live lookup (src/lib/review/inline.ts)
+  // may do that on view, only src/lib/review/review.ts and the admin inline route may use it, and only behind the admin
+  // 404 gate. Every other page still asks no network anything when it is viewed.
+  const ALLOWED = new Set(['src/lib/review/review.ts', 'src/app/api/admin/bounty/inline/route.ts', 'src/lib/review/inline.ts']);
+  const LIVE = /from ['"](?:~\/lib\/review\/inline|\.\/inline|\.\.\/review\/inline)['"]|\b(postView|profilesByAddress)\(/;
+  const walkSrc = (dir: string): string[] => readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walkSrc(`${dir}/${d.name}`) : /\.tsx?$/.test(d.name) ? [`${dir}/${d.name}`] : []));
+  const liveProblems = (files: { file: string; text: string }[]) => {
+    const p: string[] = [];
+    for (const f of files) if (!ALLOWED.has(f.file) && LIVE.test(f.text)) p.push(`${f.file} reads posts or profiles live (only /admin/bounty may)`);
+    const lib = files.find((f) => f.file === 'src/lib/review/review.ts');
+    const body = lib ? lib.text.slice(lib.text.indexOf('export async function inlineView('), lib.text.indexOf('export async function inlineView(') + 600) : '';
+    if (!/^export async function inlineView\([^]*?\{\n  if \(!isAdmin\(fid\)\) return \{ status: 404/.test(body)) p.push('inlineView does not answer 404 to non-admins before anything is read');
+    return p;
+  };
+  const files = walkSrc('src').map((f) => ({ file: f, text: read(f) }));
+  check('the one exception to "viewing asks no one": only /admin/bounty reads posts and profiles live, behind its admin 404 gate', liveProblems(files).length === 0, liveProblems(files).join('; '));
+  proof('a public page reading a post live on view is caught', liveProblems([...files, { file: 'src/app/challenge/entries/page.tsx', text: "import { postView } from '~/lib/review/inline';\nawait postView(ref);" }]).length > 0);
+  proof('the live lookup without its admin gate is caught', liveProblems(files.map((f) => (f.file === 'src/lib/review/review.ts' ? { ...f, text: f.text.replace(/(export async function inlineView\([^]*?\{\n)  if \(!isAdmin\(fid\)\) return \{ status: 404[^\n]*\n/, '$1') } : f))).length > 0);
+}
 {
   const Ny = await import('../src/lib/images/neynar');
   await Ny.checkNeynar(S, 777, 0.7);
@@ -1348,6 +1391,159 @@ CHALLENGE.postsPerPersonPerDay = keepLimit;
   await sql`alter table studio.sheet_remix_asks_away rename to sheet_remix_asks`;
 }
 
+// --- "Published, not entered" (2026-11-27): /admin/bounty's list and /challenge/entries' section --------------------
+// Pictures as the entries (as committed), in their own PGlite: a picture published in the window and never submitted is
+// on both lists; a submitted one on neither; a withdrawn one on both; an admin's picture and one of the owner's first
+// remixes on the admin list only; one made before the window on neither. The entries, their counts and Submit are
+// unchanged. Each rule is also run on its planted violation. Here, before the tables are dropped below (the entries
+// module remembers a missing table for a minute).
+{
+  const { randomUUID } = await import('node:crypto');
+  const keep = { pictures: CHALLENGE.pictureEntries, moments: CHALLENGE.moments, entries: CHALLENGE.entries, pub: CHALLENGE.public, bases: CHALLENGE.bases, firsts: CHALLENGE.firstRemixes, dates: { ...CHALLENGE.dates } };
+  const ndb = new PGlite();
+  await ndb.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;`);
+  for (const f of readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => f.endsWith('.sql')).sort()) await ndb.exec(read(`supabase/migrations/${f}`));
+  await ndb.exec(`insert into studio.works values ('snowmoon','Snowmoon','GPL-3.0','x') on conflict do nothing`);
+  const NPORT = 54391;
+  const nserver = new PGLiteSocketServer({ db: ndb, port: NPORT, host: '127.0.0.1' });
+  await nserver.start();
+  const nsql = postgres(`postgres://postgres@127.0.0.1:${NPORT}/postgres`, { prepare: false, max: 1, onnotice: () => {} });
+  const NS = nsql as unknown as postgres.Sql;
+  try {
+    CHALLENGE.pictureEntries = true;
+    CHALLENGE.moments = false;
+    CHALLENGE.entries = true;
+    CHALLENGE.public = true;
+    CHALLENGE.dates.opens = new Date(Date.now() - 3_600_000).toISOString();
+    CHALLENGE.dates.closes = new Date(Date.now() + 3_600_000).toISOString();
+    const DS = await import('../src/lib/images/designs');
+    const pic = (n: number) => ({ url: `https://pictures.example/${n}.jpg`, sha256: String(n).repeat(64).slice(0, 64), recipe: { prompt: 'p', model: 'flux2-klein-4b-edit', endpoint: 'e', host: 'fal.ai', settings: {}, seed: 1, request_id: 'r', cost_usd: 0.003, made_at: new Date().toISOString(), width: 576, height: 768, checks: { prompt: { model: 'g', verdict: 'ok' as const }, host_safety_checker: 'passed' as const }, assist: null } });
+    const base = await DS.makeDesign(NS as never, { fid: 6786, mode: 'create', kind: 'character', character: DS.bookCharacter('bai')!, body: { title: '', text: 'Bai base', samples: [], views: { front: pic(1) }, by_name: 'x', by_name_source: 'relay' as const, assist: null, role: null, style: null } });
+    CHALLENGE.bases = { ...CHALLENGE.bases, bai: [base.versionId] };
+    await nsql`insert into studio.check_decisions (network, account, threshold, passed) values ('farcaster', '500', 'neynar-score>=0.7', true), ('farcaster', '501', 'neynar-score>=0.7', true), ('farcaster', '502', 'neynar-score>=0.7', true), ('farcaster', '503', 'neynar-score>=0.7', true), ('farcaster', '504', 'neynar-score>=0.7', false)`;
+    const Rec = await import('../src/lib/challenge/record');
+    let n = 900;
+    // A picture as /api/images/publish writes one (recipe with params.challenge, element, version, anchor, its 'uses' link).
+    const picture = async (fid: number, at: string | null = null) => {
+      const recipeId = randomUUID(), elementId = randomUUID(), versionId = randomUUID(), sha = String(++n).padStart(64, '0');
+      const when = at ? { created_at: at } : {};
+      await nsql.begin(async (tx) => {
+        await tx`insert into studio.recipes ${tx({ id: recipeId, source: 'in_app', provider: 'fal.ai', model: 'flux2-klein-4b-edit', model_version: 'e', prompt: 'p', params: tx.json({ user_prompt: `by ${fid}`, by_name: `p${fid}`, anchor: { chapter: 2, start: 2, end: 2 }, challenge: { character: 'bai', from: base.versionId, fromKind: 'sheet', model: 'flux2-klein-4b-edit' } } as never), seed: 1, assist: null, cost_usd: 0.009, created_by_fid: fid, ...when })}`;
+        await tx`insert into studio.elements ${tx({ id: elementId, work_id: 'snowmoon', element_type: 'image', created_by_fid: fid, ...when })}`;
+        await tx`insert into studio.element_versions ${tx({ id: versionId, element_id: elementId, version_no: 1, body: tx.json({ lettering: [] } as never), asset_url: `https://media.example/${sha}.jpg`, asset_sha256: sha, recipe_id: recipeId, ...when })}`;
+        await tx`insert into studio.anchors ${tx({ version_id: versionId, work_id: 'snowmoon', chapter: 2, start_idx: 2, end_idx: 2 })}`;
+        await tx`insert into studio.links ${tx({ from_version_id: versionId, to_version_id: base.versionId, kind: 'uses' })}`;
+      });
+      await Rec.recordEligibility(nsql, versionId, fid);
+      await new Promise((r) => setTimeout(r, 5)); // distinct created_at, so newest first is well defined
+      return { versionId, elementId };
+    };
+    const before = await picture(500, new Date(Date.parse(CHALLENGE.dates.opens) - 86_400_000).toISOString());
+    const unsubmitted = await picture(500);
+    const submitted = await picture(501);
+    const withdrawn = await picture(502);
+    const firstRemix = await picture(503);
+    const byAdmin = await picture(6786);
+    const below = await picture(504);
+    CHALLENGE.firstRemixes = { ...CHALLENGE.firstRemixes, bai: [firstRemix.elementId] };
+    const NE = await import('../src/lib/challenge/entries');
+    const post = (fid: number, v: string, k: string) => ({ network: 'farcaster' as const, id: `0x${k.padEnd(40, '0')}`, handle: `p${fid}`, at: new Date().toISOString(), url: `https://farcaster.xyz/p${fid}/0x${k.padEnd(8, '0')}`, links: [`https://snowmoon.party/challenge/p/${v}`], writer: { fid } });
+    const s1 = await NE.submitEntry(NS, 501, submitted.versionId, post(501, submitted.versionId, 'a1') as never);
+    const s2 = await NE.submitEntry(NS, 502, withdrawn.versionId, post(502, withdrawn.versionId, 'a2') as never);
+    const w2 = await NE.withdrawEntry(NS, 502, withdrawn.versionId);
+    check('NE fixture: two Submits and one withdraw went through', s1.ok && s2.ok && w2.ok, JSON.stringify([s1, s2, w2]));
+    const marks = async () => Number((await nsql<{ n: number }[]>`select count(*)::int as n from studio.challenge_marks`)[0].n);
+    const st0 = await NE.standing(NS);
+    const m0 = await marks();
+    const all = await NE.notEnteredAll(NS);
+    const shown = NE.notEnteredShown(all);
+    const has = (xs: { versionId: string }[], v: { versionId: string }) => xs.some((x) => x.versionId === v.versionId);
+    const both = (v: { versionId: string }) => has(all, v) && has(shown, v);
+    const neither = (v: { versionId: string }) => !has(all, v) && !has(shown, v);
+    check('NE a published, unsubmitted picture is on both lists', both(unsubmitted));
+    check('NE a submitted picture is on neither', neither(submitted));
+    check('NE a withdrawn picture is on both, marked withdrawn on the admin list', both(withdrawn) && all.find((x) => x.versionId === withdrawn.versionId)?.withdrawn === true);
+    check('NE an admin\'s picture is on the admin list only, as an admin\'s', has(all, byAdmin) && !has(shown, byAdmin) && all.find((x) => x.versionId === byAdmin.versionId)?.eligibility.why === 'admin');
+    check('NE one of the owner\'s first remixes is on the admin list only, marked so', has(all, firstRemix) && !has(shown, firstRemix) && all.find((x) => x.versionId === firstRemix.versionId)?.firstRemix === true);
+    check('NE a picture made before the window is on neither', neither(before));
+    check('NE the public list doesn\'t filter by eligibility: a maker who failed the check is listed', has(shown, below) && all.find((x) => x.versionId === below.versionId)?.eligibility.why === 'below');
+    check('NE the public list carries nothing about the maker\'s account', shown.every((x) => Object.keys(x).sort().join() === 'byName,character,createdAt,maker,thumb,title,versionId'));
+    check('NE both lists are newest first (P5g)', [all, shown].every((xs) => xs.every((x, i) => i === 0 || R.newestFirst(xs[i - 1], x) <= 0)) && shown.map((x) => x.versionId).join() === [below, withdrawn, unsubmitted].map((x) => x.versionId).join());
+    check('NE exactly the expected pictures (admin 5, public 3)', all.length === 5 && shown.length === 3, `${all.length}/${shown.length}`);
+    // The entries, their counts and Submit are unchanged: the same list as before, and nothing written.
+    const st1 = await NE.standing(NS);
+    check('NE the entries and counts are unchanged (one entry, Bai: one entrant), and reading the lists writes nothing', st1.entries.map((x) => x.versionId).join() === submitted.versionId && st1.entries.map((x) => x.versionId).join() === st0.entries.map((x) => x.versionId).join() && [...st1.entrants].join() === [...st0.entrants].join() && st1.entrants.get('bai') === 1 && (await marks()) === m0);
+    check('NE "Every entry" lists the submitted picture only', NE.entriesWithExamples(st1).map((x) => x.versionId).join() === submitted.versionId);
+    check('NE Submit still works on a listed picture, and it then leaves both lists', (await NE.submitEntry(NS, 500, unsubmitted.versionId, post(500, unsubmitted.versionId, 'a3') as never)).ok && !has(await NE.notEnteredAll(NS), unsubmitted));
+    await nsql`delete from studio.challenge_marks where version_id = ${unsubmitted.versionId}`;
+    // Planted violations.
+    proof('NE a public list filtered by eligibility (hides the maker who failed the check) is caught', !has(all.filter((x) => x.eligibility.eligible).map((x) => x), below));
+    const enteredWithWithdrawn = new Set((await nsql<{ version_id: string }[]>`select version_id::text from studio.challenge_marks`).map((r) => r.version_id));
+    proof('NE a list that counts a withdrawn submission as entered is caught', !all.filter((x) => !enteredWithWithdrawn.has(x.versionId)).some((x) => x.versionId === withdrawn.versionId));
+    proof('NE a public list that keeps admins\' pictures is caught', has(NE.notEnteredShown(all.map((x) => ({ ...x, eligibility: x.eligibility.why === 'admin' ? { eligible: false as const, person: x.maker, why: 'unchecked' as const } : x.eligibility })), []), byAdmin));
+    proof('NE a public list that keeps first remixes is caught', has(all.map((x) => ({ ...x, firstRemix: false })).filter((x) => !x.firstRemix && x.forked && x.eligibility.why !== 'admin'), firstRemix));
+    {
+      const opens = CHALLENGE.dates.opens;
+      CHALLENGE.dates.opens = new Date(Date.parse(opens) - 2 * 86_400_000).toISOString();
+      proof('NE a window that lets in a picture made before it is caught', has(await NE.notEnteredAll(NS), before));
+      CHALLENGE.dates.opens = opens;
+    }
+    // The admin list (/admin/bounty): the same rows, the count at the top its length, eligibility in words.
+    const RV = await import('../src/lib/review/review');
+    const noChain = { readContract: async () => { throw new Error('no network in tests'); }, multicall: async () => { throw new Error('no network in tests'); } };
+    const av = await RV.reviewView(NS, 6786, { reader: noChain as never });
+    const body = av.status === 200 ? av.body : null;
+    check('NE /admin/bounty lists them, newest first, the same rows as the lib', body !== null && body.notEntered.map((c) => c.versionId).join() === all.map((x) => x.versionId).join(), JSON.stringify(av.status));
+    check('NE /admin/bounty: the count at the top is the list\'s length (5)', body?.notEntered.length === 5 && /<h2 id="ab-not-entered-h">Published, not entered <span className="ab-count">\{all\.length\}<\/span><\/h2>/.test(read('src/components/admin-bounty-review.tsx')));
+    proof('NE a count that counts only the eligible makers is caught', body!.notEntered.filter((c) => c.eligible).length !== body!.notEntered.length);
+    const row = (v: { versionId: string }) => body!.notEntered.find((c) => c.versionId === v.versionId)!;
+    check('NE /admin/bounty rows: the picture\'s page, its maker\'s profile, its character, its date', row(unsubmitted).href === `/challenge/p/${unsubmitted.versionId}` && row(unsubmitted).byHref === (await import('../src/lib/review/links')).farcasterProfile(500, 'p500') && row(unsubmitted).characterName === 'Bai' && row(unsubmitted).createdAt === all.find((x) => x.versionId === unsubmitted.versionId)!.createdAt, JSON.stringify(row(unsubmitted)));
+    check('NE /admin/bounty rows: eligibility as decided at publish, admins and first remixes as such', row(unsubmitted).eligibility === 'Eligible: passed the check at publish' && row(below).eligibility === 'Not eligible: didn’t pass the check at publish' && row(byAdmin).eligibility === 'Admin: never an entry' && row(firstRemix).eligibility === 'The owner’s first remix: never an entry' && row(withdrawn).tags.includes('Submitted, then withdrawn'), JSON.stringify(body!.notEntered.map((c) => [c.eligibility, c.tags])));
+    check('NE non-admins get 404 from the admin list before anything is read', (await RV.reviewView(NS, 500, { reader: noChain as never })).status === 404);
+    // "Enter it": only the picture's maker, decided in the browser; the server's HTML (a cached page) has it for no one.
+    const EI = await import('../src/lib/challenge/enter-it');
+    check('NE "Enter it": its maker (Farcaster) sees it; another person, signed out, and a person 0 don\'t', EI.enterItShown({ fid: 500, person: null }, 500) && !EI.enterItShown({ fid: 501, person: null }, 500) && !EI.enterItShown({ fid: null, person: null }, 500) && !EI.enterItShown({ fid: null, person: null }, 0));
+    check('NE "Enter it": a Lens or Bluesky maker by the person number the server answers', EI.enterItShown({ fid: null, person: -1_000_000_005 }, -1_000_000_005) && !EI.enterItShown({ fid: null, person: -1_000_000_006 }, -1_000_000_005));
+    {
+      const ei = read('src/components/challenge-enter-it.tsx');
+      const keyed = (src: string) => /if \(personAsk\?\.token !== token\)/.test(src) && /\}, \[token\]\);/.test(src) && /setPerson\(null\);/.test(src);
+      check('NE "Enter it": the maker lookup is asked again for each signed-in session, so a switched account never reuses the last one\'s answer (Vercel review, 2026-11-28)', keyed(ei));
+      proof('NE a lookup cached once per page load is caught', !keyed(ei.replace('if (personAsk?.token !== token)', 'if (!personAsk)')));
+    }
+    {
+      const ne = read('src/components/challenge-not-entered.tsx');
+      const apart = (src: string) => /className="ch-cards ch-pics ch-not-entered-list"/.test(src) && !/ch-entries-list/.test(src);
+      check('NE the section\'s list has its own class, never .ch-entries-list, so nothing meant for the entries reaches it (check:ui, 2026-11-28)', apart(ne) && /\.ch-entries-page \.ch-not-entered-list \{ grid-template-columns: repeat\(4/.test(read('src/styles/designs.css')));
+      proof('NE a section list that also carries .ch-entries-list is caught', !apart(ne.replace('ch-cards ch-pics ch-not-entered-list', 'ch-cards ch-entries-list ch-pics ch-not-entered-list')));
+    }
+    proof('NE an "Enter it" shown to anyone signed in is caught', ((v: { fid: number | null }) => v.fid !== null)({ fid: 501 }) !== EI.enterItShown({ fid: 501, person: null }, 500));
+    check('NE "Enter it" leads to the picture\'s Submit section, which has that anchor', EI.enterItHref(unsubmitted.versionId) === `/challenge/p/${unsubmitted.versionId}#submit` && /<section id="submit" className="sf-submit"/.test(read('src/components/challenge-picture.tsx')));
+    const CWN = (await import('../src/lib/challenge/wording')).CHALLENGE_WORDING;
+    const cardsW = { bai: { name: 'Bai', untitled: 'Bai', alt: 'Bai' } };
+    const input = { all: shown.map((x) => ({ versionId: x.versionId, character: x.character, title: x.title, byName: x.byName, byFid: x.maker, thumb: x.thumb, href: NE.entryHref(x.versionId), enterHref: EI.enterItHref(x.versionId) })), w: { head: CWN.notEnteredHead, line: CWN.notEnteredLine, draft: CWN.notEnteredDraft ? CWN.draftShort : null, enterIt: CWN.enterIt, cards: cardsW } };
+    const out = JSON.parse(execFileSync(process.execPath, [path.join(ROOT, 'node_modules/tsx/dist/cli.mjs'), path.join(ROOT, 'scripts/lib/render-not-entered.ts')], { input: JSON.stringify(input), encoding: 'utf8', cwd: ROOT })) as { html: string };
+    check('NE the section as the server draws it: the heading, no "Draft wording" mark (reread 2026-11-28), the line, every picture linked to its page', out.html.includes(`>${CWN.notEnteredHead}<`) && !out.html.includes('Draft wording') && out.html.includes(CWN.notEnteredLine) && shown.every((x) => out.html.includes(`href="/challenge/p/${x.versionId}"`)));
+    check('NE the server\'s HTML (what a cached page holds) has "Enter it" for no one, no Entry badge and no count', !out.html.includes(CWN.enterIt) && !out.html.includes('#submit') && !/ch-badge|ch-example/.test(out.html) && !/\b3\b/.test(out.html.replace(/<[^>]+>/g, ' ').replace(/[0-9a-f-]{36}/g, '')));
+    proof('NE an "Enter it" drawn on the server is caught', `${out.html}<a href="/challenge/p/x#submit">${CWN.enterIt}</a>`.includes(CWN.enterIt));
+    check('NE the wording as the owner reread it (2026-11-28): no draft mark, the heading, the line with his sentence, "Enter it"', CWN.notEnteredDraft === false && /Reread by the owner on\s+\* 2026-11-28/.test(read('src/lib/challenge/wording.ts')) && CWN.notEnteredHead === 'Published, not entered yet' && CWN.notEnteredLine === 'These were published during the challenge but haven’t been submitted yet. Only submitted pictures are entries. Their makers can still enter them until entries close.' && CWN.enterIt === 'Enter it');
+    check('NE the entries page draws the section below the entries, while entries are open, filtered by the same character', /entriesOpen\(\) \? notEnteredShown\(await notEnteredAll\(sql!, st\)/.test(read('src/app/challenge/entries/page.tsx')) && read('src/app/challenge/entries/page.tsx').indexOf('<ChallengeNotEntered') > read('src/app/challenge/entries/page.tsx').indexOf('<ChallengeEntriesList'));
+    // P5g: the section is newest first and never shuffled; P5i: no count on the entries page.
+    const { p5gProblems: p5g, p5iProblems: p5i, CHALLENGE_FILES: CF, P5I_FILES: PF } = await import('./lib/p5g');
+    const cfiles = walk('src').filter((f) => CF.test(f)).map((f) => ({ file: f, text: read(f) }));
+    check('NE P5g passes with the section', p5g(cfiles).length === 0, p5g(cfiles).join('; '));
+    proof('NE the section sorted by likes fails P5g', p5g(cfiles.map((x) => (x.file === 'src/lib/challenge/entries.ts' ? { ...x, text: x.text.replace("    .sort(newestFirst);\n}\n\nexport type VersionStanding", "    .sort((a, b) => b.likes - a.likes);\n}\n\nexport type VersionStanding") } : x))).length > 0);
+    proof('NE the section shuffled fails P5g', p5g(cfiles.map((x) => (x.file === 'src/components/challenge-not-entered.tsx' ? { ...x, text: x.text.replace('{all.map((r) =>', '{shuffleFresh(all).map((r) =>') } : x))).length > 0);
+    const pfiles = PF.map((f) => ({ file: f, text: read(f) }));
+    check('NE P5i still passes on the entries page and its cards', p5i(pfiles).length === 0, p5i(pfiles).join('; '));
+  } finally {
+    Object.assign(CHALLENGE, { pictureEntries: keep.pictures, moments: keep.moments, entries: keep.entries, public: keep.pub, bases: keep.bases, firstRemixes: keep.firsts });
+    Object.assign(CHALLENGE.dates, keep.dates);
+    await nsql.end();
+    await nserver.stop();
+    await ndb.close();
+  }
+}
+
 // Without the tables (before the owner applies the migration): nothing breaks.
 await sql`drop table studio.challenge_eligibility`;
 await reconnect();
@@ -1445,7 +1641,7 @@ check('as committed, CHALLENGE.entries, posts and openSheets are on (owner\'s re
   const IW = (await import('../src/lib/images/wording')).IMAGE_WORDING.designs;
   const { navItems } = await import('../src/lib/nav');
   // b. /challenge from the menu and the home page.
-  check('b the menu links to /challenge, after the owner\'s order', navItems(1, 0, true).some((i) => i.href === '/challenge' && i.label === CW.title) && navItems(1, 0, true).at(-1)?.key === 'challenge');
+  check('b the menu\'s challenge item comes first, above everything else (owner, 2026-12-06)', navItems(1, 0)[0]?.key === 'challenge');
   const home = read('src/app/page.tsx');
   const homeRow = (src: string) => /\{ href: '\/challenge', name: CW\.title, what: CW\.homeLine\(\), meta: '→', draft: true \}/.test(src) && /\{r\.draft && <span className="as-draft ic-draftline">\{CW\.draftShort\}<\/span>\}/.test(src);
   check('b the home page links to /challenge, its new line marked Draft wording', homeRow(home) && /remix/.test(CW.homeLine()) && CW.draftShort === 'Draft wording');
@@ -1466,7 +1662,9 @@ check('as committed, CHALLENGE.entries, posts and openSheets are on (owner\'s re
   proof('c the refusal back under the rules is caught', !beside(form.replace('if (note) noteRef.current?.scrollIntoView(', 'if (note) void (')));
   const lookups = walk('src').filter((f) => /\bcheckNeynar\(/.test(read(f))).sort();
   // The assistant's gate (main, assistant step 1, approved 2026-11-05: Privacy §7 says Neynar is asked when you ask the assistant).
-  check('c no new Neynar lookup: only the Generate gate, the assistant\'s gate and the publish recorder call it (and its own file)', lookups.join() === ['src/lib/challenge/record.ts', 'src/lib/chat/gate.ts', 'src/lib/images/gate.ts', 'src/lib/images/neynar.ts'].join(), lookups.join());
+  // The Ephelion free try's check (#276, reread 2026-12-04: Privacy's Farcaster check line names "the Ephelion challenge's
+  // free take"): src/lib/voice/free-try.ts asks it for a Farcaster account's score, and nothing else does.
+  check('c no new Neynar lookup: only the Generate gate, the assistant\'s gate, the publish recorder and the Ephelion free try call it (and its own file)', lookups.join() === ['src/lib/challenge/record.ts', 'src/lib/chat/gate.ts', 'src/lib/images/gate.ts', 'src/lib/images/neynar.ts', 'src/lib/voice/free-try.ts'].join(), lookups.join());
   // d. The rule says an account below the check can't remix.
   const rules = CW.rules().join(' ');
   // Owner, 2026-11-12: the rules are much shorter; who can enter is said once, up front, on the rules page (whoCanEnter).
@@ -1598,11 +1796,13 @@ check('as committed, CHALLENGE.entries, posts and openSheets are on (owner\'s re
     const NOTE = 'Pictures made before then are for trying it out, and can’t be entered.';
     check('F8 before the open date, /challenge\'s line ends with the owner\'s note; on the open date it is gone', LW.LANDING_BEFORE_OPEN === NOTE && LW.LANDING_WORDING.line('before').endsWith(`and close ${R.shortDateText('closes')}. ${NOTE}`) && !LW.LANDING_WORDING.line('open').includes(NOTE) && !LW.LANDING_WORDING.line('closed').includes(NOTE));
     proof('F8 a note that stays after the open date is caught', ((ph: 'before' | 'open') => `${LW.LANDING_WORDING.line(ph)} ${NOTE}`)('open').includes(NOTE) && !LW.LANDING_WORDING.line('open').includes(NOTE));
-    check('F8 the sheet landing says what /challenge says before the open date, starting at "Entries open" (owner, 2026-11-07)', read('src/app/references/designs/[id]/page.tsx').includes("note={picturesOpen && phase() === 'before' ? HUB.sheetLine('before') : undefined}") && read('src/components/challenge-remix-landing.tsx').includes('{p.note ?? L.remixNote(p.name)}') && LW.LANDING_WORDING.sheetLine('before') === `Entries open ${R.shortDateText('opens')} and close ${R.shortDateText('closes')}. ${NOTE}` && LW.LANDING_WORDING.line('before').startsWith('Pick a character. '));
-    check('F8 Submit\'s line (from the open date) for a picture published before it, for its maker, with "Remix it" to its remix screen', `${PW.beforeOpen.text}${PW.beforeOpen.link}${PW.beforeOpen.after}` === 'This picture was made before entries opened, so it can’t be entered. Remix it to make a new one.' && /beforeOpen: CHALLENGE\.pictureEntries && phase\(now\) === 'open' && Date\.parse\(p\.createdAt\) < Date\.parse\(CHALLENGE\.dates\.opens\)/.test(read('src/lib/challenge/picture-view.ts')) && E.SUBMIT_WORDING.beforeOpen === `${PW.beforeOpen.text}${PW.beforeOpen.link}${PW.beforeOpen.after}` && /known && mine && v\.beforeOpen && \(/.test(pic));
+    check('F8 the sheet landing says what /challenge says before the open date, starting at "Entries open" (owner, 2026-11-07)', read('src/app/references/designs/[id]/page.tsx').includes("note={picturesOpen && phase() === 'before' ? HUB.sheetLine('before') : notStart ? HUB.notStartingPoint(callName) : undefined}") && read('src/components/challenge-remix-landing.tsx').includes('{p.note ?? L.remixNote(p.name)}') && LW.LANDING_WORDING.sheetLine('before') === `Entries open ${R.shortDateText('opens')} and close ${R.shortDateText('closes')}. ${NOTE}` && LW.LANDING_WORDING.line('before').startsWith('Pick a character. '));
+    check('F8 Submit\'s line (from the open date) for a picture published before it, for its maker, with "Remix it" to its remix screen', `${PW.beforeOpen.text}${PW.beforeOpen.link}${PW.beforeOpen.after}` === 'This picture was made before entries opened, so it can’t be entered. Remix it to make a new one.' && /beforeOpen: (!standing && )?CHALLENGE\.pictureEntries && phase\(now\) === 'open' && Date\.parse\(p\.createdAt\) < Date\.parse\(CHALLENGE\.dates\.opens\)/.test(read('src/lib/challenge/picture-view.ts')) && E.SUBMIT_WORDING.beforeOpen === `${PW.beforeOpen.text}${PW.beforeOpen.link}${PW.beforeOpen.after}` && /known && mine && v\.beforeOpen && \(/.test(pic));
     check('F8 a maker can remix their own picture (the make route refuses no one for being its maker)', !/src\.byFid === fid|byFid === fid/.test(read('src/app/api/challenge/make/route.ts')));
     check('F9 no "· Trial" on a challenge character\'s sheet page; other sheets keep it (owner, 2026-11-07)', read('src/app/references/designs/[id]/page.tsx').includes("{!(d.kind === 'character' && isChallengeCharacter(d.entity)) && <> · {IMAGES.label}</>}"));
-    check('F9 Every entry and Every remix show no "Draft wording" and no "Newest first." note (owner, 2026-11-07)', !read('src/app/challenge/entries/page.tsx').includes('draftShort') && !/v\.draft|v\.note/.test(read('src/components/challenge-remixes-body.tsx')));
+    // The one exception (2026-11-27): "Published, not entered yet" below the entries carries the mark on its own new,
+    // unreread lines until the owner rereads them; the entries' own lines stay unmarked.
+    check('F9 Every entry and Every remix show no "Draft wording" and no "Newest first." note (owner, 2026-11-07)', !read('src/app/challenge/entries/page.tsx').replace(/<ChallengeNotEntered[\s\S]*?\/>/, '').includes('draftShort') && !/v\.draft|v\.note/.test(read('src/components/challenge-remixes-body.tsx')));
     check('F10 the challenge picture links are not prefetched: the remix cards (Every remix, Every entry), the tiles on /challenge and a character\'s page, and the names (owner, 2026-11-08)', read('src/components/challenge-remix-card.tsx').includes('className="ch-card-link" prefetch={false}') && read('src/components/challenge-card.tsx').includes('data-version={t.versionId} prefetch={false}') && read('src/components/challenge-card.tsx').includes('className="cc-name-link" prefetch={false}'));
     const RR = await import('../src/lib/challenge/rules');
     check('F8 remixing works from the flip until the close; entries from the open date', RR.remixingOpenNow(new Date(Date.parse(CHALLENGE.dates.opens) - 1), true) && !RR.remixingOpenNow(new Date(Date.parse(CHALLENGE.dates.opens) - 1), false) && !RR.remixingOpenNow(new Date(CHALLENGE.dates.closes), true) && !RR.challengeOpenNow(new Date(Date.parse(CHALLENGE.dates.opens) - 1), true));

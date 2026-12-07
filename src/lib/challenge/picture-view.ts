@@ -12,7 +12,8 @@ import { backstoryOf } from './backstories';
 import { remixLines } from './lineage';
 import { imageByVersion } from '../images/data';
 import { closedModel, modelName, modelTerms } from '../images/recipe-lines';
-import { challengeOpenNow, phase } from './rules';
+import { challengeOpenNow, madeAfterClose, phase } from './rules';
+import { CHARACTER_REMIX, flowPaths, type RemixFlow } from '../character-remix';
 import { submitWords, type SubmitWords } from './sheet-lines';
 import { CHALLENGE_WORDING as CW } from './wording';
 import { LANDING_WORDING as L } from './landing-wording';
@@ -84,24 +85,28 @@ async function creditChain(sql: Sql, p: { elementId: string; versionId: string; 
 
 const callName = (slug: string) => callNameOf(bookCharacter(slug)?.name ?? slug);
 
-export async function pictureView(sql: Sql, versionId: string, now: Date = new Date()) {
+export async function pictureView(sql: Sql, versionId: string, now: Date = new Date(), opts: { flow?: RemixFlow } = {}) {
   const [p] = await challengePictures(sql, { versionId });
   if (!p || !p.thumb) return null;
+  // "Remix a character" (owner, 2026-12-04): a picture made after the challenge closed has its page there, with no entry,
+  // Submit, posts or challenge words; one made before it keeps its challenge page. Each page sends to the other.
+  const after = madeAfterClose(p.createdAt);
+  const standing = opts.flow === 'standing';
   const name = callName(p.character);
   // Its moment, only while the moments are on (CHALLENGE.moments; off since 2026-11-08): with them off, none is shown,
   // in the title, the ready post or the share texts, even for a picture made with one.
   const m = shownMoment(p.moment);
-  const standing = CHALLENGE.pictureEntries ? await versionStanding(sql, p.versionId).catch(() => null) : null;
-  const open = challengeOpenNow(now);
-  const entry = standing?.kind === 'entry';
+  const standing0 = CHALLENGE.pictureEntries && !standing ? await versionStanding(sql, p.versionId).catch(() => null) : null;
+  const open = challengeOpenNow(now) && !standing;
+  const entry = standing0?.kind === 'entry';
   // Submit for its maker, while entries are open and pictures are the entries (the component checks who is signed in).
-  const submit: SubmitWords | null = open && (standing?.kind === 'candidate' || entry) ? { ...submitWords(entry, name), postText: P.postText(name, m?.title ?? null) } : null;
+  const submit: SubmitWords | null = open && (standing0?.kind === 'candidate' || entry) ? { ...submitWords(entry, name), postText: P.postText(name, m?.title ?? null) } : null;
   // An admin's own picture (owner, 2026-11-12): its maker sees Submit to share it as an example (never an entry); once
   // submitted, it is marked "Admin example" with its ⓘ.
-  const example = standing?.kind === 'admin' && standing.example;
+  const example = standing0?.kind === 'admin' && standing0.example;
   const exampleSubmit: SubmitWords | null =
-    open && standing?.kind === 'admin' && !standing.example ? { ...submitWords(false, name), postText: P.postText(name, m?.title ?? null), done: CW.exampleSubmitted, example: true } : null;
-  const posts: PostedOnItem[] = CHALLENGE.posts ? (await postsFor(sql, p.versionId).catch(() => [])).map(({ id, network, handle, at, url }) => ({ id, network, handle, at, url })) : [];
+    open && standing0?.kind === 'admin' && !standing0.example ? { ...submitWords(false, name), postText: P.postText(name, m?.title ?? null), done: CW.exampleSubmitted, example: true } : null;
+  const posts: PostedOnItem[] = CHALLENGE.posts && !standing ? (await postsFor(sql, p.versionId).catch(() => [])).map(({ id, network, handle, at, url }) => ({ id, network, handle, at, url })) : [];
   const maker = designByline(p.byName, p.byFid);
   // Its backstory (owner, 2026-11-09): in its version's body (new pictures only).
   const [vb] = await sql<{ body: unknown; lettering: LetteringRecord | null }[]>`select v.body, r.params->'lettering' as lettering from studio.element_versions v left join studio.recipes r on r.id = v.recipe_id where v.id = ${p.versionId}`;
@@ -113,13 +118,16 @@ export async function pictureView(sql: Sql, versionId: string, now: Date = new D
   return {
     versionId: p.versionId,
     /** "Remix" (owner, 2026-11-16: for everyone, its maker included): its remix screen from the owner's flip (before the open date too) until entries close; none after. */
-    remixHref: CHALLENGE.public && phase(now) !== 'closed' ? `/challenge/make?from=${p.versionId}` : null,
+    // On "Remix a character"'s page (owner, 2026-12-04), its remix screen; the challenge's own page keeps Share only after the close.
+    remixHref: standing ? (CHARACTER_REMIX.open ? flowPaths('standing').make(p.versionId) : null) : CHALLENGE.public && phase(now) !== 'closed' ? `/challenge/make?from=${p.versionId}` : null,
+    /** Made after the challenge closed: its page is "Remix a character"'s (/challenge/p/<id> sends there), and the reverse. */
+    after,
     /**
      * Its maker's line in place of Submit (owner, 2026-11-07): before the open date, "Entries open …" for every picture;
      * from the open date to the close, for a picture published before it, that it can't be entered.
      */
-    notYet: CHALLENGE.pictureEntries && CHALLENGE.public && phase(now) === 'before' ? SUBMIT_WORDING.opens() : null,
-    beforeOpen: CHALLENGE.pictureEntries && phase(now) === 'open' && Date.parse(p.createdAt) < Date.parse(CHALLENGE.dates.opens) ? { ...P.beforeOpen, href: `/challenge/make?from=${p.versionId}` } : null,
+    notYet: !standing && CHALLENGE.pictureEntries && CHALLENGE.public && phase(now) === 'before' ? SUBMIT_WORDING.opens() : null,
+    beforeOpen: !standing && CHALLENGE.pictureEntries && phase(now) === 'open' && Date.parse(p.createdAt) < Date.parse(CHALLENGE.dates.opens) ? { ...P.beforeOpen, href: `/challenge/make?from=${p.versionId}` } : null,
     url: p.thumb,
     character: p.character,
     byFid: p.byFid,
@@ -137,7 +145,7 @@ export async function pictureView(sql: Sql, versionId: string, now: Date = new D
     badge: entry ? CW.badge : null,
     /** "Admin example" and its ⓘ (owner, 2026-11-12): an admin's picture submitted with its post. */
     example: example ? { label: CW.exampleLabel, info: CW.exampleInfo } : null,
-    note: standing?.kind === 'admin' ? (example ? null : CW.adminNote) : !CHALLENGE.pictureEntries ? P.notEntriesYet : null,
+    note: standing ? null : standing0?.kind === 'admin' ? (example ? null : CW.adminNote) : !CHALLENGE.pictureEntries ? P.notEntriesYet : null,
     submit: submit ?? exampleSubmit,
     posts,
     /** "AI-generated · {model}, a closed model by {maker}" (owner, 2026-11-12: no "not by the author" in sight here;
@@ -154,7 +162,7 @@ export async function pictureView(sql: Sql, versionId: string, now: Date = new D
       startedFrom: chain.length > 1 ? chain[chain.length - 2].label : null,
       prompt: im?.prompt ?? null,
     },
-    w: { close: P.close, wordsHead: P.wordsHead, recipe: P.recipe, every: L.entriesLink, another: P.another, signInLine: P.signInLine, rules: L.rulesLink, oneADay: exampleSubmit ? null : P.oneADay, postsHead: P.postsHead, postsNote: P.postsNote, postTexts: sameTexts(P.postText(name, m?.title ?? null)), othersTexts: textsFor([shareMaker(p.byName, p.byFid)], (who) => (m ? P.othersText(name, m.title, who) : P.othersTextPlain(name, who))), remixedFrom: P.remixedFrom, madeHead: P.recipe, madeWords: P.wordsHead, madeStyle: P.madeStyle, madeModel: P.madeModel, madeFrom: P.madeFrom, madePrompt: P.madePrompt, madeFull: P.madeFull, copy: CW.picturePage.copy, copied: P.copied, share: CW.picturePage.share, remix: CW.picturePage.remix, thenSubmit: exampleSubmit ? CW.exampleSubmitHead : CW.picturePage.submitHead, on: CW.picturePage.postOn },
+    w: { close: P.close, wordsHead: P.wordsHead, recipe: P.recipe, every: L.entriesLink, another: P.another, signInLine: P.signInLine, rules: L.rulesLink, oneADay: exampleSubmit ? null : P.oneADay, postsHead: P.postsHead, postsNote: P.postsNote, postTexts: sameTexts(standing ? P.standingPostText(name) : P.postText(name, m?.title ?? null)), othersTexts: textsFor([shareMaker(p.byName, p.byFid)], (who) => (standing ? P.standingOthersText(name, who) : m ? P.othersText(name, m.title, who) : P.othersTextPlain(name, who))), remixedFrom: P.remixedFrom, madeHead: P.recipe, madeWords: P.wordsHead, madeStyle: P.madeStyle, madeModel: P.madeModel, madeFrom: P.madeFrom, madePrompt: P.madePrompt, madeFull: P.madeFull, copy: CW.picturePage.copy, copied: P.copied, share: CW.picturePage.share, remix: CW.picturePage.remix, thenSubmit: exampleSubmit ? CW.exampleSubmitHead : CW.picturePage.submitHead, on: CW.picturePage.postOn },
   };
 }
 export type PictureView = NonNullable<Awaited<ReturnType<typeof pictureView>>>;

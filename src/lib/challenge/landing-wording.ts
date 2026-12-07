@@ -13,6 +13,12 @@ export const LANDING_BEFORE_OPEN = 'Pictures made before then are for trying it 
 
 export const LANDING_WORDING = {
   /** The sheet pages' copy of the line, starting at "Entries …" (owner, 2026-11-07: no "Pick a character.", then no "Tap a picture to remix it."). */
+  /**
+   * A challenge character's version that isn't one of its bases, while pictures are the entries (owner, 2026-11-26, from
+   * @garance's feedback: Remix jumped to /challenge with no word of why). The button goes to the character's card there.
+   */
+  chooseStart: 'Choose a starting point',
+  notStartingPoint: (name: string) => `This version isn’t a starting point. Choose one of ${name}’s on the challenge page.`,
   sheetLine: (now: ReturnType<typeof phase> = phase()) => LANDING_WORDING.line(now).replace(/^Pick a character\. Tap a picture to remix it\. /, ''),
   /**
    * The short page's one line (owner, 2026-11-04: "one line on what to do"): what to do, then when, from
@@ -95,6 +101,9 @@ export const LANDING_WORDING = {
   home: {
     pitch: 'Help find the characters you’d love, hate, or can’t stop thinking about.',
     closes: (when: string) => `Entries close ${when}.`,
+    /** After the close (owner, 2026-12-04: /challenge stays as the challenge's closed page). DRAFT wording. */
+    closed: (when: string) => `Entries closed ${when}. Every entry is listed; remixing goes on under References.`, // reread by the owner (2026-12-05, #281)
+    remixLink: 'Remix a character', // the owner's name for the standing tool (2026-12-04)
     ways: [
       // The owner's words (2026-11-12): card 1 is a complete entry on its own. "eligible for prizes" is added only once the
       // rewards are in the rules.

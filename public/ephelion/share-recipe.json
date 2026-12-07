@@ -1,0 +1,28 @@
+{
+  "what": "/ephelion's link preview (Nate, 2026-12-04): the 1200×800 for the Farcaster embed, the 1200×630 for Open Graph and the X card; the 'closed' pair after Part A closes. The picture is AI-generated; the lettering is drawn in code (no model).",
+  "made_by": "A coding agent (Claude, a closed model by Anthropic), for the owner, with scripts/make-ephelion-share.ts.",
+  "picture": {
+    "versionId": "4fb6bf5d-ee5a-45d2-b3b3-aee6113e2a0f",
+    "url": "https://pictures.snowmoon.party/images/readers/90b626857d6842fd72b7541d86d9d310.jpg",
+    "sha256": "90b626857d6842fd72b7541d86d9d310b98aca84340ac2f58bb1b55611d670d1",
+    "credit": "Lord Ephelion · @naaate, from @garance’s picture",
+    "page": "https://snowmoon.party/image/4fb6bf5d-ee5a-45d2-b3b3-aee6113e2a0f",
+    "ai": "AI-generated (GPT Image 2.5, a closed model by OpenAI, through Vercel AI Gateway); its recipe is on its page"
+  },
+  "lettering": {
+    "model": "none",
+    "how": "HTML and the site’s own fonts (Crimson Pro, DM Mono, under the SIL Open Font License), drawn in headless Chromium, saved as JPEG",
+    "words": {
+      "title": "Voice Lord Ephelion",
+      "line": "Snowmoon challenge · Part A · until Friday 11 December",
+      "lineClosed": "Snowmoon challenge"
+    }
+  },
+  "files": {
+    "share-1200x800.jpg": "a44fb4f32c52b68dc724938582695b33ccf9fd8d51b5133e907368978718102f",
+    "share-closed-1200x800.jpg": "89c95945a1b2389d6e8fe28fae4aa720e01eb0fb528d557e5bd087d4f6ddc9c5",
+    "share-1200x630.jpg": "49a45890685a5b39fa4340ab131b773500a2f9c3f99e6a0400ed54d9750f696f",
+    "share-closed-1200x630.jpg": "ebddbf92409d5683622f79becf86d8ae3cc67a5802e0b5f828bea2231f349823"
+  },
+  "made_at": "2026-12-05T00:53:44.434Z"
+}

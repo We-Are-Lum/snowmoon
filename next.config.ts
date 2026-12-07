@@ -56,6 +56,9 @@ const nextConfig: NextConfig = {
   },
   // Files read from disk at runtime (share pages and quote cards are rendered on demand).
   outputFileTracingIncludes: {
+    // The free picture's second reference, the Arctic Empire's emblem (src/lib/voice/free-scene.ts; Nate, 2026-12-04):
+    // read from the repository at request time, by that route only.
+    '/api/voice/scene': ['./content/ephelion/**'],
     '/**': [
       './content/snowmoon/text/**',
       './content/snowmoon/illustrations/**',

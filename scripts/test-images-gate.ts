@@ -368,12 +368,21 @@ const eleventh = await reserve(S, 200);
 check('10 Generates a day per person, then refused', (await generationsLeft(S, 200)) === 0 && !eleventh.ok && eleventh.refusal === 'limit', JSON.stringify(eleventh));
 await sql`insert into studio.works values ('snowmoon','Snowmoon','GPL-3.0','x') on conflict do nothing`;
 for (let i = 0; i < IMAGES.publishesPerDay; i++) await sql`insert into studio.elements (work_id, element_type, created_by_fid) values ('snowmoon', 'image', 201)`;
-check('3 publishes a day per person', (await publishesLeft(S, 201)) === 0 && (await publishesLeft(S, 202)) === IMAGES.publishesPerDay);
+check('10 publishes a day per person (owner, 2026-11-29)', IMAGES.publishesPerDay === 10 && (await publishesLeft(S, 201)) === 0 && (await publishesLeft(S, 202)) === 10);
+{
+  const L = await import('../src/lib/images/limits');
+  check('30 a day for admins and invited makers, 10 for everyone else, for images and for styles and sheets (owner, 2026-11-29)',
+    IMAGES.publishesPerDayInvited === 30 && IMAGES.designs.publishesPerDay === 10 && IMAGES.designs.publishesPerDayInvited === 30
+    && L.publishesPerDayFor(193912) === 30 && L.publishesPerDayFor(6786) === 30 && L.publishesPerDayFor(6852) === 30 && L.publishesPerDayFor(202) === 10
+    && L.designPublishesPerDayFor(193912) === 30 && L.designPublishesPerDayFor(202) === 10 && (await publishesLeft(S, 6852)) === 30);
+  check('planted: a limit that ignores who publishes is caught', L.publishesPerDayFor(193912) !== IMAGES.publishesPerDay);
+  check('both publish routes read the per-person limit', /publishesPerDayFor\(fid\)/.test(readFileSync('src/app/api/images/publish/route.ts', 'utf8')) && /designPublishesPerDayFor\(fid\)/.test(readFileSync('src/app/api/designs/route.ts', 'utf8')) && !/IMAGES\.designs\.publishesPerDay\b/.test(readFileSync('src/app/api/designs/route.ts', 'utf8')));
+}
 const [spentToday] = await sql`select coalesce(sum(cost_usd), 0)::float8 as usd from studio.image_costs where day = (now() at time zone 'utc')::date`;
 await sql`insert into studio.image_costs (kind, model, provider, verdict, calls, cost_usd) values ('image', 'today', 'fal.ai', 'ok', 1, ${imagesDailySpendCapUsd() - spentToday.usd - IMAGES.reserveUsd / 2})`;
 const capped = await reserve(S, 203);
 check('$2 a day across everyone, then refused', !capped.ok && capped.refusal === 'spend', JSON.stringify(capped));
-check('the daily cap is $2 outside the remix challenge window', IMAGES.dailySpendCapUsd === 2 && IMAGES.generationsPerDay === 10 && IMAGES.publishesPerDay === 3 && IMAGES.label === 'Trial');
+check('the daily cap is $2 outside the remix challenge window', IMAGES.dailySpendCapUsd === 2 && IMAGES.generationsPerDay === 10 && IMAGES.publishesPerDay === 10 && IMAGES.label === 'Trial');
 
 // --- Report alerts ----------------------------------------------------------------------
 const el = async (by: number) => (await sql`insert into studio.elements (work_id, element_type, created_by_fid, status) values ('snowmoon', 'image', ${by}, 'published') returning id`)[0].id as string;

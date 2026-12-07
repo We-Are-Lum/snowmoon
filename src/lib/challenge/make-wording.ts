@@ -70,7 +70,7 @@ export const MAKE_WORDING = {
   gone: 'This preview is no longer here (it lives only in the tab that made it). Make it again.',
   again: 'Back to the remix screen',
   // Errors.
-  noSource: 'This picture can’t be remixed for the challenge.',
+  noSource: 'This picture can’t be remixed.', // DRAFT (2026-12-04: no challenge wording on "Remix a character")
   noMoment: 'Pick a moment first.',
   noWords: 'Describe what to change first.',
   // The Style and Model rows' errors (branch challenge-simple, 2026-11-08). DRAFT wording.

@@ -7,6 +7,7 @@ import { authFetch, refreshWalletLink, saveWalletSession } from '../client-auth'
 import { IMAGES, SUPPORT, type SupportNetwork } from '../config';
 import { IMAGE_WORDING } from '../images/wording';
 import { forgetsPending } from './pending';
+import { topUpPlan, type TopUpQuote } from './top-up-plan';
 
 /**
  * The wallet in this browser (owner, 2026-10-13): an injected EIP-1193 provider (a wallet extension,
@@ -29,7 +30,8 @@ async function connect() {
 
 export class WalletError extends Error {
   /** final: this payment can never be added (already added, failed onchain, too old; forgetsPending), so stop offering to retry. */
-  constructor(public why: 'no-wallet' | 'declined' | 'server' | 'pay-failed' | 'wrong-network', message?: string, public final = false) {
+  /** reason: the server's code for a refused claim ('already': the payment is in the balance already). */
+  constructor(public why: 'no-wallet' | 'declined' | 'server' | 'pay-failed' | 'wrong-network', message?: string, public final = false, public reason?: string) {
     super(message ?? why);
   }
 }
@@ -87,11 +89,11 @@ async function sendOnBase(opts: { usd: number; token: 'USDC' | 'ETH'; to: `0x${s
 }
 
 /**
- * Pay `usd` in USDC or ETH on Base to the project's address, wait for it to land, then ask our
- * server to add it (it reads the payment on Base and credits it once). Retries while it confirms.
+ * Pay `usd` in USDC on Base to the project's address, wait for it to land, then ask our server to add it (it reads
+ * the payment on Base and credits it once). Retries while it confirms. USDC only (owner, 2026-11-25, option A).
  */
-export async function pay(opts: { usd: number; token: 'USDC' | 'ETH'; payTo: `0x${string}`; usdc: `0x${string}`; onSent?: (hash: `0x${string}`) => void; onWaiting?: () => void }): Promise<{ added: number; balanceUsd: number }> {
-  return claim(await sendOnBase({ usd: opts.usd, token: opts.token, to: opts.payTo, usdc: opts.usdc, onSent: opts.onSent, onWaiting: opts.onWaiting }));
+export async function pay(opts: { usd: number; payTo: `0x${string}`; usdc: `0x${string}`; onSent?: (hash: `0x${string}`) => void; onWaiting?: () => void }): Promise<{ added: number; balanceUsd: number }> {
+  return claim(await sendOnBase({ usd: opts.usd, token: 'USDC', to: opts.payTo, usdc: opts.usdc, onSent: opts.onSent, onWaiting: opts.onWaiting }));
 }
 
 /**
@@ -196,7 +198,56 @@ export async function claim(hash: `0x${string}`, tries = 20): Promise<{ added: n
     const res = await authFetch('/api/wallet/claim', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ txHash: hash }) }).catch(() => null);
     const out = (await res?.json().catch(() => ({}))) as { added?: number; balanceUsd?: number; error?: string; retry?: boolean; reason?: string };
     if (res?.ok && out.added !== undefined) return { added: out.added, balanceUsd: out.balanceUsd ?? 0 };
-    if (!out.retry) throw new WalletError('server', out.error, forgetsPending(out.reason));
+    if (!out.retry) throw new WalletError('server', out.error, forgetsPending(out.reason), out.reason);
+    await new Promise((r) => setTimeout(r, 3000));
+  }
+  throw new WalletError('server', IMAGE_WORDING.prepaid.claimLater);
+}
+
+/** The wallet connected in this browser, for the top-up's quote (no signature; the wallet may ask to connect). */
+export async function connectedAddress(): Promise<`0x${string}`> {
+  return (await connect()).account;
+}
+
+/** The top-up's quote for the connected wallet: may this person pay from it, its balance, exactly what's missing. */
+export async function topUpQuote(item: string, address: string): Promise<TopUpQuote | null> {
+  return (await topUpQuoteAnswer(item, address)).quote;
+}
+
+/**
+ * The quote, or why there is none (2026-12-06: a refused quote left the top-up blank): the server's own sentence when it
+ * sent one, else null (no answer at all).
+ */
+export async function topUpQuoteAnswer(item: string, address: string): Promise<{ quote: TopUpQuote | null; error: string | null }> {
+  const r = await authFetch(`/api/paid/quote?item=${encodeURIComponent(item)}&address=${encodeURIComponent(address)}`, { cache: 'no-store' }).catch(() => null);
+  if (!r) return { quote: null, error: null };
+  const j = (await r.json().catch(() => null)) as (TopUpQuote & { error?: string }) | null;
+  if (r.ok && j) return { quote: j, error: null };
+  return { quote: null, error: typeof j?.error === 'string' && j.error ? j.error : null };
+}
+
+/**
+ * Paid generations' top-up (owner, 2026-11-25; EPHELION_PAID, off). First the server is asked about the wallet
+ * connected now (topUpQuote): a wallet this person can't pay from is refused here, and nothing is sent (topUpPlan).
+ * Then exactly what's missing (plus `extraUsd`, "for later") is sent in USDC on Base and added: `verified`, a
+ * Farcaster person's wallet verified on their account (/api/wallet/claim-verified); otherwise the signed-in wallet's
+ * own balance (claim).
+ */
+export async function payUsdc(opts: { item: string; extraUsd: number; payTo: `0x${string}`; usdc: `0x${string}`; verified: boolean; onSent?: (hash: `0x${string}`) => void; onWaiting?: () => void }): Promise<{ added: number; balanceUsd: number }> {
+  const { account } = await connect();
+  const plan = topUpPlan(await topUpQuote(opts.item, account), opts.extraUsd);
+  if (!plan.send) throw new WalletError('server', plan.note, true);
+  const hash = await sendOnBase({ usd: plan.usd, token: 'USDC', to: opts.payTo, usdc: opts.usdc, onSent: opts.onSent, onWaiting: opts.onWaiting });
+  return opts.verified ? claimVerifiedPayment(hash, account) : claim(hash);
+}
+
+/** Ask our server to add a payment made from a wallet verified on the signed-in Farcaster account (retries while it confirms). */
+export async function claimVerifiedPayment(hash: `0x${string}`, address: string, tries = 20): Promise<{ added: number; balanceUsd: number }> {
+  for (let i = 0; i < tries; i++) {
+    const res = await authFetch('/api/wallet/claim-verified', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ txHash: hash, address }) }).catch(() => null);
+    const out = (await res?.json().catch(() => ({}))) as { added?: number; balanceUsd?: number; error?: string; retry?: boolean; reason?: string };
+    if (res?.ok && out.added !== undefined) return { added: out.added, balanceUsd: out.balanceUsd ?? 0 };
+    if (!out.retry) throw new WalletError('server', out.error, forgetsPending(out.reason), out.reason);
     await new Promise((r) => setTimeout(r, 3000));
   }
   throw new WalletError('server', IMAGE_WORDING.prepaid.claimLater);

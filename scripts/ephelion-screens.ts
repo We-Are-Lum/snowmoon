@@ -1,0 +1,691 @@
+/**
+ * Screenshots of the Ephelion challenge pages (/ephelion, later /ephelion/record) for a review page: phone (390 px) and
+ * desktop (1440 px), against this checkout's production build started here with the voice test switch, the stub
+ * ElevenLabs and a throwaway in-memory database (no production anything). One ready-made reading is made through the
+ * stub first, so a card has an AI reading to play.
+ *   npx next build && tsx scripts/ephelion-screens.ts --url=http://127.0.0.1:3079 --out=/path
+ * Run it with the worktree's .env.local moved aside (the server must not read production settings).
+ */
+import { PGlite } from '@electric-sql/pglite';
+import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
+import { chromium } from 'playwright-core';
+import { spawn } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { startStub } from './lib/elevenlabs-stub';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const arg = (n: string) => process.argv.find((a) => a.startsWith(`--${n}=`))?.split('=').slice(1).join('=');
+const url = arg('url');
+const out = arg('out');
+// --only=passage: only the passage flow (2026-11-27), so its two conversions fit the day's limit.
+// --only=paid: only the paid flow (Nate, 2026-12-04), with paying switched on for this local copy (VOICE_TEST_PAID).
+// --only=topup: the top-up's states at phone width (2026-12-06), paying on for this local copy too.
+const only = arg('only');
+const SIZES = [[390, 844], [1440, 900]] as const;
+if (!url || !out || !/^http:\/\/127\.0\.0\.1:\d+$/.test(url)) throw new Error('--url=http://127.0.0.1:<port> and --out are required');
+if (existsSync(path.join(ROOT, '.env.local'))) throw new Error('move .env.local aside first: the server must not read production settings');
+mkdirSync(out, { recursive: true });
+const PORT = Number(new URL(url).port);
+const NATE = 6786;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+const pg = new PGlite();
+await pg.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;`);
+for (const f of readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => /^(\d{4}|NEXT)_.*\.sql$/.test(f)).sort()) await pg.exec(readFileSync(path.join(ROOT, 'supabase/migrations', f), 'utf8'));
+// The ready pictures (Nate, 2026-12-02): every version id in take-pictures.ts, as published pictures of Lord Ephelion
+// here, their bytes the real published files (read once from the public picture host, served to the route from a
+// folder: VOICE_TEST_PICTURE_DIR), each linked 'uses' to a stand-in sheet of him whose front is the clean-shaven face.
+const PIC_DIR = mkdtempSync(path.join(os.tmpdir(), 'ephelion-screens-pics-'));
+{
+  const { createHash } = await import('node:crypto');
+  const { writeFileSync } = await import('node:fs');
+  const ids = [...readFileSync(path.join(ROOT, 'src/lib/voice/take-pictures.ts'), 'utf8').matchAll(/'([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})'/g)].map((m) => m[1]);
+  const FILES: Record<string, string> = {
+    '6e971900-b014-4a3b-9d3b-91a4609f4935': '3bd1688e62cf6433c763e84955e0d791', 'ede704e0-9d1e-44bc-b51b-fbb78740cae7': 'e88a11cd3b74084e39c9825c095c930c',
+    '4c6ef8cf-4322-4447-9edf-e8e557d0f33c': 'b2a641ab16acd023b13b6a575903ec86', '0c840caa-c9ae-488d-aebd-f8b31624e027': '9b6aedcafaf9fbc8cd3a24c2e2864c83',
+    '7e62ff23-f601-42a4-a3c6-fd0ccae18761': '6560767b1c5c3735558d80902b8b3425', '4fb6bf5d-ee5a-45d2-b3b3-aee6113e2a0f': '90b626857d6842fd72b7541d86d9d310',
+    'b403ac5f-9572-4bb7-abc0-136cf2e5735f': '9a62a37330b1b5ed3942d1a570d4a564', '2e1d067d-58bc-4858-9988-da0c9b407bd4': '486e1b761d9e06815727de0783766e7a',
+  };
+  const get = async (name: string) => {
+    const u = `https://pictures.snowmoon.party/images/readers/${name}.jpg`;
+    const b = Buffer.from(await (await fetch(u)).arrayBuffer());
+    writeFileSync(path.join(PIC_DIR, `${name}.jpg`), b);
+    return { url: u, sha256: createHash('sha256').update(b).digest('hex') };
+  };
+  await pg.exec(`insert into studio.works values ('snowmoon','Snowmoon','GPL-3.0','x') on conflict do nothing`);
+  const front = await get('7711f664ea3e06c07bdbec2d5b30f225');
+  const eph = (await pg.query<{ id: string }>(`insert into studio.entities (work_id, kind, name) values ('snowmoon', 'character', 'Lord Ephelion') returning id`)).rows[0].id;
+  const sheet = (await pg.query<{ id: string }>(`insert into studio.elements (work_id, element_type, created_by_fid, entity_id, status) values ('snowmoon', 'design', ${NATE}, $1, 'published') returning id`, [eph])).rows[0].id;
+  // The sheet "Describe your own" is pinned to (FREE_SCENE_SHEET in take-pictures.ts), by its id.
+  const pinned = readFileSync(path.join(ROOT, 'src/lib/voice/take-pictures.ts'), 'utf8').match(/FREE_SCENE_SHEET = '([0-9a-f-]{36})'/)![1];
+  const sheetV = (await pg.query<{ id: string }>(`insert into studio.element_versions (id, element_id, version_no, body) values ($3, $1, 1, $2) returning id`, [sheet, JSON.stringify({ title: 'Lord Ephelion, on camera', text: 'Lord Ephelion.', samples: [], views: { front }, by_name: 'naaate', by_name_source: 'farcaster' }), pinned])).rows[0].id;
+  for (const id of ids.filter((x) => FILES[x])) {
+    const f = await get(FILES[id]);
+    const e = (await pg.query<{ id: string }>(`insert into studio.elements (work_id, element_type, created_by_fid, status) values ('snowmoon', 'image', ${NATE}, 'published') returning id`)).rows[0].id;
+    await pg.query(`insert into studio.element_versions (id, element_id, version_no, body, asset_url, asset_sha256) values ($1, $2, 1, '{}', $3, $4)`, [id, e, f.url, f.sha256]);
+    await pg.query(`insert into studio.links (from_version_id, to_version_id, kind) values ($1, $2, 'uses')`, [id, sheetV]);
+  }
+}
+// The free try up front (Nate, 2026-12-04): a Bluesky person whose check failed (kept, as production kept wearelum's),
+// a Farcaster account that passed, and one that passed and has used its free try.
+const PASSING = 4242, USED = 4244;
+const BSKY_DID = 'did:plc:aaaaaaaaaaaaaaaaaaaaaaaa';
+await pg.exec(`insert into studio.check_decisions (network, account, threshold, passed) values ('farcaster', '${PASSING}', 'neynar-score>=0.7', true), ('farcaster', '${USED}', 'neynar-score>=0.7', true), ('bluesky', '${BSKY_DID}', 'age30d+5posts30d', false)`);
+const bskyId = (await pg.query<{ id: number }>(`insert into studio.social_accounts (kind, subject, handle) values ('bluesky', '${BSKY_DID}', 'failing.bsky.social') returning id::int as id`)).rows[0].id;
+const FAILING = -(1_000_000_000 + bskyId);
+await pg.exec(`select studio.use_voice_free_try(${USED}, 'whole')`);
+// The paid flow (--only=paid): a Farcaster account below the check with a linked wallet holding $2.00, and a Bluesky
+// person below the check whose own wallet holds $0.50 (short of a generation), signed in alongside later.
+const PAYERS = [4246, 4247] as const; // one per size, so each starts from $2.00 with nothing bought
+const BSKY2_DID = 'did:plc:cccccccccccccccccccccccc';
+await pg.exec(`insert into studio.check_decisions (network, account, threshold, passed) values ('farcaster', '${PAYERS[0]}', 'neynar-score>=0.7', false), ('farcaster', '${PAYERS[1]}', 'neynar-score>=0.7', false), ('bluesky', '${BSKY2_DID}', 'age30d+5posts30d', false)`);
+const bsky2Id = (await pg.query<{ id: number }>(`insert into studio.social_accounts (kind, subject, handle) values ('bluesky', '${BSKY2_DID}', 'payer.bsky.social') returning id::int as id`)).rows[0].id;
+const BSKY2 = -(1_000_000_000 + bsky2Id);
+const walletWith = async (address: string, usd: number) => {
+  const id = (await pg.query<{ id: number }>(`insert into studio.wallet_accounts (address) values ($1) returning id::int as id`, [address])).rows[0].id;
+  await pg.query(`insert into studio.wallet_payments (tx_hash, account_id, chain_id, token, amount, usd, block_number) values ($1, $2, 8453, 'USDC', $3, $4, 1)`, [`0x${id.toString(16).padStart(64, '0')}`, id, Math.round(usd * 1e6), usd]);
+  return id;
+};
+const BSKY2_WALLET = '0x00000000000000000000000000000000000000e2';
+for (const [i, fid] of PAYERS.entries()) {
+  const acct = await walletWith(`0x00000000000000000000000000000000000000e${i + 3}`, 2);
+  await pg.query(`insert into studio.wallet_links (account_id, fid, how) values ($1, $2, 'signed')`, [acct, fid]);
+}
+const bsky2Acct = await walletWith(BSKY2_WALLET, 0.5);
+const TICKET_SECRET = 'ephelion-screens-wallet-secret-0123456789';
+const pgServer = new PGLiteSocketServer({ db: pg, port: 54387, host: '127.0.0.1' });
+await pgServer.start();
+const stub = await startStub(54397, { bytesPerSecond: 16500 });
+const STORE = mkdtempSync(path.join(os.tmpdir(), 'ephelion-screens-'));
+const env = {
+  PATH: process.env.PATH ?? '',
+  HOME: process.env.HOME ?? '',
+  NODE_ENV: 'production',
+  STUDIO_DATABASE_URL: 'postgres://studio_writer@127.0.0.1:54387/postgres',
+  VOICE_TEST_ON: '1',
+  VOICE_TEST_PICTURE_DIR: PIC_DIR,
+  // GPT Image for the free picture (a stand-in card here): a country OpenAI serves, as the local runs set it.
+  CLOSED_MODELS_TEST_COUNTRY: 'FR',
+  VOICE_TEST_FID: `${NATE},${PASSING},${USED},${FAILING},${PAYERS.join(',')},${BSKY2}`,
+  ...(only === 'paid' || only === 'topup' ? { VOICE_TEST_PAID: '1', IMAGES_TICKET_SECRET: TICKET_SECRET } : {}),
+  VOICE_TEST_STORE: STORE,
+  ELEVENLABS_BASE_URL: 'http://127.0.0.1:54397',
+  VOICE_TICKET_SECRET: 'ephelion-screens-secret-0123456789',
+} as NodeJS.ProcessEnv;
+const server = spawn(path.join(ROOT, 'node_modules/.bin/next'), ['start', '-p', String(PORT), '-H', '127.0.0.1'], { cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] });
+const log: string[] = [];
+server.stdout.on('data', (d: Buffer) => log.push(String(d)));
+server.stderr.on('data', (d: Buffer) => log.push(String(d)));
+try {
+  for (let i = 0; ; i++) {
+    if (await fetch(`${url}/api/version`).then((r) => r.ok, () => false)) break;
+    if (i > 120) throw new Error(`the server didn't start: ${log.join('').slice(-800)}`);
+    await sleep(500);
+  }
+  const api = (p: string, init: RequestInit = {}) => fetch(`${url}/api/voice/${p}`, { ...init, headers: { ...(init.headers ?? {}), authorization: `Bearer voice-test-${NATE}` } });
+  const st = (await (await api('status')).json()) as { consent: { sha256: string }; speeches: { id: string }[]; choices: { presetId: string; candidate: number }[] };
+  await api('consent', { method: 'POST', body: JSON.stringify({ sha256: st.consent.sha256 }) });
+  const made = await api('reading', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ speechId: st.speeches[0].id, presetId: st.choices[0].presetId, candidate: st.choices[0].candidate }) });
+  console.log('reading for the first speech:', made.status);
+  const sm = await api('samples', { method: 'POST' });
+  console.log('voice samples made:', sm.status, JSON.stringify(((await sm.json()) as { made?: number }).made));
+
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
+  const shots: string[] = [];
+  for (const [w, h] of (only ? [] : SIZES)) {
+    const ctx = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: w, height: h } });
+    await ctx.addInitScript((fid) => {
+      localStorage.setItem('snowmoon.signin', JSON.stringify({ token: `voice-test-${fid}`, fid, username: 'naaate', exp: Math.floor(Date.now() / 1000) + 86400 }));
+      localStorage.setItem('snowmoon.intro-seen', 'v2');
+    }, NATE);
+    await ctx.route('**/api/chat/status', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ready":false}' }));
+    const page = await ctx.newPage();
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto(`${url}/ephelion`);
+    await page.locator('.eph-card').first().waitFor({ timeout: 30_000 });
+    await page.waitForTimeout(800);
+    // The top picture fully loaded first (it's about 1 MB), so the crop is what's shot.
+    await page.waitForFunction(() => { const i = document.querySelector('.eph-image img') as HTMLImageElement | null; return !!i && i.complete && i.naturalWidth > 0; }, null, { timeout: 30_000 }).catch(() => console.log(w, 'the top picture did NOT load'));
+    const name = (s: string) => path.join(out, `${s}-${w}.png`);
+    await page.screenshot({ path: name('01-landing'), fullPage: w === 390 });
+    if (w === 390) { await page.screenshot({ path: name('00-landing-first-screen') }); shots.push(name('00-landing-first-screen')); }
+    shots.push(name('01-landing'));
+    await page.locator('.eph-link').first().click();
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: name('02-learn-more'), fullPage: w === 390 });
+    shots.push(name('02-learn-more'));
+    // The buttons: equal, on one line each.
+    const sizes = await page.locator('.eph-two > *').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; }));
+    console.log(w, 'buttons', JSON.stringify(sizes), errors.length ? `page errors: ${errors.join(' | ')}` : 'no page errors');
+    const panes = await page.evaluate(() => { const l = document.querySelector('.eph-left')!.getBoundingClientRect(); const r = document.querySelector('.eph-right')!.getBoundingClientRect(); return { page: Math.round(document.querySelector('.eph-wrap')!.getBoundingClientRect().width), twoPanes: Math.abs(l.top - r.top) < 2 && r.left > l.right - 1 }; });
+    console.log(w, 'panes', JSON.stringify(panes));
+    const top = await page.evaluate(() => { const i = document.querySelector('.eph-image')!.getBoundingClientRect(); const k = document.querySelector('.eph-hero-text > .eph-up')!.getBoundingClientRect(); const h = document.querySelector('.eph-hero-text > h1')!.getBoundingClientRect(); return { imageTop: Math.round(i.top), labelTop: Math.round(k.top), titleBottom: Math.round(h.bottom), imageBottom: Math.round(i.bottom) }; });
+    console.log(w, 'hero', JSON.stringify(top));
+    // The first card's AI reading plays (the drafts route serves a shared reading). Learn more shut first.
+    await page.locator('.eph-link').first().click();
+    await page.waitForTimeout(300);
+    // The cards open with the words (Garance, 2026-11-29): the first lines, then "Read the whole speech"; the AI reading
+    // is the small link under them.
+    const card = page.locator('.eph-card').first();
+    const words = await page.locator('.eph-card').evaluateAll((els) => els.map((e) => ({ lines: Math.round((e.querySelector('.eph-words') as HTMLElement).getBoundingClientRect().height / parseFloat(getComputedStyle(e.querySelector('.eph-words')!).lineHeight)), more: !!e.querySelector('.eph-read'), hear: e.querySelector('.eph-hear-link')?.textContent ?? e.querySelector('.eph-hear')?.textContent ?? null })));
+    console.log(w, 'cards', JSON.stringify(words));
+    await card.scrollIntoViewIfNeeded();
+    await card.screenshot({ path: name('05-card') });
+    shots.push(name('05-card'));
+    if (await card.locator('.eph-read').count()) {
+      await card.locator('.eph-read').click();
+      await page.waitForTimeout(300);
+      await card.screenshot({ path: name('06-card-whole-speech') });
+      shots.push(name('06-card-whole-speech'));
+      await card.locator('.eph-read').click();
+    }
+    const hear = card.locator('.eph-hear-link');
+    if (await hear.count()) {
+      await hear.click();
+      await card.locator('audio').waitFor({ timeout: 15_000 }).then(() => console.log(w, 'reading plays: audio element shown'), () => console.log(w, 'reading did NOT load'));
+      await page.waitForTimeout(300);
+      await card.screenshot({ path: name('07-card-hearing') });
+      shots.push(name('07-card-hearing'));
+    }
+    // Desktop with the assistant panel closed: the page gets the room for two panes.
+    const close = page.locator('button[aria-label="Close the assistant"]');
+    if (w === 1440 && (await close.count())) {
+      await close.first().click();
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: name('03-landing-panel-closed') });
+      shots.push(name('03-landing-panel-closed'));
+      await page.locator('.eph-link').first().click();
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: name('04-learn-more-panel-closed') });
+      shots.push(name('04-learn-more-panel-closed'));
+      const two = await page.locator('.eph-two > *').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
+      const img = await page.locator('.eph-image').evaluate((e) => Math.round(e.getBoundingClientRect().bottom));
+      const btn = await page.locator('.eph-two').evaluate((e) => Math.round(e.getBoundingClientRect().bottom));
+      console.log('panel closed: buttons', JSON.stringify(two), 'image bottom', img, 'buttons bottom', btn);
+    }
+    await ctx.close();
+  }
+
+  // Full screen (Nate, 2026-11-26): desktop only. At 1440, off and on; at 390, absent.
+  for (const [w, h] of (only ? [] : SIZES)) {
+    const ctx = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: w, height: h } });
+    await ctx.addInitScript((fid) => {
+      localStorage.setItem('snowmoon.signin', JSON.stringify({ token: `voice-test-${fid}`, fid, username: 'naaate', exp: Math.floor(Date.now() / 1000) + 86400 }));
+      localStorage.setItem('snowmoon.intro-seen', 'v2');
+    }, NATE);
+    await ctx.route('**/api/chat/status', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ready":false}' }));
+    const page = await ctx.newPage();
+    const name = (s: string) => path.join(out, `${s}-${w}.png`);
+    await page.goto(`${url}/ephelion`);
+    await page.locator('.eph-card').first().waitFor({ timeout: 30_000 });
+    await page.waitForTimeout(500);
+    const visible = await page.locator('.focus-toggle').isVisible();
+    if (w === 390) {
+      console.log('390 full-screen icon visible:', visible);
+      await page.screenshot({ path: name('30-no-fullscreen-icon-on-phone') });
+      shots.push(name('30-no-fullscreen-icon-on-phone'));
+    } else {
+      await page.screenshot({ path: name('30-fullscreen-off') });
+      shots.push(name('30-fullscreen-off'));
+      await page.locator('.focus-toggle').click();
+      await page.waitForTimeout(600);
+      const st = await page.evaluate(() => ({ rail: document.querySelector('.shell')!.classList.contains('rail-collapsed'), panel: !!document.querySelector('.panel'), stored: localStorage.getItem('snowmoon.focus') }));
+      await page.screenshot({ path: name('31-fullscreen-on') });
+      shots.push(name('31-fullscreen-on'));
+      await page.reload();
+      await page.locator('.eph-card').first().waitFor({ timeout: 30_000 });
+      const after = await page.evaluate(() => ({ rail: document.querySelector('.shell')!.classList.contains('rail-collapsed'), panel: !!document.querySelector('.panel') }));
+      await page.locator('.focus-toggle').click();
+      await page.waitForTimeout(400);
+      const back = await page.evaluate(() => ({ rail: document.querySelector('.shell')!.classList.contains('rail-collapsed'), panel: !!document.querySelector('.panel'), stored: localStorage.getItem('snowmoon.focus') }));
+      console.log('1440 full screen: on', JSON.stringify(st), 'after reload', JSON.stringify(after), 'off again', JSON.stringify(back));
+    }
+    await ctx.close();
+  }
+
+  // The four-step recorder (PR 2): every step, phone and desktop (the site's menus and the assistant are hidden there).
+  for (const [w, h] of (only ? [] : SIZES)) {
+    const ctx = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: w, height: h }, permissions: ['microphone'] });
+    await ctx.addInitScript((fid) => {
+      localStorage.setItem('snowmoon.signin', JSON.stringify({ token: `voice-test-${fid}`, fid, username: 'naaate', exp: Math.floor(Date.now() / 1000) + 86400 }));
+      localStorage.setItem('snowmoon.intro-seen', 'v2');
+    }, NATE);
+    await ctx.route('**/api/chat/status', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ready":false}' }));
+    const page = await ctx.newPage();
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    const name = (s: string) => path.join(out, `${s}-${w}.png`);
+    const shot = async (s: string, full = false) => {
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: name(s), fullPage: full });
+      shots.push(name(s));
+    };
+    await page.goto(`${url}/ephelion/record`);
+    await page.locator('button[data-step="1"]').waitFor({ timeout: 30_000 });
+    await shot('10-rec-speech-list');
+    await page.locator('button[data-speech]').nth(1).click();
+    await shot('11-rec-speech-detail');
+    await page.getByRole('button', { name: 'Use this speech' }).click();
+    await page.locator('[data-voice]').first().click();
+    await shot('12-rec-voice');
+    await page.getByRole('button', { name: 'Next: record' }).click();
+    const agree = page.getByRole('button', { name: 'I agree' });
+    if (await agree.count()) {
+      await shot('13-rec-consent', w === 390);
+      await agree.click();
+    }
+    await page.getByRole('button', { name: 'Start recording' }).waitFor({ timeout: 30_000 });
+    await shot('14-rec-record-ready');
+    await page.getByRole('button', { name: 'Start recording' }).click();
+    await page.locator('.er-badge-count').waitFor({ timeout: 5_000 });
+    await shot('15-rec-countdown');
+    await page.locator('.er-badge-rec').waitFor({ timeout: 10_000 });
+    await page.waitForTimeout(2600);
+    await shot('16-rec-recording');
+    await page.locator('.er-script').dispatchEvent('wheel');
+    await shot('17-rec-paused');
+    await page.getByRole('button', { name: 'Resume' }).click();
+    await page.getByRole('button', { name: 'Stop' }).first().click();
+    await page.getByRole('button', { name: 'Next: listen' }).waitFor({ timeout: 30_000 });
+    await page.getByText(/saved on this|Saved on this/).first().waitFor({ timeout: 10_000 }).catch(() => {});
+    await shot('18-rec-stopped');
+    await page.getByRole('button', { name: 'Next: listen' }).click();
+    await page.locator('.er-take').waitFor({ timeout: 15_000 });
+    await shot('19-rec-listen', w === 390);
+    await page.locator('.er-tick input[type="checkbox"]').check();
+    await page.getByRole('button', { name: /^Make it his voice/ }).click();
+    await page.locator('.er-converted').waitFor({ timeout: 60_000 });
+    await page.locator('[data-slot="take-label"]').first().waitFor({ timeout: 30_000 }).catch(() => {});
+    await shot('20-rec-converted', w === 390);
+    // Entering the take (PR 6): choose a ready picture, make the free one, enter, the take's page and its Share card.
+    await page.locator('.er-entry').scrollIntoViewIfNeeded();
+    await shot('22-entry-choose', w === 390);
+    await page.locator('.er-pic', { hasText: 'In his study' }).first().click();
+    await page.locator('[data-slot="framing"]').waitFor({ timeout: 10_000 }).catch(() => console.log(w, 'no framing row'));
+    await shot('23-entry-chosen', w === 390);
+    // "How close?" (Nate, 2026-12-02): the wide study shot.
+    await page.locator('[data-slot="framing"] .er-pic', { hasText: 'Wide' }).first().click().catch(() => console.log(w, 'no Wide framing'));
+    await page.waitForTimeout(300);
+    await shot('23b-entry-framing-wide', w === 390);
+    await page.getByRole('tab', { name: 'Describe your own' }).click();
+    if (await page.locator('#er-scene').count()) {
+      await page.locator('#er-scene').fill('A grey overcoat, on a windy rooftop at night');
+      await page.getByRole('button', { name: /^Make the picture/ }).click();
+      await page.getByText(/^Made\. It’s in the preview/).waitFor({ timeout: 30_000 }).catch(() => {});
+    }
+    await shot('24-entry-describe-own', w === 390);
+    await page.getByRole('tab', { name: 'Choose a ready picture' }).click();
+    await page.locator('.er-pic', { hasText: 'Giving a speech' }).first().click();
+    await page.getByRole('button', { name: 'Enter the challenge' }).click();
+    const askOrDone = await Promise.race([
+      page.getByRole('button', { name: 'Enter this one instead' }).waitFor({ timeout: 20_000 }).then(() => 'ask'),
+      page.locator('.er-entered').waitFor({ timeout: 20_000 }).then(() => 'done'),
+    ]).catch(() => 'none');
+    if (askOrDone === 'ask') {
+      await shot('25-entry-ask-replace', w === 390);
+      await page.getByRole('button', { name: 'Enter this one instead' }).click();
+    }
+    await page.locator('.er-entered').waitFor({ timeout: 20_000 });
+    await shot('26-entered', w === 390);
+    const href = await page.getByRole('link', { name: 'Share it' }).getAttribute('href');
+    await page.goto(`${url}${href}`);
+    await page.locator('.eph-take').waitFor({ timeout: 20_000 });
+    await shot('27-take-page', w === 390);
+    console.log(w, 'take page Record your own:', await page.getByRole('link', { name: 'Record your own' }).first().getAttribute('href').catch(() => null));
+    const embed = await page.locator('meta[name="fc:miniapp"]').getAttribute('content');
+    if (w === 1440 && embed) {
+      const e = JSON.parse(embed) as { imageUrl: string; button: { title: string } };
+      const card = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+      await card.setContent(`<body style="margin:0;background:#F4F2ED;display:flex;justify-content:center;padding:40px;font-family:Georgia,serif"><div style="width:600px;border:1px solid #DAD6CC;border-radius:8px;overflow:hidden;background:#FBFAF6"><img src="${e.imageUrl.startsWith('/') ? url + e.imageUrl : e.imageUrl}" style="width:100%;aspect-ratio:3/2;object-fit:cover;display:block"><div style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center"><span style="font:12px monospace;color:#6A675F">A cast of this take, as Farcaster shows its embed</span><span style="background:#1D1D1B;color:#F4F2ED;padding:8px 14px;border-radius:3px">${e.button.title}</span></div></div></body>`);
+      await card.waitForTimeout(800);
+      await card.screenshot({ path: name('28-share-card') });
+      shots.push(name('28-share-card'));
+      await card.close();
+    }
+    await page.goto(`${url}/ephelion`);
+    await page.locator('.eph-take-row').first().waitFor({ timeout: 20_000 }).catch(() => {});
+    await shot('29-landing-with-take', w === 390);
+    await page.goto(`${url}/ephelion/record`);
+    await page.locator('button[data-step="1"]').waitFor({ timeout: 30_000 });
+    console.log(w, 'entry', errors.length ? `page errors: ${errors.join(' | ')}` : 'no page errors');
+    console.log(w, 'recorder', errors.length ? `page errors: ${errors.join(' | ')}` : 'no page errors');
+    await ctx.close();
+  }
+  // Recording a passage (Nate, 2026-11-27): choosing one, recording it with the highlight, the take's page and its card.
+  for (const [w, h] of (only === 'passage' ? SIZES : [])) {
+    const ctx = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: w, height: h }, permissions: ['microphone'] });
+    await ctx.addInitScript((fid) => {
+      localStorage.setItem('snowmoon.signin', JSON.stringify({ token: `voice-test-${fid}`, fid, username: 'naaate', exp: Math.floor(Date.now() / 1000) + 86400 }));
+      localStorage.setItem('snowmoon.intro-seen', 'v2');
+    }, NATE);
+    await ctx.route('**/api/chat/status', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ready":false}' }));
+    const page = await ctx.newPage();
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    const name = (s: string) => path.join(out, `${s}-${w}.png`);
+    const shot = async (s: string, full = false) => {
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: name(s), fullPage: full });
+      shots.push(name(s));
+    };
+    await page.goto(`${url}/ephelion/record`);
+    await page.locator('button[data-step="1"]').waitFor({ timeout: 30_000 });
+    await page.locator('button[data-speech]').nth(1).click();
+    await page.getByRole('button', { name: 'Use this speech' }).click();
+    await page.locator('[data-voice]').first().click();
+    await page.getByRole('button', { name: 'Next: record' }).click();
+    const agree = page.getByRole('button', { name: 'I agree' });
+    if (await agree.count()) await agree.click();
+    await page.getByRole('button', { name: 'Start recording' }).waitFor({ timeout: 30_000 });
+    await page.getByLabel('A passage').check();
+    await page.locator('.er-passage-range select').nth(0).selectOption({ value: '1' });
+    await page.locator('.er-passage-range select').nth(1).selectOption({ value: '4' });
+    await shot('40-passage-choose', w === 390);
+    const shown = await page.locator('.er-sent').count();
+    await page.getByRole('button', { name: 'Start recording' }).click();
+    await page.locator('.er-badge-rec').waitFor({ timeout: 10_000 });
+    await page.waitForTimeout(2600);
+    await shot('41-passage-recording');
+    await page.getByRole('button', { name: 'Stop' }).first().click();
+    await page.getByRole('button', { name: 'Next: listen' }).waitFor({ timeout: 30_000 });
+    await page.getByRole('button', { name: 'Next: listen' }).click();
+    await page.locator('.er-take').waitFor({ timeout: 15_000 });
+    await page.locator('.er-tick input[type="checkbox"]').check();
+    await page.getByRole('button', { name: /^Make it his voice/ }).click();
+    await page.locator('.er-converted').waitFor({ timeout: 60_000 });
+    await page.locator('[data-slot="take-label"]').first().waitFor({ timeout: 30_000 }).catch(() => {});
+    await shot('42-passage-converted', w === 390);
+    await page.locator('.er-entry').scrollIntoViewIfNeeded();
+    await page.locator('.er-pic', { hasText: 'Giving a speech' }).first().click();
+    await page.getByRole('button', { name: 'Enter the challenge' }).click();
+    const ask = await page.getByRole('button', { name: 'Enter this one instead' }).waitFor({ timeout: 15_000 }).then(() => true, () => false);
+    if (ask) await page.getByRole('button', { name: 'Enter this one instead' }).click();
+    await page.locator('.er-entered').waitFor({ timeout: 20_000 });
+    await shot('43-passage-entered', w === 390);
+    const href = await page.getByRole('link', { name: 'Share it' }).getAttribute('href');
+    await page.goto(`${url}${href}`);
+    await page.locator('.eph-take').waitFor({ timeout: 20_000 });
+    await shot('44-passage-take-page', w === 390);
+    const title = await page.title();
+    await page.goto(`${url}/ephelion`);
+    const row = page.locator('.eph-take-row', { hasText: 'Passage: sentences' }).first();
+    await row.waitFor({ timeout: 20_000 }).catch(() => {});
+    const card = page.locator('.eph-card', { has: row });
+    if (await card.count()) {
+      await card.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(400);
+      await card.screenshot({ path: name('45-passage-card') });
+      shots.push(name('45-passage-card'));
+    }
+    console.log(w, 'passage: sentences shown', shown, '| page title', JSON.stringify(title), '| card row', await row.textContent().catch(() => null), errors.length ? `| page errors: ${errors.join(' | ')}` : '| no page errors');
+    await ctx.close();
+  }
+  // The three cases, phone and desktop: whether the account has a free try, up front, before a speech is chosen.
+  for (const [w, h] of (only ? [] : SIZES)) {
+    for (const [who, label] of [[FAILING, 'failing-bluesky'], [PASSING, 'passing'], [USED, 'used']] as const) {
+      const ctx = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: w, height: h } });
+      await ctx.addInitScript((fid) => {
+        if (!sessionStorage.getItem('switched')) localStorage.setItem('snowmoon.signin', JSON.stringify({ token: `voice-test-${fid}`, fid, username: 'tester', exp: Math.floor(Date.now() / 1000) + 86400 }));
+        localStorage.setItem('snowmoon.intro-seen', 'v2');
+      }, who);
+      await ctx.route('**/api/chat/status', (rt) => rt.fulfill({ status: 200, contentType: 'application/json', body: '{"ready":false}' }));
+      const page = await ctx.newPage();
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(String(e)));
+      await page.goto(`${url}/ephelion/record`);
+      const card = page.locator('[data-slot="eligibility"]');
+      await card.waitFor({ timeout: 30_000 }).catch(() => console.log(w, label, 'NO eligibility card'));
+      console.log(w, label, 'eligibility:', await card.getAttribute('data-eligible').catch(() => null), '|', ((await card.textContent().catch(() => '')) ?? '').replace(/\s+/g, ' ').slice(0, 300), errors.length ? `page errors: ${errors.join(' | ')}` : '');
+      await page.screenshot({ path: path.join(out, `50-eligibility-${label}-${w}.png`), fullPage: w === 390 });
+      shots.push(path.join(out, `50-eligibility-${label}-${w}.png`));
+      if (label === 'failing-bluesky') {
+        // Never lose a recording: a take of the first speech on this device under the failing account, then "Use
+        // another account", then the passing account signs in: the take is there for it.
+        const sid = await page.evaluate(async () => (await (await fetch('/api/voice/status', { headers: { authorization: `Bearer ${JSON.parse(localStorage.getItem('snowmoon.signin')!).token}` } })).json()).speeches[0].id);
+        await page.evaluate(async ([fid, speechId]) => {
+          const db: IDBDatabase = await new Promise((res, rej) => { const r = indexedDB.open('snowmoon-voice-takes', 1); r.onupgradeneeded = () => r.result.createObjectStore('takes', { keyPath: 'key' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+          const blob = new Blob([new Uint8Array(40_000)], { type: 'audio/webm' });
+          await new Promise((res, rej) => { const t = db.transaction('takes', 'readwrite'); t.objectStore('takes').put({ key: `${fid}:${speechId}`, fid, speechId, blob, seconds: 10, type: blob.type, savedAt: Date.now(), sha256: 'a'.repeat(64), passage: null }); t.oncomplete = () => res(null); t.onerror = () => rej(t.error); });
+          db.close();
+        }, [FAILING, sid] as const);
+        await page.reload();
+        await card.waitFor({ timeout: 30_000 });
+        await page.locator('[data-slot="eligibility"] button', { hasText: 'Use another account' }).click();
+        await page.waitForTimeout(800);
+        await page.screenshot({ path: path.join(out, `51-switched-signin-${w}.png`), fullPage: w === 390 });
+        shots.push(path.join(out, `51-switched-signin-${w}.png`));
+        // Signing in as the passing account (the test sign-in stands in for the sign-in buttons).
+        await page.evaluate((fid) => { sessionStorage.setItem('switched', '1'); localStorage.setItem('snowmoon.signin', JSON.stringify({ token: `voice-test-${fid}`, fid, username: 'tester', exp: Math.floor(Date.now() / 1000) + 86400 })); }, PASSING);
+        await page.reload();
+        const carried = await page.locator('[data-slot="carried"]').waitFor({ timeout: 30_000 }).then(() => true, () => false);
+        const takeThere = await page.evaluate(async ([fid, speechId]) => {
+          const db: IDBDatabase = await new Promise((res, rej) => { const r = indexedDB.open('snowmoon-voice-takes', 1); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+          const got = await new Promise((res) => { const q = db.transaction('takes').objectStore('takes').get(`${fid}:${speechId}`); q.onsuccess = () => res(Boolean(q.result)); q.onerror = () => res(false); });
+          db.close();
+          return got;
+        }, [PASSING, sid] as const);
+        console.log(w, 'carried to the passing account:', carried, 'take under it:', takeThere);
+        await page.screenshot({ path: path.join(out, `52-carried-${w}.png`), fullPage: w === 390 });
+        shots.push(path.join(out, `52-carried-${w}.png`));
+      }
+      await ctx.close();
+    }
+  }
+  // The paid flow (Nate, 2026-12-04), phone and desktop, each size on its own copy of the accounts' state: a Farcaster
+  // account below the check sees Pay with "Use another account" beside it, buys an extra generation ($1.00 from its
+  // linked wallet), records, converts, and is offered "Convert it again" ($0.50); a Bluesky person is asked for a wallet
+  // first, then, with a wallet signed in alongside that holds $0.50, is offered the top-up.
+  if (only === 'paid') {
+    process.env.IMAGES_TICKET_SECRET = TICKET_SECRET;
+    const { signSession } = await import('../src/lib/wallet/session');
+    const walletToken = signSession(bsky2Acct, BSKY2_WALLET)!;
+    for (const fid of [...PAYERS, BSKY2]) {
+      const r = await fetch(`${url}/api/voice/status`, { headers: { authorization: `Bearer voice-test-${fid}` } });
+      const c = ((await r.json()) as { consent: { sha256: string } }).consent;
+      await fetch(`${url}/api/voice/consent`, { method: 'POST', headers: { authorization: `Bearer voice-test-${fid}` }, body: JSON.stringify({ sha256: c.sha256 }) });
+    }
+    for (const [k, [w, h]] of SIZES.entries()) {
+      const PAYER = PAYERS[k];
+      const ctx = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: w, height: h }, permissions: ['microphone'] });
+      await ctx.addInitScript((fid) => {
+        localStorage.setItem('snowmoon.signin', JSON.stringify({ token: `voice-test-${fid}`, fid, username: 'payer', exp: Math.floor(Date.now() / 1000) + 86400 }));
+        localStorage.setItem('snowmoon.intro-seen', 'v2');
+      }, PAYER);
+      await ctx.route('**/api/chat/status', (rt) => rt.fulfill({ status: 200, contentType: 'application/json', body: '{"ready":false}' }));
+      const page = await ctx.newPage();
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(String(e)));
+      const name = (s: string) => path.join(out, `${s}-${w}.png`);
+      const shot = async (s: string, full = w === 390) => {
+        await page.waitForTimeout(500);
+        await page.screenshot({ path: name(s), fullPage: full });
+        shots.push(name(s));
+      };
+      await page.goto(`${url}/ephelion/record`);
+      const card = page.locator('[data-slot="eligibility"]');
+      await card.waitFor({ timeout: 30_000 });
+      await card.scrollIntoViewIfNeeded();
+      console.log(w, 'payer card:', await card.getAttribute('data-eligible'), '|', ((await card.textContent()) ?? '').replace(/\s+/g, ' ').slice(0, 400));
+      await shot('60-pay-offered');
+      await page.getByRole('button', { name: /^Buy an extra generation/ }).first().click();
+      await page.locator('[data-slot="eligibility"][data-eligible="paid"]').waitFor({ timeout: 20_000 }).catch(() => console.log(w, 'NO paid-ready card'));
+      await shot('61-paid-ready');
+      await page.locator('button[data-speech]').first().click();
+      await page.getByRole('button', { name: 'Use this speech' }).click();
+      await page.locator('[data-voice]').first().click();
+      await page.getByRole('button', { name: 'Next: record' }).click();
+      const agree = page.getByRole('button', { name: 'I agree' });
+      if (await agree.count()) await agree.click();
+      await page.getByRole('button', { name: 'Start recording' }).waitFor({ timeout: 30_000 });
+      await page.getByRole('button', { name: 'Start recording' }).click();
+      await page.locator('.er-badge-rec').waitFor({ timeout: 10_000 });
+      await page.waitForTimeout(2600);
+      await page.getByRole('button', { name: 'Stop' }).first().click();
+      await page.getByRole('button', { name: 'Next: listen' }).waitFor({ timeout: 30_000 });
+      await page.getByRole('button', { name: 'Next: listen' }).click();
+      await page.locator('.er-take').waitFor({ timeout: 15_000 });
+      await shot('62-paid-before-convert');
+      await page.locator('.er-tick input[type="checkbox"]').check();
+      await page.getByRole('button', { name: /^Make it his voice/ }).click();
+      await page.locator('.er-converted').waitFor({ timeout: 60_000 });
+      await shot('63a-paid-converted');
+      // "Convert it again" is offered on coming back to a take already converted (as for everyone).
+      await page.reload();
+      // The page comes back at Record with the take kept on this device: on to Listen.
+      await page.locator('button[data-step="4"]:visible').first().click({ timeout: 30_000 }).catch((e) => console.log(w, 'coming back:', String(e).split('\n')[0]));
+      const again = page.locator('[data-slot="convert-again"] [data-slot="pay"]');
+      await again.waitFor({ timeout: 15_000 }).catch(() => console.log(w, 'NO Convert it again pay panel'));
+      await again.scrollIntoViewIfNeeded().catch(() => {});
+      await shot('63-convert-again-offered', false);
+      if (w === 390) await shot('63b-convert-again-full', true);
+      const againBuy = page.getByRole('button', { name: /^Convert it again ·/ });
+      if (await againBuy.count()) {
+        await againBuy.click();
+        await page.waitForTimeout(1500);
+        await shot('63c-convert-again-paid');
+      } else console.log(w, 'NO paid Convert it again button');
+      const debits = (await pg.query<{ item: string; usd: string }>(`select item, usd::text from studio.wallet_debits where person = ${PAYER} order by id`)).rows;
+      console.log(w, 'payer charges:', JSON.stringify(debits), errors.length ? `page errors: ${errors.join(' | ')}` : 'no page errors');
+      await ctx.close();
+
+      // The Bluesky person: wallet first, then with a wallet alongside that holds $0.50, the top-up.
+      const b = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: w, height: h } });
+      await b.addInitScript((fid) => {
+        localStorage.setItem('snowmoon.social', JSON.stringify({ token: `voice-test-${fid}`, kind: 'bluesky', name: 'payer.bsky.social', exp: Math.floor(Date.now() / 1000) + 86400 }));
+        localStorage.setItem('snowmoon.intro-seen', 'v2');
+      }, BSKY2);
+      await b.route('**/api/chat/status', (rt) => rt.fulfill({ status: 200, contentType: 'application/json', body: '{"ready":false}' }));
+      const bp = await b.newPage();
+      const berr: string[] = [];
+      bp.on('pageerror', (e) => berr.push(String(e)));
+      await bp.goto(`${url}/ephelion/record`);
+      const bcard = bp.locator('[data-slot="eligibility"]');
+      await bcard.waitFor({ timeout: 30_000 }).catch(() => console.log(w, 'bluesky: NO eligibility card'));
+      await bcard.scrollIntoViewIfNeeded().catch(() => {});
+      console.log(w, 'bluesky card:', await bcard.getAttribute('data-eligible').catch(() => null), '|', ((await bcard.textContent().catch(() => '')) ?? '').replace(/\s+/g, ' ').slice(0, 400));
+      await bp.waitForTimeout(500);
+      await bp.screenshot({ path: name('64-bluesky-wallet-first'), fullPage: w === 390 });
+      shots.push(name('64-bluesky-wallet-first'));
+      await bp.evaluate(([token, address]) => localStorage.setItem('snowmoon.wallet', JSON.stringify({ token, address, short: `${address.slice(0, 6)}…${address.slice(-4)}`, exp: Math.floor(Date.now() / 1000) + 86400 })), [walletToken, BSKY2_WALLET] as const);
+      await bp.reload();
+      await bcard.waitFor({ timeout: 30_000 }).catch(() => {});
+      await bcard.scrollIntoViewIfNeeded().catch(() => {});
+      const buy = bp.getByRole('button', { name: /^Buy an extra generation/ }).first();
+      if (await buy.count()) {
+        await buy.click();
+        await bp.waitForTimeout(1500);
+      } else console.log(w, 'bluesky: NO Buy button with the wallet alongside');
+      console.log(w, 'bluesky with wallet:', ((await bcard.textContent().catch(() => '')) ?? '').replace(/\s+/g, ' ').slice(0, 400), berr.length ? `page errors: ${berr.join(' | ')}` : 'no page errors');
+      await bp.screenshot({ path: name('65-bluesky-wallet-alongside-short'), fullPage: w === 390 });
+      shots.push(name('65-bluesky-wallet-alongside-short'));
+      await b.close();
+    }
+  }
+  // The top-up is never blank (2026-12-06, Nate's phone in MetaMask's browser: a wallet-only sign-in's quote went out
+  // without its token, and the panel showed nothing). At phone width, a wallet-only sign-in with $0, a stand-in wallet
+  // that can hang, the clock moved past the wallet's time limit, and the quote answered by the server or replaced:
+  // every state says something, directly under the button.
+  if (only === 'topup') {
+    process.env.IMAGES_TICKET_SECRET = TICKET_SECRET;
+    const { signSession } = await import('../src/lib/wallet/session');
+    const results: string[] = [];
+    const verdict = (name: string, ok: boolean, detail = '') => { results.push(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` (${detail})` : ''}`); };
+    const run = async (label: string, opts: { hang?: boolean; quote?: 'real' | 'fail-message' | 'fail-bare' | 'no-payto' | 'slow' }) => {
+      const address = `0x${(0xe00 + results.length + Math.floor(Math.random() * 1000)).toString(16).padStart(40, '0')}`;
+      const acct = (await pg.query<{ id: number }>(`insert into studio.wallet_accounts (address) values ($1) returning id::int as id`, [address])).rows[0].id;
+      const token = signSession(acct, address)!;
+      const ctx = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: 390, height: 844 } });
+      // As plain script text: a function would be compiled here with helpers (__name) the page doesn't have.
+      await ctx.addInitScript({ content: `
+        localStorage.setItem('snowmoon.wallet', JSON.stringify({ token: ${JSON.stringify('TOK')}, address: ${JSON.stringify('ADDR')}, short: ${JSON.stringify('SHORT')}, exp: Math.floor(Date.now() / 1000) + 86400 }));
+        localStorage.setItem('snowmoon.intro-seen', 'v2');
+        window.__hang = HANG;
+        window.ethereum = {
+          request: async function (a) {
+            var m = a && a.method;
+            if (m === 'eth_requestAccounts' || m === 'eth_accounts') return window.__hang ? new Promise(function () {}) : [${JSON.stringify('ADDR')}];
+            if (m === 'eth_chainId') return '0x2105';
+            if (m === 'wallet_switchEthereumChain') return null;
+            throw new Error('not in this test: ' + m);
+          },
+          on: function () {},
+          removeListener: function () {},
+        };
+      `.replaceAll('"TOK"', JSON.stringify(token)).replaceAll('"ADDR"', JSON.stringify(address)).replaceAll('"SHORT"', JSON.stringify(`${address.slice(0, 6)}…${address.slice(-4)}`)).replace('HANG', String(Boolean(opts.hang))) });
+      await ctx.route('**/api/chat/status', (rt) => rt.fulfill({ status: 200, contentType: 'application/json', body: '{"ready":false}' }));
+      let release: (() => void) | null = null;
+      if (opts.quote === 'fail-message') await ctx.route('**/api/paid/quote**', (rt) => rt.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: 'A refusal from the server, in words.' }) }));
+      if (opts.quote === 'fail-bare') await ctx.route('**/api/paid/quote**', (rt) => rt.fulfill({ status: 502, contentType: 'text/html', body: '<html>Bad gateway</html>' }));
+      if (opts.quote === 'no-payto') await ctx.route('**/api/paid/quote**', async (rt) => { const r = await rt.fetch(); const j = await r.json(); await rt.fulfill({ response: r, json: { ...j, payTo: null } }); });
+      if (opts.quote === 'slow') await ctx.route('**/api/paid/quote**', async (rt) => { await new Promise<void>((r) => { release = r; }); await rt.continue(); });
+      const page = await ctx.newPage();
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(String(e)));
+      await page.clock.install();
+      await page.goto(`${url}/ephelion/record`);
+      const buy = page.getByRole('button', { name: /^Buy an extra generation/ }).first();
+      await buy.waitFor({ timeout: 30_000 });
+      await buy.click();
+      const panel = page.locator('[data-slot="top-up"]').first();
+      await panel.waitFor({ timeout: 15_000 });
+      const status = async () => ((await panel.textContent()) ?? '').replace(/\s+/g, ' ').trim();
+      const under = async () => {
+        const b = await buy.boundingBox();
+        const t = await panel.boundingBox();
+        return Boolean(b && t && t.y >= b.y + b.height - 1 && t.y - (b.y + b.height) < 140);
+      };
+      const shot = async (name: string) => { await page.waitForTimeout(300); await page.screenshot({ path: path.join(out, `${name}-390.png`), fullPage: false }); shots.push(path.join(out, `${name}-390.png`)); };
+      await buy.scrollIntoViewIfNeeded();
+      if (opts.hang) {
+        await page.waitForTimeout(500);
+        verdict(`${label}: waiting on the wallet, it says so, under the button`, (await status()).includes('Waiting for your wallet…') && (await under()), await status());
+        await shot('70-topup-waiting-wallet');
+        await page.clock.fastForward(46_000);
+        await page.locator('[data-slot="top-up"][data-phase="stopped"]').waitFor({ timeout: 10_000 }).catch(() => {});
+        verdict(`${label}: after 45 seconds, the wallet didn't answer, with Try again`, (await status()).includes('Your wallet didn’t answer. Open it, then try again.') && (await page.locator('[data-slot="top-up-retry"]').count()) === 1, await status());
+        await shot('71-topup-wallet-timeout');
+        await page.evaluate('window.__hang = false');
+        await page.locator('[data-slot="top-up-retry"]').click();
+        await page.locator('[data-slot="top-up"][data-phase="ready"]').waitFor({ timeout: 15_000 }).catch(() => {});
+        verdict(`${label}: Try again asks the wallet again, and the price comes`, (await status()).includes('This costs $1.00'), await status());
+      } else if (opts.quote === 'slow') {
+        await page.locator('[data-slot="top-up"][data-phase="quote"]').waitFor({ timeout: 10_000 }).catch(() => {});
+        verdict(`${label}: waiting on the price, it says so`, (await status()).includes('Getting the price…') && (await under()), await status());
+        await shot('72-topup-getting-price');
+        (release as (() => void) | null)?.();
+        await page.locator('[data-slot="top-up"][data-phase="ready"]').waitFor({ timeout: 15_000 }).catch(() => {});
+      } else {
+        await page.locator('[data-slot="top-up"][data-phase="ready"], [data-slot="top-up"][data-phase="stopped"]').first().waitFor({ timeout: 15_000 }).catch(() => {});
+        const want = opts.quote === 'fail-message' ? 'A refusal from the server, in words.' : opts.quote === 'fail-bare' || opts.quote === 'no-payto' ? 'Paying isn’t available right now. Try again in a moment.' : 'This costs $1.00. Your balance: $0.00.';
+        verdict(`${label}`, (await status()).includes(want) && (await under()), await status());
+        await shot({ 'fail-message': '73-topup-quote-failed', 'fail-bare': '74-topup-quote-no-answer', 'no-payto': '75-topup-no-payto', real: '76-topup-ready', slow: '' }[opts.quote ?? 'real']);
+      }
+      // A second tap shows something straight away too (later taps showed nothing).
+      if (opts.quote === 'real') {
+        await buy.click();
+        await page.waitForTimeout(200);
+        const text = ((await page.locator('[data-slot="pay"]').first().textContent()) ?? '').replace(/\s+/g, ' ');
+        verdict(`${label}: a second tap shows something at once`, /Paying…|Waiting for your wallet…|Getting the price…|This costs/.test(text), text.slice(0, 120));
+      }
+      if (errors.length) verdict(`${label}: no page errors`, false, errors.join(' | '));
+      await ctx.close();
+    };
+    await run('a wallet-only sign-in: the quote is answered (it went out without its token before)', { quote: 'real' });
+    await run('the wallet never answers', { hang: true });
+    await run('the price takes a while', { quote: 'slow' });
+    await run('a refused quote shows the server\'s sentence', { quote: 'fail-message' });
+    await run('a quote with no answer in words: paying isn\'t available right now', { quote: 'fail-bare' });
+    await run('no payTo: paying isn\'t available right now', { quote: 'no-payto' });
+    console.log(results.join('\n'));
+    console.log(`topup: ${results.filter((r) => r.startsWith('ok')).length} ok, ${results.filter((r) => r.startsWith('FAIL')).length} failed`);
+  }
+  await browser.close();
+  console.log(shots.join('\n'));
+} finally {
+  server.kill('SIGTERM');
+  await stub.close?.();
+  await pgServer.stop();
+}

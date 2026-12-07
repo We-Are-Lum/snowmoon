@@ -25,6 +25,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 import postgres from 'postgres';
+import { expectRefusal } from './lib/pglite-refusal';
 import sharp from 'sharp';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -127,12 +128,7 @@ const sql = postgres('postgres://studio_writer@127.0.0.1:54392/postgres', { prep
 await sql`set role studio_writer`;
 const S = sql as unknown as Sql;
 
-let threw = false;
-try {
-  await saveAddition(S, STRANGER, { jobId: 'c3-b042-added-00000000', chapter: 3, after: 42, start: 40, end: 42 });
-} catch {
-  threw = true;
-}
+const threw = (await expectRefusal(sql, () => saveAddition(S, STRANGER, { jobId: 'c3-b042-added-00000000', chapter: 3, after: 42, start: 40, end: 42 }))).refused;
 check('A. a non-admin can\'t write an addition, whatever the caller checked', threw);
 
 // N. A new picture.
@@ -198,12 +194,7 @@ r = await addPicture(S, GARANCE, req, { jobId, note: 'Zei closer to the glass.',
 check('T. another draft for the same picture (FLUX, no reference), same place', r.status === 200 && r.json.jobId === jobId && calls.filter((c) => c.kind === 'make').at(-1)?.refs === 0 && (await readAdditions(S)).length === 1);
 const hist = await pictureHistory(S);
 check('T. nothing deleted: both versions and every decision stay', hist.versions.get(jobId)?.length === 2 && hist.decisions.get(jobId)?.length === 3);
-let refused = false;
-try {
-  await sql`delete from studio.chapter_picture_additions`;
-} catch {
-  refused = true;
-}
+const refused = (await expectRefusal(sql, () => sql`delete from studio.chapter_picture_additions`)).refused;
 check('T. the site\'s database role can\'t delete an addition', refused);
 
 // H. Hide.

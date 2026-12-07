@@ -37,6 +37,35 @@ export const SYSTEM_FID = 6786;
 export const ADMINS: readonly number[] = [6786, 193912];
 
 /**
+ * Working groups (docs/proposals/working-groups-studio.md, phase 1; Nate, 2026-12-03). A group is a private space where
+ * its members build Scenes and Studies before anything is public. Who belongs is here, not in a table; there is no
+ * invite screen. Person numbers (src/lib/people.ts): 6786 is Nate, 193912 is Garance (her FID; garance.eth maps to it).
+ * - `approved`: Nate approves every group by hand. Only an approved group may ever take Uploads.
+ * - `uploads`: the switch for Uploads (pictures from outside). OFF until Nate turns it on, after registering with NCMEC
+ *   or getting counsel's answer (counsel question 3). Even on, Uploads open only for approved groups, scanned by
+ *   Cloudflare's CSAM Scanning Tool on the site's picture domain (pictures.snowmoon.party, the readers' bucket, on the
+ *   same Cloudflare zone as media.snowmoon.party; Nate, 2026-12-04: "Keep the book's bucket write-proof"); a group
+ *   Nate hasn't approved needs a scanner that checks before storing first (decision D1, docs/agents/design.md §5).
+ * - `privacyCloudflareLine`: the Privacy line on that check ships only once Cloudflare confirms the tool covers R2
+ *   behind a custom domain on the zone (Nate, 2026-12-03).
+ * - `models`: a picture one of these models makes in a Run is a Version; anything else from outside is an Upload
+ *   (Nate, 2026-12-03). Each is a closed model, named with its maker wherever its pictures show.
+ */
+export const WORKING_GROUPS = {
+  uploads: false as boolean,
+  privacyCloudflareLine: false as boolean,
+  models: [
+    { id: 'openai/gpt-image-2.5-sunburst', name: 'GPT Image 2.5 Sunburst', maker: 'OpenAI' },
+    { id: 'google/gemini-3.1-flash-image', name: 'Gemini 3.1 Flash Image', maker: 'Google' },
+  ] as readonly { id: string; name: string; maker: string }[],
+  groups: [
+    { key: 'ep1', name: 'Episode 1', lead: 6786, members: [6786, 193912] as readonly number[], approved: true },
+  ] as readonly { key: string; name: string; lead: number; members: readonly number[]; approved: boolean }[],
+  /** How members are named on group pages (their Farcaster handles). */
+  handles: { 6786: 'naaate', 193912: 'garance' } as Readonly<Record<number, string>>,
+};
+
+/**
  * Website sign-ins (owner, 2026-11-23; branch session-30d): every kind lasts the same, 30 days (Farcaster on the
  * website, wallet, Lens, Bluesky), as the site's own signed session kept in localStorage and sent as the bearer header,
  * never a cookie. Inside the Farcaster app, Quick Auth stays as it is (Farcaster's own token). "Sign out on every
@@ -688,14 +717,18 @@ export const CHALLENGE = {
    */
   // Published by the owner's runs of scripts/publish-bases.ts, 2026-11-06 and 2026-11-12 (version ids; the current default first).
   bases: {
-    zei: ['bffc7b6a-edc7-4fd7-8922-bcab5f8c4c2d', 'bda27851-647f-4461-865a-edf9baf35108', 'b0fee329-7996-4a67-af37-923c7ef72dbd'],
-    gladias: ['68364375-0f33-46fd-9755-2fd2b551198a', '8a491b21-2d32-4673-946c-cff28728088b', 'd5b4c137-71d6-430d-84e1-9ec4044568dc'],
-    bai: ['110d5973-31c2-4d96-9a88-5838d8a6d868', '9ef62849-538e-4c7c-af36-0e069c9541d9', 'fd583b12-62f7-47d7-a247-740bf87528d8'],
-    seila: ['1f64f9f4-ede5-42a4-8f56-a8ecb7f29aba', 'ca078691-677d-4efb-bfa7-50de6c83afd8', '2c597a57-949d-49f8-9c55-e84ad1b26d02'],
-    deluin: ['75a94420-df70-4f43-a3a6-4c2b571e72ab', 'a69718e0-89d9-465f-a783-d4b98aefbe85', '0a126522-d3d5-4e12-a674-18f49dbffbed'],
-    mu: ['15a9af1d-9eef-4e25-be57-738d9823dd74', 'cd616bd9-55bd-4fdd-9c27-56bd7dcc061c', '6f5cd043-39a4-4458-bd42-9a33518f01cf'],
+    // 2026-11-27 (owner): one sheet each from the owner's Midjourney set (two for Gladias), published by his run of
+    // scripts/add-starting-points.ts as new sheets (made from no base; style reference: Deluin on the ledge).
+    zei: ['bffc7b6a-edc7-4fd7-8922-bcab5f8c4c2d', 'bda27851-647f-4461-865a-edf9baf35108', 'b0fee329-7996-4a67-af37-923c7ef72dbd', '69026c8f-5843-45b1-84a2-763d68a4bf15'],
+    gladias: ['68364375-0f33-46fd-9755-2fd2b551198a', '8a491b21-2d32-4673-946c-cff28728088b', 'd5b4c137-71d6-430d-84e1-9ec4044568dc', '99d19ff8-496f-4f6c-a6ca-b5065fa9e953', 'c1db9f38-ea43-4e29-b5d1-c49ac230266f'],
+    bai: ['110d5973-31c2-4d96-9a88-5838d8a6d868', '9ef62849-538e-4c7c-af36-0e069c9541d9', 'fd583b12-62f7-47d7-a247-740bf87528d8', 'a360632a-abcb-4a51-a352-7ead0c201d29'],
+    seila: ['1f64f9f4-ede5-42a4-8f56-a8ecb7f29aba', 'ca078691-677d-4efb-bfa7-50de6c83afd8', '2c597a57-949d-49f8-9c55-e84ad1b26d02', '8297dcbb-05eb-4070-a4a1-7ec1277186b1'],
+    // Deluin's fourth and fifth (owner, 2026-11-26, from @garance's feedback): two of the owner's published Deluin versions,
+    // "Deluin on the ledge" and "Deluin at the game board" (Midjourney, brought in), by version id as publish-bases lists them.
+    deluin: ['75a94420-df70-4f43-a3a6-4c2b571e72ab', 'a69718e0-89d9-465f-a783-d4b98aefbe85', '0a126522-d3d5-4e12-a674-18f49dbffbed', 'ced288e6-1c3f-4d58-bb4c-839ef774bb71', '42588f48-6673-478e-ab54-8e30372743c0', '50cef5cb-327e-4f8b-b482-c8ede34b0f96'],
+    mu: ['15a9af1d-9eef-4e25-be57-738d9823dd74', 'cd616bd9-55bd-4fdd-9c27-56bd7dcc061c', '6f5cd043-39a4-4458-bd42-9a33518f01cf', 'c224688e-2bb9-4617-a41b-8626402c12e4'],
     // Lord Ephelion's three (owner-approved 2026-11-11), published 2026-11-12: A, B, C.
-    ephelion: ['589fd5cb-63a0-4c19-8e1d-5c7704d0262c', 'f913bec7-cbae-4ab5-9865-6c7e4ce9dc7f', '082be0d1-8864-4a76-a5ff-a750d3a6cdc4'],
+    ephelion: ['589fd5cb-63a0-4c19-8e1d-5c7704d0262c', 'f913bec7-cbae-4ab5-9865-6c7e4ce9dc7f', '082be0d1-8864-4a76-a5ff-a750d3a6cdc4', 'deb30fee-5adc-4df8-9c0e-f8db12b50467'],
   } as Record<string, readonly string[]>,
   /**
    * Each character's current default look (owner, 2026-11-05, answer 10; the accounts session's note of that evening):
@@ -719,10 +752,14 @@ export const CHALLENGE = {
     // Lord Ephelion: look A (picks-ephelion-2026-11-11.json, current_default), published 2026-11-12.
     ephelion: '589fd5cb-63a0-4c19-8e1d-5c7704d0262c',
   } as Record<string, string | null>,
-  /** How many bases each character has (owner, 2026-11-11): three for every character. */
-  baseCount: { zei: 3, gladias: 3, bai: 3, seila: 3, deluin: 3, mu: 3, ephelion: 3 } as Record<string, number>,
-  /** The most bases any character may have. */
-  maxBases: 3,
+  /**
+   * How many bases each character may have (owner, 2026-11-11: three each; 2026-11-26: Deluin five; 2026-11-27: Deluin
+   * 7, Gladias 6, the others 4). A limit, not a count: Deluin and Gladias each have one slot open for the first passes
+   * of the owner's Midjourney set, which wait for their recipes.
+   */
+  baseCount: { zei: 4, gladias: 6, bai: 4, seila: 4, deluin: 7, mu: 4, ephelion: 4 } as Record<string, number>,
+  /** The most bases any character may have (seven since 2026-11-27, for Deluin). */
+  maxBases: 7,
   /**
    * The owner's first remixes (owner, 2026-11-04): up to CHALLENGE.firstRemixesShown per character, shown on
    * /challenge under the heading "First remixes by @naaate", below its bases, in the order given here. They are not
@@ -733,13 +770,15 @@ export const CHALLENGE = {
    */
   // Published by the owner's run of scripts/import-first-remixes.ts --launch, 2026-11-06. Deluin: the two the owner picked
   // on 2026-11-04 (hood and mug, the game board). The ink ledge (ced288e6-1c3f-4d58-bb4c-839ef774bb71) is published on its
-  // own page but not listed: firstRemixesShown is 2, and firstRemixesProblems refuses a longer list.
+  // own page but not listed: firstRemixesShown is 2, and firstRemixesProblems refuses a longer list. 2026-11-26: the game
+  // board (42588f48-…) and the ink ledge became Deluin bases (owner), so the game board left this list: a base is never a
+  // first remix.
   firstRemixes: {
     zei: ['70c0a8c3-41a5-43ae-83f4-4b0ddfa9ed51'],
     gladias: ['f07a2f79-9787-4f9d-bb90-5b7ea94ad117', 'd4d8bf9f-0ca9-4a62-871b-0aa10a1fbc25'],
     bai: [],
     seila: ['399836db-6cd9-49e3-9302-77686b2a1161', 'b9983b8c-cde4-40c1-8601-f3f4702d1742'],
-    deluin: ['fb80b4b1-bd9f-4fd1-87ef-4e8003347aaf', '42588f48-6673-478e-ab54-8e30372743c0'],
+    deluin: ['fb80b4b1-bd9f-4fd1-87ef-4e8003347aaf'],
     mu: ['2f29b048-0e82-4d87-8193-9cfffedc9123', 'bb08afdb-f77f-4e07-b451-756460922714'],
     ephelion: [],
   } as Record<string, readonly string[]>,
@@ -940,7 +979,13 @@ export const IMAGES = {
    * perDayFor above; the spend cap for everyone still applies.
    */
   admin: { maxBlocks: 400 },
-  publishesPerDay: 3,
+  /**
+   * Images a person may publish per UTC day (owner, 2026-11-29, before entries close: from 3 to 10 for everyone, 30 for
+   * admins and invited makers). Publishing costs nothing; the spend caps are separate and unchanged. Read through
+   * publishesPerDayFor(fid) (src/lib/images/limits.ts).
+   */
+  publishesPerDay: 10,
+  publishesPerDayInvited: 30,
   /**
    * Across everyone, per UTC day (decision 10), kept apart from the assistant's. Outside the remix challenge (switch off, or after the close);
    * from the owner's flip to the close, CHALLENGE.dailySpendCapUsd. Read through imagesDailySpendCapUsd(), never directly.
@@ -949,7 +994,8 @@ export const IMAGES = {
   /**
    * Wallet sign-in and prepaid generations (owner, 2026-10-13). A wallet account has no free daily
    * count and no Neynar gate: each Generate is paid from its balance at the estimated cost (the
-   * worst case reserved for it) plus `markup`. Paid in USDC or ETH on Base to `payTo`; the app reads
+   * worst case reserved for it) plus `markup`. Paid in USDC on Base to `payTo` (USDC only since 2026-11-25: owner, option A;
+   * ETH already in a balance stays spendable); the app reads
    * the payment onchain and credits it once. Prepaid spend has its own daily cap, apart from the free one.
    * Off until `payTo` is set.
    */
@@ -960,7 +1006,11 @@ export const IMAGES = {
     markup: 0.3,
     /** Suggested amounts in USD; any amount of at least minUsd is credited. */
     packsUsd: [1, 5, 20] as readonly number[],
-    minUsd: 0.5,
+    /**
+     * The smallest payment added: $0.01 (Nate, 2026-11-26 and 2026-12-05: "set the minimum to $0.01 (not one USDC
+     * unit)"). A top-up sends what's missing, or $0.01 when less is missing. Was one USDC unit from 2026-11-25; $0.50 before.
+     */
+    minUsd: 0.01,
     dailyCapUsd: 25,
     chainId: 8453,
     /** Base's own public endpoint unless BASE_RPC_URL is set. */
@@ -1024,8 +1074,12 @@ export const IMAGES = {
     /** A style needs at least this many sample pictures, made with its text (Design 4b). */
     samplesMin: 2,
     samplesMax: 4,
-    /** A sheet needs its front view; side and back are optional. */
-    publishesPerDay: 3,
+    /**
+     * Styles and sheets (new ones and new versions) a person may publish per UTC day (owner, 2026-11-29: 10 for
+     * everyone, 30 for admins and invited makers). Read through designPublishesPerDayFor(fid).
+     */
+    publishesPerDay: 10,
+    publishesPerDayInvited: 30,
     /**
      * Free remixes (owner, 2026-11-04): for an account that passes the check (not an admin, not invited), a sheet's
      * views count as remixes, not pictures. A remix is one sheet's three views, started by its first view; each remix
@@ -1165,6 +1219,18 @@ export const BOUNTY_REVIEW = {
   noteMax: 280,
 } as const;
 
+/**
+ * The bounties /admin/bounty reviews (owner, 2026-12-05; branch bounty-voice): the Ephelion voice bounty (poidh.xyz's
+ * 1582, "Snowmoon: Lord Ephelion (Part A)", bounty 596 on PoidhV3; closes Fri 11 Dec, 11:59 pm Pacific), shown first,
+ * and the backstory bounty with the remix challenge (1546 / 560), archived but still open to look at. Public values.
+ */
+export const REVIEW_BOUNTIES = {
+  ephelion: { bountyId: 596, poidhUrl: 'https://poidh.xyz/base/bounty/1582', name: 'Ephelion voice (Part A)', archived: false },
+  backstory: { bountyId: 560, poidhUrl: 'https://poidh.xyz/base/bounty/1546', name: 'Backstory and the remix challenge', archived: true },
+} as const;
+export type ReviewBounty = keyof typeof REVIEW_BOUNTIES;
+export const isReviewBounty = (x: unknown): x is ReviewBounty => x === 'ephelion' || x === 'backstory';
+
 export function appUrl(): string {
   return process.env.NEXT_PUBLIC_URL?.replace(/\/$/, '') || 'http://localhost:3000';
 }
@@ -1193,6 +1259,13 @@ export const VOICE = {
   testers: [6852, 665530] as readonly number[],
   open: false,
   /**
+   * The recording challenge for every signed-in person (Nate, 2026-12-04: "the challenge opens to any form of sign-in"):
+   * recording, converting within the free try (src/lib/voice/free-try.ts), the pictures and entering, until submissions
+   * close (closes, below). Only those routes (voicePerson(request, 'record')); storyboards, the guide and the readings
+   * stay with admins and testers (open, above). Needs 0059_voice_every_signin.sql applied first.
+   */
+  recordingOpen: true,
+  /**
    * Storyboard pictures (Nate, 2026-11-21): made with the challenge's picture code (GPT Image 2.5 Sunburst the default
    * where OpenAI serves, FLUX and Gemini offered; the same notices and daily limits). No real picture is made before
    * Nate's word: until this is true, the route refuses to call a model. The tests use stand-in cards.
@@ -1206,9 +1279,30 @@ export const VOICE = {
    * /storyboard/spoken/<id> page is "not found" (the local tests turn it on with VOICE_TEST_ON, stand-ins only).
    */
   publish: false,
+  /**
+   * Entering takes in the Ephelion challenge (Nate, 2026-11-26: "people should enter and share takes in this round"):
+   * publishing on for takes only, for those the voice switch lets in (admins and the testers, voiceAllowed); storyboards
+   * stay off (publish, above). The SQL is applied (0054_voice_takes.sql, 2026-11-26/27) and the legal lines reread.
+   */
+  publishTakes: true,
+  /**
+   * When voice submissions close (Nate, 2026-12-04: "close voice submissions in 1 week on Dec 11"): 11:59 pm Pacific on
+   * Friday 11 December 2026, the first instant after it. From then, nothing more is converted or entered, but by admins
+   * and testers (src/lib/voice/closes.ts). Nate confirmed the time: "Close 11:59 pm on Friday the 11th" (2026-12-04).
+   */
+  closes: '2026-12-12T08:00:00Z',
   /** The team's invented speeches (Nate, 2026-11-22): admins only, and not to be published until Nate says. */
   publishInvented: false,
   board: { maxShots: 12, maxTriesPerShot: 3, descriptionMaxChars: 600 },
+  /**
+   * Storyboard pictures for everyone but admins (Nate, 2026-11-23): their own allowance, apart from the images' free
+   * pictures, "20 storyboard pictures a person a day on any model, a GPT picture counting as 1, in their own allowance,
+   * and a $20-a-day storyboard pool. Review both after the challenge's first three days." Counted in studio.image_asks
+   * under pool 'storyboard' and paid as funded 'storyboard' in studio.image_costs (0053_storyboard_pictures.sql), per UTC
+   * day; never in the images' 10 a day or their free cap, and images never in these. Admins stay on the admins' pool.
+   * Used only once realPictures lets everyone in (it is 'admins' today).
+   */
+  pictures: { perPersonPerDay: 20, dailyPoolUsd: 20 },
   provider: 'ElevenLabs',
   models: {
     /** Speech-to-speech ("Voice Changer"). */
@@ -1323,3 +1417,32 @@ export const X_POSTS = {
   /** Only the owner registers the slash command (it uses the bot token, which no agent handles). */
   registerBy: [6786] as readonly number[],
 } as const;
+
+/**
+ * Paid generations for the Ephelion challenge (owner, 2026-11-25; docs: "Snowmoon: Paid generations … v2"; branch
+ * ephelion-paid, PR A). One system: the prepaid balance (Terms §6a), topped up inside the page in USDC on Base. Every
+ * paid generation is a charge on the balance (studio.wallet_debits with person, item and ref; 0061_paid_generations.sql,
+ * applied 2026-11-25), under the account's lock (src/lib/wallet/lock.ts). A charge for something not made is added
+ * back (free retry); if we can't make it, an admin refunds it in USDC to the balance's own wallet (studio.wallet_refunds).
+ * Payment buys generations, never standing (P7). OFF: nothing here is reachable until the owner turns it on, in the
+ * release whose Terms and Privacy describe it (PR B), and, for entries, after a lawyer has looked if the challenge has
+ * rewards.
+ */
+export const EPHELION_PAID = {
+  // ON (Nate, 2026-12-05: "Turning paying on"), in the release after #283's Terms §6a/§6f and Privacy lines went live.
+  enabled: true as boolean,
+  /** The price of each thing, in US dollars (owner, 2026-11-25). */
+  /**
+   * 'ephelion-entry' is one extra generation (Nate, 2026-12-04: "It's not 'paid entry' it's paid extra generation"):
+   * one whole conversion and up to 3 redone sentences; 'ephelion-again' converts that take once more ("pay to add 50 to
+   * convert it again"). The keys are the database's (wallet_debits.item); the page says "generation".
+   */
+  prices: { 'ephelion-entry': 1.0, 'ephelion-picture': 0.2, 'ephelion-again': 0.5 } as const,
+  /** Per person (a FID, or minus a wallet account's number) per UTC day (owner, 2026-11-25). */
+  perPersonPerDay: { 'ephelion-entry': 5, 'ephelion-picture': 10, 'ephelion-again': 10 } as const,
+  /** Paid generations across the site per UTC day, counted at their prices net of charges added back (owner, 2026-11-25). */
+  dailyCapUsd: 25,
+  /** What the top-up panel offers beyond what's missing ("add more for later"). DRAFT. */
+  topUpExtraUsd: 5,
+} as const;
+export type PaidItem = keyof typeof EPHELION_PAID.prices;

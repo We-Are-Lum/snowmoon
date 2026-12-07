@@ -9,7 +9,7 @@ import { correctWords } from '~/lib/voice/correct-words';
  * its history; the old one is removed.
  */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const who = await voicePerson(request);
+  const who = await voicePerson(request, 'record');
   if (who instanceof NextResponse) return who;
   const sql = db();
   if (!sql) return NextResponse.json({ error: 'Not available right now' }, { status: 503 });

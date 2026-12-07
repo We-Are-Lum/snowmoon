@@ -9,10 +9,10 @@ import { inMiniApp, signOut, signOutSocial, signOutWallet, useAuth, useSocialSes
 import { lastChapter, openedChapters } from '~/lib/chat/device';
 import { CHALLENGE_PANEL_KEY, CHALLENGE_RAIL_KEY, challengePanelOpen, challengeRailOpen, isChallengePath } from '~/lib/panel';
 import { COMING, navItems, type NavItem } from '~/lib/nav';
-import { CHALLENGE } from '~/lib/config';
-import { isAdmin } from '~/lib/admins';
+import { CHARACTER_REMIX } from '~/lib/character-remix';
 import type { Intro } from '~/lib/intro';
 import { Assistant } from './assistant';
+import { useGroupsItem } from '~/lib/groups/menu';
 import { ReplayIntro } from './first-visit';
 import { ExternalLinks } from './external-links';
 import { LegalLine } from './legal-line';
@@ -33,9 +33,15 @@ import '../app/assistant/assistant.css';
  *   Under 1200px there is no panel (the assistant is its own page), so nothing changes there.
  * Tells the Farcaster host the app is ready (once).
  */
+/** Full screen, desktop only (Nate, 2026-11-26), remembered on this device. Words reread by Nate as listed in #256 (2026-11-27). */
+export const FOCUS_KEY = 'snowmoon.focus';
+export const FOCUS_WORDS = { on: 'Full screen', off: 'Leave full screen' } as const;
+
 export function AppShell({ chapters, adaptations, intro, children }: { chapters: number; adaptations: number; intro: Intro; children: React.ReactNode }) {
   const path = usePathname() ?? '/';
   const auth = useAuth();
+  // "Working groups", last, for a member signed in on the website only (src/lib/groups/menu.ts).
+  const showGroups = useGroupsItem(auth);
   const [menu, setMenu] = useState(false);
   const [railOpen, setRailOpen] = useState(false); // tablet overlay
   const [collapsed, setCollapsed] = useState(false); // desktop, remembered
@@ -47,6 +53,11 @@ export function AppShell({ chapters, adaptations, intro, children }: { chapters:
   const [chPanel, setChPanel] = useState(false);
   // The rail on challenge pages (owner, 2026-11-11): collapsed unless opened there before on this device.
   const [chRail, setChRail] = useState(false);
+  // Full screen (Nate, 2026-11-26), desktop only: the rail collapsed and the assistant closed, remembered on this device
+  // like the closed panel (Privacy §3, "a few other settings of yours"). It doesn't touch the remembered rail and panel
+  // choices, so turning it off brings both back as they were. The browser's own full screen comes with the click where it
+  // is supported; Esc leaves the browser's full screen only, and the page stays as the viewer chose until they click again.
+  const [focus, setFocus] = useState(false);
   const [last, setLast] = useState(1);
   const [opened, setOpened] = useState<Set<number>>(new Set());
 
@@ -59,6 +70,7 @@ export function AppShell({ chapters, adaptations, intro, children }: { chapters:
       setPanel(localStorage.getItem('snowmoon.panel') !== 'closed');
       setChPanel(challengePanelOpen(localStorage.getItem(CHALLENGE_PANEL_KEY)));
       setChRail(challengeRailOpen(localStorage.getItem(CHALLENGE_RAIL_KEY)));
+      setFocus(localStorage.getItem(FOCUS_KEY) === 'on');
     } catch {
       /* defaults */
     }
@@ -99,18 +111,39 @@ export function AppShell({ chapters, adaptations, intro, children }: { chapters:
     }
   };
   const current = Number(path.match(/^\/chapter\/(\d+)/)?.[1] ?? 0);
-  // The remix challenge's item: for everyone once the owner opens it (CHALLENGE.public), for admins before.
-  const items = navItems(last, adaptations, CHALLENGE.public || (auth.kind === 'signed-in' && isAdmin(auth.fid)));
+  const items = navItems(last, adaptations, undefined, { groups: showGroups });
   const onMp = path === '/minpentai' || path.startsWith('/minpentai/');
   const onChallenge = isChallengePath(path);
-  const showPanel = (onMp ? mpPanel : onChallenge ? chPanel : panel) && !path.startsWith('/assistant');
-  const railCollapsed = onChallenge ? !chRail : collapsed;
+  // The four-step recorder (Nate, 2026-11-26: "the site's side menus are hidden; a slim top bar has Exit"): no rail, top
+  // bar or assistant panel on /ephelion/record; the page draws its own Exit bar.
+  const bare = path === '/ephelion/record';
+  const showPanel = (onMp ? mpPanel : onChallenge ? chPanel : panel) && !path.startsWith('/assistant') && !bare && !focus;
+  const railCollapsed = focus || (onChallenge ? !chRail : collapsed);
+  const toggleFocus = () => {
+    const on = !focus;
+    setFocus(on);
+    remember(FOCUS_KEY, on ? 'on' : null);
+    try {
+      const d = document as Document & { fullscreenEnabled?: boolean };
+      if (on && d.fullscreenEnabled && !d.fullscreenElement && typeof d.documentElement.requestFullscreen === 'function') void d.documentElement.requestFullscreen().catch(() => {});
+      if (!on && d.fullscreenElement && typeof d.exitFullscreen === 'function') void d.exitFullscreen().catch(() => {});
+    } catch {
+      /* the browser has no full screen: the menus alone */
+    }
+  };
   const openPanel = () => (onMp ? setMpPanel(true) : onChallenge ? (setChPanel(true), remember(CHALLENGE_PANEL_KEY, 'open')) : (setPanel(true), remember('snowmoon.panel', null)));
   const closePanel = () => (onMp ? setMpPanel(false) : onChallenge ? (setChPanel(false), remember(CHALLENGE_PANEL_KEY, null)) : (setPanel(false), remember('snowmoon.panel', 'closed')));
 
   return (
-    <div className={`shell${railCollapsed ? ' rail-collapsed' : ''}${showPanel ? ' with-panel' : ''}${onChallenge ? ' on-challenge' : ''}`}>
+    <div className={`shell${railCollapsed ? ' rail-collapsed' : ''}${showPanel ? ' with-panel' : ''}${onChallenge ? ' on-challenge' : ''}${bare ? ' shell-bare' : ''}${focus ? ' is-focus' : ''}`}>
       <ImageZoom />
+      {!bare && (
+        <button type="button" className="focus-toggle" aria-pressed={focus} aria-label={focus ? FOCUS_WORDS.off : FOCUS_WORDS.on} title={focus ? FOCUS_WORDS.off : FOCUS_WORDS.on} onClick={toggleFocus}>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5">
+            {focus ? <path d="M6 1v5H1M10 1v5h5M6 15v-5H1M10 15v-5h5" /> : <path d="M1 6V1h5M15 6V1h-5M1 10v5h5M15 10v5h-5" />}
+          </svg>
+        </button>
+      )}
       <header className="topbar">
         {path.startsWith('/assistant') ? (
           <Link href={`/chapter/${last}`} className="topbar-icon" aria-label={`Back to Chapter ${last}`}>
@@ -222,7 +255,7 @@ export function AppShell({ chapters, adaptations, intro, children }: { chapters:
           </div>
         </aside>
       ) : (
-        !path.startsWith('/assistant') && (
+        !path.startsWith('/assistant') && !bare && (
           <button type="button" className="panel-reopen" onClick={openPanel}>
             Assistant ⟩
           </button>
@@ -245,7 +278,7 @@ function Nav({ items, path, current }: { items: ReturnType<typeof navItems>; pat
     router.push(`/glossary?from=${from}`);
   };
   const isActive = (it: NavItem) =>
-    it.key === 'read' ? current > 0 : it.key === 'listen' || it.key === 'mp-learn' || it.key === 'mp-play' ? false : path.startsWith(it.href.split('#')[0]);
+    it.key === 'read' ? current > 0 : it.key === 'listen' || it.key === 'mp-learn' || it.key === 'mp-play' ? false : it.key === 'references' ? path.startsWith('/references') && !path.startsWith(CHARACTER_REMIX.base) : path.startsWith(it.href.split('#')[0]);
   const link = (it: NavItem) => (
     <Link href={it.href} aria-current={isActive(it) ? 'page' : undefined} onClick={it.key === 'glossary' ? toGlossary : undefined}>
       <span>{it.label}</span>

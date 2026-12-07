@@ -91,11 +91,13 @@ export async function readOnChain(reader: Reader = chain() as Reader, bountyId: 
   return { bounty, claims, readAt: new Date().toISOString() };
 }
 
-let cached: { at: number; value: OnChain } | null = null;
-/** readOnChain, kept for BOUNTY_REVIEW.cacheMs (one admin tapping Next shouldn't read Base each time). */
-export async function onChain(opts: { fresh?: boolean; reader?: Reader } = {}): Promise<OnChain> {
-  if (!opts.fresh && !opts.reader && cached && Date.now() - cached.at < B.cacheMs) return cached.value;
-  const value = await readOnChain(opts.reader);
-  if (!opts.reader) cached = { at: Date.now(), value };
+const cached = new Map<number, { at: number; value: OnChain }>();
+/** readOnChain, kept for BOUNTY_REVIEW.cacheMs per bounty (one admin tapping Next shouldn't read Base each time). */
+export async function onChain(opts: { fresh?: boolean; reader?: Reader; bountyId?: number } = {}): Promise<OnChain> {
+  const id = opts.bountyId ?? B.bountyId;
+  const hit = cached.get(id);
+  if (!opts.fresh && !opts.reader && hit && Date.now() - hit.at < B.cacheMs) return hit.value;
+  const value = await readOnChain(opts.reader, id);
+  if (!opts.reader) cached.set(id, { at: Date.now(), value });
   return value;
 }

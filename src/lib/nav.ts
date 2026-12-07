@@ -13,13 +13,32 @@ export interface NavItem {
   children?: NavItem[];
 }
 
-import { ADAPTATIONS } from './config';
+import { ADAPTATIONS, VOICE } from './config';
+import { CHARACTER_REMIX } from './character-remix';
 
-/** `challenge`: show the remix challenge's item (CHALLENGE.public, or an admin signed in; owner, 2026-11-04: admin-only for now). */
-export function navItems(last: number, adaptations: number, challenge = false): NavItem[] {
-  // The order (owner, 2026-10-29, the next-version plan): Adaptations first, then the Book, References (once
-  // Pictures), Minpentai and the Assistant. Read stays one tap away on the home page and in the reader.
+/**
+ * The challenge item (owner, 2026-12-04, in place of "Remix challenge"): "Voice Lord Ephelion" to /ephelion, with
+ * "Until 11 Dec" beside it, while Part A takes entries (VOICE.closes); from its close, "Challenges" (/challenges), the
+ * past challenges with their results pages. The date beside it is written from VOICE.closes (its last minute), never
+ * by hand.
+ */
+export function challengeItem(now: Date = new Date()): NavItem {
+  const closes = Date.parse(VOICE.closes);
+  if (now.getTime() >= closes) return { key: 'challenge', label: 'Challenges', href: '/challenges' };
+  const day = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Los_Angeles', day: 'numeric', month: 'short' }).format(new Date(closes - 60_000));
+  return { key: 'challenge', label: 'Voice Lord Ephelion', href: '/ephelion', meta: `Until ${day}` };
+}
+
+/**
+ * `groups`: the person signed in on the website is a member of a working group (src/lib/groups/menu.ts asks the server).
+ * Then "Working groups" comes last (Nate, 2026-12-06); for everyone else it isn't there at all.
+ */
+export function navItems(last: number, adaptations: number, now: Date = new Date(), opts: { groups?: boolean } = {}): NavItem[] {
+  // The challenge of the moment first, above everything else, in both its states (owner, 2026-12-06). Then the order
+  // of 2026-10-29 (the next-version plan): Adaptations, the Book, References (once Pictures), Minpentai and the
+  // Assistant. Read stays one tap away on the home page and in the reader.
   const items: NavItem[] = [
+    challengeItem(now),
     { key: 'adaptations', label: 'Adaptations', href: '/adaptations', meta: adaptations ? 'Watch · remix' : undefined },
     {
       key: 'book',
@@ -32,7 +51,16 @@ export function navItems(last: number, adaptations: number, challenge = false): 
         { key: 'glossary', label: 'Glossary', href: '/glossary' },
       ],
     },
-    { key: 'pictures', label: 'References', href: '/references', meta: 'Trial' },
+    // References and, under it, "Remix a character" (owner, 2026-12-04): the challenge's remix screen as a standing tool.
+    {
+      key: 'pictures',
+      label: 'References',
+      href: '/references',
+      children: [
+        { key: 'references', label: 'Browse', href: '/references', meta: 'Trial' },
+        ...(CHARACTER_REMIX.open ? [{ key: 'remix-a-character', label: CHARACTER_REMIX.label, href: CHARACTER_REMIX.base }] : []),
+      ],
+    },
     {
       key: 'minpentai',
       label: 'Minpentai',
@@ -44,12 +72,10 @@ export function navItems(last: number, adaptations: number, challenge = false): 
       ],
     },
     { key: 'assistant', label: 'Assistant', href: '/assistant' },
-    // The remix challenge (owner, 2026-11-03: a /challenge link in the menu). Its page's own title; last, so the
-    // owner's order above is unchanged.
-    { key: 'challenge', label: 'Remix challenge', href: '/challenge' },
   ];
-  // Adaptations are out of view for now (ADAPTATIONS.visible); the challenge until the owner opens it, but to admins.
-  return items.filter((i) => (i.key !== 'adaptations' || ADAPTATIONS.visible) && (i.key !== 'challenge' || challenge));
+  if (opts.groups) items.push({ key: 'groups', label: 'Working groups', href: '/groups' });
+  // Adaptations are out of view for now (ADAPTATIONS.visible).
+  return items.filter((i) => i.key !== 'adaptations' || ADAPTATIONS.visible);
 }
 /** Destinations shown as coming, as text, not links. None now: References (once Pictures) is open as a trial. */
 export const COMING: { label: string; meta: string }[] = [];
