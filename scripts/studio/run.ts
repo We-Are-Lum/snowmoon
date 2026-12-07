@@ -65,6 +65,30 @@ export function forVersion(j: Job, v: string): Job & { why?: string } {
   return o ? { ...j, prompt: o.prompt ?? j.prompt, refs: o.refs ?? j.refs, why: o.why } : j;
 }
 
+/** What a recipe says when its model takes no seed (Nate, 2026-12-06), word for word; the site's group recipes use the same. */
+export const CLOSE_MATCH = 'a re-run gives a close match, not the same picture';
+type SeedFacts = { slug: string; takesSeed: boolean | null; seedSource: string };
+
+/**
+ * The model's exact version and how close a re-run gets, recorded with every picture the kit makes (Nate, 2026-12-06):
+ * the exact model name sent, the version as that name with the date of the call, the model the response names (if it
+ * names one), and the seed or the close-match line, which follows from whether the model takes a seed. A model whose
+ * seed behaviour isn't recorded, or one that takes a seed (the kit sends none yet), is refused: its recipe couldn't be
+ * complete.
+ */
+export function versionFacts(M: SeedFacts, at: Date, responseModel: string | null = null) {
+  if (M.takesSeed === null) return { refuse: `whether ${M.slug} takes a seed isn't recorded (${M.seedSource}); the kit won't run it until it is` } as const;
+  if (M.takesSeed) return { refuse: `${M.slug} takes a seed, and the kit doesn't send one yet` } as const;
+  return {
+    model_sent: M.slug,
+    model_version: `${M.slug}, as sent on ${at.toISOString().slice(0, 10)}`,
+    response_model: responseModel,
+    seed: null,
+    rerun: CLOSE_MATCH,
+    seed_basis: M.seedSource,
+  } as const;
+}
+
 async function main() {
   const GO = process.argv.includes('--go');
   const V = arg('version') || arg('tag') || 'v1';
@@ -79,6 +103,8 @@ async function main() {
   const MODEL = (arg('model') ?? plan0.model ?? 'gpt-image-2.5-sunburst') as ClosedImageModel;
   if (!(MODEL in CLOSED_IMAGE_MODELS)) { console.log(`Unknown model ${MODEL}. Nothing done.`); process.exit(2); }
   const M = CLOSED_IMAGE_MODELS[MODEL];
+  const facts0 = versionFacts(M, new Date());
+  if ('refuse' in facts0) { console.log(`${facts0.refuse}. Nothing done.`); process.exit(2); }
   const OUT = path.resolve(ROOT, plan0.images_out ?? path.join('images-out', path.basename(HERE)));
   const jobsAll = plan0.jobs.map((j) => forVersion(j, V));
   const byId = new Map(jobsAll.map((j) => [j.id, j]));
@@ -160,9 +186,11 @@ async function main() {
         frame = { file: path.relative(ROOT, ff), sha256: sha(buf), crop: `middle ${w}x${h} of ${meta.width}x${meta.height} (top ${top})` };
       }
       await ledger.settle(rid, { id: rid, endpoint: `ai-gateway ${M.slug} (closed model)`, cost_usd: out.costUsd, at: new Date().toISOString(), request_id: out.requestId });
+      const facts = versionFacts(M, new Date(), typeof (out.meta as { model?: unknown })?.model === 'string' ? (out.meta as { model: string }).model : null);
       const recipe = {
         draft: true, label: 'DRAFT · closed model', closed_model: true,
         model: { id: MODEL, maker: M.maker, endpoint: M.slug, weights: 'not published' },
+        ...('refuse' in facts ? {} : facts),
         route: 'Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)',
         date: new Date().toISOString(), purpose: plan0.purpose ?? plan0.about ?? null,
         job: j.id, version: V, stage: j.stage ?? null, frame: j.frame ?? null, prompt: j.prompt, why: j.why ?? null, assist: j.assist ?? null,

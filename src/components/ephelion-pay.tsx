@@ -11,13 +11,18 @@ import { PAY_LINES as P } from '~/lib/voice/pay-wording';
  * then the charge is tried again. A Lens or Bluesky person signs in with a wallet here first and stays who they are
  * (`walletAlongside`: a wallet sign-in is on this device beside theirs). The recording never leaves the device here.
  */
-export function EphelionPay({ item, speechId, priceUsd, signedInAs, walletAlongside, needsWallet, onPaid, onSwitch, switchLabel }: {
+export function EphelionPay({ item, speechId, priceUsd, signedInAs, walletAlongside, needsWallet, verified = false, onPaid, onSwitch, switchLabel }: {
   item: 'ephelion-entry' | 'ephelion-again';
   speechId: string | null;
   priceUsd: number;
   signedInAs: string | null;
   walletAlongside: boolean;
   needsWallet: boolean;
+  /**
+   * Signed in with Farcaster (2026-12-06): a top-up from a wallet verified on that account is added through
+   * /api/wallet/claim-verified, which takes the Farcaster sign-in; /api/wallet/claim takes only a wallet sign-in.
+   */
+  verified?: boolean;
   onPaid: () => void;
   /** "Use another account", beside Pay wherever it appears (Nate, 2026-12-04), so no one without a wallet is stuck. */
   onSwitch?: () => void;
@@ -30,6 +35,8 @@ export function EphelionPay({ item, speechId, priceUsd, signedInAs, walletAlongs
   ) : null;
   const [busy, setBusy] = useState(false);
   const [topUp, setTopUp] = useState(false);
+  // Each tap that finds the balance short opens the top-up afresh (2026-12-06: later taps showed nothing).
+  const [topUpRun, setTopUpRun] = useState(0);
   const [note, setNote] = useState<string | null>(null);
   const usd = `$${priceUsd.toFixed(2)}`;
   const buy = async () => {
@@ -46,6 +53,7 @@ export function EphelionPay({ item, speechId, priceUsd, signedInAs, walletAlongs
     }
     if (j.reason === 'balance') {
       setNote(null);
+      setTopUpRun((n) => n + 1);
       setTopUp(true);
       return;
     }
@@ -70,14 +78,15 @@ export function EphelionPay({ item, speechId, priceUsd, signedInAs, walletAlongs
         </button>
         {switchButton}
       </div>
-      <p className="er-note" data-slot="pay-needs">{P.needs}</p>
-      {item === 'ephelion-entry' && <p className="er-note">{P.generationNote}</p>}
-      {topUp && <TopUp item={item} verified={false} onPaid={() => void buy()} onClose={() => setTopUp(false)} />}
+      {/* Directly under the button, where it's seen (2026-12-06): the status, then the top-up. */}
       {note && (
-        <p className="er-note" role="status">
+        <p className="er-note" role="status" data-slot="pay-status">
           {note}
         </p>
       )}
+      {topUp && <TopUp key={topUpRun} item={item} verified={verified} onPaid={() => void buy()} onClose={() => setTopUp(false)} />}
+      <p className="er-note" data-slot="pay-needs">{P.needs}</p>
+      {item === 'ephelion-entry' && <p className="er-note">{P.generationNote}</p>}
     </div>
   );
 }

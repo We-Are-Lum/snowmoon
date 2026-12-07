@@ -4,6 +4,7 @@ import { EPHELION_PAID, IMAGES } from '~/lib/config';
 import { db } from '~/lib/db';
 import { isPaidItem, paidOpen, quote } from '~/lib/wallet/paid';
 import { alongsideAccount } from '~/lib/voice/paid-voice';
+import { PAID_WORDING as W } from '~/lib/wallet/paid-wording';
 
 /**
  * What the top-up panel shows before anyone pays (owner, 2026-11-25), for the connected wallet (?address=): whether this
@@ -14,14 +15,15 @@ export const dynamic = 'force-dynamic';
 const NO_STORE = { 'Cache-Control': 'private, no-store' };
 
 export async function GET(request: Request) {
-  if (!paidOpen()) return NextResponse.json({ error: 'Not found' }, { status: 404, headers: NO_STORE });
+  // Refusals in words: the top-up shows them as they are (2026-12-06).
+  if (!paidOpen()) return NextResponse.json({ error: W.unavailable }, { status: 404, headers: NO_STORE });
   const person = await getPerson(request);
-  if (person === null) return NextResponse.json({ error: 'Sign in' }, { status: 401, headers: NO_STORE });
+  if (person === null) return NextResponse.json({ error: W.signInAgain }, { status: 401, headers: NO_STORE });
   const params = new URL(request.url).searchParams;
   const item = params.get('item');
-  if (!isPaidItem(item)) return NextResponse.json({ error: 'Bad request' }, { status: 400, headers: NO_STORE });
+  if (!isPaidItem(item)) return NextResponse.json({ error: W.unavailable }, { status: 400, headers: NO_STORE });
   const sql = db();
-  if (!sql) return NextResponse.json({ error: 'No database' }, { status: 503, headers: NO_STORE });
+  if (!sql) return NextResponse.json({ error: W.unavailable }, { status: 503, headers: NO_STORE });
   // For the wallet that will pay: the connected address (answered before anything is sent).
   // A Lens or Bluesky person pays from the wallet signed in alongside (X-Wallet-Session; Nate, 2026-12-04).
   const q = await quote(sql, person, item, params.get('address'), undefined, await alongsideAccount(request, person));
