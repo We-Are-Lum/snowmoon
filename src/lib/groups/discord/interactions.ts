@@ -182,20 +182,21 @@ async function answer(i: Interaction, sql: Sql, deps: Deps, person: number, mine
     }
   }
 
-  // "Add as note" (a message app): a member's own message in a linked thread becomes a note on its shown Version.
+  // "Add as note" (a message app): your own message in a linked thread becomes your note on its shown Version.
   if (i.type === 2 && i.data?.type === 3 && i.data?.name === NAMES.addAsNote) {
     const h = channel ? await threadItem(sql, channel) : null;
     if (!h || !isMember(h.group, person)) return only(WORDS.notLinkedHere);
     const m = i.data.target_id ? i.data.resolved?.messages?.[i.data.target_id] : undefined;
-    const author = isId(m?.author?.id) ? env.members.get(m.author.id) ?? null : null;
-    if (!m || author === null || !isMember(h.group, author)) return only(WORDS.messageNotMember);
+    // Only the person who used it, on their own message (Nate, 2026-12-07): never one member's words under another's name.
+    const authorId = m?.author?.id;
+    if (!m || !isId(authorId) || authorId !== i.member?.user?.id) return only(WORDS.messageNotYours);
     const text = (m.content ?? '').trim();
     if (!text) return only(WORDS.messageNoText);
     if (text.length > MAX_NOTE) return only(WORDS.tooLong);
     const v = await shownVersion(sql, h.group, h.itemId);
     if (!v) return only(WORDS.noVersion(h.label));
     const written = typeof m.timestamp === 'string' && !Number.isNaN(Date.parse(m.timestamp)) ? new Date(m.timestamp).toISOString() : at;
-    await addNote(sql, h.group, v.id, author, text, 'note', { from: 'message', channel_id: channel, message_id: isId(m.id) ? m.id : undefined, at: written, added_by: person });
+    await addNote(sql, h.group, v.id, person, text, 'note', { from: 'message', channel_id: channel, message_id: isId(m.id) ? m.id : undefined, at: written, added_by: person });
     return only(WORDS.addedAsNote(h.label, v.n, itemUrl(h)));
   }
 

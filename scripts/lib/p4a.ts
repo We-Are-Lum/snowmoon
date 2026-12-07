@@ -44,10 +44,10 @@ export const P4A_SOCIAL_SIGN_IN = new Set([
   'src/app/api/auth/bluesky/start/route.ts',
   'src/app/api/auth/bluesky/callback/route.ts',
 ]);
-// Checked exemption, DRAFT, the owner's yes pending (branch groups-discord, 2026-12-07): Discord's Interactions Endpoint
-// for working groups. The owner said yes on 2026-11-26 to this same route for X posts (branch x-posts): "Yes to the P4a
-// exemption for /api/discord/interactions, with the conditions as checked". This branch asks the same for working
-// groups, on the same conditions: Discord's requests come from Discord, not a signed-in browser, so the route can't
+// Checked exemption (branch groups-discord, 2026-12-07; the owner's yes of 2026-12-07, typed in his session: "My P4a
+// answer is yes: the same exemption as X posts, for this route."): Discord's Interactions Endpoint for working groups,
+// on the same conditions as his yes of 2026-11-26 for X posts (branch x-posts), "Yes to the P4a exemption for
+// /api/discord/interactions, with the conditions as checked": Discord's requests come from Discord, not a signed-in browser, so the route can't
 // require a site sign-in. It passes only if the route hands the raw body and headers straight to handleInteraction and
 // imports nothing else of ours, and the handler refuses (401) any request without Discord's Ed25519 signature before it
 // parses or reads anything, then requires the server and a working group member's Discord account

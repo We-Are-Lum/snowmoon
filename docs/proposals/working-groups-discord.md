@@ -1,6 +1,6 @@
 # Working groups in Discord (DRAFT)
 
-**DRAFT, not approved.** Written by the coding agent (Claude, a closed model by Anthropic) on 7 December 2026, branch
+**DRAFT, not approved.** (v2, 7 December: "Add as note" only on your own message; Nate's P4a yes.) Written by the coding agent (Claude, a closed model by Anthropic) on 7 December 2026, branch
 `groups-discord`, from Nate's request of 6 December ("Build the Discord side of working groups as in the brief (v5/v6):
 slash commands, members leaving Notes and 'Ask for a change' from Discord, reading open Notes. Use the same Discord app
 the X posting work uses; never a second bot. Put it behind a switch that stays off.") and the brief,
@@ -19,7 +19,7 @@ no polling, and ordinary messages never become notes by themselves.
 | `/notes` (`shot:` optional) | the open notes, privately: this thread's Shot or Design, the one chosen, or all your groups' | members |
 | `/show` (in a linked thread) | posts the shown Version's picture there, with **Ask for a change** and **Open on snowmoon.party** | members |
 | **Ask for a change** (button) | opens a box; what you write becomes a note of kind "change" on that Version | members |
-| **Add as note** (message app: long-press a message, Apps) | a member's own message in a linked thread becomes a note by its writer, on the shown Version | members |
+| **Add as note** (message app: long-press a message, Apps) | your own message in a linked thread becomes your note, on the shown Version | members, on their own messages |
 | `/link shot:` / `/unlink` | links this thread to a Shot or Design (linking again moves it) / unlinks it | the lead |
 
 Every reply is private (only the person who asked sees it), except `/show`, which posts the picture in the thread.
@@ -38,8 +38,8 @@ to everything and the owner's "Register the Discord commands" button doesn't sho
    site to know which post is which Shot: the lead says so with `/link`. The site never creates channels.
 3. **Pictures go to Discord only by `/show`, only in a thread the lead linked**, so a picture can't land in a public
    channel by accident.
-4. **"Add as note" takes only a group member's own message**, and the note is theirs. Other people's words in the server
-   never reach the site.
+4. **"Add as note" takes only your own message** (Nate, 7 December: refused unless the message's author is the person
+   using it), so nobody's words go in under someone else's name, and other people's words never reach the site.
 5. **Attachments:** `/note` takes no picture yet. The brief says a picture attached to `/note` is an Upload; that comes
    with Uploads' recipes (#292) and the switch for Uploads, in a later step.
 6. **One switch for all groups** (today there is one group). A per-group switch can come with the second group.
@@ -105,9 +105,9 @@ each note's `via` (site or Discord) and where a Discord note came from. Tested i
 ## Principles
 
 - **P4a (sign-in for writes):** the endpoint can't require a site sign-in (Discord sends it). It is a checked exemption,
-  as Nate approved for X posts on this route on 2026-11-26; this branch asks the same for working groups, **his yes
-  pending**: signature first (401), then the server, then a member's Discord account; it keeps only the group's notes
-  and thread links, which only the group sees.
+  as Nate approved for X posts on this route on 2026-11-26, and for working groups on 2026-12-07 ("My P4a answer is
+  yes: the same exemption as X posts, for this route."): signature first (401), then the server, then a member's
+  Discord account; it keeps only the group's notes and thread links, which only the group sees.
 - **People do the creative acts:** every note is a member's own words; the site only files it.
 - **Privacy:** only what a member chose to make a note reaches the site; pictures reach Discord only when a member
   shows one in a linked thread, and Discord keeps them under its own terms (the draft legal lines say so).

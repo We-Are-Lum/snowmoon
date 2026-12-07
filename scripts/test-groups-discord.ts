@@ -286,16 +286,21 @@ const otherV = await addV(otherItem, '#900', [], 'other', otherRun);
 // "Add as note".
 {
   const msg = (author: string, content: string, id = '1700000000000000001') => ({ [id]: { id, content, channel_id: THREAD, timestamp: '2026-12-07T02:30:00.000Z', author: { id: author, username: 'x' } } });
-  const a = await call({ ...base(D.nate, THREAD), type: 2, data: { name: 'Add as note', type: 3, target_id: '1700000000000000001', resolved: { messages: msg(D.garance, 'The arena needs more light.') } } });
+  const before = await count('group_notes');
+  const theirs = await call({ ...base(D.nate, THREAD), type: 2, data: { name: 'Add as note', type: 3, target_id: '1700000000000000001', resolved: { messages: msg(D.garance, 'The arena needs more light.') } } });
+  check('AM1 one member can\'t turn another member\'s message into a note under that member\'s name (the lead included): refused, nothing kept',
+    ephemeral(theirs) && content(theirs) === C.WORDS.messageNotYours && (await count('group_notes')) === before);
+  const a = await call({ ...base(D.garance, THREAD), type: 2, data: { name: 'Add as note', type: 3, target_id: '1700000000000000001', resolved: { messages: msg(D.garance, 'The arena needs more light.') } } });
   const [nt] = await sql<{ version_id: string; person: string; body: string; via: string; discord: Record<string, unknown> }[]>`select version_id, person, body, via, discord from studio.group_notes order by id desc limit 1`;
-  check('AM1 a member\'s own message in a linked thread: a note by its writer, on the shown Version, with when it was written and who added it', ephemeral(a) && Number(nt.version_id) === v1
-    && Number(nt.person) === GARANCE && nt.body === 'The arena needs more light.' && nt.via === 'discord' && nt.discord.from === 'message' && nt.discord.message_id === '1700000000000000001' && nt.discord.at === '2026-12-07T02:30:00.000Z' && nt.discord.added_by === NATE);
+  check('AM2 your own message in a linked thread: your note, on the shown Version, with when it was written', ephemeral(a) && Number(nt.version_id) === v1
+    && Number(nt.person) === GARANCE && nt.body === 'The arena needs more light.' && nt.via === 'discord' && nt.discord.from === 'message' && nt.discord.message_id === '1700000000000000001' && nt.discord.at === '2026-12-07T02:30:00.000Z' && nt.discord.added_by === GARANCE);
   const outsider = await call({ ...base(D.nate, THREAD), type: 2, data: { name: 'Add as note', type: 3, target_id: '1700000000000000002', resolved: { messages: msg(D.stranger, 'not a member', '1700000000000000002') } } });
   const otherGroup = await call({ ...base(D.nate, THREAD), type: 2, data: { name: 'Add as note', type: 3, target_id: '1700000000000000003', resolved: { messages: msg(D.other, 'another group', '1700000000000000003') } } });
-  check('AM2 someone else\'s words (not a member of this group) never become a note', content(outsider) === C.WORDS.messageNotMember && content(otherGroup) === C.WORDS.messageNotMember && (await count('group_notes', `body in ('not a member', 'another group')`)) === 0);
-  const loose = await call({ ...base(D.nate, LOOSE), type: 2, data: { name: 'Add as note', type: 3, target_id: '1700000000000000001', resolved: { messages: msg(D.garance, 'elsewhere') } } });
-  const blank = await call({ ...base(D.nate, THREAD), type: 2, data: { name: 'Add as note', type: 3, target_id: '1700000000000000004', resolved: { messages: msg(D.garance, '  ', '1700000000000000004') } } });
-  check('AM3 outside a linked thread, or a message with no text: refused', content(loose) === C.WORDS.notLinkedHere && content(blank) === C.WORDS.messageNoText);
+  const noAuthor = await call({ ...base(D.nate, THREAD), type: 2, data: { name: 'Add as note', type: 3, target_id: '1700000000000000005', resolved: { messages: { '1700000000000000005': { id: '1700000000000000005', content: 'no author' } } } } });
+  check('AM3 nobody else\'s words (outside the server\'s members, another group\'s, or with no author) become a note', [outsider, otherGroup, noAuthor].every((x) => content(x) === C.WORDS.messageNotYours) && (await count('group_notes', `body in ('not a member', 'another group', 'no author')`)) === 0);
+  const loose = await call({ ...base(D.garance, LOOSE), type: 2, data: { name: 'Add as note', type: 3, target_id: '1700000000000000001', resolved: { messages: msg(D.garance, 'elsewhere') } } });
+  const blank = await call({ ...base(D.garance, THREAD), type: 2, data: { name: 'Add as note', type: 3, target_id: '1700000000000000004', resolved: { messages: msg(D.garance, '  ', '1700000000000000004') } } });
+  check('AM4 outside a linked thread, or a message with no text: refused', content(loose) === C.WORDS.notLinkedHere && content(blank) === C.WORDS.messageNoText);
 }
 
 // The site shows where a note came from.

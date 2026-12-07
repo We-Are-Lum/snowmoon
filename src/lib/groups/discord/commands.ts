@@ -49,7 +49,7 @@ export const WORDS = {
   notLinkedNothing: 'This thread wasn\'t linked.',
   showing: (label: string, n: number, board: string) => `${label} v${n} (${board})`,
   showFailed: 'The picture couldn\'t be shown just now.',
-  messageNotMember: 'Only a group member\'s own message can become a note.',
+  messageNotYours: 'Only your own message can become your note.',
   messageNoText: 'That message has no text to add.',
   addedAsNote: (label: string, n: number, url: string) => `Added as a note on ${label} v${n}. It's on the site: ${url}`,
   askButton: 'Ask for a change',
