@@ -42,8 +42,10 @@ export async function clean(bytes: Buffer): Promise<{ bytes: Buffer; ext: Ext; w
   const fmt = meta?.format === 'jpeg' ? 'jpg' : meta?.format;
   if (!meta?.width || !meta.height || (fmt !== 'png' && fmt !== 'jpg' && fmt !== 'webp')) throw new Error('not a PNG, JPEG or WebP picture');
   const img = sharp(bytes).rotate();
-  const out = fmt === 'png' ? await img.png().toBuffer() : fmt === 'webp' ? await img.webp({ quality: 92 }).toBuffer() : await img.jpeg({ quality: 92 }).toBuffer();
-  return { bytes: out, ext: fmt, width: meta.width, height: meta.height };
+  // Width and height from the re-encoded picture, after .rotate(): a phone photo with an EXIF rotation is stored upright,
+  // so its size before rotating would be swapped (Nate, 2026-12-07).
+  const { data: out, info } = fmt === 'png' ? await img.png().toBuffer({ resolveWithObject: true }) : fmt === 'webp' ? await img.webp({ quality: 92 }).toBuffer({ resolveWithObject: true }) : await img.jpeg({ quality: 92 }).toBuffer({ resolveWithObject: true });
+  return { bytes: out, ext: fmt, width: info.width, height: info.height };
 }
 
 export async function saveVersionImage(group: string, raw: Buffer) {

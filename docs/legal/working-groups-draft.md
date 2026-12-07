@@ -3,11 +3,12 @@
 DRAFT (v3, 2026-12-06), written by a coding agent (Claude, made by Anthropic) for Nate's reread. v3: Uploads go on for
 approved groups, each with its recipe (branch `upload-recipes`; Nate, 2026-12-06). The phase 1 lines below went live with
 #273 on 2026-12-05 after his reread. The **upload recipes** section shows every line this branch changes, before and
-after; that PR must not merge until Nate says "reread". The Cloudflare line stays held until Cloudflare confirms.
+after. Nate's reread, 2026-12-07: "my reread of the Terms 6g and Privacy §4 additions (v3) is OK"; they go live with
+#292. The Cloudflare line stays held until Cloudflare confirms.
 
 Brief: `docs/proposals/working-groups-studio.md`. Code: `src/lib/groups/`, `src/app/api/groups/`, `src/app/groups/`,
 `src/app/review/[token]/`, `src/lib/agents/groups.ts`, `src/components/groups/`, `supabase/migrations/0060_working_groups.sql`,
-`supabase/migrations/NEXT_upload_recipes.sql`.
+`supabase/migrations/0063_upload_recipes.sql` (applied 2026-12-07).
 
 ## Live since #273 (phase 1, reread 2026-12-05)
 
@@ -42,7 +43,7 @@ Not added (already covered): the pictures a group's runs make are the project's 
 Gateway by OpenAI or Google (Privacy section 7 already says "OpenAI and Google receive, through Vercel AI Gateway, the
 prompt and the reference pictures for some of the pictures the project makes itself").
 
-## Upload recipes (this branch; Nate's reread needed)
+## Upload recipes (reread by Nate 2026-12-07; live with #292)
 
 What the site does once this ships: Uploads are on for groups Nate has approved (today only ours). A member uploads a
 picture with the publishing agreement (its exact words are kept with it) and a recipe: who made it, what kind (an AI

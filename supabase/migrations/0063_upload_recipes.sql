@@ -1,7 +1,8 @@
--- NEXT_upload_recipes.sql: a recipe for every Upload of a working group (Nate, 2026-12-06), enough to closely recreate the
+-- 0063_upload_recipes.sql: a recipe for every Upload of a working group (Nate, 2026-12-06), enough to closely recreate the
 -- picture, saved finished or not, editable by its uploader or the group's lead until a published work uses it, then frozen.
--- Unnumbered on its branch (upload-recipes); it takes the next free number at merge, checked against origin/main and
--- production. NOT APPLIED anywhere. Drafted by the coding agent (Claude, a closed model by Anthropic); tested in PGlite by
+-- Numbered at merge, 2026-12-07 (branch upload-recipes): main's last was 0062_paid_voice.sql and no branch holds 0063.
+-- APPLIED by the owner in production on 2026-12-07: A, B and C, the read-back passing (the agent's read-only check
+-- afterwards: applied). Drafted by the coding agent (Claude, a closed model by Anthropic); tested in PGlite by
 -- the agent (npm run test:upload-recipes: every migration before it, then A, B, B again, C, D refused with a recipe on
 -- record, D, B again). Requires 0060_working_groups.sql.
 --

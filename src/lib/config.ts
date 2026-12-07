@@ -39,7 +39,7 @@ export const ADMINS: readonly number[] = [6786, 193912];
 /**
  * Working groups (docs/proposals/working-groups-studio.md, phase 1; Nate, 2026-12-03). A group is a private space where
  * its members build Scenes and Studies before anything is public. Who belongs is here, not in a table; there is no
- * invite screen. Person numbers (src/lib/people.ts): 6786 is Nate, 193912 is Garance (her FID; garance.eth maps to it).
+ * invite screen. Person numbers (src/lib/people.ts): 6786 is Nate, 193912 is Garance (his FID; garance.eth maps to it).
  * - `approved`: Nate approves every group by hand. Only an approved group may ever take Uploads.
  * - `uploads`: the switch for Uploads (pictures from outside). ON for approved groups only (Nate, 2026-12-06; today only
  *   ours, ep1), each with its recipe (src/lib/groups/upload-recipe.ts). Before any group Nate hasn't approved gets uploads,

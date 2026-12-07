@@ -62,7 +62,8 @@ export const LEGAL: {
   // #281 ("Remix a character"): its merge day, 2026-12-05 (PT); moves if the merge does.
   // #244 (prepaid USDC only): its merge day, 2026-12-05 (PT).
   // #283 (paid extra generations): its merge day, 2026-12-05 (PT), with the PR that turns paying on right after.
-  effective: '2026-12-05',
+  // #292 (upload recipes: Uploads on for approved groups, each with a recipe): its merge day, 2026-12-07 (PT).
+  effective: '2026-12-07',
   // The owner said "Reread" on 2026-10-10 (words 3iuvyo, 1r2aajz), and on 2026-10-18 of the drafted
   // changes ("I've read the drafted Terms and Privacy changes and approve them: this is my 'reread'"),
   // covering both pages at these words.
@@ -196,7 +197,11 @@ export const LEGAL: {
     // USDC refund, Lens or Bluesky paying with a wallet alongside, "Paying buys generations only. It never affects how
     // entries are judged."; §6f: "Anyone signed in can enter. … Otherwise, or to try again, you buy extra generations
     // (section 6a)." Held until the release that turns paying on (owner, 2026-12-05). The words before were 1sfwchr.
-    terms: { words: '4mheu0', on: '2026-12-05', by: 'FID 6786' },
+    // 2026-12-07, owner's reread for #292 (upload recipes), typed in his session: "my reread of the Terms 6g and Privacy
+    // §4 additions (v3) is OK." §6g adds "Members of a group we have approved can upload pictures to it, each with a
+    // recipe saying who made it and how. … A work can't be published while a picture it uses lacks that agreement or a
+    // complete recipe." (docs/legal/working-groups-draft.md, v3). The words before were 4mheu0.
+    terms: { words: '14z21cq', on: '2026-12-07', by: 'FID 6786' },
     // Plus one sentence the drafted list missed (Privacy §4, images): "your name (Farcaster name or wallet
     // address)", the owner's own words for tonight's publish (2026-10-18), so the page stays true for wallet accounts.
     // 2026-10-19, the owner's "Reread is done" for push 3, at these words: My picks in §4 (the owner's own sentence),
@@ -450,7 +455,11 @@ export const LEGAL: {
     // 2026-12-05, owner's reread for #283 (paid extra generations): the new item ("If you buy an extra generation or
     // another conversion in the Ephelion challenge: …") and the wallet line ("… added back to your balance, or refunded,
     // because a generation didn't give you what you paid for"). The words before were 14cgoye.
-    privacy: { words: 'slizxx', on: '2026-12-05', by: 'FID 6786' },
+    // 2026-12-07, owner's reread for #292 (upload recipes), typed in his session: "my reread of the Terms 6g and Privacy
+    // §4 additions (v3) is OK." §4's working groups item adds "If you upload a picture to a group, we keep the picture,
+    // without its embedded data such as location, … and anyone with the picture's link can open the picture."
+    // (docs/legal/working-groups-draft.md, v3). The words before were slizxx.
+    privacy: { words: '193o6na', on: '2026-12-07', by: 'FID 6786' },
   },
 };
 

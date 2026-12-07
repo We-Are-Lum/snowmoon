@@ -1,6 +1,6 @@
 /**
  * A recipe for every Upload (Nate, 2026-12-06). No network, no production database: an in-memory Postgres (PGlite)
- * with every migration before NEXT_upload_recipes.sql, then that file part by part, read as studio_writer; pictures in a
+ * with every migration before 0063_upload_recipes.sql, then that file part by part, read as studio_writer; pictures in a
  * temporary folder (GROUPS_TEST_STORE), never in a bucket. Fails (exit 1) on any problem; rules are proven on planted
  * faults ("proof: …").
  *
@@ -47,7 +47,7 @@ const throws = async (f: () => Promise<unknown>, re?: RegExp) => {
 };
 
 // --- The migration file -------------------------------------------------------------------------------------------
-const FILE = 'supabase/migrations/NEXT_upload_recipes.sql';
+const FILE = 'supabase/migrations/0063_upload_recipes.sql';
 const text = read(FILE);
 const at = (h: string) => text.indexOf(`\n-- ${h}`);
 const between = (a: string, b: string | null) => text.slice(text.indexOf('\n', at(a) + 1) + 1, b ? at(b) : text.length);
@@ -62,8 +62,8 @@ const uncomment = (s: string) => {
   return i < 0 || j < 0 ? '' : lines.slice(i, j + 1).map((l) => l.replace(/^-- ?/, '')).join('\n');
 };
 const undo = uncomment(between('D. UNDO', null));
-check('M1 the file says who runs it (postgres, in the Supabase SQL Editor), that it is not applied, and needs 0060', /MUST RUN AS postgres/.test(text) && /Supabase SQL Editor/.test(text) && /NOT APPLIED/.test(text) && /Requires 0060_working_groups\.sql/.test(text));
-check('M2 unnumbered on its branch (NEXT_), so it takes its number at merge', path.basename(FILE).startsWith('NEXT_'));
+check('M1 the file says who runs it (postgres, in the Supabase SQL Editor), that the owner applied it, and needs 0060', /MUST RUN AS postgres/.test(text) && /Supabase SQL Editor/.test(text) && /APPLIED by the owner in production on 2026-12-07/.test(text) && /Requires 0060_working_groups\.sql/.test(text));
+check('M2 numbered at merge, 0063, after main\'s 0062, and the only 0063', path.basename(FILE) === '0063_upload_recipes.sql' && readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => f.startsWith('0063_')).length === 1 && readdirSync(path.join(ROOT, 'supabase/migrations')).includes('0062_paid_voice.sql'));
 check('M3 A ends in rollback, B in commit, C is a rolled-back read-back ending READ-BACK PASSED, D undoes', dry.startsWith('begin;') && dry.endsWith('rollback;') && mig.startsWith('begin;') && mig.endsWith('commit;') && readBack.startsWith('begin;') && readBack.endsWith('rollback;') && /READ-BACK PASSED/.test(readBack) && /drop table if exists studio\.group_upload_recipe_edits/.test(undo));
 check('M4 the dry run is the migration word for word', dry.slice(0, -'rollback;'.length) === mig.slice(0, -'commit;'.length));
 check('M5 the read-back uses realistic Uploads and recipes (through the functions) and deletes rows', /group_add_upload\('ep1', 193912/.test(readBack) && /group_set_upload_recipe\(/.test(readBack) && /delete from studio\.group_uploads/.test(readBack) && /delete from studio\.group_upload_recipe_edits/.test(readBack));
@@ -71,7 +71,7 @@ check('M6 the read-back sets no role (the SQL Editor cannot)', !/set role/i.test
 
 const pg = new PGlite();
 await pg.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;`);
-for (const f of readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort()) await pg.exec(read(`supabase/migrations/${f}`));
+for (const f of readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => /^\d{4}_.*\.sql$/.test(f) && f < path.basename(FILE)).sort()) await pg.exec(read(`supabase/migrations/${f}`));
 await pg.exec(`insert into studio.works values ('snowmoon','Snowmoon','GPL-3.0','x') on conflict do nothing`);
 // An Upload stored before recipes existed (as 0060 allowed).
 await pg.exec(`insert into studio.group_uploads (group_key, uploaded_by, media_key, sha256, width, height, credit, made_how, publish_agreed_at, agreement)
@@ -274,6 +274,22 @@ check('L4 P6b: the recipe edits (who edited) are private', /'group_upload_recipe
   const key = (await sql`select media_key from studio.group_uploads where id = ${r.body.upload!}`)[0].media_key as string;
   const meta = await sharp(readFileSync(path.join(STORE, 'public', key))).metadata();
   check('L8 a picture sent with embedded data (EXIF) is stored without it', sent && r.status === 200 && !meta.exif && !meta.xmp && !meta.iptc);
+}
+{
+  // A phone photo taken upright: the camera's pixels are 40 × 20, with EXIF orientation 6 (turn 90° clockwise to view),
+  // so the picture is 20 wide and 40 tall (Nate, 2026-12-07).
+  const rotated = await sharp({ create: { width: 40, height: 20, channels: 3, background: '#357' } }).jpeg().withMetadata({ orientation: 6 }).toBuffer();
+  const sentOrientation = (await sharp(rotated).metadata()).orientation;
+  const c = await F.clean(rotated);
+  const cm = await sharp(c.bytes).metadata();
+  check('O1 clean(): a photo with an EXIF rotation is stored upright, and its width and height are the stored picture\'s (not swapped)',
+    sentOrientation === 6 && c.width === 20 && c.height === 40 && cm.width === 20 && cm.height === 40 && !cm.orientation, `${c.width}×${c.height}, stored ${cm.width}×${cm.height}`);
+  const f = new FormData();
+  f.set('file', new Blob([new Uint8Array(rotated)], { type: 'image/jpeg' }), 'phone.jpg'); f.set('agreement', A.UPLOAD_AGREEMENT); f.set('recipe', JSON.stringify({ v: 1, made_by: 'Nate', kind: 'photo', anything_else: 'a phone photo, taken upright' }));
+  const r = await post(NATE, f);
+  const [row] = await sql<{ media_key: string; width: number; height: number }[]>`select media_key, width, height from studio.group_uploads where id = ${r.body.upload!}`;
+  const stored = await sharp(readFileSync(path.join(STORE, 'public', row.media_key))).metadata();
+  check('O2 uploaded through the site, the record\'s width and height match the stored picture (20 × 40)', r.status === 200 && row.width === 20 && row.height === 40 && stored.width === 20 && stored.height === 40, `record ${row.width}×${row.height}, file ${stored.width}×${stored.height}`);
 }
 
 check('G1 no protocol errors between the site and the test database', gate.protocolErrors().length === 0, gate.protocolErrors().join('; '));

@@ -249,7 +249,7 @@ check('V9 the line is word for word: "a re-run gives a close match, not the same
 // The function itself refuses another group's rows (it is security definer), whatever the site checks first.
 const oItem = await S.createItem(W, 'other', otherStudy, 'Their design', OTHER_LEAD);
 const oV = await S.addVersion(W, 'other', { itemId: oItem, runId: otherRun, parentId: null, source: 'model', image: await F.saveVersionImage('other', await png(8, 8, '#123')), recipe: recipe('theirs'), costUsd: 0.05, directedBy: OTHER_LEAD, agentId: null, agentName: null, refs: [], answers: [] });
-// Uploads come only through studio.group_add_upload (NEXT_upload_recipes.sql), with their recipe.
+// Uploads come only through studio.group_add_upload (0063_upload_recipes.sql), with their recipe.
 const oUp = await S.addUpload(W, 'other', OTHER_LEAD, { key: 'groups/uploads/other/' + 'e'.repeat(32) + '.png', sha256: 'f'.repeat(64), width: 8, height: 8 },
   { v: 1, made_by: 'Them', kind: 'hand', made_with: 'pencil' }, A.UPLOAD_AGREEMENT);
 const oNote = await S.addNote(W, 'other', oV.id, OTHER_LEAD, 'their note');

@@ -1861,7 +1861,7 @@ add({
         insert into studio.group_uploads (group_key, uploaded_by, media_key, sha256, width, height, credit, made_how, publish_agreed_at, agreement)
           values ('ep1', 42, 'groups/uploads/ep1/${'c'.repeat(32)}.png', '${'d'.repeat(64)}', 10, 10, 'someone', 'a drawing', now(), '${'I agree to the publishing rule. '.repeat(2)}');
       end if; end $$;
-      -- Upload recipes (NEXT_upload_recipes.sql): one edit of a recipe, by person 42.
+      -- Upload recipes (0063_upload_recipes.sql): one edit of a recipe, by person 42.
       do $$ begin if to_regclass('studio.group_upload_recipe_edits') is not null then
         insert into studio.group_upload_recipe_edits (upload_id, recipe, complete, edited_by)
           select id, '{"v": 1, "made_by": "someone", "kind": "hand", "made_with": "pencil"}', true, 42 from studio.group_uploads where uploaded_by = 42 limit 1;
