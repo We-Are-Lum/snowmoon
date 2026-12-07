@@ -792,8 +792,10 @@ try {
       const pay = page.locator('[data-slot="record-pay"]');
       const recBtn = page.getByRole('button', { name: 'Start recording' });
       if (c.listen === 'none') {
-        // With a recording kept on the device, the Record step shows it (no pay step in its place).
-        verdict(`${c.label}, with a recording already on this device: it's kept`, (await page.getByRole('button', { name: 'Next: listen' }).count()) > 0, '');
+        // A recording kept on the device stays reachable: step 4 (Listen) is open (a restored recording is reached
+        // through the steps, as on main; "Next: listen" shows only right after stopping a new one).
+        const four = page.locator('button[data-step="4"]:visible').first();
+        verdict(`${c.label}, with a recording already on this device: it's kept, and Listen is open`, (await four.count()) > 0 && !(await four.isDisabled()), '');
       } else if (c.record) {
         verdict(`${c.label}: the Record step has the record button`, (await recBtn.count()) > 0 && (await pay.count()) === 0);
       }
@@ -807,9 +809,12 @@ try {
         await page.getByRole('button', { name: 'Stop' }).first().click();
       }
       step = 'to Listen';
-      if (c.listen) {
+      if (c.listen === 'none') await page.locator('button[data-step="4"]:visible').first().click();
+      else if (c.listen) {
         await page.getByRole('button', { name: 'Next: listen' }).waitFor({ timeout: 30_000 });
         await page.getByRole('button', { name: 'Next: listen' }).click();
+      }
+      if (c.listen) {
         await page.locator('.er-take').waitFor({ timeout: 15_000 });
         const line = page.locator('[data-way]').first();
         await line.waitFor({ timeout: 10_000 }).catch(() => {});
