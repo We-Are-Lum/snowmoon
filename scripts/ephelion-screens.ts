@@ -628,7 +628,7 @@ try {
               var tx = a.params && a.params[0] || {};
               var d = String(tx.data || '');
               if (f.estimateFails) throw new Error('estimate unavailable');
-              if (d.slice(0, 10) === '0xa9059cbb' && BigInt('0x' + d.slice(74)) > BigInt(f.usdc)) { var rv = new Error('execution reverted: ERC20: transfer amount exceeds balance'); rv.code = 3; throw rv; }
+              if (d.slice(0, 10) === '0xa9059cbb' && BigInt('0x' + d.slice(74)) > BigInt(f.usdc)) { var rv = new Error('execution reverted: transfer amount exceeds balance'); rv.code = 3; throw rv; }
               return '0xc350';
             }
             if (m === 'eth_maxPriorityFeePerGas') return '0xf4240';
