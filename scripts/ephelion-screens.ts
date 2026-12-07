@@ -21,6 +21,7 @@ const url = arg('url');
 const out = arg('out');
 // --only=passage: only the passage flow (2026-11-27), so its two conversions fit the day's limit.
 // --only=paid: only the paid flow (Nate, 2026-12-04), with paying switched on for this local copy (VOICE_TEST_PAID).
+// --only=topup: the top-up's states at phone width (2026-12-06), paying on for this local copy too.
 const only = arg('only');
 const SIZES = [[390, 844], [1440, 900]] as const;
 if (!url || !out || !/^http:\/\/127\.0\.0\.1:\d+$/.test(url)) throw new Error('--url=http://127.0.0.1:<port> and --out are required');
@@ -78,6 +79,9 @@ await pg.exec(`select studio.use_voice_free_try(${USED}, 'whole')`);
 // The paid flow (--only=paid): a Farcaster account below the check with a linked wallet holding $2.00, and a Bluesky
 // person below the check whose own wallet holds $0.50 (short of a generation), signed in alongside later.
 const PAYERS = [4246, 4247] as const; // one per size, so each starts from $2.00 with nothing bought
+// --only=gate (2026-12-06): one account with a paid generation (PAYERS[0]'s linked wallet), one the check can't answer for.
+const GATE_PAID = PAYERS[0];
+const GATE_UNKNOWN = 4250;
 const BSKY2_DID = 'did:plc:cccccccccccccccccccccccc';
 await pg.exec(`insert into studio.check_decisions (network, account, threshold, passed) values ('farcaster', '${PAYERS[0]}', 'neynar-score>=0.7', false), ('farcaster', '${PAYERS[1]}', 'neynar-score>=0.7', false), ('bluesky', '${BSKY2_DID}', 'age30d+5posts30d', false)`);
 const bsky2Id = (await pg.query<{ id: number }>(`insert into studio.social_accounts (kind, subject, handle) values ('bluesky', '${BSKY2_DID}', 'payer.bsky.social') returning id::int as id`)).rows[0].id;
@@ -107,8 +111,8 @@ const env = {
   VOICE_TEST_PICTURE_DIR: PIC_DIR,
   // GPT Image for the free picture (a stand-in card here): a country OpenAI serves, as the local runs set it.
   CLOSED_MODELS_TEST_COUNTRY: 'FR',
-  VOICE_TEST_FID: `${NATE},${PASSING},${USED},${FAILING},${PAYERS.join(',')},${BSKY2}`,
-  ...(only === 'paid' ? { VOICE_TEST_PAID: '1', IMAGES_TICKET_SECRET: TICKET_SECRET } : {}),
+  VOICE_TEST_FID: `${NATE},${PASSING},${USED},${FAILING},${PAYERS.join(',')},${BSKY2},${GATE_UNKNOWN}`,
+  ...(only === 'paid' || only === 'topup' || only === 'gate' ? { VOICE_TEST_PAID: '1', IMAGES_TICKET_SECRET: TICKET_SECRET } : {}),
   VOICE_TEST_STORE: STORE,
   ELEVENLABS_BASE_URL: 'http://127.0.0.1:54397',
   VOICE_TICKET_SECRET: 'ephelion-screens-secret-0123456789',
@@ -582,6 +586,293 @@ try {
       shots.push(name('65-bluesky-wallet-alongside-short'));
       await b.close();
     }
+  }
+  // The top-up is never blank (2026-12-06, Nate's phone in MetaMask's browser: a wallet-only sign-in's quote went out
+  // without its token, and the panel showed nothing). At phone width, a wallet-only sign-in with $0, a stand-in wallet
+  // that can hang, the clock moved past the wallet's time limit, and the quote answered by the server or replaced:
+  // every state says something, directly under the button.
+  if (only === 'topup') {
+    process.env.IMAGES_TICKET_SECRET = TICKET_SECRET;
+    const { signSession } = await import('../src/lib/wallet/session');
+    const results: string[] = [];
+    const verdict = (name: string, ok: boolean, detail = '') => { results.push(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` (${detail})` : ''}`); };
+    const run = async (label: string, opts: { hang?: boolean; quote?: 'real' | 'fail-message' | 'fail-bare' | 'no-payto' | 'slow'; funds?: 'enough' | 'short-usdc' | 'no-usdc' | 'short-gas' | 'check-fails' | 'estimate-fails' }) => {
+      const address = `0x${(0xe00 + results.length + Math.floor(Math.random() * 1000)).toString(16).padStart(40, '0')}`;
+      const acct = (await pg.query<{ id: number }>(`insert into studio.wallet_accounts (address) values ($1) returning id::int as id`, [address])).rows[0].id;
+      const token = signSession(acct, address)!;
+      const ctx = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: 390, height: 844 } });
+      // As plain script text: a function would be compiled here with helpers (__name) the page doesn't have.
+      await ctx.addInitScript({ content: `
+        localStorage.setItem('snowmoon.wallet', JSON.stringify({ token: ${JSON.stringify('TOK')}, address: ${JSON.stringify('ADDR')}, short: ${JSON.stringify('SHORT')}, exp: Math.floor(Date.now() / 1000) + 86400 }));
+        localStorage.setItem('snowmoon.intro-seen', 'v2');
+        window.__hang = HANG;
+        window.ethereum = {
+          request: async function (a) {
+            var m = a && a.method;
+            if (m === 'eth_requestAccounts' || m === 'eth_accounts') return window.__hang ? new Promise(function () {}) : [${JSON.stringify('ADDR')}];
+            if (m === 'eth_chainId') return '0x2105';
+            if (m === 'wallet_switchEthereumChain') return null;
+            // The balance check (2026-12-06): USDC and ETH balances, gas and fees, by window.__funds.
+            var f = window.__funds || { usdc: '0x4c4b40', eth: '0x38d7ea4c68000', fail: false };
+            if (m === 'eth_call') {
+              if (f.fail) throw new Error('rpc down');
+              var c = a.params && a.params[0] || {};
+              var to = String(c.to || '').toLowerCase();
+              if (to === '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913') return '0x' + f.usdc.slice(2).padStart(64, '0');
+              if (to === '0x420000000000000000000000000000000000000f') return '0x' + '3b9aca00'.padStart(64, '0');
+              throw new Error('eth_call not in this test');
+            }
+            if (m === 'eth_getBalance') { if (f.fail) throw new Error('rpc down'); return f.eth; }
+            if (m === 'eth_estimateGas') {
+              // Like Base: estimating a USDC transfer above the wallet's balance reverts (Nate, 2026-12-06).
+              var tx = a.params && a.params[0] || {};
+              var d = String(tx.data || '');
+              if (f.estimateFails) throw new Error('estimate unavailable');
+              if (d.slice(0, 10) === '0xa9059cbb' && BigInt('0x' + d.slice(74)) > BigInt(f.usdc)) { var rv = new Error('execution reverted: transfer amount exceeds balance'); rv.code = 3; throw rv; }
+              return '0xc350';
+            }
+            if (m === 'eth_maxPriorityFeePerGas') return '0xf4240';
+            if (m === 'eth_gasPrice') return '0x5f5e100';
+            if (m === 'eth_blockNumber') return '0x1';
+            if (m === 'eth_getBlockByNumber') return { number: '0x1', hash: '0x' + '1'.repeat(64), parentHash: '0x' + '0'.repeat(64), timestamp: '0x0', baseFeePerGas: '0x5f5e100', gasLimit: '0x1c9c380', gasUsed: '0x0', transactions: [] };
+            if (m === 'eth_sendTransaction') { window.__asked = true; var err = new Error('User rejected the request.'); err.code = 4001; throw err; }
+            throw new Error('not in this test: ' + m);
+          },
+          on: function () {},
+          removeListener: function () {},
+        };
+      `.replaceAll('"TOK"', JSON.stringify(token)).replaceAll('"ADDR"', JSON.stringify(address)).replaceAll('"SHORT"', JSON.stringify(`${address.slice(0, 6)}…${address.slice(-4)}`)).replace('HANG', String(Boolean(opts.hang))) });
+      await ctx.route('**/api/chat/status', (rt) => rt.fulfill({ status: 200, contentType: 'application/json', body: '{"ready":false}' }));
+      let release: (() => void) | null = null;
+      if (opts.quote === 'fail-message') await ctx.route('**/api/paid/quote**', (rt) => rt.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: 'A refusal from the server, in words.' }) }));
+      if (opts.quote === 'fail-bare') await ctx.route('**/api/paid/quote**', (rt) => rt.fulfill({ status: 502, contentType: 'text/html', body: '<html>Bad gateway</html>' }));
+      if (opts.quote === 'no-payto') await ctx.route('**/api/paid/quote**', async (rt) => { const r = await rt.fetch(); const j = await r.json(); await rt.fulfill({ response: r, json: { ...j, payTo: null } }); });
+      if (opts.quote === 'slow') await ctx.route('**/api/paid/quote**', async (rt) => { await new Promise<void>((r) => { release = r; }); await rt.continue(); });
+      const page = await ctx.newPage();
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(String(e)));
+      await page.clock.install();
+      await page.goto(`${url}/ephelion/record`);
+      const buy = page.getByRole('button', { name: /^Buy an extra generation/ }).first();
+      await buy.waitFor({ timeout: 30_000 });
+      await buy.click();
+      const panel = page.locator('[data-slot="top-up"]').first();
+      await panel.waitFor({ timeout: 15_000 });
+      const status = async () => ((await panel.textContent()) ?? '').replace(/\s+/g, ' ').trim();
+      const under = async () => {
+        const b = await buy.boundingBox();
+        const t = await panel.boundingBox();
+        return Boolean(b && t && t.y >= b.y + b.height - 1 && t.y - (b.y + b.height) < 140);
+      };
+      const shot = async (name: string) => { await page.waitForTimeout(300); await page.screenshot({ path: path.join(out, `${name}-390.png`), fullPage: false }); shots.push(path.join(out, `${name}-390.png`)); };
+      await buy.scrollIntoViewIfNeeded();
+      if (opts.hang) {
+        await page.waitForTimeout(500);
+        verdict(`${label}: waiting on the wallet, it says so, under the button`, (await status()).includes('Waiting for your wallet…') && (await under()), await status());
+        await shot('70-topup-waiting-wallet');
+        await page.clock.fastForward(46_000);
+        await page.locator('[data-slot="top-up"][data-phase="stopped"]').waitFor({ timeout: 10_000 }).catch(() => {});
+        verdict(`${label}: after 45 seconds, the wallet didn't answer, with Try again`, (await status()).includes('Your wallet didn’t answer. Open it, then try again.') && (await page.locator('[data-slot="top-up-retry"]').count()) === 1, await status());
+        await shot('71-topup-wallet-timeout');
+        await page.evaluate('window.__hang = false');
+        await page.locator('[data-slot="top-up-retry"]').click();
+        await page.locator('[data-slot="top-up"][data-phase="ready"]').waitFor({ timeout: 15_000 }).catch(() => {});
+        verdict(`${label}: Try again asks the wallet again, and the price comes`, (await status()).includes('This costs $1.00'), await status());
+      } else if (opts.quote === 'slow') {
+        await page.locator('[data-slot="top-up"][data-phase="quote"]').waitFor({ timeout: 10_000 }).catch(() => {});
+        verdict(`${label}: waiting on the price, it says so`, (await status()).includes('Getting the price…') && (await under()), await status());
+        await shot('72-topup-getting-price');
+        (release as (() => void) | null)?.();
+        await page.locator('[data-slot="top-up"][data-phase="ready"]').waitFor({ timeout: 15_000 }).catch(() => {});
+      } else {
+        await page.locator('[data-slot="top-up"][data-phase="ready"], [data-slot="top-up"][data-phase="stopped"]').first().waitFor({ timeout: 15_000 }).catch(() => {});
+        const want = opts.quote === 'fail-message' ? 'A refusal from the server, in words.' : opts.quote === 'fail-bare' || opts.quote === 'no-payto' ? 'Paying isn’t available right now. Try again in a moment.' : 'This costs $1.00. Your balance: $0.00.';
+        verdict(`${label}`, (await status()).includes(want) && (await under()), await status());
+        await shot({ 'fail-message': '73-topup-quote-failed', 'fail-bare': '74-topup-quote-no-answer', 'no-payto': '75-topup-no-payto', real: '76-topup-ready', slow: '' }[opts.quote ?? 'real']);
+      }
+      // The price in: the first pay button on screen at 390 px, focus on the panel (2026-12-06).
+      if (opts.quote === 'real' && !opts.funds) {
+        const pay = page.getByRole('button', { name: /^Pay \$1\.00, what's missing/ });
+        const box = await pay.boundingBox();
+        const focused = await page.evaluate('document.activeElement && document.activeElement.getAttribute("data-slot")');
+        verdict(`${label}: the first pay button is on screen at 390 px, and focus is on the panel`, Boolean(box && box.y >= 0 && box.y + box.height <= 844) && focused === 'top-up', `${box ? Math.round(box.y) : 'none'} / ${focused}`);
+        await shot('76b-topup-pay-on-screen');
+      }
+      // Before the wallet is asked to send: its balances on Base (2026-12-06).
+      if (opts.funds) {
+        const funds = { enough: { usdc: '0x4c4b40', eth: '0x38d7ea4c68000', fail: false }, 'short-usdc': { usdc: '0x61a80', eth: '0x38d7ea4c68000', fail: false }, 'no-usdc': { usdc: '0x0', eth: '0x38d7ea4c68000', fail: false }, 'short-gas': { usdc: '0x4c4b40', eth: '0xe8d4a51000', fail: false }, 'check-fails': { usdc: '0x0', eth: '0x0', fail: true }, 'estimate-fails': { usdc: '0x4c4b40', eth: '0x38d7ea4c68000', fail: false, estimateFails: true } }[opts.funds];
+        await page.evaluate(`window.__funds = ${JSON.stringify(funds)}; window.__asked = false;`);
+        await page.getByRole('button', { name: /^Pay \$1\.00, what's missing/ }).click();
+        const statusLine = page.locator('[data-slot="top-up-status"]').first();
+        await statusLine.waitFor({ timeout: 15_000 }).catch(() => {});
+        // Wait for the answer, not the first "Waiting for your wallet…": a refusal line, or the wallet being asked.
+        await page.waitForFunction(`(() => { const t = (document.querySelector('[data-slot="top-up-status"]') || {}).textContent || ''; return window.__asked || /Nothing was sent|couldn’t check/.test(t); })()`, undefined, { timeout: 15_000 }).catch(() => {});
+        await page.waitForTimeout(300);
+        const said = ((await statusLine.textContent().catch(() => '')) ?? '').trim();
+        const asked = await page.evaluate('Boolean(window.__asked)');
+        if (opts.funds === 'enough') verdict(`${label}: enough on Base: the wallet is asked to send`, asked === true, `${said} / asked ${asked}`);
+        if (opts.funds === 'no-usdc') verdict(`${label}: no USDC at all: its balance said, not "couldn't check" (the estimate would revert on Base)`, asked === false && said === 'This wallet has 0.00 USDC on Base; this payment needs 1.00 USDC. Nothing was sent.', said);
+        if (opts.funds === 'estimate-fails') verdict(`${label}: the fee estimate fails with enough USDC: a fixed gas limit is used, and the wallet is asked`, asked === true, `${said} / asked ${asked}`);
+        if (opts.funds === 'short-usdc') verdict(`${label}: short on USDC: the wallet isn't opened; its balance and the need, in words`, asked === false && said === 'This wallet has 0.40 USDC on Base; this payment needs 1.00 USDC. Nothing was sent.', said);
+        if (opts.funds === 'short-gas') verdict(`${label}: short on ETH for the fee: the wallet isn't opened; its ETH and the fee, in words`, asked === false && /^This wallet has 0\.000001 ETH on Base for the network fee; it needs about 0\.0000\d+ ETH\. Nothing was sent\.$/.test(said), said);
+        if (opts.funds === 'check-fails') {
+          verdict(`${label}: the check fails: it says so, with Try anyway, and the wallet isn't opened yet`, asked === false && said === 'We couldn’t check this wallet’s balance on Base. You can try anyway.' && (await page.locator('[data-slot="top-up-try-anyway"]').count()) === 1, said);
+          await shot('79-topup-check-failed');
+          await page.locator('[data-slot="top-up-try-anyway"]').click();
+          await page.waitForTimeout(1200);
+          verdict(`${label}: Try anyway asks the wallet`, Boolean(await page.evaluate('Boolean(window.__asked)')));
+        } else await shot({ enough: '77-topup-enough-wallet-asked', 'short-usdc': '78-topup-short-usdc', 'no-usdc': '78a-topup-no-usdc', 'short-gas': '78b-topup-short-gas', 'estimate-fails': '77b-topup-estimate-fails' }[opts.funds]);
+      }
+      // A second tap shows something straight away too (later taps showed nothing).
+      if (opts.quote === 'real' && !opts.funds) {
+        await buy.click();
+        await page.waitForTimeout(200);
+        const text = ((await page.locator('[data-slot="pay"]').first().textContent()) ?? '').replace(/\s+/g, ' ');
+        verdict(`${label}: a second tap shows something at once`, /Paying…|Waiting for your wallet…|Getting the price…|This costs/.test(text), text.slice(0, 120));
+      }
+      if (errors.length) verdict(`${label}: no page errors`, false, errors.join(' | '));
+      await ctx.close();
+    };
+    await run('a wallet-only sign-in: the quote is answered (it went out without its token before)', { quote: 'real' });
+    await run('the wallet never answers', { hang: true });
+    await run('the price takes a while', { quote: 'slow' });
+    await run('a refused quote shows the server\'s sentence', { quote: 'fail-message' });
+    await run('a quote with no answer in words: paying isn\'t available right now', { quote: 'fail-bare' });
+    await run('no payTo: paying isn\'t available right now', { quote: 'no-payto' });
+    await run('enough USDC and ETH', { quote: 'real', funds: 'enough' });
+    await run('short on USDC', { quote: 'real', funds: 'short-usdc' });
+    await run('no USDC at all', { quote: 'real', funds: 'no-usdc' });
+    await run('the fee estimate fails', { quote: 'real', funds: 'estimate-fails' });
+    await run('short on ETH for the fee', { quote: 'real', funds: 'short-gas' });
+    await run('the balance check fails', { quote: 'real', funds: 'check-fails' });
+    console.log(results.join('\n'));
+    console.log(`topup: ${results.filter((r) => r.startsWith('ok')).length} ok, ${results.filter((r) => r.startsWith('FAIL')).length} failed`);
+  }
+  // Recording needs a way to convert it (Nate, 2026-12-06): the Record step and the Listen line at 390 px, for an
+  // account with its free try, with a paid generation, with neither, with the check not answering, and an admin.
+  if (only === 'gate') {
+    const results: string[] = [];
+    const verdict = (name: string, ok: boolean, detail = '') => { results.push(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` (${detail})` : ''}`); };
+    // A paid generation in GATE_PAID's balance: its linked wallet charged $1.00 and the charge recorded as a generation.
+    const acct = (await pg.query<{ id: number }>(`select account_id::int as id from studio.wallet_links where fid = $1 limit 1`, [GATE_PAID])).rows[0].id;
+    const debit = (await pg.query<{ id: number }>(`insert into studio.wallet_debits (account_id, usd, person, item, ref) values ($1, 1.00, $2, 'ephelion-entry', 'gate') returning id::int as id`, [acct, GATE_PAID])).rows[0].id;
+    await pg.query(`select studio.record_paid_voice($1::bigint, $2::bigint)`, [debit, GATE_PAID]);
+    for (const fid of [PASSING, GATE_PAID, USED, GATE_UNKNOWN, NATE]) {
+      const r = await fetch(`${url}/api/voice/status`, { headers: { authorization: `Bearer voice-test-${fid}` } });
+      const c = ((await r.json()) as { consent: { sha256: string } }).consent;
+      await fetch(`${url}/api/voice/consent`, { method: 'POST', headers: { authorization: `Bearer voice-test-${fid}` }, body: JSON.stringify({ sha256: c.sha256 }) });
+    }
+    const cases = [
+      { fid: PASSING, label: 'free try (qualifies, unused)', record: true, listen: 'free' },
+      { fid: GATE_PAID, label: 'a paid generation waiting', record: true, listen: 'paid' },
+      { fid: USED, label: 'neither (free try used, nothing paid)', record: false, listen: 'none' },
+      { fid: GATE_UNKNOWN, label: 'the check can\'t answer (unknown)', record: true, listen: null },
+      { fid: NATE, label: 'an admin', record: true, listen: 'insider' },
+    ] as const;
+    for (const c of cases) {
+      let step = 'start';
+      const ctx = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: 390, height: 844 }, permissions: ['microphone'] });
+      try {
+      await ctx.addInitScript({ content: `localStorage.setItem('snowmoon.signin', JSON.stringify({ token: 'voice-test-${c.fid}', fid: ${c.fid}, username: 'gate', exp: Math.floor(Date.now() / 1000) + 86400 })); localStorage.setItem('snowmoon.intro-seen', 'v2');` });
+      await ctx.route('**/api/chat/status', (rt) => rt.fulfill({ status: 200, contentType: 'application/json', body: '{"ready":false}' }));
+      const page = await ctx.newPage();
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(String(e)));
+      const name = (s: string) => path.join(out, `${s}-390.png`);
+      await page.goto(`${url}/ephelion/record`);
+      await page.locator('button[data-speech]').first().waitFor({ timeout: 30_000 });
+      // "Neither": a recording already on this device is kept (the Listen step then shows its line).
+      if (c.listen === 'none') {
+        const sid = (await (await fetch(`${url}/api/voice/status`, { headers: { authorization: `Bearer voice-test-${c.fid}` } })).json() as { speeches: { id: string }[] }).speeches[0].id;
+        await page.evaluate(`(async () => {
+          const db = await new Promise((res, rej) => { const r = indexedDB.open('snowmoon-voice-takes', 1); r.onupgradeneeded = () => r.result.createObjectStore('takes', { keyPath: 'key' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+          const blob = new Blob([new Uint8Array(40000)], { type: 'audio/webm' });
+          await new Promise((res, rej) => { const t = db.transaction('takes', 'readwrite'); t.objectStore('takes').put({ key: '${c.fid}:${sid}', fid: ${c.fid}, speechId: '${sid}', blob, seconds: 10, type: blob.type, savedAt: Date.now(), sha256: '${'b'.repeat(64)}', passage: null }); t.oncomplete = () => res(null); t.onerror = () => rej(t.error); });
+          db.close();
+        })()`);
+        // The page reads this device's recordings when it loads.
+        await page.reload();
+        await page.locator('button[data-speech]').first().waitFor({ timeout: 30_000 });
+      }
+      // Steps 1 and 2 stay open to everyone.
+      await page.locator('button[data-speech]').first().click();
+      await page.getByRole('button', { name: 'Use this speech' }).click();
+      await page.locator('[data-voice]').first().click();
+      await page.getByRole('button', { name: 'Next: record' }).click();
+      await page.waitForTimeout(800);
+      const pay = page.locator('[data-slot="record-pay"]');
+      const recBtn = page.getByRole('button', { name: 'Start recording' });
+      if (c.listen === 'none') {
+        // A recording kept on the device stays reachable: step 4 (Listen) is open (a restored recording is reached
+        // through the steps, as on main; "Next: listen" shows only right after stopping a new one).
+        const four = page.locator('button[data-step="4"]:visible').first();
+        verdict(`${c.label}, with a recording already on this device: it's kept, and Listen is open`, (await four.count()) > 0 && !(await four.isDisabled()), '');
+      } else if (c.record) {
+        verdict(`${c.label}: the Record step has the record button`, (await recBtn.count()) > 0 && (await pay.count()) === 0);
+      }
+      await page.screenshot({ path: name(`80-gate-record-${c.fid}`), fullPage: false });
+      shots.push(name(`80-gate-record-${c.fid}`));
+      step = 'recording';
+      if (c.listen && c.listen !== 'none') {
+        await recBtn.click();
+        await page.locator('.er-badge-rec').waitFor({ timeout: 10_000 });
+        await page.waitForTimeout(2600);
+        await page.getByRole('button', { name: 'Stop' }).first().click();
+      }
+      step = 'to Listen';
+      if (c.listen === 'none') await page.locator('button[data-step="4"]:visible').first().click();
+      else if (c.listen) {
+        await page.getByRole('button', { name: 'Next: listen' }).waitFor({ timeout: 30_000 });
+        await page.getByRole('button', { name: 'Next: listen' }).click();
+      }
+      if (c.listen) {
+        await page.locator('.er-take').waitFor({ timeout: 15_000 });
+        const line = page.locator('[data-way]').first();
+        await line.waitFor({ timeout: 10_000 }).catch(() => {});
+        await line.scrollIntoViewIfNeeded().catch(() => {});
+        const way = await line.getAttribute('data-way').catch(() => null);
+        const text = ((await line.textContent().catch(() => '')) ?? '').replace(/\s+/g, ' ').trim();
+        const want = { free: 'Your free try: one recording turned into his voice, and up to 3 redone sentences.', paid: 'Paid: one generation is ready. Turn your recording into his voice.', none: 'Turning this recording into his voice needs an extra generation.', insider: '' }[c.listen];
+        const convert = page.getByRole('button', { name: /^Make it his voice/ });
+        if (c.listen === 'none') verdict(`${c.label}: Listen says it needs an extra generation, with Buy right there, and "Make it his voice" waits`, way === 'none' && text.startsWith(want) && /Buy an extra generation · \$1\.00/.test(text) && (await convert.isDisabled()), text.slice(0, 160));
+        else if (c.listen === 'insider') verdict(`${c.label}: Listen shows the day's allowance, not a free try`, way === 'insider', `${way}: ${text.slice(0, 100)}`);
+        else verdict(`${c.label}: Listen says what's true`, way === c.listen && text === want, `${way}: ${text}`);
+        await page.screenshot({ path: name(`81-gate-listen-${c.fid}`), fullPage: false });
+        shots.push(name(`81-gate-listen-${c.fid}`));
+      }
+      if (errors.length) verdict(`${c.label}: no page errors`, false, errors.join(' | '));
+      } catch (e) {
+        verdict(`${c.label}: ran to the end`, false, `stopped at ${step}: ${String(e).split('\n')[0]}`);
+        const pages = ctx.pages();
+        if (pages[0]) await pages[0].screenshot({ path: path.join(out, `89-gate-stopped-${c.fid}-390.png`) }).catch(() => {});
+      }
+      await ctx.close();
+    }
+    // Neither, with nothing on the device: the pay step stands where the record button would be.
+    {
+      const ctx = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: 390, height: 844 }, permissions: ['microphone'] });
+      await ctx.addInitScript({ content: `localStorage.setItem('snowmoon.signin', JSON.stringify({ token: 'voice-test-${USED}', fid: ${USED}, username: 'gate', exp: Math.floor(Date.now() / 1000) + 86400 })); localStorage.setItem('snowmoon.intro-seen', 'v2');` });
+      await ctx.route('**/api/chat/status', (rt) => rt.fulfill({ status: 200, contentType: 'application/json', body: '{"ready":false}' }));
+      const page = await ctx.newPage();
+      const name = (s: string) => path.join(out, `${s}-390.png`);
+      await page.goto(`${url}/ephelion/record`);
+      await page.locator('button[data-speech]').nth(1).waitFor({ timeout: 30_000 });
+      await page.locator('button[data-speech]').nth(1).click();
+      await page.getByRole('button', { name: 'Use this speech' }).click();
+      await page.locator('[data-voice]').first().click();
+      await page.getByRole('button', { name: 'Next: record' }).click();
+      const pay = page.locator('[data-slot="record-pay"]');
+      await pay.waitFor({ timeout: 15_000 }).catch(() => {});
+      await pay.scrollIntoViewIfNeeded().catch(() => {});
+      const text = ((await pay.textContent().catch(() => '')) ?? '').replace(/\s+/g, ' ').trim();
+      verdict('neither: one Buy on the Record step (the top card gives way to the pay step)', (await page.getByRole('button', { name: /^Buy an extra generation/ }).count()) === 1);
+      verdict('neither, nothing on this device: the pay step in place of the record button, with why, Buy and "Use another account"', (await page.getByRole('button', { name: 'Start recording' }).count()) === 0 && text.startsWith('This account has no free try and no paid generation') && /Buy an extra generation · \$1\.00/.test(text) && /Use another account/.test(text), text.slice(0, 200));
+      await page.screenshot({ path: name('82-gate-record-pay'), fullPage: false });
+      shots.push(name('82-gate-record-pay'));
+      await ctx.close();
+    }
+    console.log(results.join('\n'));
+    console.log(`gate: ${results.filter((r) => r.startsWith('ok')).length} ok, ${results.filter((r) => r.startsWith('FAIL')).length} failed`);
   }
   await browser.close();
   console.log(shots.join('\n'));

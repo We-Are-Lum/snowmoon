@@ -730,6 +730,25 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
     </section>
   );
 
+  // How a recording would be turned into his voice for this account (Nate, 2026-12-06): an admin or tester's daily
+  // allowance; the eligibility check not answering (record, and it is checked again at conversion); the free try, if it
+  // qualifies and is unused; a paid generation in the balance; or nothing yet.
+  const convertWay: 'insider' | 'unknown' | 'free' | 'paid' | 'none' = !s.eligibility
+    ? 'insider'
+    : s.eligibility.eligible === true && s.eligibility.whole
+      ? 'free'
+      : s.paid?.open && (s.paid.left?.wholes ?? 0) > 0
+        ? 'paid'
+        : s.eligibility.eligible === 'unknown'
+          ? 'unknown'
+          : 'none';
+  const buyGeneration = s.paid?.open && s.paid.prices ? (
+    <EphelionPay item="ephelion-entry" speechId={speechId} priceUsd={s.paid.prices.generation} signedInAs={social?.name ?? null} walletAlongside={walletAlongside !== null} needsWallet={via === 'lens' || via === 'bluesky'} verified={via === 'farcaster'} onPaid={() => { setMessage(PAY.ready(1)); void load(); }} onSwitch={() => void switchAccount()} switchLabel={EL.switchAccount} />
+  ) : (
+    <div className="er-row">
+      <button type="button" className="er-btn er-quiet" onClick={() => void switchAccount()}>{EL.switchAccount}</button>
+    </div>
+  );
   const state = countdown !== null ? 'count' : recording ? 'rec' : take && stoppedAt !== null ? 'stop' : 'ready';
   const badge =
     state === 'count' ? <span className="er-badge er-badge-count">{W.countdown}</span> : state === 'rec' ? <span className="er-badge er-badge-rec">● {W.recording}</span> : state === 'stop' ? <span className="er-badge er-badge-stop">{W.stopped}</span> : null;
@@ -751,6 +770,18 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
       {phone && <span className="er-badge-slot">{badge}</span>}
     </div>
   );
+  // No way to convert a recording yet (Nate, 2026-12-06): the pay step where the record button would be, so no one
+  // records what can't be turned into his voice. Steps 1 and 2 stay open; a recording already on the device is kept.
+  // Once paid, load() brings the record button back without a reload.
+  const recordOrPay =
+    convertWay === 'none' && state === 'ready' ? (
+      <div className="er-card er-record-pay" data-slot="record-pay">
+        <p className="er-note">{s.paid?.open ? PAY.recordNeeds : `${PAY.recordNeeds} ${EL.payNotYet}`}</p>
+        {buyGeneration}
+      </div>
+    ) : (
+      recButton
+    );
   const readerControls = (
     <div className="er-reader">
       <label className="er-switch">
@@ -913,7 +944,7 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
             {againPaid ? PAY.againLine : CONVERT_AGAIN.line}{' '}
             {againPaid && s.paid?.prices ? (
               // Without the admins' daily allowance: "Convert it again" is a paid conversion (Nate, 2026-12-04: $0.50).
-              <EphelionPay item="ephelion-again" speechId={speechId} priceUsd={s.paid.prices.again} signedInAs={social?.name ?? null} walletAlongside={walletAlongside !== null} needsWallet={via === 'lens' || via === 'bluesky'} onPaid={() => { setMessage(PAY.readyAgain); setAgain('yes'); void load(); }} onSwitch={() => void switchAccount()} switchLabel={EL.switchAccount} />
+              <EphelionPay item="ephelion-again" speechId={speechId} priceUsd={s.paid.prices.again} signedInAs={social?.name ?? null} walletAlongside={walletAlongside !== null} needsWallet={via === 'lens' || via === 'bluesky'} verified={via === 'farcaster'} onPaid={() => { setMessage(PAY.readyAgain); setAgain('yes'); void load(); }} onSwitch={() => void switchAccount()} switchLabel={EL.switchAccount} />
             ) : (
               <button type="button" className="er-btn er-small" disabled={busy !== null || (!s.eligibility && (s.today?.conversionsLeft ?? 1) <= 0)} onClick={() => setAgain('yes')}>{CONVERT_AGAIN.again}</button>
             )}{' '}
@@ -927,12 +958,25 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
           <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
           <span>{W.sendTick(picked.name)}</span>
         </label>
-        <button type="button" className="er-btn er-wide" onClick={() => void makeHis()} disabled={!agree || !s.ready || busy !== null}>
+        <button type="button" className="er-btn er-wide" onClick={() => void makeHis()} disabled={!agree || !s.ready || busy !== null || (convertWay === 'none' && again !== 'yes')}>
           {busy === 'convert' ? W.converting : `${again === 'yes' ? CONVERT_AGAIN.again : phone ? W.makeHisVoice(picked.name) : W.makeHis} (≈ ${credits(take.seconds).toLocaleString('en-US')} credits)`}
         </button>
         {/* After Part A closes, recording stays open (Nate, 2026-12-04): the closed line, then the free try as before. */}
         {s.closed && <p className="er-kicker" data-slot="closed">{FT.closed}</p>}
-        {s.freeTry ? <p className="er-kicker" data-slot="free-try">{s.freeTry.whole ? FT.line : s.paid?.open ? FT.wholeUsedPaid : FT.wholeUsed}</p> : s.today && <p className="er-kicker">{W.today(s.today.credits, s.today.capCredits, s.today.conversionsLeft)}</p>}
+        {/* The line that's true for this account, directly under the button (Nate, 2026-12-06): its free try only if it
+            qualifies and hasn't used it; the paid generations waiting; or that it needs one, with Buy right here. */}
+        {convertWay === 'free' ? (
+          <p className="er-kicker" data-slot="free-try" data-way="free">{FT.line}</p>
+        ) : convertWay === 'paid' ? (
+          <p className="er-kicker" data-slot="free-try" data-way="paid">{PAY.ready(s.paid!.left!.wholes)}</p>
+        ) : convertWay === 'none' ? (
+          <div data-slot="free-try" data-way="none">
+            <p className="er-kicker">{PAY.convertNeeds}</p>
+            {buyGeneration}
+          </div>
+        ) : (
+          convertWay === 'insider' && s.today && <p className="er-kicker" data-way="insider">{W.today(s.today.credits, s.today.capCredits, s.today.conversionsLeft)}</p>
+        )}
       </div>
     ) : (
       <div className="er-card er-converted">
@@ -1097,7 +1141,7 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
           {downloadButton(speech)}
           {badge}
           {webClient && <p className="er-warn">{W.webClient}</p>}
-          {recButton}
+          {recordOrPay}
           {rec.error && <p className="er-warn">{rec.error}</p>}
           {nudge}
           {pausedNote}
@@ -1133,7 +1177,7 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
             {pausedNote}
             {nudge}
             {readerControls}
-            {recButton}
+            {recordOrPay}
             {rec.error && <p className="er-warn">{rec.error}</p>}
           </>
         );
@@ -1186,7 +1230,7 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
         {!s.paid?.open && <button type="button" className="er-btn" onClick={() => void switchAccount()}>{EL.switchAccount}</button>}
       </div>
       {s.paid?.open && s.paid.prices ? (
-        <EphelionPay item="ephelion-entry" speechId={speechId} priceUsd={s.paid.prices.generation} signedInAs={social?.name ?? null} walletAlongside={walletAlongside !== null} needsWallet={via === 'lens' || via === 'bluesky'} onPaid={() => { setMessage(PAY.ready(1)); void load(); }} onSwitch={() => void switchAccount()} switchLabel={EL.switchAccount} />
+        <EphelionPay item="ephelion-entry" speechId={speechId} priceUsd={s.paid.prices.generation} signedInAs={social?.name ?? null} walletAlongside={walletAlongside !== null} needsWallet={via === 'lens' || via === 'bluesky'} verified={via === 'farcaster'} onPaid={() => { setMessage(PAY.ready(1)); void load(); }} onSwitch={() => void switchAccount()} switchLabel={EL.switchAccount} />
       ) : null}
       <p className="er-note" id="er-pay-note">{s.paid?.open ? '' : `${EL.payNotYet} `}{EL.switchNote}</p>
       <p className="er-note"><Link href="/you">{EL.link}</Link></p>
@@ -1219,7 +1263,8 @@ export function EphelionRecorder({ fallback, signedOut }: { fallback: React.Reac
       {!s.ready && <p className="er-warn er-pad" role="status">{W.notReady}</p>}
       {message && <p className="er-warn er-pad" role="alert">{message}</p>}
       {carried && <p className="er-note er-pad" role="status" data-slot="carried">{EL.carried}</p>}
-      {eligibilityCard}
+      {/* On Record and Listen with no way to convert, the pay step stands in the page itself (Buy once, where it's used). */}
+      {step >= 3 && convertWay === 'none' ? null : eligibilityCard}
       <div className="er">
         {wide && (
           <aside className="er-side">
