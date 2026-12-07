@@ -15,9 +15,8 @@ only. Never put a token or key in chat.
 
 ## A. The merge
 
-1. **You:** reread the Discord wording in PR #246, all in `src/lib/x-posts/wording.ts` (the plan's section 3, plus
-   the `confirm` option: "Yes, I mean the @ mention (it tags that X account)"). Say what to change, or say it reads
-   right.
+1. **You:** reread the lines in the Drive list "Snowmoon: X posts, lines to reread" (numbered; #246's are 2 to 69).
+   Answer by number with what to change, or say they read right.
 2. **You:** say "merge #246".
 3. **Me:**
    - Give `NEXT_x_posts.sql` its number: the next free one after main's highest (0062 tonight), checked against
@@ -129,10 +128,13 @@ automatic delete on hide (nothing links a team post to a work). Its PR holds:
 - the Privacy §7 line, drafted for your reread;
 - a check (`check:principles`) that refuses posting on unless Privacy §7 says what X receives.
 
-1. **You:** reread the Privacy §7 line (in the Drive list). Say "reread" or what to change.
+1. **You:** reread the Privacy §7 line (item 1 in the Drive list). Say "reread" or what to change. The same item asks
+   whether Privacy §10's announcement applies.
 2. **Me, in the same PR:** record your reread (P6k), turn `X_POSTS.post` on, rerun the checks.
-3. **You:** do Part C (the X app and its four values in Vercel) and redeploy from the dashboard. This can be before or
-   after the merge: with posting off, the values sit unused.
+3. **You:** do Part C (the X app and its four values in Vercel) and redeploy from the dashboard, **before** saying
+   "merge" for release 2. Once it merges, posting is on. Without the values, the first approved card would be sent to X
+   and refused (the card would say "X refused this post", and nothing would be posted). Until then the values sit
+   unused.
 4. **You:** say "merge" for release 2.
 5. **Me:** merge, wait for `/api/version`, then the live checks (section E, "after release 2").
 6. **You and two others:** a first real post, then Delete from X. I read the log: one "posted" ($0.015 or $0.20) and
