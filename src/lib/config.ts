@@ -39,20 +39,21 @@ export const ADMINS: readonly number[] = [6786, 193912];
 /**
  * Working groups (docs/proposals/working-groups-studio.md, phase 1; Nate, 2026-12-03). A group is a private space where
  * its members build Scenes and Studies before anything is public. Who belongs is here, not in a table; there is no
- * invite screen. Person numbers (src/lib/people.ts): 6786 is Nate, 193912 is Garance (her FID; garance.eth maps to it).
+ * invite screen. Person numbers (src/lib/people.ts): 6786 is Nate, 193912 is Garance (his FID; garance.eth maps to it).
  * - `approved`: Nate approves every group by hand. Only an approved group may ever take Uploads.
- * - `uploads`: the switch for Uploads (pictures from outside). OFF until Nate turns it on, after registering with NCMEC
- *   or getting counsel's answer (counsel question 3). Even on, Uploads open only for approved groups, scanned by
- *   Cloudflare's CSAM Scanning Tool on the site's picture domain (pictures.snowmoon.party, the readers' bucket, on the
- *   same Cloudflare zone as media.snowmoon.party; Nate, 2026-12-04: "Keep the book's bucket write-proof"); a group
- *   Nate hasn't approved needs a scanner that checks before storing first (decision D1, docs/agents/design.md §5).
+ * - `uploads`: the switch for Uploads (pictures from outside). ON for approved groups only (Nate, 2026-12-06; today only
+ *   ours, ep1), each with its recipe (src/lib/groups/upload-recipe.ts). Before any group Nate hasn't approved gets uploads,
+ *   we check again: NCMEC registration, counsel's answer (counsel question 3) and D1, a scanner that checks before
+ *   storing (docs/agents/design.md §5). Uploads are stored on the site's picture domain (pictures.snowmoon.party, the
+ *   readers' bucket, on the same Cloudflare zone as media.snowmoon.party; Nate, 2026-12-04: "Keep the book's bucket
+ *   write-proof"), where Cloudflare's CSAM Scanning Tool can see them once it is turned on for the zone.
  * - `privacyCloudflareLine`: the Privacy line on that check ships only once Cloudflare confirms the tool covers R2
  *   behind a custom domain on the zone (Nate, 2026-12-03).
  * - `models`: a picture one of these models makes in a Run is a Version; anything else from outside is an Upload
  *   (Nate, 2026-12-03). Each is a closed model, named with its maker wherever its pictures show.
  */
 export const WORKING_GROUPS = {
-  uploads: false as boolean,
+  uploads: true as boolean,
   privacyCloudflareLine: false as boolean,
   models: [
     { id: 'openai/gpt-image-2.5-sunburst', name: 'GPT Image 2.5 Sunburst', maker: 'OpenAI' },
