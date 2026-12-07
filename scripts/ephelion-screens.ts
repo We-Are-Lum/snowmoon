@@ -824,6 +824,7 @@ try {
       await ctx.addInitScript({ content: `localStorage.setItem('snowmoon.signin', JSON.stringify({ token: 'voice-test-${USED}', fid: ${USED}, username: 'gate', exp: Math.floor(Date.now() / 1000) + 86400 })); localStorage.setItem('snowmoon.intro-seen', 'v2');` });
       await ctx.route('**/api/chat/status', (rt) => rt.fulfill({ status: 200, contentType: 'application/json', body: '{"ready":false}' }));
       const page = await ctx.newPage();
+      const name = (s: string) => path.join(out, `${s}-390.png`);
       await page.goto(`${url}/ephelion/record`);
       await page.locator('button[data-speech]').nth(1).waitFor({ timeout: 30_000 });
       await page.locator('button[data-speech]').nth(1).click();

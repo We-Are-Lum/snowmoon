@@ -395,7 +395,7 @@ for (const f of ['src/lib/wallet/paid.ts', 'src/components/admin-payments.tsx', 
   const ep = read('src/components/ephelion-pay.tsx');
   check('the Pay panel: its status and the top-up directly under the button; a fresh top-up on every tap', ep.indexOf('data-slot="pay-status"') < ep.lastIndexOf('data-slot="pay-needs"') && ep.indexOf('<TopUp key={topUpRun}') < ep.lastIndexOf('data-slot="pay-needs"') && ep.indexOf('data-slot="pay-status"') > ep.indexOf('data-slot="pay"') && /setTopUpRun\(\(n\) => n \+ 1\)/.test(ep));
   const rec = read('src/components/ephelion-recorder.tsx');
-  check('a Farcaster payer\'s top-up is added through claim-verified (claim takes only a wallet sign-in)', (rec.match(/verified=\{via === 'farcaster'\}/g) ?? []).length === 2 && /verified=\{verified\}/.test(ep));
+  check('a Farcaster payer\'s top-up is added through claim-verified (claim takes only a wallet sign-in)', (rec.match(/<EphelionPay /g) ?? []).length === (rec.match(/verified=\{via === 'farcaster'\}/g) ?? []).length && (rec.match(/verified=\{via === 'farcaster'\}/g) ?? []).length >= 2 && /verified=\{verified\}/.test(ep));
   check('the new lines (DRAFT for Nate\'s reread)', PW2.gettingPrice === 'Getting the price…' && PW2.walletTimeout === 'Your wallet didn’t answer. Open it, then try again.' && PW2.unavailable === 'Paying isn’t available right now. Try again in a moment.' && PW2.signInAgain === 'Sign in again to pay.');
 }
 
@@ -445,7 +445,7 @@ for (const f of ['src/lib/wallet/paid.ts', 'src/components/admin-payments.tsx', 
   const { PAID_WORDING } = await import('../src/lib/wallet/paid-wording');
   const whys = [...read('src/lib/wallet/client.ts').matchAll(/why: ('[^)]+?)\)?, message/g)][0]?.[1].split('|').map((x) => x.trim().replace(/'/g, '')) ?? [];
   const tu = read('src/components/top-up.tsx');
-  check('top-up: every wallet error code has its own line, and the panel never shows a bare code', whys.length >= 5 && whys.every((w) => typeof (PAID_WORDING.wallet as Record<string, string>)[w] === 'string' && (PAID_WORDING.wallet as Record<string, string>)[w].length > 10) && !/setNote\([^)]*\.message\)/.test(tu) && (tu.match(/setNote\(walletErrorText\(e\)\)/g) ?? []).length === 1 && /setPhase\(\{ at: 'stopped', why: walletErrorText\(e\) \}\)/.test(tu), whys.join(','));
+  check('top-up: every wallet error code has its own line, and the panel never shows a bare code', whys.length >= 5 && whys.every((w) => typeof (PAID_WORDING.wallet as Record<string, string>)[w] === 'string' && (PAID_WORDING.wallet as Record<string, string>)[w].length > 10) && !/setNote\([^)]*\.message\)/.test(tu) && (tu.match(/setNote\(walletErrorText\(e\)\)/g) ?? []).length === 2 && /setPhase\(\{ at: 'stopped', why: walletErrorText\(e\) \}\)/.test(tu), whys.join(','));
 }
 
 await sql.end();
