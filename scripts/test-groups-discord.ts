@@ -1,0 +1,369 @@
+/**
+ * Working groups in Discord (Nate, 2026-12-07; branch groups-discord; docs/proposals/working-groups-discord.md). No
+ * network, no production database, no real Discord: an in-memory Postgres (PGlite) with every numbered migration and
+ * NEXT_groups_discord.sql part by part, requests signed with a throwaway Ed25519 key through the real handler and store
+ * as studio_writer, and a local stand-in for Discord's REST API that records what the site sends. Fails (exit 1) on
+ * any problem; the P4a exemption's rules are proven on planted faults ("proof: …").
+ *
+ *   npm run test:groups-discord
+ */
+import { generateKeyPairSync, sign as edSign } from 'node:crypto';
+import { createServer, type IncomingMessage } from 'node:http';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { PGlite } from '@electric-sql/pglite';
+import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
+import sharp from 'sharp';
+import { discordRouteProblems, p4aProblems } from './lib/p4a';
+
+process.env.IMAGES_TICKET_SECRET ||= 'test-secret-'.padEnd(48, 'x');
+process.env.FARCASTER_API_URL = 'http://127.0.0.1:9';
+delete process.env.VERCEL;
+const STORE = mkdtempSync(path.join(os.tmpdir(), 'groups-discord-test-'));
+process.env.GROUPS_TEST_STORE = STORE;
+const ROOT = path.resolve(import.meta.dirname, '..');
+const failures: string[] = [];
+let passed = 0;
+const check = (label: string, ok: boolean, detail = '') => {
+  if (ok) passed++;
+  else failures.push(`${label}${detail ? `: ${detail}` : ''}`);
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${!ok && detail ? ` (${detail})` : ''}`);
+};
+const proof = (label: string, caught: boolean) => check(`proof: ${label}`, caught);
+const read = (f: string) => readFileSync(path.join(ROOT, f), 'utf8');
+const throws = async (f: () => Promise<unknown>, re?: RegExp) => {
+  try { await f(); return false; } catch (e) { return re ? re.test(String((e as Error).message)) : true; }
+};
+
+// --- The migration file -------------------------------------------------------------------------------------------
+const FILE = 'supabase/migrations/NEXT_groups_discord.sql';
+const text = read(FILE);
+const at = (h: string) => text.indexOf(`\n-- ${h}`);
+const between = (a: string, b: string | null) => text.slice(text.indexOf('\n', at(a) + 1) + 1, b ? at(b) : text.length);
+const strip = (s: string) => s.replace(/--[^\n]*/g, '').trim();
+const dry = strip(between('A. DRY RUN', 'B. MIGRATION'));
+const mig = strip(between('B. MIGRATION', 'C. READ-BACK'));
+const readBack = between('C. READ-BACK', 'D. UNDO').trim();
+const undo = between('D. UNDO', null).split('\n').filter((l) => l.startsWith('-- ')).map((l) => l.slice(3)).filter((l) => !/^Paste|^UNDO/.test(l)).join('\n');
+check('M1 the file says who runs it (postgres, in the Supabase SQL Editor) and that it is not applied', /MUST RUN AS postgres/.test(text) && /Supabase SQL Editor/.test(text) && /NOT APPLIED anywhere/.test(text));
+check('M2 unnumbered on its branch (NEXT_)', /^NEXT_/.test(path.basename(FILE)));
+check('M3 A ends in rollback, B in commit, C in a rolled-back read-back ending READ-BACK PASSED, D undoes', dry.startsWith('begin;') && dry.endsWith('rollback;') && mig.startsWith('begin;') && mig.endsWith('commit;')
+  && readBack.startsWith('begin;') && readBack.endsWith('rollback;') && /READ-BACK PASSED/.test(readBack) && /drop table if exists studio\.group_discord_threads/.test(undo));
+check('M4 the dry run is the migration word for word', dry.slice(0, -'rollback;'.length) === mig.slice(0, -'commit;'.length));
+check('M5 the read-back inserts and deletes realistic rows in both tables it touches', ['group_discord_threads', 'group_notes'].every((t) => new RegExp(`insert into studio\\.${t}`).test(readBack) && new RegExp(`delete from studio\\.${t}`).test(readBack)));
+check('M6 the read-back sets no role (the SQL Editor cannot)', !/set role/i.test(readBack));
+
+const pg = new PGlite();
+await pg.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;`);
+for (const f of readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort()) await pg.exec(read(`supabase/migrations/${f}`));
+await pg.exec(`insert into studio.works values ('snowmoon','Snowmoon','GPL-3.0','x') on conflict do nothing`);
+const snapshot = async () => JSON.stringify((await pg.query(`select table_name, column_name from information_schema.columns where table_schema = 'studio' and table_name like 'group\\_%' order by 1, 2`)).rows);
+const before = await snapshot();
+await pg.exec(dry);
+check('M7 the dry run leaves everything as it was', (await snapshot()) === before);
+await pg.exec(mig);
+check('M8 B makes the thread links and the notes\' two new columns', (await pg.query<{ n: number }>(`select count(*)::int as n from information_schema.columns where table_schema = 'studio' and ((table_name = 'group_notes' and column_name in ('via', 'discord')) or table_name = 'group_discord_threads')`)).rows[0].n === 6);
+check('M9 B applies twice', !(await throws(() => pg.exec(mig))));
+check('M10 C passes', !(await throws(() => pg.exec(readBack))));
+check('M11 C keeps nothing', (await pg.query<{ n: number }>(`select (select count(*) from studio.group_boards) + (select count(*) from studio.group_notes) + (select count(*) from studio.group_discord_threads) as n`)).rows[0].n == 0);
+// A planted fault: a read-back against a migration that lets a Discord note go without its origin must fail.
+{
+  const bad = new PGlite();
+  await bad.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;`);
+  for (const f of readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort()) await bad.exec(read(`supabase/migrations/${f}`));
+  await bad.exec(mig.replace(/alter table studio\.group_notes add constraint group_notes_discord[\s\S]*?;\n/, ''));
+  proof('C fails when a note from Discord may go without where it came from', await throws(() => bad.exec(readBack), /READ-BACK FAILED/));
+  await bad.close();
+}
+await pg.exec(`do $$ declare b bigint; it bigint; begin
+  insert into studio.group_boards (group_key, kind, title, created_by) values ('ep1', 'scene', 'Undo test', 6786) returning id into b;
+  insert into studio.group_items (board_id, board_kind, kind, label, created_by) values (b, 'scene', 'shot', 'U1', 6786) returning id into it;
+  insert into studio.group_discord_threads (channel_id, item_id, linked_by) values ('1399999999999999999', it, 6786); end $$;`);
+check('M12 D is refused once a thread is linked', await throws(() => pg.exec(undo), /UNDO REFUSED/));
+await pg.exec('rollback');
+await pg.exec(`delete from studio.group_discord_threads; delete from studio.group_items where label = 'U1'; delete from studio.group_boards where title = 'Undo test';`);
+await pg.exec(undo);
+check('M13 D undoes it when nothing used it', (await pg.query<{ n: number }>(`select count(*)::int as n from information_schema.columns where table_schema = 'studio' and ((table_name = 'group_notes' and column_name in ('via', 'discord')) or table_name = 'group_discord_threads')`)).rows[0].n === 0);
+await pg.exec(mig);
+
+// --- A stand-in for Discord's REST API ----------------------------------------------------------------------------
+type Got = { method: string; url: string; headers: IncomingMessage['headers']; body: Buffer };
+const got: Got[] = [];
+const stub = createServer((req, res) => {
+  const chunks: Buffer[] = [];
+  req.on('data', (c) => chunks.push(c));
+  req.on('end', () => { got.push({ method: req.method ?? '', url: req.url ?? '', headers: req.headers, body: Buffer.concat(chunks) }); res.writeHead(200, { 'content-type': 'application/json' }); res.end('{"id":"1500000000000000001"}'); });
+});
+await new Promise<void>((r) => stub.listen(0, '127.0.0.1', r));
+const STUB = `http://127.0.0.1:${(stub.address() as { port: number }).port}`;
+
+// --- The site, as studio_writer -----------------------------------------------------------------------------------
+const server = new PGLiteSocketServer({ db: pg, port: 0, host: '127.0.0.1' });
+await server.start();
+const PORT = (server as unknown as { port: number }).port;
+process.env.STUDIO_DATABASE_URL = `postgres://studio_writer@127.0.0.1:${PORT}/postgres`;
+const { db } = await import('../src/lib/db');
+const sql = db()!;
+await sql`set role studio_writer`;
+const { WORKING_GROUPS } = await import('../src/lib/config');
+const S = await import('../src/lib/groups/store');
+const F = await import('../src/lib/groups/files');
+const H = await import('../src/lib/groups/discord/interactions');
+const E = await import('../src/lib/groups/discord/env');
+const C = await import('../src/lib/groups/discord/commands');
+const API = await import('../src/lib/groups/discord/api');
+const { signFarcasterSession } = await import('../src/lib/farcaster-session');
+const W = sql as unknown as Parameters<typeof S.overview>[0];
+const NATE = 6786, GARANCE = 193912, OTHER_LEAD = 5151;
+const D = { nate: '1300000000000000001', garance: '1300000000000000002', other: '1300000000000000003', stranger: '1300000000000000009' };
+const GUILD = '1200000000000000001', APP = '1100000000000000001';
+const THREAD = '1400000000000000001', THREAD2 = '1400000000000000002', LOOSE = '1400000000000000099';
+(WORKING_GROUPS.groups as unknown as { key: string; name: string; lead: number; members: number[]; approved: boolean }[]).push({ key: 'other', name: 'Other', lead: OTHER_LEAD, members: [OTHER_LEAD], approved: false });
+
+// Config: off, and who may register.
+check('C1 working groups in Discord are off in the code', WORKING_GROUPS.discord === false);
+check('C2 only the owner may register the commands', JSON.stringify(WORKING_GROUPS.discordRegisterBy) === JSON.stringify([NATE]));
+const members = E.parseMembers(`${NATE}:${D.nate},${GARANCE}:${D.garance},${OTHER_LEAD}:${D.other}, junk, 1:12,7:${D.stranger},8:${D.stranger}`);
+check('C3 DISCORD_GROUPS_MEMBERS: well-formed pairs only; a Discord ID listed twice counts for nobody', members.get(D.nate) === NATE && members.get(D.garance) === GARANCE && !members.has(D.stranger) && members.size === 3);
+check('C4 the same Discord settings as X posts: one app, never a second bot', /DISCORD_PUBLIC_KEY/.test(read('src/lib/groups/discord/env.ts')) && /DISCORD_APPLICATION_ID/.test(read('src/lib/groups/discord/env.ts'))
+  && /DISCORD_BOT_TOKEN/.test(read('src/lib/groups/discord/env.ts')) && /DISCORD_GUILD_ID/.test(read('src/lib/groups/discord/env.ts')));
+const srcAll = ['src/lib/groups/discord/env.ts', 'src/lib/groups/discord/api.ts', 'src/lib/groups/discord/interactions.ts', 'src/lib/groups/discord/store.ts', 'src/lib/groups/discord/commands.ts', 'src/app/api/discord/interactions/route.ts'].map(read).join('\n');
+check('C5 interactions only: no Gateway connection, no reading channels, no polling', !/discord\.js|from 'ws'|gateway|\/channels\/|setInterval/i.test(srcAll.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')));
+
+// Keys: a throwaway Ed25519 pair, standing in for the app's.
+const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+const PUB = (publicKey.export({ format: 'der', type: 'spki' }) as Buffer).subarray(-32).toString('hex');
+const env = { publicKey: PUB, applicationId: APP, botToken: 'test-bot-token', guildId: GUILD, members, discordApi: STUB };
+const now = () => Date.now();
+const signed = (raw: string, ts = String(Math.floor(now() / 1000)), key = privateKey) => new Headers({ 'x-signature-ed25519': edSign(null, Buffer.from(ts + raw), key).toString('hex'), 'x-signature-timestamp': ts });
+let n = 0;
+const base = (who: string, channel: string) => ({ id: `16${String(++n).padStart(16, '0')}`, token: `token-${n}`, guild_id: GUILD, channel_id: channel, member: { user: { id: who, username: `u${who.slice(-1)}` } } });
+const call = async (i: object, h?: Headers) => { const raw = JSON.stringify(i); return H.handleInteraction(raw, h ?? signed(raw), { sql: sql as never, env }); };
+const cmd = (who: string, channel: string, name: string, options: { name: string; value: unknown; focused?: boolean }[] = []) => call({ ...base(who, channel), type: 2, data: { name, type: 1, options } });
+type Reply = { type: number; data?: { content?: string; flags?: number; allowed_mentions?: { parse: string[] }; choices?: { name: string; value: string }[]; custom_id?: string; title?: string; components?: unknown[] } };
+const body = (a: { body: unknown }) => a.body as Reply;
+const content = (a: { body: unknown }) => body(a).data?.content ?? '';
+const ephemeral = (a: { body: unknown }) => body(a).type === 4 && body(a).data?.flags === 64 && JSON.stringify(body(a).data?.allowed_mentions) === '{"parse":[]}';
+const count = async (t: string, where = 'true') => Number((await sql.unsafe(`select count(*)::int as n from studio.${t} where ${where}`))[0].n);
+
+// While the switch is off: 404, whatever is sent.
+{
+  const a = await cmd(D.nate, THREAD, 'notes');
+  check('S1 off: the endpoint answers 404 to a signed request from a member', a.status === 404);
+}
+(WORKING_GROUPS as { discord: boolean }).discord = true;
+
+// Discord's signature, before anything is read.
+{
+  const raw = JSON.stringify({ ...base(D.nate, THREAD), type: 2, data: { name: 'notes', type: 1 } });
+  const other = generateKeyPairSync('ed25519').privateKey;
+  check('V1 no signature: 401', (await H.handleInteraction(raw, new Headers(), { sql: sql as never, env })).status === 401);
+  check('V2 signed with another key: 401', (await H.handleInteraction(raw, signed(raw, undefined, other), { sql: sql as never, env })).status === 401);
+  check('V3 a signature more than 5 minutes old: 401', (await H.handleInteraction(raw, signed(raw, String(Math.floor(now() / 1000) - 400)), { sql: sql as never, env })).status === 401);
+  check('V4 the body changed after signing: 401', (await H.handleInteraction(raw.replace('notes', 'note'), signed(raw), { sql: sql as never, env })).status === 401);
+  check('V5 no app key set: 401', (await H.handleInteraction(raw, signed(raw), { sql: sql as never, env: { ...env, publicKey: '' } })).status === 401);
+  const ping = JSON.stringify({ type: 1 });
+  check('V6 Discord\'s PING gets its PONG', JSON.stringify((await H.handleInteraction(ping, signed(ping), { sql: sql as never, env })).body) === '{"type":1}');
+}
+
+// The records: a Scene with two Shots, Versions, and another group's Shot.
+const png = (c: string) => sharp({ create: { width: 64, height: 40, channels: 3, background: c } }).png().toBuffer();
+const recipe = { model: 'openai/gpt-image-2.5-sunburst', model_version: 'gpt-image-2.5-sunburst, as sent on 2026-12-07', prompt: 'the classroom', rerun: S.CLOSE_MATCH };
+const scene = await S.createBoard(W, 'ep1', 'scene', 'Cold open', NATE);
+const f21 = await S.createItem(W, 'ep1', scene, 'F21', NATE), f22 = await S.createItem(W, 'ep1', scene, 'F22', NATE);
+const run = await S.startRun(W, 'ep1', { changes: [{ change: 'test', notes: [] }], capUsd: 1, approvedBy: NATE, approvedWords: 'go', agentId: null, agentName: null });
+const addV = async (item: number, color: string, answers: number[] = [], group = 'ep1', runId = run) =>
+  (await S.addVersion(W, group, { itemId: item, runId, parentId: null, source: 'model', image: await F.saveVersionImage(group, await png(color)), recipe, costUsd: 0.01, directedBy: group === 'ep1' ? NATE : OTHER_LEAD, agentId: null, agentName: null, refs: [], answers })).id;
+const v1 = await addV(f21, '#334'), v2 = await addV(f21, '#556');
+const otherBoard = await S.createBoard(W, 'other', 'scene', 'Theirs', OTHER_LEAD);
+const otherItem = await S.createItem(W, 'other', otherBoard, 'T1', OTHER_LEAD);
+const otherRun = await S.startRun(W, 'other', { changes: [{ change: 'x', notes: [] }], capUsd: 1, approvedBy: OTHER_LEAD, approvedWords: 'go', agentId: null, agentName: null });
+const otherV = await addV(otherItem, '#900', [], 'other', otherRun);
+
+// Who may.
+{
+  const a = await cmd(D.nate, THREAD, 'notes').then(() => call({ ...base(D.nate, THREAD), guild_id: '1200000000000000999', type: 2, data: { name: 'notes', type: 1 } }));
+  check('G1 another server: refused, privately', ephemeral(a) && content(a) === C.WORDS.wrongServer);
+  const s = await cmd(D.stranger, THREAD, 'note', [{ name: 'text', value: 'hello' }]);
+  check('G2 a Discord account that isn\'t a member\'s: refused privately, saying nothing about the group, nothing kept', ephemeral(s) && content(s) === C.WORDS.notMember && (await count('group_notes')) === 0);
+  const ac = await call({ ...base(D.stranger, THREAD), type: 4, data: { name: 'note', type: 1, options: [{ name: 'shot', value: 'F', focused: true }] } });
+  check('G3 autocomplete for a non-member: no choices at all', JSON.stringify(body(ac)) === '{"type":8,"data":{"choices":[]}}');
+  const noDbRaw = JSON.stringify({ ...base(D.nate, THREAD), type: 2, data: { name: 'notes', type: 1 } });
+  const noDb = await H.handleInteraction(noDbRaw, signed(noDbRaw), { sql: null, env }).catch(() => null);
+  check('G4 no database: a private "try later"', !!noDb && ephemeral(noDb) && content(noDb) === C.WORDS.noDatabase);
+}
+
+// Autocomplete lists only their own groups' Shots and Designs.
+{
+  const a = await call({ ...base(D.nate, LOOSE), type: 4, data: { name: 'note', type: 1, options: [{ name: 'shot', value: 'F2', focused: true }] } });
+  const ch = body(a).data?.choices ?? [];
+  check('A1 autocomplete: the member\'s own Shots that match, each by its Scene, the value its number', body(a).type === 8 && ch.length === 2 && ch.every((c) => /^F2[12] · Cold open$/.test(c.name) && /^\d+$/.test(c.value)));
+  const o = await call({ ...base(D.other, LOOSE), type: 4, data: { name: 'note', type: 1, options: [{ name: 'shot', value: '', focused: true }] } });
+  check('A2 another group\'s member sees only theirs', (body(o).data?.choices ?? []).map((c) => c.value).join() === String(otherItem));
+}
+
+// Linking threads: the lead only.
+{
+  const g = await cmd(D.garance, THREAD, 'link', [{ name: 'shot', value: String(f21) }]);
+  check('L1 a member who isn\'t the lead can\'t link a thread', ephemeral(g) && content(g) === C.WORDS.notLead && (await count('group_discord_threads')) === 0);
+  const x = await cmd(D.nate, THREAD, 'link', [{ name: 'shot', value: String(otherItem) }]);
+  check('L2 nobody links a thread to another group\'s Shot', content(x) === C.WORDS.gone && (await count('group_discord_threads')) === 0);
+  const l = await cmd(D.nate, THREAD, 'link', [{ name: 'shot', value: String(f22) }]);
+  const l2 = await cmd(D.nate, THREAD, 'link', [{ name: 'shot', value: String(f21) }]);
+  check('L3 the lead links it, and linking again moves it', ephemeral(l) && /F22/.test(content(l)) && /F21/.test(content(l2)) && (await count('group_discord_threads', `channel_id = '${THREAD}' and item_id = ${f21}`)) === 1);
+  await cmd(D.nate, THREAD2, 'link', [{ name: 'shot', value: String(f22) }]);
+}
+
+// /note.
+{
+  const a = await cmd(D.garance, THREAD, 'note', [{ name: 'text', value: '  The desks look too clean. @everyone  ' }]);
+  const [nt] = await sql<{ version_id: string; person: string; body: string; kind: string; via: string; discord: Record<string, unknown> }[]>`select version_id, person, body, kind, via, discord from studio.group_notes order by id desc limit 1`;
+  check('N1 /note in a linked thread: a note on its shown Version (the newest, with no pick), by the member, marked as from Discord', ephemeral(a) && Number(nt.version_id) === v2 && Number(nt.person) === GARANCE
+    && nt.body === 'The desks look too clean. @everyone' && nt.kind === 'note' && nt.via === 'discord' && nt.discord.from === 'note' && nt.discord.channel_id === THREAD && nt.discord.added_by === GARANCE);
+  check('N2 the reply is private, links the Shot on the site, and pings nobody', /^Noted on F21 v2\. It's on the site: https:\/\/snowmoon\.party\/groups\/ep1\/item\/\d+$/.test(content(a)));
+  await S.pickVersion(W, 'ep1', v1, NATE);
+  await cmd(D.nate, THREAD, 'note', [{ name: 'text', value: 'Keep this one.' }]);
+  const [p] = await sql<{ version_id: string }[]>`select version_id from studio.group_notes order by id desc limit 1`;
+  check('N3 with a pick, the note goes on the picked Version (as the site shows it)', Number(p.version_id) === v1);
+  const loose = await cmd(D.nate, LOOSE, 'note', [{ name: 'text', value: 'where?' }]);
+  check('N4 outside a linked thread, without shot:, it asks which', content(loose) === C.WORDS.notLinked && (await count('group_notes', `body = 'where?'`)) === 0);
+  const chosen = await cmd(D.nate, LOOSE, 'note', [{ name: 'text', value: 'on F22, chosen' }, { name: 'shot', value: String(f22) }]);
+  check('N5 elsewhere with shot:, F22 has no Versions yet: it says so', content(chosen) === C.WORDS.noVersion('F22'));
+  const theirs = await cmd(D.nate, LOOSE, 'note', [{ name: 'text', value: 'sneaky' }, { name: 'shot', value: String(otherItem) }]);
+  check('N6 never on another group\'s Shot', content(theirs) === C.WORDS.notLinked && (await count('group_notes', `body = 'sneaky'`)) === 0);
+  const long = await cmd(D.nate, THREAD, 'note', [{ name: 'text', value: 'x'.repeat(2001) }]);
+  const empty = await cmd(D.nate, THREAD, 'note', [{ name: 'text', value: '   ' }]);
+  check('N7 empty or over 2,000 characters: refused, nothing kept', content(long) === C.WORDS.tooLong && content(empty) === C.WORDS.empty && (await count('group_notes', `length(body) > 2000`)) === 0);
+}
+
+// /notes.
+{
+  const here = await cmd(D.nate, THREAD, 'notes');
+  check('O1 /notes in a linked thread: that Shot\'s open notes, privately, with who and what kind', ephemeral(here) && /Open notes, F21 \(Cold open\):/.test(content(here)) && /@garance \(note\): The desks look too clean\./.test(content(here)) && /@naaate \(note\): Keep this one\./.test(content(here)));
+  const [first] = await sql<{ id: string }[]>`select id from studio.group_notes where body like 'The desks%'`;
+  await addV(f21, '#778', [Number(first.id)]);
+  const after = await cmd(D.nate, THREAD, 'notes');
+  check('O2 a note a later Version answered is no longer open', !/The desks/.test(content(after)) && /Keep this one/.test(content(after)));
+  const other = await cmd(D.other, LOOSE, 'notes');
+  check('O3 another group\'s member never sees these', content(other) === C.WORDS.noOpen);
+  const many = H.notesMessage(Array.from({ length: 40 }, (_, k) => ({ item: 'F21', versionN: 1, person: NATE, body: `note ${k} `.repeat(30), kind: 'note' })), 'F21', 'https://snowmoon.party/groups/ep1');
+  check('O4 a long list fits Discord\'s 2,000 characters and says how many more are on the site', many.length <= 2000 && /…and \d+ more on the site\./.test(many));
+}
+
+// /show and "Ask for a change".
+{
+  const loose = await cmd(D.nate, LOOSE, 'show');
+  check('SH1 /show outside a linked thread: refused (the lead chooses where pictures go)', content(loose) === C.WORDS.notLinkedHere);
+  got.length = 0;
+  const a = await cmd(D.garance, THREAD, 'show');
+  check('SH2 /show answers at once with "thinking", in the thread', JSON.stringify(body(a)) === '{"type":5}' && typeof a.later === 'function');
+  await a.later!();
+  const g = got[0];
+  const form = g ? await new Request('http://x', { method: 'POST', headers: { 'content-type': String(g.headers['content-type']) }, body: g.body }).formData() : null;
+  const payload = form ? JSON.parse(String(form.get('payload_json'))) as { content: string; components: { components: { custom_id?: string; url?: string; label: string }[] }[]; allowed_mentions: { parse: string[] }; attachments: unknown[] } : null;
+  const file = form?.get('files[0]') as File | null;
+  const stored = await F.readVersionImage((await sql<{ image_key: string }[]>`select image_key from studio.group_versions where id = ${v1}`)[0].image_key);
+  check('SH3 the picture follows by editing that reply through the interaction\'s own token (no bot token)', got.length === 1 && g.method === 'PATCH' && g.url === `/webhooks/${APP}/token-${n}/messages/@original` && !g.headers.authorization);
+  check('SH4 it is the shown Version (the pick), byte for byte, named after the Shot', !!file && !!stored && Buffer.from(await file.arrayBuffer()).equals(stored.bytes) && /^F21-v1\.png$/.test(file.name) && payload?.content === 'F21 v1 (Cold open)');
+  const buttons = payload?.components[0]?.components ?? [];
+  check('SH5 with "Ask for a change" (this Version) and a link to it on the site, pinging nobody', buttons[0]?.custom_id === `${C.ASK}${v1}` && buttons[0]?.label === 'Ask for a change' && /\/groups\/ep1\/item\/\d+$/.test(buttons[1]?.url ?? '') && JSON.stringify(payload?.allowed_mentions) === '{"parse":[]}');
+  const box = await call({ ...base(D.garance, THREAD), type: 3, data: { custom_id: `${C.ASK}${v1}`, component_type: 2 } });
+  check('A1 the button opens a box for that Version', body(box).type === 9 && body(box).data?.custom_id === `${C.ASK_SAVE}${v1}` && /F21 v1/.test(body(box).data?.title ?? ''));
+  const saved = await call({ ...base(D.garance, THREAD), type: 5, data: { custom_id: `${C.ASK_SAVE}${v1}`, components: [{ components: [{ custom_id: 'change', value: 'Animals on the posters, not people.' }] }] } });
+  const [ch] = await sql<{ version_id: string; person: string; kind: string; via: string; discord: Record<string, unknown> }[]>`select version_id, person, kind, via, discord from studio.group_notes order by id desc limit 1`;
+  check('A2 saved: a change on that Version, by the member, from Discord', ephemeral(saved) && Number(ch.version_id) === v1 && Number(ch.person) === GARANCE && ch.kind === 'change' && ch.via === 'discord' && ch.discord.from === 'ask');
+  const forged = await call({ ...base(D.nate, THREAD), type: 5, data: { custom_id: `${C.ASK_SAVE}${otherV}`, components: [{ components: [{ custom_id: 'change', value: 'forged' }] }] } });
+  const forgedBtn = await call({ ...base(D.nate, THREAD), type: 3, data: { custom_id: `${C.ASK}${otherV}` } });
+  check('A3 a button or box made up for another group\'s Version: refused, nothing kept', content(forged) === C.WORDS.gone && content(forgedBtn) === C.WORDS.gone && (await count('group_notes', `body = 'forged'`)) === 0);
+  const junk = await call({ ...base(D.nate, THREAD), type: 3, data: { custom_id: 'wg:ask:12x' } });
+  check('A4 a malformed button: refused', content(junk) === C.WORDS.gone);
+  got.length = 0;
+  const failing = await cmd(D.nate, THREAD2, 'show');
+  check('A5 a Shot with no Versions: it says so, nothing sent', content(failing) === C.WORDS.noVersion('F22') && got.length === 0);
+}
+
+// "Add as note".
+{
+  const msg = (author: string, content: string, id = '1700000000000000001') => ({ [id]: { id, content, channel_id: THREAD, timestamp: '2026-12-07T02:30:00.000Z', author: { id: author, username: 'x' } } });
+  const a = await call({ ...base(D.nate, THREAD), type: 2, data: { name: 'Add as note', type: 3, target_id: '1700000000000000001', resolved: { messages: msg(D.garance, 'The arena needs more light.') } } });
+  const [nt] = await sql<{ version_id: string; person: string; body: string; via: string; discord: Record<string, unknown> }[]>`select version_id, person, body, via, discord from studio.group_notes order by id desc limit 1`;
+  check('AM1 a member\'s own message in a linked thread: a note by its writer, on the shown Version, with when it was written and who added it', ephemeral(a) && Number(nt.version_id) === v1
+    && Number(nt.person) === GARANCE && nt.body === 'The arena needs more light.' && nt.via === 'discord' && nt.discord.from === 'message' && nt.discord.message_id === '1700000000000000001' && nt.discord.at === '2026-12-07T02:30:00.000Z' && nt.discord.added_by === NATE);
+  const outsider = await call({ ...base(D.nate, THREAD), type: 2, data: { name: 'Add as note', type: 3, target_id: '1700000000000000002', resolved: { messages: msg(D.stranger, 'not a member', '1700000000000000002') } } });
+  const otherGroup = await call({ ...base(D.nate, THREAD), type: 2, data: { name: 'Add as note', type: 3, target_id: '1700000000000000003', resolved: { messages: msg(D.other, 'another group', '1700000000000000003') } } });
+  check('AM2 someone else\'s words (not a member of this group) never become a note', content(outsider) === C.WORDS.messageNotMember && content(otherGroup) === C.WORDS.messageNotMember && (await count('group_notes', `body in ('not a member', 'another group')`)) === 0);
+  const loose = await call({ ...base(D.nate, LOOSE), type: 2, data: { name: 'Add as note', type: 3, target_id: '1700000000000000001', resolved: { messages: msg(D.garance, 'elsewhere') } } });
+  const blank = await call({ ...base(D.nate, THREAD), type: 2, data: { name: 'Add as note', type: 3, target_id: '1700000000000000004', resolved: { messages: msg(D.garance, '  ', '1700000000000000004') } } });
+  check('AM3 outside a linked thread, or a message with no text: refused', content(loose) === C.WORDS.notLinkedHere && content(blank) === C.WORDS.messageNoText);
+}
+
+// The site shows where a note came from.
+{
+  const view = await S.itemView(W, 'ep1', f21);
+  const notes = view!.versions.flatMap((v) => v.notes);
+  check('W1 the Shot\'s page marks notes from Discord', notes.some((x) => x.via === 'discord') && notes.length > 0);
+  check('W2 the page says "from Discord" beside such a note', /n\.via === 'discord' && <> · from Discord<\/>/.test(read('src/components/groups/groups-app.tsx')));
+}
+
+// Unlinking.
+{
+  const g = await cmd(D.garance, THREAD2, 'unlink');
+  const l = await cmd(D.nate, THREAD2, 'unlink');
+  const again = await cmd(D.nate, THREAD2, 'unlink');
+  check('U1 only the lead unlinks; then the thread is plain again', content(g) === C.WORDS.notLead && content(l) === C.WORDS.unlinked && content(again) === C.WORDS.notLinkedNothing && (await count('group_discord_threads', `channel_id = '${THREAD2}'`)) === 0);
+}
+
+// Registering the commands, beside /xpost.
+{
+  check('R1 the commands: /note, /notes, /show, /link, /unlink and "Add as note"; server only; hidden until Nate allows the members',
+    C.COMMANDS.map((c) => c.name).join() === 'note,notes,show,link,unlink,Add as note' && C.COMMANDS.every((c) => JSON.stringify(c.contexts) === '[0]' && c.default_member_permissions === '0'));
+  got.length = 0;
+  const r = await API.upsertCommands(env, C.COMMANDS);
+  check('R2 each is added or updated one by one with the bot token (never the bulk overwrite that would remove /xpost)', r.ok && got.length === C.COMMANDS.length && got.every((x) => x.method === 'POST' && x.url === `/applications/${APP}/guilds/${GUILD}/commands` && x.headers.authorization === 'Bot test-bot-token'));
+  const route = await import('../src/app/api/groups/discord/commands/route');
+  const req = (fid: number | null) => new Request('http://localhost/api/groups/discord/commands', { method: 'POST', headers: fid ? { authorization: `Bearer ${signFarcasterSession(fid)}` } : {} });
+  Object.assign(process.env, { DISCORD_APPLICATION_ID: APP, DISCORD_GUILD_ID: GUILD, DISCORD_BOT_TOKEN: 'test-bot-token', DISCORD_API_URL: STUB });
+  const out = await route.POST(req(null)), gar = await route.POST(req(GARANCE));
+  got.length = 0;
+  const ok = await route.POST(req(NATE));
+  check('R3 the register route: signed out 401, a member who isn\'t the owner 404, the owner registers all six', out.status === 401 && gar.status === 404 && ok.status === 200 && got.length === 6);
+  (WORKING_GROUPS as { discord: boolean }).discord = false;
+  const off = await route.POST(req(NATE));
+  const groups = await import('../src/app/api/groups/route');
+  const listOff = (await (await groups.GET(new Request('http://localhost/api/groups', { headers: { authorization: `Bearer ${signFarcasterSession(NATE)}` } }))).json()) as { discordRegister?: boolean };
+  (WORKING_GROUPS as { discord: boolean }).discord = true;
+  const listOn = (await (await groups.GET(new Request('http://localhost/api/groups', { headers: { authorization: `Bearer ${signFarcasterSession(NATE)}` } }))).json()) as { discordRegister?: boolean };
+  const listG = (await (await groups.GET(new Request('http://localhost/api/groups', { headers: { authorization: `Bearer ${signFarcasterSession(GARANCE)}` } }))).json()) as { discordRegister?: boolean };
+  check('R4 while off, registering is 404 and /groups shows no button; on, only the owner sees it', off.status === 404 && listOff.discordRegister === undefined && listOn.discordRegister === true && listG.discordRegister === undefined);
+  for (const k of ['DISCORD_APPLICATION_ID', 'DISCORD_GUILD_ID', 'DISCORD_BOT_TOKEN', 'DISCORD_API_URL']) delete process.env[k];
+}
+
+// P4a: the route's checked exemption, and its rules proven on planted faults.
+{
+  const route = { file: 'src/app/api/discord/interactions/route.ts', src: read('src/app/api/discord/interactions/route.ts') };
+  const real = (f: string) => read(f);
+  check('P1 P4a passes the Discord route as a checked exemption, and the register route by its sign-in', p4aProblems([route, { file: 'src/app/api/groups/discord/commands/route.ts', src: read('src/app/api/groups/discord/commands/route.ts') }], real).length === 0, p4aProblems([route], real).join('; '));
+  const handler = read('src/lib/groups/discord/interactions.ts');
+  const plant = (f: string, s: string) => (x: string) => (x === f ? s : read(x));
+  proof('a route that imports more than the handler', discordRouteProblems({ ...route, src: route.src.replace("import { db } from '~/lib/db';", "import { db } from '~/lib/db';\nimport { addNote } from '~/lib/groups/store';") }, real).length > 0);
+  proof('a route that reads the database itself', discordRouteProblems({ ...route, src: route.src.replace('const raw = await request.text();', 'const raw = await request.text(); await db()!`select 1`;') }, real).length > 0);
+  proof('a handler without the signature check', discordRouteProblems(route, plant('src/lib/groups/discord/interactions.ts', handler.replace(/if \(!verifyDiscord[^\n]*\n/, ''))).length > 0);
+  proof('a handler that parses before the signature check', discordRouteProblems(route, plant('src/lib/groups/discord/interactions.ts', handler.replace("if (!WORKING_GROUPS.discord) return json({ error: 'Not found' }, 404);", "if (!WORKING_GROUPS.discord) return json({ error: 'Not found' }, 404);\n  JSON.parse(raw);"))).length > 0);
+  proof('a handler that lets any Discord account in', discordRouteProblems(route, plant('src/lib/groups/discord/interactions.ts', handler.replace('if (person === null || !mine.length) return ', 'if (false) return '))).length > 0);
+  proof('a store that can publish', discordRouteProblems(route, plant('src/lib/groups/discord/store.ts', read('src/lib/groups/discord/store.ts') + "\nconst x = 'publish';\n")).length > 0);
+  // The handler itself: a real unsigned request never reaches the database (no connection at all here).
+  const raw = JSON.stringify({ ...base(D.nate, THREAD), type: 2, data: { name: 'note', type: 1, options: [{ name: 'text', value: 'unsigned' }] } });
+  check('P2 an unsigned request is refused before the database is touched', (await H.handleInteraction(raw, new Headers(), { sql: null, env })).status === 401 && (await count('group_notes', `body = 'unsigned'`)) === 0);
+}
+
+check('X1 the legal lines are drafted for the release that turns it on, not in the live pages', /Discord/.test(read('docs/legal/working-groups-discord-draft.md')) && !/Discord/.test(read('src/lib/legal.ts').replace(/\/\/.*$/gm, '')));
+
+await sql.end({ timeout: 2 }).catch(() => {});
+await server.stop();
+await pg.close();
+stub.close();
+if (STORE.startsWith(os.tmpdir()) && path.basename(STORE).startsWith('groups-discord-test-')) rmSync(STORE, { recursive: true, force: true });
+console.log(`\n${passed} passed, ${failures.length} failed`);
+if (failures.length) { for (const f of failures) console.log(`  - ${f}`); process.exit(1); }
+process.exit(0);

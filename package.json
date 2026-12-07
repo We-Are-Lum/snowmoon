@@ -110,6 +110,7 @@
     "test:admin-activity": "tsx --conditions=react-server scripts/test-admin-activity.ts",
     "test:bounty-review": "tsx --conditions=react-server scripts/test-bounty-review.ts",
     "test:groups": "tsx --conditions=react-server scripts/test-groups.ts",
+    "test:groups-discord": "tsx --conditions=react-server scripts/test-groups-discord.ts",
     "test:menu-groups": "tsx --conditions=react-server scripts/test-menu-groups.ts",
     "test:sessions": "tsx --conditions=react-server scripts/test-sessions.ts",
     "test:check-decisions": "tsx --conditions=react-server scripts/test-check-decisions.ts",

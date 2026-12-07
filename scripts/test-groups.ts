@@ -129,6 +129,10 @@ check('M14 B and C again after D', !(await throws(() => pg.exec(readBack))));
   await old.close();
 }
 
+// Working groups in Discord (NEXT_groups_discord.sql, branch groups-discord): notes say where they came from, which the
+// Shot's page now reads; its own test is npm run test:groups-discord.
+{ const dc = read('supabase/migrations/NEXT_groups_discord.sql'); await pg.exec(dc.slice(dc.indexOf('\n-- B. MIGRATION'), dc.indexOf('\n-- C. READ-BACK'))); }
+
 // --- The site, as studio_writer -----------------------------------------------------------------------------------
 const gate = gatePglite(pg);
 const server = new PGLiteSocketServer({ db: pg, port: 0, host: '127.0.0.1' });

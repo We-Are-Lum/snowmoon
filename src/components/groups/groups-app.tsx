@@ -25,7 +25,7 @@ type GroupData = {
   boards: Board[]; runs: Run[]; uploadList: Upload[]; reviewLinks: ReviewLink[];
 };
 type Ref = { position: number; kind: string; what: string; version: { id: number; n: number; itemId: number; itemLabel: string } | null; upload: { id: number; credit: string; madeHow: string; status: string; url: string | null } | null; sheetVersion: string | null };
-type Note = { id: number; person: number; body: string; kind: string; createdAt: string; answeredBy: number | null };
+type Note = { id: number; person: number; body: string; kind: string; via?: string; createdAt: string; answeredBy: number | null };
 type Version = {
   id: number; n: number; source: 'model' | 'code'; runId: number | null; parentId: number | null; width: number; height: number; recipe: Record<string, unknown>;
   costUsd: number; directedBy: number; agentName: string | null; createdAt: string; refs: Ref[];
@@ -109,7 +109,7 @@ function Private() {
 }
 
 function GroupList({ fallback }: { fallback: ReactNode }) {
-  const g = useGet<{ groups: { key: string; name: string; role: string }[] }>('/api/groups', true);
+  const g = useGet<{ groups: { key: string; name: string; role: string }[]; discordRegister?: boolean }>('/api/groups', true);
   if (g.status === null) return <div className="gr" aria-busy="true" />;
   if (!g.data?.groups.length) return <>{fallback}</>;
   return (
@@ -122,7 +122,25 @@ function GroupList({ fallback }: { fallback: ReactNode }) {
           <li key={x.key}><Link href={`/groups/${x.key}`}>{x.name}</Link><span className="gr-tag">{x.role}</span></li>
         ))}
       </ul>
+      {g.data.discordRegister && <RegisterDiscord />}
     </main>
+  );
+}
+
+/** The owner's button to add the working groups' commands to the Snowmoon Discord server (only while the switch is on). */
+function RegisterDiscord() {
+  const [said, setSaid] = useState<string | null>(null);
+  return (
+    <section className="gr-section" aria-label="Discord">
+      <h2>Discord</h2>
+      <p className="gr-note">Adds /note, /notes, /show, /link, /unlink and “Add as note” to the Snowmoon server, beside /xpost.</p>
+      <button className="gr-btn" onClick={async () => {
+        setSaid('Registering…');
+        const r = await send('/api/groups/discord/commands', 'POST');
+        setSaid(r.ok ? 'Registered.' : String(r.body.error ?? 'Failed.'));
+      }}>Register the Discord commands</button>
+      {said && <p className="gr-note" role="status">{said}</p>}
+    </section>
   );
 }
 
@@ -399,7 +417,7 @@ function VersionView({ group, v, label, picked, lead, me, onChange }: { group: s
                 <li key={n.id}>
                   <p>{n.body}</p>
                   <span className="gr-note-by">
-                    {who(n.person)} · {n.kind}{n.answeredBy ? <> · answered in v{n.answeredBy}</> : <> · open</>}
+                    {who(n.person)} · {n.kind}{n.via === 'discord' && <> · from Discord</>}{n.answeredBy ? <> · answered in v{n.answeredBy}</> : <> · open</>}
                     {n.person === me && <button className="gr-link-btn" onClick={async () => { await send(`/api/groups/${group}/notes/${n.id}`, 'DELETE'); onChange(); }}>Delete</button>}
                   </span>
                 </li>

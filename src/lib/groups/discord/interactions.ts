@@ -1,0 +1,222 @@
+import 'server-only';
+import type postgres from 'postgres';
+import { WORKING_GROUPS } from '../../config';
+import { groupsOf, isLead, isMember } from '../access';
+import { readVersionImage } from '../files';
+import { addNote, openNotes, type DiscordOrigin } from '../store';
+import { editOriginal, NO_PINGS, type DiscordMessage } from './api';
+import { ASK, ASK_SAVE, MAX_NOTE, NAMES, SITE, WORDS } from './commands';
+import { verifyDiscord, type GroupsDiscordEnv } from './env';
+import { itemHome, linkThread, searchItems, shownVersion, threadItem, unlinkThread, versionItem, type ItemHome } from './store';
+
+/**
+ * Discord's requests to POST /api/discord/interactions for working groups (Nate, 2026-12-07; brief
+ * docs/proposals/working-groups-studio.md, "Later: working in Discord"; docs/proposals/working-groups-discord.md).
+ * Interactions only: no Gateway bot, no polling; ordinary messages never become notes by themselves. Every request is
+ * checked first: the switch (404 while WORKING_GROUPS.discord is off), Discord's Ed25519 signature (401 without it,
+ * before anything is read), then the server, then that the Discord account is a working group member's
+ * (DISCORD_GROUPS_MEMBERS). What a member can do: leave a note (/note, the "Ask for a change" box, "Add as note" on
+ * their own message), read open notes (/notes), show a Shot's or Design's shown Version in its thread (/show); the lead
+ * links and unlinks threads. Notes are the group's, kept on the site (never published); nothing here publishes. The
+ * answer goes back within Discord's 3 seconds; /show's picture follows in `later`.
+ */
+type Sql = postgres.Sql;
+export type Deps = { sql: Sql | null; env: GroupsDiscordEnv; now?: number };
+export type Answer = { status: number; body: unknown; later?: () => Promise<void> };
+
+type Option = { name: string; value?: unknown; focused?: boolean };
+type DiscordUser = { id?: string; username?: string; global_name?: string | null };
+type Interaction = {
+  id?: string;
+  type: number;
+  token?: string;
+  guild_id?: string;
+  channel_id?: string;
+  member?: { user?: DiscordUser };
+  data?: {
+    name?: string;
+    type?: number;
+    custom_id?: string;
+    target_id?: string;
+    options?: Option[];
+    components?: { components?: { custom_id?: string; value?: string }[] }[];
+    resolved?: { messages?: Record<string, { id?: string; content?: string; author?: DiscordUser; timestamp?: string; channel_id?: string }> };
+  };
+};
+
+const json = (body: unknown, status = 200): Answer => ({ status, body });
+/** A reply only the person who asked sees; never pings anyone. */
+const only = (content: string): Answer => json({ type: 4, data: { content: content.slice(0, 2000), flags: 64, allowed_mentions: NO_PINGS } });
+const itemUrl = (h: { group: string; itemId: number }) => `${SITE}/groups/${h.group}/item/${h.itemId}`;
+const isId = (s: unknown): s is string => typeof s === 'string' && /^\d{17,20}$/.test(s);
+
+/** The buttons under a shown Version: a box for a change, and a link to it on the site. */
+export function versionButtons(versionId: number, url: string) {
+  return [{ type: 1, components: [
+    { type: 2, style: 1, label: WORDS.askButton, custom_id: `${ASK}${versionId}` },
+    { type: 2, style: 5, label: WORDS.openButton, url },
+  ] }];
+}
+
+/** The open notes as one message (Discord's 2,000 characters), oldest first, each with its Shot or Design, Version, author and kind. */
+export function notesMessage(rows: { item: string; versionN: number; person: number; body: string; kind: string }[], where: string, siteUrl: string): string {
+  if (!rows.length) return WORDS.noOpen;
+  const name = (p: number) => `@${WORKING_GROUPS.handles[p] ?? p}`;
+  const lines = [WORDS.openHead(where)];
+  let shown = 0;
+  for (const r of rows) {
+    const body = r.body.replace(/\s+/g, ' ').trim();
+    const line = `• ${r.item} v${r.versionN}, ${name(r.person)} (${r.kind}): ${body.length > 220 ? `${body.slice(0, 219)}…` : body}`;
+    if ([...lines, line].join('\n').length > 1800) break;
+    lines.push(line);
+    shown++;
+  }
+  if (shown < rows.length) lines.push(WORDS.more(rows.length - shown));
+  lines.push(siteUrl);
+  return lines.join('\n');
+}
+
+export async function handleInteraction(raw: string, headers: Headers, deps: Deps): Promise<Answer> {
+  const { sql, env } = deps;
+  if (!WORKING_GROUPS.discord) return json({ error: 'Not found' }, 404);
+  if (!verifyDiscord(env.publicKey, headers.get('x-signature-ed25519'), headers.get('x-signature-timestamp'), raw, deps.now)) return json({ error: 'invalid request signature' }, 401);
+  let i: Interaction;
+  try {
+    i = JSON.parse(raw) as Interaction;
+  } catch {
+    return json({ error: 'bad request' }, 400);
+  }
+  if (i.type === 1) return json({ type: 1 });
+  if (!env.guildId || i.guild_id !== env.guildId) return only(WORDS.wrongServer);
+  const userId = i.member?.user?.id;
+  const person = isId(userId) ? env.members.get(userId) ?? null : null;
+  const mine = groupsOf(person).map((g) => g.group.key);
+  if (person === null || !mine.length) return i.type === 4 ? json({ type: 8, data: { choices: [] } }) : only(WORDS.notMember);
+  if (!sql) return i.type === 4 ? json({ type: 8, data: { choices: [] } }) : only(WORDS.noDatabase);
+  try {
+    return await answer(i, sql, deps, person, mine);
+  } catch {
+    return i.type === 4 ? json({ type: 8, data: { choices: [] } }) : only(WORDS.failed);
+  }
+}
+
+/** A member's request, once the switch, the signature, the server and the membership are checked. */
+async function answer(i: Interaction, sql: Sql, deps: Deps, person: number, mine: string[]): Promise<Answer> {
+  const { env } = deps;
+  const channel = isId(i.channel_id) ? i.channel_id : '';
+  const at = new Date(deps.now ?? Date.now()).toISOString();
+  const opt = (name: string) => i.data?.options?.find((o) => o.name === name)?.value;
+
+  /** The Shot or Design a command is about: the one chosen with shot:, else the thread's; only a group of theirs. */
+  const target = async (): Promise<ItemHome | null> => {
+    const chosen = opt('shot');
+    const h = chosen !== undefined && chosen !== '' ? await itemHome(sql, Number(chosen)) : channel ? await threadItem(sql, channel) : null;
+    return h && isMember(h.group, person) ? h : null;
+  };
+
+  // Autocomplete for shot: the Shots and Designs of their own groups.
+  if (i.type === 4) {
+    const typed = String(i.data?.options?.find((o) => o.focused)?.value ?? '');
+    const found = await searchItems(sql, mine, typed);
+    const many = mine.length > 1;
+    return json({ type: 8, data: { choices: found.map((h) => ({ name: `${h.label} · ${h.board}${many ? ` (${h.group})` : ''}`.slice(0, 100), value: String(h.itemId) })) } });
+  }
+
+  // Slash commands.
+  if (i.type === 2 && i.data?.type !== 3) {
+    switch (i.data?.name) {
+      case NAMES.note: {
+        const text = String(opt('text') ?? '').trim();
+        if (!text) return only(WORDS.empty);
+        if (text.length > MAX_NOTE) return only(WORDS.tooLong);
+        const h = await target();
+        if (!h) return only(WORDS.notLinked);
+        const v = await shownVersion(sql, h.group, h.itemId);
+        if (!v) return only(WORDS.noVersion(h.label));
+        const origin: DiscordOrigin = { from: 'note', channel_id: channel, interaction_id: isId(i.id) ? i.id : undefined, at, added_by: person };
+        await addNote(sql, h.group, v.id, person, text, 'note', origin);
+        return only(WORDS.noted(h.label, v.n, itemUrl(h)));
+      }
+      case NAMES.notes: {
+        const chosen = opt('shot');
+        const h = chosen !== undefined && chosen !== '' || channel ? await target() : null;
+        if (chosen !== undefined && chosen !== '' && !h) return only(WORDS.gone);
+        const rows = (await Promise.all(mine.map((g) => openNotes(sql, g)))).flat().filter((r) => !h || r.itemId === h.itemId)
+          .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+        return only(notesMessage(rows.map((r) => ({ item: r.item, versionN: r.versionN, person: r.person, body: r.body, kind: r.kind })), h ? `${h.label} (${h.board})` : 'all your groups', h ? itemUrl(h) : `${SITE}/groups`));
+      }
+      case NAMES.show: {
+        const h = channel ? await threadItem(sql, channel) : null;
+        if (!h || !isMember(h.group, person)) return only(WORDS.notLinkedHere);
+        const v = await shownVersion(sql, h.group, h.itemId);
+        if (!v) return only(WORDS.noVersion(h.label));
+        const token = i.token ?? '';
+        return {
+          ...json({ type: 5 }),
+          later: async () => {
+            const img = await readVersionImage(v.imageKey).catch(() => null);
+            const msg: DiscordMessage = { content: WORDS.showing(h.label, v.n, h.board), components: versionButtons(v.id, itemUrl(h)) };
+            const ext = v.imageKey.slice(v.imageKey.lastIndexOf('.') + 1);
+            const ok = img ? await editOriginal(env, token, msg, { name: `${h.label.replace(/[^A-Za-z0-9-]+/g, '-').slice(0, 40) || 'version'}-v${v.n}.${ext}`, type: img.type, bytes: img.bytes }) : false;
+            if (!ok) await editOriginal(env, token, { content: WORDS.showFailed, components: [] });
+          },
+        };
+      }
+      case NAMES.link: {
+        const h = await itemHome(sql, Number(opt('shot')));
+        if (!h || !isMember(h.group, person)) return only(WORDS.gone);
+        if (!isLead(h.group, person)) return only(WORDS.notLead);
+        if (!channel) return only(WORDS.notLinkedHere);
+        await linkThread(sql, h.group, channel, h.itemId, person);
+        return only(WORDS.linked(h.label, h.board));
+      }
+      case NAMES.unlink: {
+        const h = channel ? await threadItem(sql, channel) : null;
+        if (!h) return only(WORDS.notLinkedNothing);
+        if (!isLead(h.group, person)) return only(WORDS.notLead);
+        await unlinkThread(sql, h.group, channel);
+        return only(WORDS.unlinked);
+      }
+      default:
+        return only(WORDS.gone);
+    }
+  }
+
+  // "Add as note" (a message app): a member's own message in a linked thread becomes a note on its shown Version.
+  if (i.type === 2 && i.data?.type === 3 && i.data?.name === NAMES.addAsNote) {
+    const h = channel ? await threadItem(sql, channel) : null;
+    if (!h || !isMember(h.group, person)) return only(WORDS.notLinkedHere);
+    const m = i.data.target_id ? i.data.resolved?.messages?.[i.data.target_id] : undefined;
+    const author = isId(m?.author?.id) ? env.members.get(m.author.id) ?? null : null;
+    if (!m || author === null || !isMember(h.group, author)) return only(WORDS.messageNotMember);
+    const text = (m.content ?? '').trim();
+    if (!text) return only(WORDS.messageNoText);
+    if (text.length > MAX_NOTE) return only(WORDS.tooLong);
+    const v = await shownVersion(sql, h.group, h.itemId);
+    if (!v) return only(WORDS.noVersion(h.label));
+    const written = typeof m.timestamp === 'string' && !Number.isNaN(Date.parse(m.timestamp)) ? new Date(m.timestamp).toISOString() : at;
+    await addNote(sql, h.group, v.id, author, text, 'note', { from: 'message', channel_id: channel, message_id: isId(m.id) ? m.id : undefined, at: written, added_by: person });
+    return only(WORDS.addedAsNote(h.label, v.n, itemUrl(h)));
+  }
+
+  // "Ask for a change": the button opens a box; the box, saved, is a note (a change) on that Version.
+  if (i.type === 3 || i.type === 5) {
+    const cid = i.data?.custom_id ?? '';
+    const prefix = i.type === 3 ? ASK : ASK_SAVE;
+    if (!cid.startsWith(prefix) || !/^\d{1,15}$/.test(cid.slice(prefix.length))) return only(WORDS.gone);
+    const vi = await versionItem(sql, Number(cid.slice(prefix.length)));
+    if (!vi || !isMember(vi.group, person)) return only(WORDS.gone);
+    if (i.type === 3) {
+      return json({ type: 9, data: { custom_id: `${ASK_SAVE}${vi.versionId}`, title: WORDS.askBox(vi.label, vi.n), components: [
+        { type: 1, components: [{ type: 4, custom_id: 'change', label: WORDS.askField, style: 2, required: true, max_length: MAX_NOTE }] },
+      ] } });
+    }
+    const text = ((i.data?.components ?? []).flatMap((r) => r.components ?? []).find((f) => f.custom_id === 'change')?.value ?? '').trim();
+    if (!text) return only(WORDS.empty);
+    if (text.length > MAX_NOTE) return only(WORDS.tooLong);
+    await addNote(sql, vi.group, vi.versionId, person, text, 'change', { from: 'ask', channel_id: channel, interaction_id: isId(i.id) ? i.id : undefined, at, added_by: person });
+    return only(WORDS.asked(vi.label, vi.n, itemUrl(vi)));
+  }
+
+  return only(WORDS.gone);
+}
