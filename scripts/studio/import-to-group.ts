@@ -19,8 +19,14 @@
  *   was sent, with the date of the call; the close-match line follows from the model taking no seed (OpenAI's image
  *   API has no seed parameter). A Version whose ledger entry lacks the model name is left out and listed.
  * - Anything missing is never filled by guessing: the Version is left out and listed with the reason.
- * - Outside pictures (Midjourney, hand-drawn, other people's) wait for Uploads: a Version that used one is left out, and
- *   so is every Version that used a left-out Version. Their paid calls are still recorded against their Run.
+ * - Outside pictures are Uploads (Nate, 2026-12-07). zei-at-the-railing.png, bai-at-the-workbench.png and
+ *   bai-with-zei-at-the-railing.jpg come in as Uploads made by Nate in Midjourney, as he recalls ("made by Nate in
+ *   Midjourney, as I recall"), with their recipes unfinished (the prompt and settings aren't known) and a line saying the
+ *   maker is from his recollection; the site's own upload functions store them on the picture domain, with the publishing
+ *   agreement, uploaded by Nate. Each must be the very file the recipes recorded (sha256). Garance's two
+ *   (garance-dzego-look-2.png, garance-minpentai-contest-2.png) are held until Nate confirms their maker with him: a
+ *   Version that used one is left out and listed, and so is every Version that used a left-out Version; any other
+ *   outside picture likewise. Their paid calls are still recorded against their Run.
  * - A reference to a 16:9 crop ("frames/") is the Version it was cut from, with the crop as the source recipe recorded it.
  * - The parent step is the earlier take of the same Shot or Design the plan says it was made from (a reference to it).
  * - Picks: only Nate's, from --picks (a file he confirms); none are guessed.
@@ -88,12 +94,32 @@ export type CodeDrawing = {
 };
 export const CODE_DRAWINGS = 'adaptations/episode-1/code-drawings.json';
 export const CODE_STUDY = 'The arena: drawn in code';
+/** The outside pictures that come in as Uploads (Nate, 2026-12-07), by file name, and the two held until he confirms their maker. */
+export const RECALLED = 'Nate, 2026-12-07: "made by Nate in Midjourney, as I recall"';
+export const OUTSIDE_UPLOADS: Record<string, { made_by: string; tool: string }> = {
+  'zei-at-the-railing.png': { made_by: 'Nate', tool: 'Midjourney' },
+  'bai-at-the-workbench.png': { made_by: 'Nate', tool: 'Midjourney' },
+  'bai-with-zei-at-the-railing.jpg': { made_by: 'Nate', tool: 'Midjourney' },
+};
+export const OUTSIDE_HELD = new Set(['garance-dzego-look-2.png', 'garance-minpentai-contest-2.png']);
+export type PlannedUpload = { key: string; name: string; file: string; path: string; sha256: string; madeBy: string; tool: string; usedBy: string[] };
+/** The Upload's recipe: who and what tool, unfinished (no prompt, settings or version), and where it came from. */
+export function uploadRecipe(u: PlannedUpload, date: string) {
+  return {
+    v: 1, made_by: u.madeBy, kind: 'ai', tool: u.tool,
+    anything_else: `The maker is from Nate's recollection (${RECALLED}). The prompt, settings and exact version aren't known. Imported ${date} from the Episode 1 storyboard: ${u.file} (sha256 ${u.sha256}).`,
+  };
+}
 export type Planned = {
   key: string; pass: string; id: string; job: string; take: string; stage: string; date: string; board: { kind: 'scene' | 'study'; title: string } | null;
-  recipe: Recipe; call: Call | null; image: string; refs: { key: string; what: string; file: string; sha256?: string; crop: string | null }[];
+  recipe: Recipe; call: Call | null; image: string; refs: { kind: 'version' | 'upload'; key: string; what: string; file: string; sha256?: string; crop: string | null }[];
   parent: string | null; reasons: string[]; code?: CodeDrawing;
 };
-const sha256Of = (file: string) => createHash('sha256').update(readFileSync(file)).digest('hex');
+const hashed = new Map<string, string>();
+const sha256Of = (file: string) => {
+  if (!hashed.has(file)) hashed.set(file, createHash('sha256').update(readFileSync(file)).digest('hex'));
+  return hashed.get(file)!;
+};
 
 /** Reads every pass and decides, for each picture made, whether it goes in and if not why. Writes nothing. */
 export function plan(from: string) {
@@ -115,6 +141,7 @@ export function plan(from: string) {
   }
   // Pictures drawn in code whose recipe is recorded (reproduced byte for byte at the recorded commit).
   const byCode = new Map<string, string>();
+  const uploads = new Map<string, PlannedUpload>();
   const codeFile = path.join(from, CODE_DRAWINGS);
   const drawings = existsSync(codeFile) ? (JSON.parse(readFileSync(codeFile, 'utf8')) as { drawings: CodeDrawing[]; not_reproduced: { file: string; sha256: string; used_by: string[]; why: string }[] }) : { drawings: [], not_reproduced: [] };
   for (const d of drawings.drawings) {
@@ -139,19 +166,32 @@ export function plan(from: string) {
     if (!existsSync(v.image)) v.reasons.push('the picture is not on this machine');
     if (r.model?.maker !== 'OpenAI') v.reasons.push(`a model whose seed behaviour isn't recorded (${r.model?.endpoint})`);
     for (const ref of r.references ?? []) {
-      if (ref.file.includes('/sent/')) { v.reasons.push(`an outside picture: ${path.basename(ref.file)}`); continue; }
+      if (ref.file.includes('/sent/')) {
+        const name = path.basename(ref.file), o = OUTSIDE_UPLOADS[name], abs = path.join(from, ref.file);
+        if (o && ref.sha256 && existsSync(abs) && sha256Of(abs) === ref.sha256) {
+          const key = `upload/${name}@${ref.sha256.slice(0, 12)}`;
+          const u = uploads.get(key) ?? { key, name, file: ref.file, path: abs, sha256: ref.sha256, madeBy: o.made_by, tool: o.tool, usedBy: [] };
+          u.usedBy.push(v.key);
+          uploads.set(key, u);
+          v.refs.push({ kind: 'upload', key, what: ref.what, file: ref.file, sha256: ref.sha256, crop: null });
+          continue;
+        }
+        v.reasons.push(OUTSIDE_HELD.has(name) ? `an outside picture held until Nate confirms its maker: ${name}`
+          : o ? `an outside picture that isn't the file the recipe recorded: ${name}` : `an outside picture: ${name}`);
+        continue;
+      }
       const raw = byOutput.get(ref.file);
-      if (raw) { v.refs.push({ key: raw, what: ref.what, file: ref.file, sha256: ref.sha256, crop: null }); continue; }
+      if (raw) { v.refs.push({ kind: 'version', key: raw, what: ref.what, file: ref.file, sha256: ref.sha256, crop: null }); continue; }
       const fr = byFrame.get(ref.file);
-      if (fr && (!ref.sha256 || ref.sha256 === fr.sha256)) { v.refs.push({ key: fr.key, what: ref.what, file: ref.file, sha256: ref.sha256, crop: fr.crop }); continue; }
+      if (fr && (!ref.sha256 || ref.sha256 === fr.sha256)) { v.refs.push({ kind: 'version', key: fr.key, what: ref.what, file: ref.file, sha256: ref.sha256, crop: fr.crop }); continue; }
       const cd = byCode.get(`${ref.file}|${ref.sha256}`);
-      if (cd) { v.refs.push({ key: cd, what: ref.what, file: ref.file, sha256: ref.sha256, crop: null }); continue; }
+      if (cd) { v.refs.push({ kind: 'version', key: cd, what: ref.what, file: ref.file, sha256: ref.sha256, crop: null }); continue; }
       if (/\/(previs|schematic)\//.test(ref.file)) v.reasons.push(`a code drawing that no recorded commit reproduces byte for byte: ${ref.file.split('/').slice(-2).join('/')} (sha256 ${ref.sha256?.slice(0, 12) ?? 'not recorded'})`);
       else v.reasons.push(`a crop or picture with no recorded recipe: ${ref.file.split('/').slice(-2).join('/')}`);
     }
     // The parent: the one earlier take of the same Shot or Design among the pictures it used (the plan sent it as the
     // picture to change). None when it used none; none recorded when it used several.
-    const same = v.refs.filter((x) => all.get(x.key)?.job === v.job);
+    const same = v.refs.filter((x) => x.kind === 'version' && all.get(x.key)?.job === v.job);
     if (same.length === 1) v.parent = same[0].key;
   }
   // Left out with what it used: a Version that used a left-out Version is left out too.
@@ -160,14 +200,14 @@ export function plan(from: string) {
     if (v.reasons.length) return true;
     if (seen.has(k)) return false;
     seen.add(k);
-    for (const x of v.refs) if (out(x.key, seen)) { v.reasons.push(`uses a left-out Version: ${x.key}`); return true; }
+    for (const x of v.refs) if (x.kind === 'version' && out(x.key, seen)) { v.reasons.push(`uses a left-out Version: ${x.key}`); return true; }
     return false;
   };
   for (const k of all.keys()) out(k);
   // Code drawings first (they use nothing; Versions that used them need their ids), then oldest first.
   const going = [...all.values()].filter((v) => !v.reasons.length).sort((a, b) => Number(!a.code) - Number(!b.code) || a.date.localeCompare(b.date) || a.key.localeCompare(b.key));
   const left = [...all.values()].filter((v) => v.reasons.length);
-  return { all, going, left, ledgers, notReproduced: drawings.not_reproduced };
+  return { all, going, left, ledgers, notReproduced: drawings.not_reproduced, uploads: [...uploads.values()] };
 }
 
 /** A code-drawn Version's recipe: the script, the commit it ran at, its inputs, and the check that it reproduces. */
@@ -190,7 +230,7 @@ export function recipeFor(v: Planned, ids: Map<string, number>, commit: string) 
     model_version_source: `filled from the ledger at import (${DATE}): the exact model name the ledger shows was sent, with the date of the call`,
     endpoint: v.call!.endpoint, settings: r.settings, prompt: r.prompt,
     seed: null, rerun: CLOSE_MATCH, seed_basis: `${SEED_BASIS}; filled at import (${DATE})`,
-    references: v.refs.map((x, i) => ({ n: i + 1, kind: 'version', id: ids.get(x.key) ?? null, from: x.key, what: x.what, file: x.file, sha256: x.sha256 ?? null, crop: x.crop })),
+    references: v.refs.map((x, i) => ({ n: i + 1, kind: x.kind, id: ids.get(x.key) ?? null, from: x.key, what: x.what, file: x.file, sha256: x.sha256 ?? null, crop: x.crop })),
     parent: v.parent ? { id: ids.get(v.parent) ?? null, from: v.parent } : null,
     request_id: r.request_id, cost_usd: v.call!.cost_usd, called_at: v.call!.at, made_at: r.date, route: r.route,
     output: r.output, book: r.book ?? null, lettering: r.lettering ?? null,
@@ -202,7 +242,7 @@ export function recipeFor(v: Planned, ids: Map<string, number>, commit: string) 
 async function main() {
   if (!FROM || !existsSync(path.join(FROM, PASSES[0].dir))) { console.log('Usage: --from=<the storyboard checkout> [--group=ep1] [--go]. Nothing done.'); process.exit(2); }
   const commit = execFileSync('git', ['-C', FROM, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-  const { going, left, ledgers, notReproduced } = plan(FROM);
+  const { going, left, ledgers, notReproduced, uploads } = plan(FROM);
   const boards = new Map<string, { kind: 'scene' | 'study'; title: string; items: Set<string> }>();
   for (const v of going) {
     const b = boards.get(v.board!.title) ?? { ...v.board!, items: new Set<string>() };
@@ -214,8 +254,11 @@ async function main() {
       shots: [...boards.values()].filter((b) => b.kind === 'scene').reduce((n, b) => n + b.items.size, 0), designs: [...boards.values()].filter((b) => b.kind === 'study').reduce((n, b) => n + b.items.size, 0),
       runs: Object.keys(ledgers).length, calls: Object.values(ledgers).reduce((n, l) => n + l.calls.length, 0), spent_usd: Number(Object.values(ledgers).reduce((n, l) => n + l.spent, 0).toFixed(6)),
       with_parent: going.filter((v) => v.parent).length, references: going.reduce((n, v) => n + v.refs.length, 0),
-      code_drawings_in: going.filter((v) => v.code).length, model_versions_in: going.filter((v) => !v.code).length },
+      code_drawings_in: going.filter((v) => v.code).length, model_versions_in: going.filter((v) => !v.code).length,
+      uploads: uploads.length, upload_references: going.reduce((n, v) => n + v.refs.filter((x) => x.kind === 'upload').length, 0) },
     code_drawings_not_reproduced: notReproduced,
+    uploads: uploads.map((u) => ({ name: u.name, file: u.file, sha256: u.sha256, made_by: u.madeBy, tool: u.tool, used_by: u.usedBy.length, used_by_versions_in: u.usedBy.filter((k) => going.some((g) => g.key === k)).length })),
+    held: [...OUTSIDE_HELD].map((name) => ({ name, left_out_using_it: left.filter((v) => v.reasons.some((r) => r.endsWith(`: ${name}`))).map((v) => v.key) })),
     boards: [...boards.values()].map((b) => ({ kind: b.kind, title: b.title, items: [...b.items].sort() })),
     left_out: left.map((v) => ({ version: v.key, reasons: [...new Set(v.reasons)] })),
     outside_pictures: (() => {
@@ -225,22 +268,22 @@ async function main() {
     })(),
     written: null as null | Record<string, number>,
   };
-  console.log(`${GO ? 'IMPORTING' : 'DRY RUN (nothing written; add --go)'} into ${GROUP}: ${going.length} Versions in, ${left.length} left out; ${report.counts.scenes} Scenes, ${report.counts.studies} Studies, ${report.counts.shots} Shots, ${report.counts.designs} Designs; ${report.counts.runs} Runs, ${report.counts.calls} paid calls, $${report.counts.spent_usd}`);
-  if (GO) report.written = await write(going, left, ledgers, commit);
+  console.log(`${GO ? 'IMPORTING' : 'DRY RUN (nothing written; add --go)'} into ${GROUP}: ${going.length} Versions in, ${left.length} left out; ${report.counts.scenes} Scenes, ${report.counts.studies} Studies, ${report.counts.shots} Shots, ${report.counts.designs} Designs; ${report.counts.runs} Runs, ${report.counts.calls} paid calls, $${report.counts.spent_usd}; ${report.counts.uploads} Uploads (${report.counts.upload_references} references to them)`);
+  if (GO) report.written = await write(going, left, ledgers, commit, uploads);
   if (arg('report')) writeFileSync(arg('report')!, JSON.stringify(report, null, 1));
   console.log(GO ? `written: ${JSON.stringify(report.written)}` : 'Nothing written.');
 }
 
-async function write(going: Planned[], left: Planned[], ledgers: ReturnType<typeof plan>['ledgers'], commit: string) {
+async function write(going: Planned[], left: Planned[], ledgers: ReturnType<typeof plan>['ledgers'], commit: string, uploads: PlannedUpload[]) {
   const { db } = await import('../../src/lib/db');
   const S = await import('../../src/lib/groups/store');
   const F = await import('../../src/lib/groups/files');
-  const { groupByKey } = await import('../../src/lib/groups/access');
+  const { groupByKey, uploadsOpen, UPLOAD_AGREEMENT } = await import('../../src/lib/groups/access');
   if (!groupByKey(GROUP)) throw new Error(`no group ${GROUP}`);
   const sql = db();
   if (!sql) throw new Error('no database (STUDIO_DATABASE_URL)');
   const W = sql as unknown as Parameters<typeof S.overview>[0];
-  const made = { boards: 0, items: 0, runs: 0, versions: 0, calls: 0, picks: 0, skipped_existing: 0 };
+  const made = { boards: 0, items: 0, runs: 0, uploads: 0, versions: 0, calls: 0, picks: 0, skipped_existing: 0 };
   // Runs: one per pass's ledger, found by the import's own first line.
   const runs = new Map<string, number>();
   for (const p of PASSES) {
@@ -268,8 +311,22 @@ async function write(going: Planned[], left: Planned[], ledgers: ReturnType<type
       else { itemIds.set(ik, await S.createItem(W, GROUP, boardIds.get(b.title)!, v.job, LEAD)); made.items++; }
     }
   }
-  // Versions, oldest first, each found by its import id before it is made.
+  // Uploads (the outside pictures Nate named), each found by its source file's sha256 in its recipe before it is made,
+  // through the site's own upload functions: the picture domain, the publishing agreement, uploaded by Nate.
   const ids = new Map<string, number>();
+  for (const u of uploads) {
+    const [f] = await sql<{ id: string }[]>`select id from studio.group_uploads where group_key = ${GROUP} and recipe->>'anything_else' like ${`%(sha256 ${u.sha256})%`}`;
+    if (f) { ids.set(u.key, Number(f.id)); made.skipped_existing++; continue; }
+    const open = uploadsOpen(GROUP);
+    if (!open.open) throw new Error(`Uploads are closed for ${GROUP}: ${open.why}`);
+    const bytes = readFileSync(u.path);
+    if (createHash('sha256').update(bytes).digest('hex') !== u.sha256) throw new Error(`${u.file}: not the picture the recipes recorded`);
+    const file = await F.saveUpload(GROUP, bytes);
+    const r = await S.addUpload(W, GROUP, LEAD, file, uploadRecipe(u, DATE), UPLOAD_AGREEMENT);
+    ids.set(u.key, r.id);
+    made.uploads++;
+  }
+  // Versions, oldest first, each found by its import id before it is made.
   for (const v of going) {
     const [f] = await sql<{ id: string }[]>`select gv.id from studio.group_versions gv join studio.group_items gi on gi.id = gv.item_id join studio.group_boards gb on gb.id = gi.board_id
       where gb.group_key = ${GROUP} and gv.recipe->'imported'->>'id' = ${v.key}`;
@@ -293,7 +350,7 @@ async function write(going: Planned[], left: Planned[], ledgers: ReturnType<type
       itemId: itemIds.get(`${v.board!.title}/${v.job}`)!, runId: runs.get(v.pass)!, parentId: v.parent ? ids.get(v.parent)! : null, source: 'model', image,
       recipe: { ...recipe, stored: { sha256: image.sha256, note: 're-encoded on the way in, metadata dropped; output.sha256 is the file as the model returned it' } },
       costUsd: v.call!.cost_usd, directedBy: LEAD, agentId: null, agentName: AGENT,
-      refs: v.refs.map((x) => ({ kind: 'version' as const, id: ids.get(x.key)!, what: (x.crop ? `${x.what} (its 16:9 crop, ${path.basename(x.file)})` : x.what).slice(0, 300) })),
+      refs: v.refs.map((x) => ({ kind: x.kind, id: ids.get(x.key)!, what: (x.crop ? `${x.what} (its 16:9 crop, ${path.basename(x.file)})` : x.what).slice(0, 300) })),
       answers: [],
     });
     ids.set(v.key, r.id);

@@ -81,16 +81,33 @@ check('I6 every Version\'s recipe has the model, its version filled from the led
     && /^ai-gateway /.test(String(r.endpoint)) && r.settings && String(r.prompt).length > 0 && r.rerun === 'a re-run gives a close match, not the same picture' && (r.imported as { id?: string })?.id));
 check('I7 each reference in a recipe names the Version it is (and a crop, as recorded)', recipes.every(({ r }) => ((r.references as { id: number | null }[]) ?? []).every((x) => typeof x.id === 'number')));
 check('I8 each Version is marked imported, with the date', recipes.every(({ r }) => (r.imported as { on?: string })?.on === '2026-12-06'));
-check('I9 the pictures went to the test folder\'s private half (never a public or media bucket)', existsSync(path.join(STORE, 'private', 'groups', 'versions', 'ep1')) && readdirSync(path.join(STORE, 'private', 'groups', 'versions', 'ep1')).length === counts.versions && !existsSync(path.join(STORE, 'public')));
+const pub = path.join(STORE, 'public');
+check('I9 the Versions\' pictures went to the private half; only the three Uploads to the public half (the picture domain), never a media bucket',
+  readdirSync(path.join(STORE, 'private', 'groups', 'versions', 'ep1')).length === counts.versions && readdirSync(pub).join() === 'groups' && readdirSync(path.join(pub, 'groups')).join() === 'uploads'
+  && readdirSync(path.join(pub, 'groups', 'uploads', 'ep1')).length === 3);
+// The outside pictures (Nate, 2026-12-07): three Uploads, made by Nate in Midjourney as he recalls, recipes unfinished.
+const ups = await q<{ id: string; uploaded_by: string; credit: string; made_how: string; agreement: string; recipe: Record<string, string>; recipe_complete: boolean; status: string }>(`select id, uploaded_by, credit, made_how, agreement, recipe, recipe_complete, status from studio.group_uploads order by id`);
+const { UPLOAD_AGREEMENT } = await import('../src/lib/groups/access');
+check('U1 three Uploads, uploaded by Nate with the publishing agreement: made by Nate, an AI tool, Midjourney, live',
+  ups.length === 3 && ups.every((u) => Number(u.uploaded_by) === 6786 && u.credit === 'Nate' && u.made_how === 'An AI tool: Midjourney' && u.agreement === UPLOAD_AGREEMENT && u.status === 'live' && u.recipe.kind === 'ai' && u.recipe.tool === 'Midjourney' && u.recipe.made_by === 'Nate'));
+check('U2 each recipe is unfinished (no prompt, settings or version) and says the maker is from Nate\'s recollection and which file it is',
+  ups.every((u) => !u.recipe_complete && !u.recipe.prompt && !u.recipe.settings && !u.recipe.tool_version && /from Nate's recollection/.test(u.recipe.anything_else) && /as I recall/.test(u.recipe.anything_else) && /\(sha256 [0-9a-f]{64}\)/.test(u.recipe.anything_else))
+  && ['zei-at-the-railing.png', 'bai-at-the-workbench.png', 'bai-with-zei-at-the-railing.jpg'].every((f) => ups.some((u) => u.recipe.anything_else.includes(`/${f} (sha256`))));
+const upRefs = (await q<{ n: number }>(`select count(*)::int as n from studio.group_version_refs where kind = 'upload'`))[0].n;
+check('U3 the Versions that used them come in, each pointing at its Upload', upRefs === (plan.counts as Record<string, number>).upload_references && upRefs > 0);
+const held = (plan as unknown as { held: { name: string; left_out_using_it: string[] }[] }).held;
+check('U4 Garance\'s two are held: no Upload for them; the Versions that used them are left out and listed',
+  !ups.some((u) => /garance/i.test(u.recipe.anything_else)) && held.length === 2 && held.every((h) => h.left_out_using_it.length > 0)
+  && plan.left_out.filter((x) => x.reasons.some((r) => /held until Nate confirms its maker/.test(r))).length === new Set(held.flatMap((h) => h.left_out_using_it)).size);
 check('I10 no Picks without Nate\'s list', (await q<{ n: number }>(`select count(*)::int as n from studio.group_picks`))[0].n === 0);
 check('I11 no Notes are made from old feedback', (await q<{ n: number }>(`select count(*)::int as n from studio.group_notes`))[0].n === 0);
 
 // Twice: nothing new.
 const second = await run(['--go'], path.join(STORE, 'go2.json'));
 const r2 = JSON.parse(readFileSync(path.join(STORE, 'go2.json'), 'utf8')) as { written: Record<string, number> };
-const again = (await q<{ n: number }>(`select (select count(*) from studio.group_versions) + (select count(*) from studio.group_boards) + (select count(*) from studio.group_items) + (select count(*) from studio.group_runs) + (select count(*) from studio.group_run_calls) as n`))[0].n;
-check('T1 run again: nothing new (no duplicates)', second.status === 0 && r2.written.versions === 0 && r2.written.boards === 0 && r2.written.items === 0 && r2.written.runs === 0 && r2.written.calls === 0
-  && Number(again) === counts.versions + counts.boards + counts.items + counts.runs + counts.calls, JSON.stringify(r2.written));
+const again = (await q<{ n: number }>(`select (select count(*) from studio.group_versions) + (select count(*) from studio.group_boards) + (select count(*) from studio.group_items) + (select count(*) from studio.group_runs) + (select count(*) from studio.group_run_calls) + (select count(*) from studio.group_uploads) as n`))[0].n;
+check('T1 run again: nothing new (no duplicates, Uploads included)', second.status === 0 && r2.written.versions === 0 && r2.written.boards === 0 && r2.written.items === 0 && r2.written.runs === 0 && r2.written.calls === 0 && r2.written.uploads === 0
+  && Number(again) === counts.versions + counts.boards + counts.items + counts.runs + counts.calls + 3, JSON.stringify(r2.written));
 check('T2 the first run wrote exactly the plan', r1.written.versions === plan.counts.versions_in && r1.written.runs === 4);
 
 const src = read('scripts/studio/import-to-group.ts');
