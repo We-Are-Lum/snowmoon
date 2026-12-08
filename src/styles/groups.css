@@ -62,12 +62,14 @@ a.gr-card { color: var(--ink); }
 .gr-notes li p { margin: 0; white-space: pre-wrap; }
 .gr-note-by { font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .gr-recipe { border: 1px solid var(--rule); border-radius: 8px; padding: 6px 10px; font-size: 14px; }
-.gr-recipe summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; color: var(--ink); }
+.gr-recipe summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--ink); }
 .gr-recipe dl { margin: 6px 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 10px; }
 .gr-recipe dt { color: var(--muted); }
 .gr-recipe dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
 .gr-refs { margin: 4px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
 .gr-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+/* A list's own link (a Run, a group) is a tap target on a phone: 44 px tall (Nate, 2026-12-08). */
+.gr-list > li > a:first-child { display: inline-flex; align-items: center; min-height: 44px; }
 .gr-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--rule); font-size: 14px; }
 .gr-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; overflow-wrap: anywhere; word-break: break-all; }
 .gr-agreement { margin: 0; padding: 8px 10px; border-left: 3px solid var(--rule); font-style: italic; font-size: 14px; line-height: 1.45; }
