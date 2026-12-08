@@ -43,6 +43,7 @@ npx tsx --env-file-if-exists=.env.local scripts/studio/upload-review.ts /tmp/rou
 ## Rules the kit keeps
 
 - **Models:** only through `scripts/lib/batch-model.ts`, only allowlisted ones (`config/models.json`). Every recipe names the model and its maker and says "closed model" where it is.
+- **Every recipe records the model's exact version and how close a re-run gets** (Nate, 2026-12-06): the exact model name sent (`model_sent`), the version as that name with the date of the call (`model_version`), the model the response names if any (`response_model`), and the seed, or, for a model that takes none, `rerun`: "a re-run gives a close match, not the same picture" (`seed_basis` says why: its maker's reference). Whether a model takes a seed is in `CLOSED_IMAGE_MODELS` (`takesSeed`, `seedSource`); the runner refuses a model whose answer isn't recorded. The site refuses a group Version without these.
 - **Lettering** is drawn in code, never by the model. No artists, studios or films named in prompts; no real people.
 - **Everything is DRAFT** until a person publishes it on the site; review pages are unlisted, `noindex`, and not publishing.
 - **Private material stays private:** notes files, recordings, and other people's pictures (credited in the recipe) stay out of git; ask before putting someone else's picture on a review page.

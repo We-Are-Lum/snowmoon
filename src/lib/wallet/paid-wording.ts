@@ -14,7 +14,8 @@ export const PAID_WORDING = {
   payMore: (extra: number, total: number) => `Pay ${d(total)} (${d(extra)} stays in your balance)`,
   // A picture is made once paid; in the voice challenge a generation is bought, then used (Nate's reread, 2026-12-05).
   how: 'Paid in USDC on Base from your wallet, to Lum. Then it’s made straight away.',
-  howVoice: 'Paid in USDC on Base from your wallet, to Lum. Then your generation is ready straight away.',
+  // Without "to Lum" (Nate, 2026-12-06). Reread by Nate on 2026-12-06 (#296).
+  howVoice: 'Paid in USDC on Base from your wallet. Then your generation is ready straight away.',
   waiting: 'Waiting for your wallet…',
   checking: 'Checking your payment on Base…',
   paid: 'Paid. Making it now.',
@@ -33,6 +34,16 @@ export const PAID_WORDING = {
   // The top-up's button once a payment was sent: asks about that same transaction again, never a new payment. Reread
   // with #285's lines (2026-12-05).
   checkAgain: 'Check again',
+  // The top-up is never blank (2026-12-06): what it is waiting for, and why it stopped. Reread by Nate on 2026-12-06 (#291).
+  gettingPrice: 'Getting the price…',
+  walletTimeout: 'Your wallet didn’t answer. Open it, then try again.',
+  unavailable: 'Paying isn’t available right now. Try again in a moment.',
+  signInAgain: 'Sign in again to pay.',
+  // Before the wallet is asked to send (2026-12-06): the wallet's balance on Base, and what it needs. Reread by Nate on 2026-12-06 (#296).
+  usdcShort: (have: string, need: string) => `This wallet has ${have} USDC on Base; this payment needs ${need} USDC. Nothing was sent.`,
+  gasShort: (have: string, need: string) => `This wallet has ${have} ETH on Base for the network fee; it needs about ${need} ETH. Nothing was sent.`,
+  unchecked: 'We couldn’t check this wallet’s balance on Base. You can try anyway.',
+  tryAnyway: 'Try anyway',
   forWallet: (short: string) => `For the wallet connected now (${short}).`,
   // What the wallet said, in words, never its code (2026-12-05: the panel showed "no-wallet" in a browser without one).
   // All five reread by Nate on 2026-12-05 ("server" in his words, as it can show after the payment left the wallet).

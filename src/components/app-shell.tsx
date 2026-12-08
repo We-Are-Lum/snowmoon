@@ -12,6 +12,7 @@ import { COMING, navItems, type NavItem } from '~/lib/nav';
 import { CHARACTER_REMIX } from '~/lib/character-remix';
 import type { Intro } from '~/lib/intro';
 import { Assistant } from './assistant';
+import { useGroupsItem } from '~/lib/groups/menu';
 import { ReplayIntro } from './first-visit';
 import { ExternalLinks } from './external-links';
 import { LegalLine } from './legal-line';
@@ -39,6 +40,8 @@ export const FOCUS_WORDS = { on: 'Full screen', off: 'Leave full screen' } as co
 export function AppShell({ chapters, adaptations, intro, children }: { chapters: number; adaptations: number; intro: Intro; children: React.ReactNode }) {
   const path = usePathname() ?? '/';
   const auth = useAuth();
+  // "Working groups", last, for a member signed in on the website only (src/lib/groups/menu.ts).
+  const showGroups = useGroupsItem(auth);
   const [menu, setMenu] = useState(false);
   const [railOpen, setRailOpen] = useState(false); // tablet overlay
   const [collapsed, setCollapsed] = useState(false); // desktop, remembered
@@ -108,7 +111,7 @@ export function AppShell({ chapters, adaptations, intro, children }: { chapters:
     }
   };
   const current = Number(path.match(/^\/chapter\/(\d+)/)?.[1] ?? 0);
-  const items = navItems(last, adaptations);
+  const items = navItems(last, adaptations, undefined, { groups: showGroups });
   const onMp = path === '/minpentai' || path.startsWith('/minpentai/');
   const onChallenge = isChallengePath(path);
   // The four-step recorder (Nate, 2026-11-26: "the site's side menus are hidden; a slim top bar has Exit"): no rail, top
