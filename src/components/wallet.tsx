@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { authFetch, signOutWallet } from '~/lib/client-auth';
 import { IMAGES } from '~/lib/config';
+import { walletErrorText } from '~/components/top-up';
 import { IMAGE_WORDING } from '~/lib/images/wording';
 import { claim, hasWallet, pay, signInWithWallet, WalletError } from '~/lib/wallet/client';
 import { txHashFrom } from '~/lib/wallet/hash';
@@ -81,6 +82,7 @@ export function WalletPanel({ onChange, linkHint = true }: { onChange?: () => vo
   const [adding, setAdding] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [token, setToken] = useState<'USDC' | 'ETH'>('USDC');
   const [pasted, setPasted] = useState('');
   // A payment sent but not yet added (kept on this device, so a closed tab doesn't lose it).
   const [pending, setPending] = useState<`0x${string}` | null>(null);
@@ -130,14 +132,14 @@ export function WalletPanel({ onChange, linkHint = true }: { onChange?: () => vo
   };
   const fail = (e: unknown) => {
     if (e instanceof WalletError && e.final) keep(null);
-    setNote(e instanceof WalletError && e.why === 'declined' ? W.wrongSign : (e as Error).message);
+    setNote(e instanceof WalletError && e.why === 'declined' ? W.wrongSign : walletErrorText(e));
   };
   const buy = async (usd: number) => {
     if (!b.payTo) return;
     setBusy(true);
     setNote(null);
     try {
-      done(await pay({ usd, payTo: b.payTo, usdc: b.usdc, onSent: keep, onWaiting: () => setNote(W.waiting) }));
+      done(await pay({ usd, token, payTo: b.payTo, usdc: b.usdc, onSent: keep, onWaiting: () => setNote(W.waiting) }));
     } catch (e) {
       fail(e);
     } finally {
@@ -200,10 +202,20 @@ export function WalletPanel({ onChange, linkHint = true }: { onChange?: () => vo
         <div className="wallet-add">
           <p className="ic-note">{W.inAdvance}</p>
           <p className="ic-note">{W.payWith}</p>
+          {/* USDC or ETH (ETH through the payment contract, Nate 2026-12-05). */}
+          {IMAGES.prepaid.ethPay && (
+            <div className="wallet-tokens" role="radiogroup" aria-label="Pay with">
+              {(['USDC', 'ETH'] as const).map((t) => (
+                <button key={t} type="button" role="radio" aria-checked={token === t} className={token === t ? 'ic-primary' : 'ic-secondary'} onClick={() => setToken(t)}>
+                  {t}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="wallet-packs">
             {b.packsUsd.map((usd) => (
               <button key={usd} type="button" className="ic-secondary" disabled={busy} onClick={() => void buy(usd)}>
-                {W.pay(usd)}
+                {W.pay(usd, token)}
               </button>
             ))}
           </div>

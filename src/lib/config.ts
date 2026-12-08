@@ -1019,6 +1019,17 @@ export const IMAGES = {
     /** Circle's USDC on Base (6 decimals) and Chainlink's ETH/USD feed on Base (8 decimals), checked onchain 2026-10-13. */
     usdc: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913' as `0x${string}`,
     ethUsdFeed: '0x71041dddad3595F9CEd3DcCFBe3D1F4b0a16Bb70' as `0x${string}`,
+    /**
+     * ETH again (Nate, 2026-12-05: "go with the payment contract"): paid through SnowmoonEthPay, which forwards it to
+     * payTo and records Paid(payer, amount); the payment is read from that event only (never from payTo's balance).
+     * contracts/snowmoon-eth-pay; deployed from the Safe by CREATE2, so its address is known before (DEPLOY.md). ETH sent
+     * straight to payTo is still not added. Null: ETH not offered.
+     */
+    ethPay: '0xF541b4dA715371670162cd4DF6a32EE9338847A2' as `0x${string}` | null,
+    /** ETH is sent with this much over the price (1%), so a price move before it lands still covers it; the rest stays in the balance. */
+    ethHeadroom: 0.01,
+    /** A price older than this (seconds) isn't used, to send or to add. */
+    ethPriceMaxAgeSeconds: 3600,
     confirmations: 3,
     /** A payment older than this is not credited (ask the owner instead). */
     maxAgeDays: 7,

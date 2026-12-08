@@ -16,7 +16,8 @@ export const PAY_LINES = {
   walletFirst: (name: string) => `Pay from a wallet: sign in with it here. You stay signed in as ${name}; the wallet only pays.`,
   // Wherever Pay appears (Nate, 2026-12-04): what paying needs, with "Use another account" beside it, so no one without a
   // wallet is stuck.
-  needs: 'Paying needs a wallet with USDC on Base.',
+  // With ETH (2026-12-05; was "…with USDC on Base."). Reread by Nate on 2026-12-05 (#287).
+  needs: 'Paying needs a wallet with USDC or ETH on Base.',
   paying: 'Paying…',
   // Where the record button would be, when nothing can turn a recording into his voice yet. Reread by Nate on 2026-12-06 (#296).
   recordNeeds: 'This account has no free try and no paid generation, so a recording can’t be turned into his voice yet. Buy an extra generation to record, or use another account.',

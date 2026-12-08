@@ -1677,7 +1677,7 @@ for (const id of Object.values(VOICE.models)) {
     const recSrc = readFileSync(path.join(ROOT, 'src/components/ephelion-recorder.tsx'), 'utf8');
     check('PV. a paid "Convert it again" doesn\'t say it uses one of today\'s takes (its own line)', PAY_LINES.againLine === 'Not happy with it? Convert this recording again.' && /\{againPaid \? PAY\.againLine : CONVERT_AGAIN\.line\}/.test(recSrc) && /\{againPaid && s\.paid\?\.prices \? \(/.test(recSrc));
   }
-  check('PV. the Pay panel says it needs a wallet with USDC on Base, with "Use another account" beside it (Nate, 2026-12-04)', PAY_LINES.needs === 'Paying needs a wallet with USDC on Base.' && /data-slot="pay-switch"/.test(readFileSync(path.join(ROOT, 'src/components/ephelion-pay.tsx'), 'utf8')));
+  check('PV. the Pay panel says it needs a wallet with USDC on Base, with "Use another account" beside it (Nate, 2026-12-04)', PAY_LINES.needs === 'Paying needs a wallet with USDC or ETH on Base.' && /data-slot="pay-switch"/.test(readFileSync(path.join(ROOT, 'src/components/ephelion-pay.tsx'), 'utf8')));
   (EPHELION_PAID as { enabled: boolean }).enabled = false;
   {
     // The screenshots' switch: VOICE_TEST_PAID=1 opens paying on a local test copy only, never on Vercel.

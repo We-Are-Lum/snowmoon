@@ -291,10 +291,10 @@ E.enabled = true;
   const qv = await quote(S, FID, 'ephelion-picture', unlinkedYet, fidsAre([FID]));
   check('a wallet verified on the account but not yet linked: it can pay, and nothing is written yet', qv.payable && qv.payUsd === 0.2 && Number((await sql`select count(*)::int as n from studio.wallet_accounts where address = ${unlinkedYet}`)[0].n) === 0, JSON.stringify(qv));
   const client = read('src/lib/wallet/client.ts');
-  const body = client.slice(client.indexOf('export async function payUsdc'));
+  const body = client.slice(client.indexOf('export async function payTopUp'));
   const plansFirst = (b: string) => /topUpQuote\(/.test(b) && b.indexOf('topUpPlan(') >= 0 && b.indexOf('topUpPlan(') < b.indexOf('sendOnBase(') && /if \(!plan\.send\) throw/.test(b);
-  check('payUsdc asks about the connected wallet and plans before it sends', plansFirst(body));
-  proof('a payUsdc that sends first and checks after is caught', !plansFirst("const hash = await sendOnBase(x); const plan = topUpPlan(await topUpQuote(i, a), 0); if (!plan.send) throw e;"));
+  check('payTopUp asks about the connected wallet and plans before it sends', plansFirst(body));
+  proof('a payTopUp that sends first and checks after is caught', !plansFirst("const hash = await sendOnBase(x); const plan = topUpPlan(await topUpQuote(i, a), 0); if (!plan.send) throw e;"));
 }
 // 2. The quote is for the wallet that will pay, not the best-balance wallet.
 {
@@ -373,11 +373,21 @@ for (const f of ['src/lib/wallet/paid.ts', 'src/components/admin-payments.tsx', 
   const { PAID_WORDING } = await import('../src/lib/wallet/paid-wording');
   const tu = read('src/components/top-up.tsx');
   const recheck = tu.slice(tu.indexOf('const recheck = async'), tu.indexOf('};', tu.indexOf('const recheck = async')));
-  check('top-up: the sent transaction is kept (onSent), and once sent only "Check again" shows, never the pay buttons', /payUsdc\(\{[^}]*onSent: setSent/.test(tu) && tu.indexOf('{sent ? (') >= 0 && tu.indexOf('{sent ? (') < tu.indexOf('W.payMissing(') && /onClick=\{\(\) => void recheck\(sent\)\}/.test(tu));
-  check('top-up: "Check again" asks about the same transaction (claim or claimVerifiedPayment with its hash), and never pays', /claimVerifiedPayment\(hash, address\) : claim\(hash\)/.test(recheck) && !/payUsdc|sendOnBase/.test(recheck));
+  check('top-up: the sent transaction is kept (onSent), and once sent only "Check again" shows, never the pay buttons', /payTopUp\(\{[^}]*onSent: setSent/.test(tu) && tu.indexOf('{sent ? (') >= 0 && tu.indexOf('{sent ? (') < tu.indexOf('W.payMissing(') && /onClick=\{\(\) => void recheck\(sent\)\}/.test(tu));
+  check('top-up: "Check again" asks about the same transaction (claim or claimVerifiedPayment with its hash), and never pays', /claimVerifiedPayment\(hash, address\) : claim\(hash\)/.test(recheck) && !/payTopUp|sendOnBase/.test(recheck));
   check('top-up: a payment Base says failed, or a final answer, lets the person pay again', /e\.why === 'pay-failed' \|\| e\.final\)\) setSent\(null\)/.test(tu));
   check('#285 reread (Nate, 2026-12-05): his changes, and the voice challenge says "ready", not "made"', PAID_WORDING.payMore(5, 5.5) === 'Pay $5.50 ($5.00 stays in your balance)' && PAID_WORDING.siteCap === 'Paid generations have reached today’s limit for everyone. They come back at 00:00 UTC.' && PAID_WORDING.howVoice === 'Paid in USDC on Base from your wallet. Then your generation is ready straight away.' && PAID_WORDING.paidVoice === 'Paid. Your generation is ready.' && /voice \? W\.howVoice : W\.how/.test(tu) && (tu.match(/voice \? W\.paidVoice : W\.paid\)/g) ?? []).length === 3 && /const voice = item === 'ephelion-entry' \|\| item === 'ephelion-again';/.test(tu));
   check('"Our error" says not to pay again (Nate\'s words, 2026-12-05)', PAID_WORDING.wallet.server === 'Something went wrong on our side. If your wallet shows the payment as sent, don’t pay again: reload to check your balance, or write to us.');
+}
+// ETH (Nate, 2026-12-05): sent only through SnowmoonEthPay's pay(), never straight to payTo; priced, and the price's
+// age checked, before the wallet is asked for anything.
+{
+  const cl = read('src/lib/wallet/client.ts');
+  const send = cl.slice(cl.indexOf('async function sendOnBase'), cl.indexOf('\n}\n', cl.indexOf('async function sendOnBase')));
+  check('ETH goes through the payment contract\'s pay(), never a plain send to the address', /writeContract\(\{ account, address: ethPay, abi: ETH_PAY, functionName: 'pay', value \}\)/.test(send) && !/sendTransaction/.test(send));
+  check('ETH is priced (fresh, at most an hour old) with the headroom before the wallet is asked', send.indexOf('priceFresh(') >= 0 && send.indexOf('weiFor(opts.usd, feed[1], IMAGES.prepaid.ethHeadroom)') >= 0 && send.indexOf('priceFresh(') < send.indexOf('wallet.writeContract('));
+  const tu = read('src/components/top-up.tsx');
+  check('the top-up offers USDC or ETH only when the payment contract is set, and sends the chosen one', /const ethOn = Boolean\(IMAGES\.prepaid\.ethPay\)/.test(tu) && /\{ethOn && \(/.test(tu) && /payTopUp\(\{ item, extraUsd, token,/.test(tu));
 }
 // Never a blank top-up (2026-12-06, Nate's phone: a wallet-only sign-in tapped Buy and saw nothing). The browser
 // states themselves are checked at phone width by scripts/ephelion-screens.ts --only=topup.
@@ -445,6 +455,17 @@ for (const f of ['src/lib/wallet/paid.ts', 'src/components/admin-payments.tsx', 
   check('the free try\'s refusals point to buying while paying is open, never "open soon"', FTm.usedRefusal('whole', true, true) === FREE_TRY_LINES.wholeUsedPaid && FTm.usedRefusal('sentence', true, true) === 'You’ve redone the 3 sentences your free try includes. Buy an extra generation to redo more.' && !/open soon/.test(FTm.usedRefusal('whole', true, true) + FTm.usedRefusal('sentence', true, true)) && /open soon/.test(FTm.usedRefusal('sentence', true, false)));
   const { PAY_LINES } = await import('../src/lib/voice/pay-wording');
   check('the new lines (DRAFT for Nate\'s reread)', PAY_LINES.recordNeeds === 'This account has no free try and no paid generation, so a recording can’t be turned into his voice yet. Buy an extra generation to record, or use another account.' && PAY_LINES.convertNeeds === 'Turning this recording into his voice needs an extra generation.');
+}
+
+// ETH, in the same order as USDC (Nate, 2026-12-06): the balance first, the gas for pay() estimated only when the
+// balance covers the amount (else, or on failure, a fixed limit), then the amount plus the fee; "to Lum" out.
+{
+  const cl = read('src/lib/wallet/client.ts');
+  const send = cl.slice(cl.indexOf('async function sendOnBase'), cl.indexOf('\n}\n', cl.indexOf('async function sendOnBase')));
+  const eth = send.slice(send.indexOf("opts.token === 'ETH' && ethPay) {"));
+  check('ETH: the balance first; the gas estimated only when it covers the amount, else a fixed limit; then the amount plus the fee; before the wallet is asked', eth.indexOf('reader.getBalance({ address: account })') > 0 && /ethBalance >= value \? await reader\.estimateContractGas\(\{ account, address: ethPay, abi: ETH_PAY, functionName: 'pay', value \}\)\.catch\(\(\) => ETH_PAY_GAS\) : ETH_PAY_GAS/.test(eth) && /judgeFit\(\{ token: 'ETH', amount: value/.test(eth) && send.indexOf("opts.token === 'ETH' && ethPay) {") < send.indexOf('wallet.writeContract('));
+  const { PAID_WORDING: PW4 } = await import('../src/lib/wallet/paid-wording');
+  check('#287 lines: the ETH pay line without "to Lum"; ETH short (DRAFT)', PW4.howEth === 'Paid in ETH on Base from your wallet, through our payment contract.' && PW4.ethShort('0.0001', '0.000412') === 'This wallet has 0.0001 ETH on Base; this payment and its network fee need about 0.000412 ETH. Nothing was sent.' && !/to Lum/.test(PW4.howEth + PW4.howVoice));
 }
 
 // The top-up panel says what the wallet said in words, never its code (2026-12-05: "no-wallet" on screen).

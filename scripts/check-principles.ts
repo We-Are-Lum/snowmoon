@@ -2690,7 +2690,7 @@ add({
 add({
   id: 'P7b',
   principle: 7,
-  name: 'the first screen says "not affiliated"; no ERC-20, ERC-721 or airdrop code; the only contract is contracts/snowmoon-wip, with no royalties and no way to change a price',
+  name: 'the first screen says "not affiliated"; no ERC-20, ERC-721 or airdrop code; the only contracts are contracts/snowmoon-wip (no royalties, no way to change a price) and contracts/snowmoon-eth-pay (no token, royalty, owner or stored state; its recipient is payTo)',
   load: async () => ({
     home: await page('/'),
     code: [...walk('src', /\.tsx?$/), ...walk('supabase/migrations', /\.sql$/), ...walk('scripts', /\.(ts|py)$/)]
@@ -2700,8 +2700,11 @@ add({
     sol: [...walk('contracts', /\.sol$/), ...walk('src', /\.sol$/), ...walk('scripts', /\.sol$/)]
       .filter((f) => !/(^|\/)(lib|node_modules|out|cache)\//.test(f))
       .map((f) => ({ file: f, text: read(f) })),
+    // SnowmoonEthPay as deployed (owner, 2026-12-05): its code and fixed recipient read on Base, at IMAGES.prepaid.ethPay.
+    ethPay: await ethPayOnBase(),
+    payTo: IMAGES.prepaid.payTo,
   }),
-  run: ({ home, code, sol }) => {
+  run: ({ home, code, sol, ethPay, payTo }) => {
     const problems: string[] = [];
     // The page's own first words (inside <main>; the rail and the menu come before it in the HTML).
     // The home hero carries the owner-approved line "Independent adaptation · Not affiliated with the author" (config/intro.json).
@@ -2716,7 +2719,13 @@ add({
       if (royalty.test(text)) problems.push(`${file}: royalty code`);
     }
     for (const { file, text } of sol) {
-      if (!file.startsWith('contracts/snowmoon-wip/')) { problems.push(`${file}: a contract outside contracts/snowmoon-wip`); continue; }
+      // The ETH payment contract (owner, 2026-12-05: "allow contracts/snowmoon-eth-pay, with checks that it has no token
+      // or royalty code, no owner and no stored state, and that its fixed recipient equals IMAGES.prepaid.payTo").
+      if (file.startsWith('contracts/snowmoon-eth-pay/')) {
+        problems.push(...ethPayProblems(file, text, payTo));
+        continue;
+      }
+      if (!file.startsWith('contracts/snowmoon-wip/')) { problems.push(`${file}: a contract outside contracts/snowmoon-wip and contracts/snowmoon-eth-pay`); continue; }
       if (!file.startsWith('contracts/snowmoon-wip/src/')) continue; // its tests and helpers
       const body = text.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/.*$/gm, ' ');
       if (coin.test(body)) problems.push(`${file}: ERC-20, ERC-721 or airdrop code`);
@@ -2729,14 +2738,72 @@ add({
         if (name !== 'createToken' && /\bprice\s*(\+|-|\*|\/)?=(?!=)/i.test(part)) problems.push(`${file}: ${name} writes a price`);
       }
     }
+    // Deployed: the contract at IMAGES.prepaid.ethPay has code and pays payTo. Set but not deployed fails: the site
+    // must never offer ETH to an address with nothing there.
+    if (ethPay.address) {
+      if (ethPay.error) problems.push(`IMAGES.prepaid.ethPay ${ethPay.address}: couldn't read it on Base (${ethPay.error})`);
+      else if (!ethPay.hasCode) problems.push(`IMAGES.prepaid.ethPay ${ethPay.address}: no contract there on Base yet`);
+      else if (!payTo || ethPay.recipient?.toLowerCase() !== payTo.toLowerCase()) problems.push(`IMAGES.prepaid.ethPay ${ethPay.address}: its recipient ${ethPay.recipient} isn't IMAGES.prepaid.payTo ${payTo}`);
+    }
     return problems;
   },
   plant: (c) => {
     c.home = c.home.replace(/not affiliated with the author/gi, 'a fan edition');
+    c.sol.push({ file: 'contracts/snowmoon-eth-pay/src/Planted.sol', text: 'contract Q { address public owner; mapping(address => uint256) internal held; function withdraw() external {} }' });
+    c.sol.push({ file: 'contracts/snowmoon-eth-pay/script/SafeDeployTx.s.sol', text: 'address payable internal constant SPLITS = payable(0x000000000000000000000000000000000000dEaD);' });
+    c.ethPay = { address: '0xF541b4dA715371670162cd4DF6a32EE9338847A2', hasCode: true, recipient: '0x000000000000000000000000000000000000dEaD' };
     c.sol.push({ file: 'contracts/other/Coin.sol', text: 'contract Coin is ERC20 {}' });
     c.sol.push({ file: 'contracts/snowmoon-wip/src/Planted.sol', text: 'contract P is ERC2981 { function setPrice(uint256 id, uint256 p) external { tokens[id].price = p; } }' });
   },
 });
+
+/** SnowmoonEthPay's code and recipient on Base (P7b), read through Base's public endpoint; no key. */
+async function ethPayOnBase(): Promise<{ address: string | null; hasCode?: boolean; recipient?: string; error?: string }> {
+  const address = IMAGES.prepaid.ethPay;
+  if (!address) return { address: null };
+  try {
+    const { createPublicClient, http, parseAbi } = await import('viem');
+    const { base } = await import('viem/chains');
+    const client = createPublicClient({ chain: base, transport: http(process.env.BASE_RPC_URL || IMAGES.prepaid.rpcUrl, { timeout: 15_000 }) });
+    const code = await client.getCode({ address });
+    if (!code || code === '0x') return { address, hasCode: false };
+    const recipient = await client.readContract({ address, abi: parseAbi(['function recipient() view returns (address)']), functionName: 'recipient' });
+    return { address, hasCode: true, recipient };
+  } catch (e) {
+    return { address, error: (e as Error).message.slice(0, 120) };
+  }
+}
+
+/**
+ * contracts/snowmoon-eth-pay (owner, 2026-12-05): only src/SnowmoonEthPay.sol in its source; no token or royalty code;
+ * no owner (no owner, Ownable, onlyOwner, admin, upgrade, delegatecall or selfdestruct); no stored state (every
+ * contract-level variable immutable or constant, no mapping or array); and the deploy script's fixed recipient is
+ * IMAGES.prepaid.payTo. Its tests and scripts are checked for the recipient only.
+ */
+function ethPayProblems(file: string, text: string, payTo: string | null): string[] {
+  const problems: string[] = [];
+  const body = text.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/.*$/gm, ' ');
+  if (file.endsWith('/script/SafeDeployTx.s.sol')) {
+    const m = /SPLITS\s*=\s*payable\((0x[0-9a-fA-F]{40})\)/.exec(body);
+    if (!m || !payTo || m[1].toLowerCase() !== payTo.toLowerCase()) problems.push(`${file}: the deployed recipient ${m?.[1] ?? '(none)'} isn't IMAGES.prepaid.payTo ${payTo}`);
+    return problems;
+  }
+  if (!file.startsWith('contracts/snowmoon-eth-pay/src/')) return problems; // its tests and other scripts
+  if (file !== 'contracts/snowmoon-eth-pay/src/SnowmoonEthPay.sol') return [`${file}: only src/SnowmoonEthPay.sol belongs in contracts/snowmoon-eth-pay/src`];
+  if (/\b(erc-?20|erc-?721|erc-?1155|airdrop|tokenomics|token sale)\b/i.test(body)) problems.push(`${file}: token code`);
+  if (/\b(erc-?2981|royalt\w*)\b/i.test(body)) problems.push(`${file}: royalty code`);
+  if (/\b(owner|Ownable|onlyOwner|admin|upgrade\w*|delegatecall|selfdestruct)\b/i.test(body)) problems.push(`${file}: an owner or a way to change it`);
+  if (/\bmapping\s*\(|\[\]\s+(public|internal|private)?\s*\w+\s*;/.test(body)) problems.push(`${file}: stored state (a mapping or array)`);
+  // Contract-level declarations: every line at the contract's top level that declares a variable must be immutable or constant.
+  let depth = 0;
+  for (const line of body.split('\n')) {
+    const t = line.trim();
+    if (depth === 1 && t && !/^(function|constructor|receive|fallback|modifier|event|error|struct|enum|using|\}|\{)/.test(t) && /;\s*$/.test(t) && !/\b(immutable|constant)\b/.test(t))
+      problems.push(`${file}: stored state (${t.slice(0, 60)})`);
+    depth += (line.match(/\{/g) ?? []).length - (line.match(/\}/g) ?? []).length;
+  }
+  return problems;
+}
 
 // ---------------------------------------------------------------------------
 // P8. Dzegoban, Minpentai, and in-world screens match the source.

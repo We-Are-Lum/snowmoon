@@ -29,6 +29,8 @@ export function judgeFit(o: { token: 'USDC' | 'ETH'; amount: bigint; usdcBalance
  */
 export const USDC_TRANSFER_GAS = 100_000n;
 export const FEE_PER_GAS_FALLBACK = 100_000_000n;
+/** SnowmoonEthPay's pay() when its estimate can't be had: it measured about 24,000–57,000 gas (DEPLOY.md). */
+export const ETH_PAY_GAS = 80_000n;
 
 /** The fee to expect: the estimated gas at the network's maximum fee per gas, plus a fifth, plus Base's L1 data fee. */
 export function feeFor(gas: bigint, maxFeePerGas: bigint, l1Fee: bigint): bigint {
