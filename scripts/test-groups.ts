@@ -334,12 +334,13 @@ const rr = await runR.GET(req(`/api/groups/ep1/runs/${run}`, GARANCE), P({ group
 check('H13 a Run: its changes, the cap and the lead\'s words, the Versions it made', rr.status === 200 && ((await rr.json()) as { approvedWords: string; versions: unknown[] }).versions.length >= 4 && (await runR.GET(req(`/api/groups/ep1/runs/${otherRun}`, NATE), P({ group: 'ep1', run: String(otherRun) }))).status === 404);
 // Pictures
 const pic = await image.GET(req(`/api/groups/image/${v3.id}`, GARANCE), P({ version: String(v3.id) }));
-check('H14 a member gets a Version\'s picture: private, no-store, nosniff, noindex', pic.status === 200 && pic.headers.get('content-type') === 'image/png' && /private, no-store/.test(pic.headers.get('cache-control') ?? '') && pic.headers.get('x-content-type-options') === 'nosniff' && /noindex/.test(pic.headers.get('x-robots-tag') ?? ''));
+check('H14 a member gets a Version\'s picture: kept by their browser only (a year, keyed on the sign-in; Nate, 2026-12-08), nosniff, noindex', pic.status === 200 && pic.headers.get('content-type') === 'image/png' && pic.headers.get('cache-control') === 'private, max-age=31536000, immutable' && pic.headers.get('vary') === 'Authorization' && pic.headers.get('x-content-type-options') === 'nosniff' && /noindex/.test(pic.headers.get('x-robots-tag') ?? ''));
 check('H15 signed out or not a member: 404', (await image.GET(req(`/api/groups/image/${v3.id}`, null), P({ version: String(v3.id) }))).status === 404 && (await image.GET(req(`/api/groups/image/${v3.id}`, STRANGER), P({ version: String(v3.id) }))).status === 404);
 const lres = await links.POST(req('/api/groups/ep1/review-links', NATE, jsonInit({ kind: 'board', id: study })), P({ group: 'ep1' }));
 const lpath = ((await lres.json()) as { path: string; link: number });
 const tok = lpath.path.split('/').pop()!;
-check('H16 with a live Review link: the board\'s pictures, signed out', lres.status === 200 && (await image.GET(req(`/api/groups/image/${v3.id}?review=${tok}`, null), P({ version: String(v3.id) }))).status === 200);
+const viaLink = await image.GET(req(`/api/groups/image/${v3.id}?review=${tok}`, null), P({ version: String(v3.id) }));
+check('H16 with a live Review link: the board\'s pictures, signed out, never kept (no-store)', lres.status === 200 && viaLink.status === 200 && viaLink.headers.get('cache-control') === 'private, no-store');
 check('H17 a Review link serves no picture outside its board', (await image.GET(req(`/api/groups/image/${v1.id + 1000}?review=${tok}`, null), P({ version: String(v1.id + 1000) }))).status === 404);
 check('H18 the lead revokes it; then 404', (await linkR.PATCH(req(`/api/groups/ep1/review-links/${lpath.link}`, NATE, { method: 'PATCH' }), P({ group: 'ep1', link: String(lpath.link) }))).status === 200 && (await image.GET(req(`/api/groups/image/${v3.id}?review=${tok}`, null), P({ version: String(v3.id) }))).status === 404);
 // Uploads

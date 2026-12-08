@@ -16,8 +16,19 @@
 .gr-tag[data-kind='draft'] { border-color: var(--ink); color: var(--ink); }
 .gr-tag[data-kind='over'] { border-color: var(--warn); color: var(--warn); }
 .gr-section { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--rule); }
-.gr-board { display: flex; flex-direction: column; gap: 10px; }
+.gr-board { display: block; }
+.gr-board[open] > * + * { margin-top: 10px; }
 .gr-board-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+/* Each Scene or Study opens and closes (only the first starts open; Nate, 2026-12-08). */
+.gr-board > summary, .gr-older > summary { list-style: none; cursor: pointer; min-height: 44px; align-items: center; }
+.gr-board > summary::-webkit-details-marker, .gr-older > summary::-webkit-details-marker { display: none; }
+.gr-board > summary h3::before { content: '▸ '; color: var(--muted); }
+.gr-board[open] > summary h3::before { content: '▾ '; }
+.gr-board > summary:focus-visible, .gr-older > summary:focus-visible, .gr-pic-open:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.gr-board-count { font-size: 13px; font-weight: normal; color: var(--muted); white-space: nowrap; }
+.gr-older > summary { display: inline-flex; width: fit-content; }
+.gr-older[open] > summary { margin-bottom: 12px; }
+.gr-pic-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
 .gr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 @media (min-width: 900px) { .gr-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); } }
 .gr-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 8px; border: 1px solid var(--rule); border-radius: 10px; background: var(--card); color: var(--ink); text-decoration: none; }
