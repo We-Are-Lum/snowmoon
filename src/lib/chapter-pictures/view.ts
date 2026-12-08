@@ -21,6 +21,11 @@ export interface Redone {
   model: string;
   /** The recipe sheet, from the database's record. */
   view: RecipeView;
+  /**
+   * When the redo was made from the edition's original picture (its reference is the original's file): the original's
+   * recipe and lettering record, linked beside the redo's (Nate, 2026-12-08).
+   */
+  original?: { recipe: string; lettering?: string };
 }
 export type ShownIllustration = Illustration & { replaced?: Redone };
 
@@ -54,6 +59,7 @@ export function withReplacements(images: Illustration[], shown: Map<string, Show
     const r = shown.get(im.id);
     if (!r) return im;
     const name = nameOf(r.model);
+    const fromOriginal = r.reference?.url === im.url;
     const { lettering: _lettering, reviewed: _reviewed, ...rest } = im;
     void _lettering;
     void _reviewed;
@@ -63,7 +69,10 @@ export function withReplacements(images: Illustration[], shown: Map<string, Show
       width: r.width,
       height: r.height,
       recipe: recipePath(r.versionId),
-      replaced: { versionId: r.versionId, by: replacedBy(r), at: r.at, model: modelLine(name, r.maker, r.open), view: replacementView(r, name) },
+      replaced: {
+        versionId: r.versionId, by: replacedBy(r), at: r.at, model: modelLine(name, r.maker, r.open), view: replacementView(r, name),
+        ...(fromOriginal ? { original: { recipe: im.recipe, ...(im.lettering ? { lettering: im.lettering } : {}) } } : {}),
+      },
     };
   });
 }
