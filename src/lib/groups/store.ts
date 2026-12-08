@@ -1,6 +1,7 @@
 import 'server-only';
 import { createHash, randomBytes } from 'node:crypto';
 import type postgres from 'postgres';
+import { CLOSE_MATCH, madeHowOf, normalizeRecipe, recipeComplete, recipeMissing, type UploadRecipe } from './upload-recipe';
 
 /**
  * Working groups' records (supabase/migrations/0060_working_groups.sql; docs/proposals/working-groups-studio.md,
@@ -45,15 +46,15 @@ export async function overview(sql: Sql, group: string) {
       (select count(*)::int from studio.group_versions v where v.run_id = r.id) as versions,
       (select count(*)::int from studio.group_run_calls c where c.run_id = r.id) as calls
     from studio.group_runs r where r.group_key = ${group} order by r.made_at desc limit 50`;
-  const uploads = await sql<{ id: string; media_key: string; credit: string; made_how: string; status: string; uploaded_by: string; width: number; height: number; created_at: Date }[]>`
-    select id, media_key, credit, made_how, status, uploaded_by, width, height, created_at
+  const uploads = await sql<{ id: string; media_key: string; credit: string; made_how: string; status: string; uploaded_by: string; width: number; height: number; created_at: Date; recipe_complete: boolean; frozen: boolean }[]>`
+    select id, media_key, credit, made_how, status, uploaded_by, width, height, created_at, recipe_complete, recipe_frozen_at is not null as frozen
     from studio.group_uploads where group_key = ${group} order by created_at desc limit 100`;
   return {
     boards: boards.map((b) => ({ id: n(b.id)!, kind: b.kind as 'scene' | 'study', title: b.title, items: items.filter((i) => i.board_id === b.id).map((i) => ({
       id: n(i.id)!, kind: i.kind as 'shot' | 'design', label: i.label, versions: i.versions, shown: i.shown_id ? { id: n(i.shown_id)!, n: i.shown_n!, width: i.width, height: i.height } : null,
       picked: i.picked, openNotes: i.open_notes, marked: i.marked })) })),
     runs: runs.map((r) => ({ id: n(r.id)!, changes: r.changes, capUsd: Number(r.cap_usd), costUsd: Number(r.cost_usd), overCap: r.over_cap, calls: r.calls, approvedWords: r.approved_words, agentName: r.agent_name, madeAt: r.made_at, versions: r.versions })),
-    uploads: uploads.map((u) => ({ id: n(u.id)!, key: u.media_key, credit: u.credit, madeHow: u.made_how, status: u.status, uploadedBy: n(u.uploaded_by)!, width: u.width, height: u.height, createdAt: u.created_at })),
+    uploads: uploads.map((u) => ({ id: n(u.id)!, key: u.media_key, credit: u.credit, madeHow: u.made_how, status: u.status, uploadedBy: n(u.uploaded_by)!, width: u.width, height: u.height, createdAt: u.created_at, recipeComplete: u.recipe_complete, frozen: u.frozen })),
   };
 }
 
@@ -92,9 +93,9 @@ export async function itemView(sql: Sql, group: string, itemId: number) {
   const ids = versions.map((v) => v.id);
   const [pick] = await sql<{ version_id: string }[]>`select version_id from studio.group_current_picks where item_id = ${itemId}`;
   if (!ids.length) return { item: { id: n(item.id)!, kind: item.kind, label: item.label, boardId: n(item.board_id)!, boardTitle: item.board_title, boardKind: item.board_kind }, pick: null, versions: [] };
-  const refs = await sql<{ version_id: string; position: number; kind: string; what: string; ref_version_id: string | null; ref_n: number | null; ref_item_id: string | null; ref_item_label: string | null; ref_upload_id: string | null; media_key: string | null; credit: string | null; made_how: string | null; upload_status: string | null; ref_sheet_version_id: string | null }[]>`
+  const refs = await sql<{ version_id: string; position: number; kind: string; what: string; ref_version_id: string | null; ref_n: number | null; ref_item_id: string | null; ref_item_label: string | null; ref_upload_id: string | null; media_key: string | null; credit: string | null; made_how: string | null; upload_status: string | null; upload_recipe_complete: boolean | null; ref_sheet_version_id: string | null }[]>`
     select r.version_id, r.position, r.kind, r.what, r.ref_version_id, rv.n as ref_n, rv.item_id as ref_item_id, ri.label as ref_item_label,
-      r.ref_upload_id, u.media_key, u.credit, u.made_how, u.status as upload_status, r.ref_sheet_version_id
+      r.ref_upload_id, u.media_key, u.credit, u.made_how, u.status as upload_status, u.recipe_complete as upload_recipe_complete, r.ref_sheet_version_id
     from studio.group_version_refs r
     left join studio.group_versions rv on rv.id = r.ref_version_id
     left join studio.group_items ri on ri.id = rv.item_id
@@ -117,7 +118,7 @@ export async function itemView(sql: Sql, group: string, itemId: number) {
       costUsd: Number(v.cost_usd), directedBy: n(v.directed_by)!, agentName: v.agent_name, createdAt: v.created_at,
       refs: refs.filter((r) => r.version_id === v.id).map((r) => ({ position: r.position, kind: r.kind, what: r.what,
         version: r.ref_version_id ? { id: n(r.ref_version_id)!, n: r.ref_n!, itemId: n(r.ref_item_id)!, itemLabel: r.ref_item_label! } : null,
-        upload: r.ref_upload_id ? { id: n(r.ref_upload_id)!, key: r.media_key!, credit: r.credit!, madeHow: r.made_how!, status: r.upload_status! } : null,
+        upload: r.ref_upload_id ? { id: n(r.ref_upload_id)!, key: r.media_key!, credit: r.credit!, madeHow: r.made_how!, status: r.upload_status!, recipeComplete: r.upload_recipe_complete === true } : null,
         sheetVersion: r.ref_sheet_version_id })),
       earlierPicks: marks.filter((m) => m.version_id === v.id).map((m) => ({ refVersionId: n(m.ref_version_id)!, refItemId: n(m.ref_item_id)!, currentVersionId: n(m.current_version_id)!, currentN: m.current_n })),
       notes: notes.filter((x) => x.version_id === v.id).map((x) => ({ id: n(x.id)!, person: n(x.person)!, body: x.body, kind: x.kind, via: x.via, createdAt: x.created_at, answeredBy: x.answered_by })),
@@ -201,7 +202,7 @@ export async function recordCall(sql: Sql, group: string, runId: number, costUsd
 export type RefIn = { kind: 'version' | 'upload' | 'sheet'; id: string | number; what: string };
 
 /** What a recipe says when its model takes no seed (Nate, 2026-12-04), word for word. */
-export const CLOSE_MATCH = 'a re-run gives a close match, not the same picture';
+export { CLOSE_MATCH };
 
 /**
  * What a Version's recipe must carry, so a work using it can be published later with every step recreatable (brief v6;
@@ -337,14 +338,83 @@ export async function reviewShows(sql: Sql, token: string, versionId: number) {
 }
 
 // ---- Uploads: behind the switch and the group's approval (src/lib/groups/access.ts uploadsOpen) ------------------------
-export async function addUpload(sql: Sql, group: string, by: number, file: { key: string; sha256: string; width: number; height: number }, credit: unknown, madeHow: unknown, agreement: string) {
-  const c = typeof credit === 'string' ? credit.trim() : '', m = typeof madeHow === 'string' ? madeHow.trim() : '';
-  if (!c || c.length > 200) throw new GroupError('say who made it (1 to 200 characters)');
-  if (!m || m.length > 200) throw new GroupError('say how it was made (1 to 200 characters)');
-  const [r] = await sql<{ id: string }[]>`insert into studio.group_uploads (group_key, uploaded_by, media_key, sha256, width, height, credit, made_how, publish_agreed_at, agreement)
-    values (${group}, ${by}, ${file.key}, ${file.sha256}, ${file.width}, ${file.height}, ${c}, ${m}, now(), ${agreement}) returning id`;
-  return n(r.id)!;
+/**
+ * Adds an Upload with its recipe, finished or not (Nate, 2026-12-06), through studio.group_add_upload, which checks the
+ * recipe's reference pictures. The credit is the recipe's "who made it"; "how it was made" is its one-line summary.
+ */
+export async function addUpload(sql: Sql, group: string, by: number, file: { key: string; sha256: string; width: number; height: number }, rawRecipe: unknown, agreement: string) {
+  const recipe = normalizeRecipe(rawRecipe);
+  if (!recipe.made_by) throw new GroupError('say who made it');
+  try {
+    const [r] = await sql<{ id: string }[]>`select studio.group_add_upload(${group}, ${by}, ${file.key}, ${file.sha256}, ${file.width}, ${file.height},
+      ${recipe.made_by.slice(0, 200)}, ${madeHowOf(recipe)}, ${agreement}, ${sql.json(recipe as unknown as postgres.JSONValue)}, ${recipeComplete(recipe)}) as id`;
+    return { id: n(r.id)!, complete: recipeComplete(recipe), missing: recipeMissing(recipe) };
+  } catch (e) { throw refusal(e); }
 }
+
+/** A refusal from the database's own checks, as the site's answer (403 for "not yours to edit", else 400). */
+function refusal(e: unknown): unknown {
+  const code = (e as { code?: string }).code, msg = (e as Error).message ?? '';
+  if (code === '42501') return new GroupError(msg.replace(/^refused: /, ''), 403);
+  if (code === '22023') return new GroupError(msg.replace(/^refused: /, ''), /frozen/.test(msg) ? 409 : 400);
+  return e;
+}
+
+/** One Upload, for its page: the picture's address, its recipe and whether it is complete, frozen, and who may edit it. */
+export async function uploadView(sql: Sql, group: string, id: number) {
+  const [u] = await sql<{ id: string; media_key: string; credit: string; made_how: string; status: string; uploaded_by: string; width: number; height: number; created_at: Date;
+    recipe: Record<string, unknown>; recipe_complete: boolean; recipe_edited_at: Date | null; recipe_edited_by: string | null; recipe_frozen_at: Date | null; edits: number }[]>`
+    select u.id, u.media_key, u.credit, u.made_how, u.status, u.uploaded_by, u.width, u.height, u.created_at, u.recipe, u.recipe_complete, u.recipe_edited_at, u.recipe_edited_by,
+      u.recipe_frozen_at, (select count(*)::int from studio.group_upload_recipe_edits e where e.upload_id = u.id) as edits
+    from studio.group_uploads u where u.id = ${id} and u.group_key = ${group}`;
+  if (!u) return null;
+  const recipe = normalizeRecipe(u.recipe);
+  return { id: n(u.id)!, key: u.media_key, credit: u.credit, madeHow: u.made_how, status: u.status, uploadedBy: n(u.uploaded_by)!, width: u.width, height: u.height, createdAt: u.created_at,
+    recipe, recipeComplete: u.recipe_complete, missing: recipeMissing(recipe), editedAt: u.recipe_edited_at, editedBy: n(u.recipe_edited_by), frozen: u.recipe_frozen_at !== null, edits: u.edits };
+}
+
+/**
+ * The uploader or the lead edits an Upload's recipe (finished or not), until a published work uses the picture. Every
+ * edit is kept (studio.group_upload_recipe_edits). The database refuses anyone else, a frozen or blocked Upload, and
+ * reference pictures that aren't the group's own.
+ */
+export async function setUploadRecipe(sql: Sql, group: string, id: number, by: number, byLead: boolean, rawRecipe: unknown) {
+  const recipe = normalizeRecipe(rawRecipe);
+  if (!recipe.made_by) throw new GroupError('say who made it');
+  try {
+    await sql`select studio.group_set_upload_recipe(${group}, ${id}, ${by}, ${byLead}, ${recipe.made_by.slice(0, 200)}, ${madeHowOf(recipe)},
+      ${sql.json(recipe as unknown as postgres.JSONValue)}, ${recipeComplete(recipe)})`;
+    return { complete: recipeComplete(recipe), missing: recipeMissing(recipe) };
+  } catch (e) { throw refusal(e); }
+}
+
+/** Checks a recipe's reference pictures before anything is stored (the database checks again): the group's own, live, not itself. */
+export async function recipeRefsProblem(sql: Sql, group: string, rawRecipe: unknown, self: number | null): Promise<string | null> {
+  const refs = normalizeRecipe(rawRecipe).references ?? [];
+  for (const r of refs) {
+    if (r.kind === 'upload') {
+      if (self !== null && r.id === self) return 'an Upload can\'t be its own reference';
+      const [u] = await sql<{ status: string }[]>`select status from studio.group_uploads where id = ${r.id} and group_key = ${group}`;
+      if (!u || u.status !== 'live') return `reference ${r.id} is not a live Upload of this group`;
+    } else {
+      const home = await versionHome(sql, r.id);
+      if (!home || home.group !== group) return `reference ${r.id} is not a Version of this group`;
+    }
+  }
+  return null;
+}
+
+/** Every picture of the group a recipe may use as a reference: its live Uploads and its Versions. */
+export async function groupPictures(sql: Sql, group: string) {
+  const versions = await sql<{ id: string; n: number; label: string }[]>`
+    select v.id, v.n, i.label from studio.group_versions v join studio.group_items i on i.id = v.item_id join studio.group_boards b on b.id = i.board_id
+    where b.group_key = ${group} order by i.label, v.n limit 500`;
+  const uploads = await sql<{ id: string; credit: string; made_how: string }[]>`
+    select id, credit, made_how from studio.group_uploads where group_key = ${group} and status = 'live' order by created_at desc limit 500`;
+  return { versions: versions.map((v) => ({ id: n(v.id)!, label: `${v.label} v${v.n}` })), uploads: uploads.map((u) => ({ id: n(u.id)!, label: `Upload ${u.id}: ${u.credit} (${u.made_how})` })) };
+}
+
+export type { UploadRecipe };
 
 export async function uploadKey(sql: Sql, group: string, id: number) {
   const [u] = await sql<{ media_key: string; status: string }[]>`select media_key, status from studio.group_uploads where id = ${id} and group_key = ${group}`;

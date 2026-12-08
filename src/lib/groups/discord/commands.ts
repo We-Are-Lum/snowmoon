@@ -11,6 +11,13 @@ export const NAMES = { note: 'note', notes: 'notes', show: 'show', link: 'link',
 export const ASK = 'wg:ask:';
 export const ASK_SAVE = 'wg:ask-save:';
 export const MAX_NOTE = 2000;
+/** Whether a Discord interaction is the working groups' (one of their commands, or a "wg:" button or box), for the shared endpoint. */
+export function isGroupsInteraction(i: unknown): boolean {
+  const x = (i ?? {}) as { type?: number; data?: { name?: unknown; custom_id?: unknown } };
+  if (x.type === 2 || x.type === 4) return (Object.values(NAMES) as string[]).includes(String(x.data?.name ?? ''));
+  if (x.type === 3 || x.type === 5) return String(x.data?.custom_id ?? '').startsWith('wg:');
+  return false;
+}
 
 const shot = (required: boolean, description: string) => ({ type: 3, name: 'shot', description, required, autocomplete: true });
 const base = { type: 1, contexts: [0], default_member_permissions: '0' };

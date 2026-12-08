@@ -92,14 +92,16 @@ const usdcLog = (from: string, to: string, value: bigint) => ({
   address: IMAGES.prepaid.usdc, data: encodeAbiParameters([{ type: 'uint256' }], [value]),
   topics: [transferTopic, pad(from as `0x${string}`), pad(to as `0x${string}`)],
 });
-function base(o: { status?: string; logs?: unknown[]; head?: bigint; ageDays?: number; to?: string; from?: string; value?: bigint; rise?: bigint; blockTxs?: { hash: string; to: string | null }[] } = {}) {
+function base(o: { status?: string; logs?: unknown[]; head?: bigint; ageDays?: number; to?: string; from?: string; value?: bigint; rise?: bigint; blockTxs?: { hash: string; to: string | null }[]; answer?: bigint; priceAge?: number } = {}) {
+  const at = Math.floor(Date.now() / 1000 - (o.ageDays ?? 0) * 86400);
   return {
     getTransactionReceipt: async () => ({ status: o.status ?? 'success', blockNumber: 100n, logs: o.logs ?? [] }),
     getBlockNumber: async () => o.head ?? 110n,
-    getBlock: async () => ({ timestamp: BigInt(Math.floor(Date.now() / 1000 - (o.ageDays ?? 0) * 86400)), transactions: o.blockTxs ?? [{ hash, to: o.to ?? US }] }),
+    getBlock: async () => ({ timestamp: BigInt(at), transactions: o.blockTxs ?? [{ hash, to: o.to ?? US }] }),
     getBalance: async ({ blockNumber }: { blockNumber: bigint }) => (blockNumber === 100n ? 10n ** 18n + (o.rise ?? 0n) : 10n ** 18n),
     getTransaction: async () => ({ to: o.to ?? US, from: o.from ?? me.address, value: o.value ?? 0n }),
-    readContract: async () => [1n, 250000000000n, 0n, 0n, 1n], // $2,500.00000000
+    // Chainlink's ETH/USD at the block: $2,500.00000000 unless `answer`, updated `priceAge` seconds before the block (default 60).
+    readContract: async () => [1n, o.answer ?? 250000000000n, 0n, BigInt(at - (o.priceAge ?? 60)), 1n],
   } as unknown as PublicClient;
 }
 P.payTo = null;
@@ -119,6 +121,44 @@ check('ETH from another wallet is not mine', (await why(base({ value: 10n ** 16n
 check('a failed transaction pays nothing', (await why(base({ status: 'reverted' }))) === 'failed');
 check('a payment still confirming waits', (await why(base({ head: 101n, logs: [usdcLog(me.address, US, 5_000_000n)] }))) === 'pending');
 check('an old payment is not added here', (await why(base({ ageDays: 8, logs: [usdcLog(me.address, US, 5_000_000n)] }))) === 'old');
+// ETH through SnowmoonEthPay (Nate, 2026-12-05): read from its Paid event only, priced at the payment's block.
+{
+  const { weiFor, usdOf, priceFresh, ethText } = await import('../src/lib/wallet/eth-price');
+  const { forgetsPending } = await import('../src/lib/wallet/pending');
+  const paidTopic = keccak256(toHex('Paid(address,uint256)'));
+  const ETH_PAY = IMAGES.prepaid.ethPay as `0x${string}`;
+  const paidLog = (payer: string, amount: bigint, at: string = ETH_PAY) => ({ address: at, data: encodeAbiParameters([{ type: 'uint256' }], [amount]), topics: [paidTopic, pad(payer as `0x${string}`)] });
+  const j = (x: unknown) => JSON.stringify(x, (_, v) => (typeof v === 'bigint' ? String(v) : v));
+  check('the payment contract is set: 0xF541…47A2 (deployed by CREATE2, DEPLOY.md)', ETH_PAY === '0xF541b4dA715371670162cd4DF6a32EE9338847A2');
+  const one = await readPayment(hash, me.address, base({ logs: [paidLog(me.address, 4n * 10n ** 14n)] }));
+  check('ETH through the contract from this wallet: 0.0004 ETH at $2,500 is $1.00, as ETH', one.ok && one.token === 'ETH' && one.usd === 1 && one.amount === 4n * 10n ** 14n, j(one));
+  const two = await readPayment(hash, me.address, base({ logs: [paidLog(me.address, 2n * 10n ** 14n), paidLog(me.address, 2n * 10n ** 14n)] }));
+  check('two payments of this wallet in one transaction are added together', two.ok && two.usd === 1, j(two));
+  const mixed = await readPayment(hash, me.address, base({ logs: [paidLog(other.address, 4n * 10n ** 14n), paidLog(me.address, 4n * 10n ** 14n)] }));
+  check('another wallet\'s payment in the same transaction isn\'t added to this one', mixed.ok && mixed.usd === 1, j(mixed));
+  check('only another wallet\'s payment: not from you', (await why(base({ logs: [paidLog(other.address, 4n * 10n ** 14n)] }))) === 'not-from-you');
+  check('a Paid event from any other contract is ignored', (await why(base({ logs: [paidLog(me.address, 4n * 10n ** 14n, '0x00000000000000000000000000000000000000aa')] }))) === 'not-to-us');
+  check('a price more than an hour old at the payment\'s block: kept, not added ("price"), and not forgotten', (await why(base({ logs: [paidLog(me.address, 4n * 10n ** 14n)], priceAge: 3601 }))) === 'price' && !forgetsPending('price'));
+  check('a price exactly an hour old is used', (await why(base({ logs: [paidLog(me.address, 4n * 10n ** 14n)], priceAge: 3600 }))) === 'ok');
+  check('no price (zero) at the block: "price"', (await why(base({ logs: [paidLog(me.address, 4n * 10n ** 14n)], answer: 0n }))) === 'price');
+  check('ETH worth under $0.01 is too small', (await why(base({ logs: [paidLog(me.address, 3n * 10n ** 12n)] }))) === 'too-small');
+  check('ETH straight to the address is still not added ("eth")', (await why(base({ value: 2n * 10n ** 15n }))) === 'eth');
+  // What to send: the dollars plus 1%, rounded up; added at the block's price, rounded down.
+  const p = 250000000000n;
+  const w1 = weiFor(1, p, 0.01);
+  check('to pay $1.00 at $2,500 with 1% headroom: 0.000404 ETH, added as $1.01', w1 === 404000000000000n && usdOf(w1, p) === 1.01, String(w1));
+  check('a fall of 0.99% before it lands still covers $1.00; a full 1% fall leaves it $0.0001 short (then the top-up asks the $0.01 minimum)', usdOf(w1, (p * 9901n) / 10000n) >= 1 && usdOf(w1, (p * 99n) / 100n) === 0.9999);
+  check('odd prices round the send up, so it is never short at the same price', [123456789012n, 314159265358n, 99999999999n].every((a) => usdOf(weiFor(0.65, a, 0.01), a) >= 0.6565));
+  check('the estimate on screen is rounded up, never less than what is sent', ethText(404000000000000n) === '0.000404' && ethText(404000000000001n) === '0.000405' && ethText(10n ** 18n) === '1');
+  check('a price is fresh up to an hour before, and not from the future', priceFresh(1000, 4600, 3600) && !priceFresh(1000, 4601, 3600) && !priceFresh(0, 10, 3600) && !priceFresh(5000, 1000, 3600));
+  // Nate's reread (2026-12-05, #287): no promise to send anything back, or to add it.
+  const { IMAGE_WORDING: IW } = await import('../src/lib/images/wording');
+  check('#287 reread: straight-to-address ETH and an unpriced payment, in Nate\'s words; no "send it back" anywhere on screen', IW.prepaid.claim.eth === 'That ETH was sent straight to this project’s address, so it wasn’t added. Don’t send funds directly: pay only with the pay buttons here.' && IW.prepaid.claim.price === 'We couldn’t read the ETH price on Base for that payment, so it isn’t added yet. Write to us.' && !/send it back/i.test(JSON.stringify(IW)));
+  const P2 = IMAGES.prepaid as { ethPay: `0x${string}` | null };
+  P2.ethPay = null;
+  check('with no payment contract set, its events aren\'t read', (await why(base({ logs: [paidLog(me.address, 4n * 10n ** 14n, ETH_PAY)] }))) === 'not-to-us');
+  P2.ethPay = ETH_PAY;
+}
 // The smallest payment added is $0.01 (Nate, 2026-12-05; one USDC unit from 2026-11-25, $0.50 before). Since #244 (USDC
 // only) ETH of any size, even a few wei, is ETH and not added.
 {

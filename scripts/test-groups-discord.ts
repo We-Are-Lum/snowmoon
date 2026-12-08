@@ -362,6 +362,37 @@ const otherV = await addV(otherItem, '#900', [], 'other', otherRun);
   check('P2 an unsigned request is refused before the database is touched', (await H.handleInteraction(raw, new Headers(), { sql: null, env })).status === 401 && (await count('group_notes', `body = 'unsigned'`)) === 0);
 }
 
+// The shared endpoint (one Discord app with X posts, PR #246): the dispatcher checks the signature, answers the ping,
+// and hands each request to the handler that knows it.
+{
+  const DSP = await import('../src/lib/discord/interactions');
+  const { X_POSTS } = await import('../src/lib/config');
+  const xenv = { ...(await import('../src/lib/x-posts/apis')).xEnv({} as NodeJS.ProcessEnv), publicKey: PUB, guildId: GUILD, roleId: '1800000000000000001', discordApi: STUB };
+  const via = async (i: object, h?: Headers) => { const raw = JSON.stringify(i); return DSP.handleInteraction(raw, h ?? signed(raw), { sql: sql as never, groupsEnv: env, xPostsEnv: xenv }); };
+  const g = await via({ ...base(D.nate, THREAD), type: 2, data: { name: 'notes', type: 1 } });
+  check('D1 through the shared endpoint, a working group command reaches the groups\' handler', ephemeral(g) && /Open notes, F21/.test(content(g)));
+  const btn = await via({ ...base(D.garance, THREAD), type: 3, data: { custom_id: `${C.ASK}${v1}` } });
+  check('D2 a "wg:" button reaches the groups\' handler', body(btn).type === 9);
+  const xp = await via({ ...base(D.nate, THREAD), type: 2, data: { name: 'xpost', type: 1, options: [{ name: 'text', value: 'hello' }] } });
+  check('D3 anything else (here /xpost) reaches X posts\' handler, with its own checks (the team role)', ephemeral(xp) && /X posts team/.test(content(xp)));
+  const ping = JSON.stringify({ type: 1 });
+  check('D4 Discord\'s ping is answered while either switch is on', JSON.stringify((await DSP.handleInteraction(ping, signed(ping), { sql: sql as never, groupsEnv: env, xPostsEnv: xenv })).body) === '{"type":1}');
+  const raw = JSON.stringify({ ...base(D.nate, THREAD), type: 2, data: { name: 'notes', type: 1 } });
+  check('D5 an unsigned request is refused by the dispatcher before anything is read', (await DSP.handleInteraction(raw, new Headers(), { sql: null, groupsEnv: env, xPostsEnv: xenv })).status === 401);
+  const sw = X_POSTS as unknown as { cards: boolean };
+  const cards = sw.cards;
+  (WORKING_GROUPS as { discord: boolean }).discord = false; sw.cards = false;
+  check('D6 both switches off: 404', (await DSP.handleInteraction(ping, signed(ping), { sql: sql as never, groupsEnv: env, xPostsEnv: xenv })).status === 404);
+  (WORKING_GROUPS as { discord: boolean }).discord = true; sw.cards = cards;
+  const route = { file: 'src/app/api/discord/interactions/route.ts', src: read('src/app/api/discord/interactions/route.ts') };
+  const dsp = read('src/lib/discord/interactions.ts');
+  const plant = (f: string, s2: string) => (x: string) => (x === f ? s2 : read(x));
+  proof('a dispatcher without the signature check', discordRouteProblems(route, plant('src/lib/discord/interactions.ts', dsp.replace(/  if \(!verifyDiscord\([^\n]*\n/, ''))).length > 0);
+  proof('a dispatcher that parses before the signature check', discordRouteProblems(route, plant('src/lib/discord/interactions.ts', dsp.replace("  if (!WORKING_GROUPS.discord && !X_POSTS.cards)", "  JSON.parse(raw);\n  if (!WORKING_GROUPS.discord && !X_POSTS.cards)"))).length > 0);
+  proof('a dispatcher that reads the database', discordRouteProblems(route, plant('src/lib/discord/interactions.ts', dsp.replace("  let i: unknown;", "  await deps.sql!`select 1`;\n  let i: unknown;"))).length > 0);
+  proof('a route that skips the dispatcher for one handler', discordRouteProblems({ ...route, src: route.src.replace("import { handleInteraction } from '~/lib/discord/interactions';", "import { handleInteraction } from '~/lib/x-posts/interactions';") }, read).length > 0);
+}
+
 check('X1 the legal lines are drafted for the release that turns it on, not in the live pages', /Discord/.test(read('docs/legal/working-groups-discord-draft.md')) && !/Discord/.test(read('src/lib/legal.ts').replace(/\/\/.*$/gm, '')));
 
 await sql.end({ timeout: 2 }).catch(() => {});

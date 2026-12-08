@@ -1,4 +1,5 @@
 import { createPublicKey, verify } from 'node:crypto';
+import { xEnv } from '../../x-posts/apis';
 
 /**
  * Working groups in Discord (docs/proposals/working-groups-discord.md): the settings, and Discord's request signature.
@@ -6,8 +7,8 @@ import { createPublicKey, verify } from 'node:crypto';
  * DISCORD_BOT_TOKEN and DISCORD_GUILD_ID, so there is never a second bot. One setting is the working groups' own:
  * DISCORD_GROUPS_MEMBERS, which matches each member to their Discord account ("6786:<Discord user ID>,193912:<…>"), kept
  * in Vercel so Discord user IDs stay out of this public code. Read when asked, never at import; a missing value is an
- * empty string (or an empty map), and every check then refuses. DISCORD_API_URL points Discord's REST API at a stand-in
- * for the tests.
+ * empty string (or an empty map), and every check then refuses. Discord's API address comes from X posts' settings
+ * (DISCORD_API_URL points it at a stand-in for the tests).
  */
 export type GroupsDiscordEnv = {
   publicKey: string;
@@ -39,7 +40,8 @@ export function groupsDiscordEnv(e: NodeJS.ProcessEnv = process.env): GroupsDisc
     botToken: e.DISCORD_BOT_TOKEN ?? '',
     guildId: e.DISCORD_GUILD_ID ?? '',
     members: parseMembers(e.DISCORD_GROUPS_MEMBERS ?? ''),
-    discordApi: e.DISCORD_API_URL || 'https://discord.com/api/v10',
+    // Discord's API address is X posts' (one app, one place): DISCORD_API_URL, else Discord's own.
+    discordApi: xEnv(e).discordApi,
   };
 }
 

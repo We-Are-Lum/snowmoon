@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { authFetch, useAuth } from '~/lib/client-auth';
 import { WORKING_GROUPS } from '~/lib/config';
 import { GroupTextField } from './group-text-field';
+import { IncompleteTag, UploadNewPage, UploadPage } from './upload-screens';
 import '../../styles/groups.css';
 
 /**
@@ -17,14 +18,14 @@ type Shown = { id: number; n: number; width: number | null; height: number | nul
 type Item = { id: number; kind: 'shot' | 'design'; label: string; versions: number; shown: Shown; picked: boolean; openNotes: number; marked: boolean };
 type Board = { id: number; kind: 'scene' | 'study'; title: string; items: Item[] };
 type Run = { id: number; changes: { change: string; notes: number[] }[]; capUsd: number; costUsd: number; overCap: boolean; calls: number; approvedWords: string; agentName: string | null; madeAt: string; versions: number };
-type Upload = { id: number; key: string; credit: string; madeHow: string; status: string; uploadedBy: number; width: number; height: number; createdAt: string; url: string | null };
+type Upload = { id: number; key: string; credit: string; madeHow: string; status: string; uploadedBy: number; width: number; height: number; createdAt: string; url: string | null; recipeComplete: boolean; frozen: boolean; canEdit: boolean };
 type ReviewLink = { id: number; targetKind: string; boardId: number | null; runId: number | null; title: string | null; createdAt: string; revoked: boolean };
 type GroupData = {
   group: { key: string; name: string; lead: number; members: number[] }; role: 'lead' | 'member';
   uploads: { open: boolean; why?: string; agreement: string }; models: { id: string; name: string; maker: string }[];
   boards: Board[]; runs: Run[]; uploadList: Upload[]; reviewLinks: ReviewLink[];
 };
-type Ref = { position: number; kind: string; what: string; version: { id: number; n: number; itemId: number; itemLabel: string } | null; upload: { id: number; credit: string; madeHow: string; status: string; url: string | null } | null; sheetVersion: string | null };
+type Ref = { position: number; kind: string; what: string; version: { id: number; n: number; itemId: number; itemLabel: string } | null; upload: { id: number; credit: string; madeHow: string; status: string; url: string | null; recipeComplete: boolean } | null; sheetVersion: string | null };
 type Note = { id: number; person: number; body: string; kind: string; via?: string; createdAt: string; answeredBy: number | null };
 type Version = {
   id: number; n: number; source: 'model' | 'code'; runId: number | null; parentId: number | null; width: number; height: number; recipe: Record<string, unknown>;
@@ -43,10 +44,11 @@ const modelName = (id: unknown) => {
   return m ? `${m.name} (${m.maker}, closed model)` : String(id ?? '');
 };
 
-/** The route this page is: /groups, /groups/<group>, /groups/<group>/item/<id>, /groups/<group>/run/<id>. */
+/** The route this page is: /groups, /groups/<group>, …/item/<id>, …/run/<id>, …/upload (a new one), …/upload/<id>. */
 function parse(path: string) {
-  const m = path.match(/^\/groups(?:\/([a-z0-9][a-z0-9-]{1,39})(?:\/(item|run)\/(\d{1,12}))?)?\/?$/);
+  const m = path.match(/^\/groups(?:\/([a-z0-9][a-z0-9-]{1,39})(?:\/(?:(item|run)\/(\d{1,12})|(upload)(?:\/(\d{1,12}))?))?)?\/?$/);
   if (!m) return null;
+  if (m[4]) return { group: m[1] ?? null, kind: 'upload' as const, id: m[5] ? Number(m[5]) : null };
   return { group: m[1] ?? null, kind: (m[2] ?? null) as 'item' | 'run' | null, id: m[3] ? Number(m[3]) : null };
 }
 
@@ -101,6 +103,7 @@ export function GroupsApp({ fallback }: { fallback: ReactNode }) {
   if (!route.group) return <GroupList fallback={fallback} />;
   if (route.kind === 'item' && route.id) return <ItemPage group={route.group} id={route.id} fallback={fallback} />;
   if (route.kind === 'run' && route.id) return <RunPage group={route.group} id={route.id} fallback={fallback} />;
+  if (route.kind === 'upload') return route.id ? <UploadPage group={route.group} id={route.id} fallback={fallback} /> : <UploadNewPage group={route.group} fallback={fallback} />;
   return <GroupPage group={route.group} fallback={fallback} />;
 }
 
@@ -276,43 +279,22 @@ function ReviewLinkButton({ group, kind, id, links, onChange }: { group: string;
 }
 
 function Uploads({ group, data, onChange }: { group: string; data: GroupData; onChange: () => void }) {
-  const [file, setFile] = useState<File | null>(null);
-  const [credit, setCredit] = useState('');
-  const [madeHow, setMadeHow] = useState('');
-  const [agreed, setAgreed] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
   const lead = data.role === 'lead';
   return (
     <section className="gr-section" aria-labelledby="h-uploads">
       <h2 id="h-uploads">Uploads</h2>
-      <p className="gr-note">A picture from outside the site (a drawing, another tool’s picture) is an Upload. A picture one of the group’s models makes in a Run is a Version.</p>
-      {!data.uploads.open ? <p className="gr-private">{data.uploads.why}</p> : (
-        <form className="gr-form" onSubmit={async (e) => {
-          e.preventDefault();
-          if (!file) return;
-          const f = new FormData();
-          f.set('file', file); f.set('credit', credit); f.set('made_how', madeHow); f.set('agreement', data.uploads.agreement);
-          const r = await authFetch(`/api/groups/${group}/uploads`, { method: 'POST', body: f }).catch(() => null);
-          const b = (await r?.json().catch(() => ({}))) as { error?: string } | undefined;
-          if (!r?.ok) return setErr(b?.error ?? 'Not uploaded.');
-          setFile(null); setCredit(''); setMadeHow(''); setAgreed(false); setErr(null); onChange();
-        }}>
-          <label className="gr-field">Picture (PNG, JPEG or WebP, at most 8 MB)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></label>
-          <GroupTextField id="up-credit" label="Who made it" value={credit} onChange={setCredit} maxLength={200} credit />
-          <GroupTextField id="up-how" label="How it was made" value={madeHow} onChange={setMadeHow} maxLength={200} credit />
-          <blockquote className="gr-agreement">{data.uploads.agreement}</blockquote>
-          <label className="gr-check"><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} /> I agree.</label>
-          {err && <p className="gr-error" role="alert">{err}</p>}
-          <div><button className="gr-btn" data-strong="true" disabled={!file || !agreed || !credit.trim() || !madeHow.trim()}>Upload</button></div>
-        </form>
-      )}
+      <p className="gr-note">A picture from outside the site (a drawing, another tool’s picture, a photo) is an Upload, with its recipe: enough to closely recreate it. A picture one of the group’s models makes in a Run is a Version.</p>
+      {!data.uploads.open ? <p className="gr-private">{data.uploads.why}</p> : <div><Link className="gr-btn" data-strong="true" href={`/groups/${group}/upload`}>Upload a picture</Link></div>}
       {data.uploadList.length > 0 && (
         <ul className="gr-list">
           {data.uploadList.map((u) => (
             <li key={u.id}>
-              <span>Upload {u.id}: {u.credit} ({u.madeHow}), by {who(u.uploadedBy)}</span>
-              {u.status === 'live' ? (u.url && <a href={u.url} target="_blank" rel="noreferrer">Open</a>) : <span className="gr-tag">Blocked</span>}
-              {lead && u.status === 'live' && <BlockUpload group={group} id={u.id} onDone={onChange} />}
+              <span><Link href={`/groups/${group}/upload/${u.id}`}>Upload {u.id}</Link>: {u.credit} ({u.madeHow}), by {who(u.uploadedBy)}</span>
+              <span className="gr-row">
+                {u.status === 'live' ? <IncompleteTag complete={u.recipeComplete} /> : <span className="gr-tag">Blocked</span>}
+                {u.frozen && <span className="gr-tag">Frozen</span>}
+                {lead && u.status === 'live' && <BlockUpload group={group} id={u.id} onDone={onChange} />}
+              </span>
             </li>
           ))}
         </ul>
@@ -401,7 +383,7 @@ function VersionView({ group, v, label, picked, lead, me, onChange }: { group: s
                 {v.refs.map((r) => (
                   <li key={r.position}>
                     {r.version && <><Link href={`/groups/${group}/item/${r.version.itemId}`}>{r.version.itemLabel} v{r.version.n}</Link> (Version): </>}
-                    {r.upload && <>{r.upload.status === 'live' && r.upload.url ? <a href={r.upload.url} target="_blank" rel="noreferrer">Upload {r.upload.id}</a> : `Upload ${r.upload.id} (blocked)`}, {r.upload.credit}: </>}
+                    {r.upload && <>{r.upload.status === 'live' ? <Link href={`/groups/${group}/upload/${r.upload.id}`}>Upload {r.upload.id}</Link> : `Upload ${r.upload.id} (blocked)`}, {r.upload.credit}{r.upload.status === 'live' && <> <IncompleteTag complete={r.upload.recipeComplete} /></>}: </>}
                     {r.sheetVersion && <>Published sheet: </>}
                     {r.what}
                   </li>

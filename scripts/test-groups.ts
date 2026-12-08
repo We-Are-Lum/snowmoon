@@ -129,9 +129,8 @@ check('M14 B and C again after D', !(await throws(() => pg.exec(readBack))));
   await old.close();
 }
 
-// Working groups in Discord (NEXT_groups_discord.sql, branch groups-discord): notes say where they came from, which the
-// Shot's page now reads; its own test is npm run test:groups-discord.
-{ const dc = read('supabase/migrations/NEXT_groups_discord.sql'); await pg.exec(dc.slice(dc.indexOf('\n-- B. MIGRATION'), dc.indexOf('\n-- C. READ-BACK'))); }
+// The migrations after 0060 (upload recipes, and anything later), so the site below runs on today's schema.
+for (const f of readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => f.endsWith('.sql') && f > path.basename(FILE)).sort()) await pg.exec(read(`supabase/migrations/${f}`));
 
 // --- The site, as studio_writer -----------------------------------------------------------------------------------
 const gate = gatePglite(pg);
@@ -154,10 +153,10 @@ const NATE = 6786, GARANCE = 193912, STRANGER = 4242, OTHER_LEAD = 5151;
 const png = (w: number, h: number, c: string) => sharp({ create: { width: w, height: h, channels: 3, background: c } }).png().toBuffer();
 
 // Config and access
-check('C1 Uploads are off, and the Cloudflare Privacy line is held', WORKING_GROUPS.uploads === false && WORKING_GROUPS.privacyCloudflareLine === false);
+check('C1 Uploads are on (approved groups only, 2026-12-06), and the Cloudflare Privacy line is held', WORKING_GROUPS.uploads === true && WORKING_GROUPS.privacyCloudflareLine === false);
 check('C2 the Episode 1 group: Nate leads, Garance (193912) is a member, approved by Nate', A.isLead('ep1', NATE) && A.isMember('ep1', GARANCE) && !A.isLead('ep1', GARANCE) && A.groupByKey('ep1')?.approved === true);
 check('C3 nobody else is in it', !A.isMember('ep1', STRANGER) && !A.isMember('ep1', null) && A.groupsOf(STRANGER).length === 0);
-check('C4 Uploads closed: the switch is off', !A.uploadsOpen('ep1').open && /off for now/.test((A.uploadsOpen('ep1') as { why: string }).why));
+check('C4 Uploads open for our approved group, closed for one Nate hasn\'t approved', A.uploadsOpen('ep1').open && !A.uploadsOpen('other').open && /not approved/.test((A.uploadsOpen('other') as { why: string }).why));
 check('C5 the group models are closed models with their makers', WORKING_GROUPS.models.length > 0 && WORKING_GROUPS.models.every((m) => /^(openai|google)\//.test(m.id) && (m.maker === 'OpenAI' || m.maker === 'Google')));
 
 // Records
@@ -250,8 +249,9 @@ check('V9 the line is word for word: "a re-run gives a close match, not the same
 // The function itself refuses another group's rows (it is security definer), whatever the site checks first.
 const oItem = await S.createItem(W, 'other', otherStudy, 'Their design', OTHER_LEAD);
 const oV = await S.addVersion(W, 'other', { itemId: oItem, runId: otherRun, parentId: null, source: 'model', image: await F.saveVersionImage('other', await png(8, 8, '#123')), recipe: recipe('theirs'), costUsd: 0.05, directedBy: OTHER_LEAD, agentId: null, agentName: null, refs: [], answers: [] });
-const [oUp] = await sql<{ id: string }[]>`insert into studio.group_uploads (group_key, uploaded_by, media_key, sha256, width, height, credit, made_how, publish_agreed_at, agreement)
-  values ('other', ${OTHER_LEAD}, ${'groups/uploads/other/' + 'e'.repeat(32) + '.png'}, ${'f'.repeat(64)}, 8, 8, 'Them', 'by hand', now(), ${A.UPLOAD_AGREEMENT}) returning id`;
+// Uploads come only through studio.group_add_upload (0063_upload_recipes.sql), with their recipe.
+const oUp = await S.addUpload(W, 'other', OTHER_LEAD, { key: 'groups/uploads/other/' + 'e'.repeat(32) + '.png', sha256: 'f'.repeat(64), width: 8, height: 8 },
+  { v: 1, made_by: 'Them', kind: 'hand', made_with: 'pencil' }, A.UPLOAD_AGREEMENT);
 const oNote = await S.addNote(W, 'other', oV.id, OTHER_LEAD, 'their note');
 const fn = (item: number, o: { run?: number | null; parent?: number | null; refs?: unknown[]; answers?: number[]; cost?: number; key: string }) =>
   `select * from studio.group_add_version(${item}, ${o.run === undefined ? run : o.run}, ${o.parent ?? 'null'}, 'model', 'groups/versions/ep1/${o.key.repeat(32).slice(0, 32)}.png', '${'0'.repeat(64)}', 8, 8,
@@ -317,7 +317,7 @@ check('H3 a member\'s groups list shows her group and role, and no one else\'s',
 const gres = await group.GET(req('/api/groups/ep1', GARANCE), P({ group: 'ep1' }));
 const gbody = (await gres.json()) as { role: string; reviewLinks: unknown[]; uploads: { open: boolean; why: string; agreement: string } };
 check('H4 a member reads the group; review links are the lead\'s only; never shared-cached', gres.status === 200 && gbody.role === 'member' && gbody.reviewLinks.length === 0 && /private, no-store/.test(gres.headers.get('cache-control') ?? ''));
-check('H5 the group page says Uploads are off, with the exact agreement words', gbody.uploads.open === false && gbody.uploads.agreement === A.UPLOAD_AGREEMENT);
+check('H5 the group page says Uploads are open, with the exact agreement words', gbody.uploads.open === true && gbody.uploads.agreement === A.UPLOAD_AGREEMENT);
 check('H6 a member can\'t add boards, items, picks or Review links (403)', (await boards.POST(req('/api/groups/ep1/boards', GARANCE, jsonInit({ kind: 'study', title: 'Hers' })), P({ group: 'ep1' }))).status === 403 && (await items.POST(req('/api/groups/ep1/items', GARANCE, jsonInit({ board: study, label: 'x' })), P({ group: 'ep1' }))).status === 403 && (await picks.POST(req('/api/groups/ep1/picks', GARANCE, jsonInit({ version: v1.id })), P({ group: 'ep1' }))).status === 403 && (await links.POST(req('/api/groups/ep1/review-links', GARANCE, jsonInit({ kind: 'board', id: study })), P({ group: 'ep1' }))).status === 403);
 const nb = await boards.POST(req('/api/groups/ep1/boards', NATE, jsonInit({ kind: 'study', title: 'Holograms' })), P({ group: 'ep1' }));
 check('H7 the lead adds a Study', nb.status === 200 && typeof ((await nb.json()) as { board: number }).board === 'number');
@@ -351,6 +351,7 @@ const form = async (agreement: string | null, credit = 'Garance', how = 'drawn b
   return f;
 };
 const up = (who: number | null, f: FormData, g = 'ep1') => uploads.POST(req(`/api/groups/${g}/uploads`, who, { method: 'POST', body: f }), P({ group: g }));
+(WORKING_GROUPS as { uploads: boolean }).uploads = false;
 const off = await up(GARANCE, await form(A.UPLOAD_AGREEMENT));
 check('H19 Uploads refused while the switch is off (403, "Uploads are off for now.")', off.status === 403 && /off for now/.test(((await off.json()) as { error: string }).error));
 check('H20 nothing was stored', !existsSync(path.join(STORE, 'public', 'groups', 'uploads')));
@@ -367,7 +368,9 @@ const tf = await testFile.GET(req(okb.url, null), P({ key: urow.media_key.split(
 check('H26 the test store\'s file route serves it', tf.status === 200);
 const used = await S.addVersion(W, 'ep1', { itemId: clothes, runId: run, parentId: null, source: 'model', image: await F.saveVersionImage('ep1', await png(64, 96, '#5a3')), recipe: recipe('clothes from her drawing'), costUsd: 0.05, directedBy: NATE, agentId: null, agentName: 'Claude', refs: [{ kind: 'upload', id: okb.upload, what: 'Garance\'s drawing' }], answers: [] });
 const pub = async (id: number) => (await sql`select studio.group_version_publishable(${id}) as ok`)[0].ok as boolean;
-check('H27 a Version using a live Upload with its agreement could be published', await pub(used.id));
+check('H27a a Version using an Upload whose recipe is unfinished can\'t be published (2026-12-06)', !(await pub(used.id)));
+await S.setUploadRecipe(W, 'ep1', okb.upload, GARANCE, false, { v: 1, made_by: 'Garance', kind: 'hand', made_with: 'pencil and a scanner' });
+check('H27 once its recipe is complete, a Version using the live Upload with its agreement could be published', await pub(used.id));
 check('H28 a member can\'t block; the lead can', (await block.POST(req(`/api/groups/ep1/uploads/${okb.upload}/block`, GARANCE, jsonInit({ note: 'x' })), P({ group: 'ep1', upload: String(okb.upload) }))).status === 403 && (await block.POST(req(`/api/groups/ep1/uploads/${okb.upload}/block`, NATE, jsonInit({ note: 'Cloudflare email of 2026-12-04 (test)' })), P({ group: 'ep1', upload: String(okb.upload) }))).status === 200);
 const brow = (await sql`select status, preserved_key, blocked_by from studio.group_uploads where id = ${okb.upload}`)[0];
 check('H29 blocked: the file left the public side and is kept privately, never deleted', brow.status === 'blocked' && Number(brow.blocked_by) === NATE && !existsSync(path.join(STORE, 'public', urow.media_key)) && existsSync(path.join(STORE, 'private', brow.preserved_key)));
@@ -439,7 +442,7 @@ check('P8 the page names each model with its maker as a closed model', /closed m
   check('L1 Terms 6g: working groups, members only, review links, nothing published', TERMS.sections.some((s) => s.n === '6g' && s.head === 'Working groups.') && terms.includes('Nothing a group makes is published.'));
   check('L2 Privacy §4: notes, picks, runs and review links, and members\' agents', privacy.includes('If you are in a working group (for now, only people we invite)') && privacy.includes('which can read the group\'s open notes'));
   check('L2b Privacy §4: "A review link shows only the pictures, with their titles." (Nate, 2026-12-04)', privacy.includes('A review link shows only the pictures, with their titles.'));
-  check('L3 the Uploads lines are held while the switch is off', !/upload a picture to a working group|Pictures you upload to a working group/i.test(terms + privacy));
+  check('L3 the Uploads lines ship with Uploads on (Terms 6g, the Privacy item)', /If you upload a picture, you agree that if a work using it is published/.test(terms) && /If you upload a picture to a group, we keep the picture/.test(privacy));
   check('L4 the Cloudflare line is held until Cloudflare confirms', !/uploaded to a working group are checked by Cloudflare/i.test(privacy));
   check('L5 the draft doc names every held line and the decision on the domain', /## Held/.test(read('docs/legal/working-groups-draft.md')) && /media\.snowmoon\.party/.test(read('docs/legal/working-groups-draft.md')));
 }

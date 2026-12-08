@@ -44,38 +44,60 @@ export const P4A_SOCIAL_SIGN_IN = new Set([
   'src/app/api/auth/bluesky/start/route.ts',
   'src/app/api/auth/bluesky/callback/route.ts',
 ]);
-// Checked exemption (branch groups-discord, 2026-12-07; the owner's yes of 2026-12-07, typed in his session: "My P4a
-// answer is yes: the same exemption as X posts, for this route."): Discord's Interactions Endpoint for working groups,
-// on the same conditions as his yes of 2026-11-26 for X posts (branch x-posts), "Yes to the P4a exemption for
-// /api/discord/interactions, with the conditions as checked": Discord's requests come from Discord, not a signed-in browser, so the route can't
-// require a site sign-in. It passes only if the route hands the raw body and headers straight to handleInteraction and
-// imports nothing else of ours, and the handler refuses (401) any request without Discord's Ed25519 signature before it
-// parses or reads anything, then requires the server and a working group member's Discord account
-// (DISCORD_GROUPS_MEMBERS, matched to a member in WORKING_GROUPS). Nothing it reaches publishes (PUBLISH_OR_KEEP over
-// the route, the handler and its store): it keeps the group's notes and thread links, which only the group sees.
+// Checked exemption: Discord's Interactions Endpoint, the one for the Snowmoon Discord app, shared by X posts and working
+// groups. The owner's yes for X posts (branch x-posts, 2026-11-26: "Yes to the P4a exemption for
+// /api/discord/interactions, with the conditions as checked") and for working groups (branch groups-discord, 2026-12-07:
+// "My P4a answer is yes: the same exemption as X posts, for this route."). Its requests come from Discord, not a
+// signed-in browser, so it can't require a site sign-in. It passes only if: the route hands the raw body and headers
+// straight to the shared dispatcher (src/lib/discord/interactions.ts) and imports nothing else of ours; the dispatcher
+// refuses (401) any request without Discord's Ed25519 signature before it parses anything, never reads the database,
+// and hands each request to one of the two handlers; and each handler refuses an unsigned request (401) before it
+// parses or reads anything, then requires the server and, for X posts, the team role, for working groups, a working
+// group member's Discord account (DISCORD_GROUPS_MEMBERS). Nothing it reaches publishes (PUBLISH_OR_KEEP over the route,
+// the dispatcher, both handlers and their stores): it keeps X posts' cards and the groups' notes and thread links; a
+// post reaches X only with 3 people's approvals, one of them a lead.
 export const P4A_DISCORD = new Set(['src/app/api/discord/interactions/route.ts']);
-const DISCORD_ROUTE_IMPORTS = new Set(['next/server', '~/lib/db', '~/lib/groups/discord/env', '~/lib/groups/discord/interactions']);
-const DISCORD_HANDLER = 'src/lib/groups/discord/interactions.ts';
-const DISCORD_MODULES = [DISCORD_HANDLER, 'src/lib/groups/discord/store.ts'];
+const DISCORD_ROUTE_IMPORTS = new Set(['next/server', '~/lib/db', '~/lib/discord/interactions']);
+const DISCORD_DISPATCHER = 'src/lib/discord/interactions.ts';
+const DISPATCHER_IMPORTS = new Set(['server-only', 'postgres', '../config', '../groups/discord/commands', '../groups/discord/env', '../groups/discord/interactions', '../x-posts/apis', '../x-posts/interactions']);
+const XPOSTS_HANDLER = 'src/lib/x-posts/interactions.ts';
+const GROUPS_HANDLER = 'src/lib/groups/discord/interactions.ts';
+const DISCORD_MODULES = [DISCORD_DISPATCHER, XPOSTS_HANDLER, 'src/lib/x-posts/store.ts', GROUPS_HANDLER, 'src/lib/groups/discord/store.ts'];
+const HANDLER_VERIFY = /if \(!verifyDiscord\(env\.publicKey, headers\.get\('x-signature-ed25519'\), headers\.get\('x-signature-timestamp'\), raw, deps\.now\)\) return json\(\{ error: 'invalid request signature' \}, 401\);/;
 
-/** Problems with the Discord route (P4A_DISCORD), or with the handler it uses. */
+/** Problems with the Discord route (P4A_DISCORD), its dispatcher, or either handler it hands requests to. */
 export function discordRouteProblems(r: Src, read: (rel: string) => string): string[] {
   const out: string[] = [];
   const code = stripComments(r.src);
-  for (const imp of importsOf(r.src)) if (!DISCORD_ROUTE_IMPORTS.has(imp.from)) out.push(`${r.file}: imports ${imp.from}, not the working groups' Discord handler`);
+  for (const imp of importsOf(r.src)) if (!DISCORD_ROUTE_IMPORTS.has(imp.from)) out.push(`${r.file}: imports ${imp.from}, not the shared Discord dispatcher`);
   if (!/const raw = await request\.text\(\);\s*const a = await handleInteraction\(raw, request\.headers,/.test(code)) out.push(`${r.file}: doesn't hand the raw request straight to handleInteraction`);
   if (/\bsql`|getFid|getPerson/.test(code)) out.push(`${r.file}: does more than hand the request on`);
   if (PUBLISH_OR_KEEP.test(code)) out.push(`${r.file}: can publish or keep`);
-  const h = stripComments(read(DISCORD_HANDLER));
-  const body = h.slice(h.indexOf('export async function handleInteraction('));
-  const verify = body.search(/if \(!verifyDiscord\(env\.publicKey, headers\.get\('x-signature-ed25519'\), headers\.get\('x-signature-timestamp'\), raw, deps\.now\)\) return json\(\{ error: 'invalid request signature' \}, 401\);/);
-  const parse = body.indexOf('JSON.parse(');
-  const firstSql = body.search(/\(sql[,)]|\bsql`/);
-  if (verify < 0) out.push(`${DISCORD_HANDLER}: handleInteraction does not refuse an unsigned request with 401`);
-  else if ((parse >= 0 && parse < verify) || (firstSql >= 0 && firstSql < verify)) out.push(`${DISCORD_HANDLER}: handleInteraction reads the request before checking its signature`);
-  const member = body.search(/if \(person === null \|\| !mine\.length\) return /);
-  if (member < 0 || !/const person = isId\(userId\) \? env\.members\.get\(userId\) \?\? null : null;/.test(body) || !/const mine = groupsOf\(person\)/.test(body)) out.push(`${DISCORD_HANDLER}: handleInteraction does not require a working group member's Discord account`);
-  else if (firstSql >= 0 && firstSql < member) out.push(`${DISCORD_HANDLER}: handleInteraction reads the database before checking the member`);
+  // The dispatcher: the signature first, no database, then one of the two handlers.
+  const dsrc = read(DISCORD_DISPATCHER);
+  for (const imp of importsOf(dsrc)) if (!DISPATCHER_IMPORTS.has(imp.from)) out.push(`${DISCORD_DISPATCHER}: imports ${imp.from}, not one of the two handlers`);
+  const d = stripComments(dsrc), dbody = d.slice(d.indexOf('export async function handleInteraction('));
+  const dverify = dbody.search(/if \(!verifyDiscord\(groups\.publicKey, headers\.get\('x-signature-ed25519'\), headers\.get\('x-signature-timestamp'\), raw, deps\.now\)\) return \{ status: 401,/);
+  const dparse = dbody.indexOf('JSON.parse(');
+  if (dverify < 0) out.push(`${DISCORD_DISPATCHER}: does not refuse an unsigned request with 401`);
+  else if (dparse >= 0 && dparse < dverify) out.push(`${DISCORD_DISPATCHER}: reads the request before checking its signature`);
+  if (/deps\.sql|\bsql!?`|\(sql[,)]/.test(dbody.replace(/sql: deps\.sql/g, ''))) out.push(`${DISCORD_DISPATCHER}: reads the database itself`);
+  if (!/groupsHandle\(raw, headers,/.test(dbody) || !/xPostsHandle\(raw, headers,/.test(dbody)) out.push(`${DISCORD_DISPATCHER}: doesn't hand the raw request to the handlers`);
+  // X posts' handler: the signature, then the team role.
+  const xh = stripComments(read(XPOSTS_HANDLER)), xbody = xh.slice(xh.indexOf('export async function handleInteraction('));
+  const xverify = xbody.search(HANDLER_VERIFY), xparse = xbody.indexOf('JSON.parse(');
+  const xsql = xbody.search(/\b(propose|toggleApproval|edit|withdraw|getProposal|checkDelete|approvalsOf)\(sql/);
+  if (xverify < 0) out.push(`${XPOSTS_HANDLER}: handleInteraction does not refuse an unsigned request with 401`);
+  else if ((xparse >= 0 && xparse < xverify) || (xsql >= 0 && xsql < xverify)) out.push(`${XPOSTS_HANDLER}: handleInteraction reads the request before checking its signature`);
+  if (!/\.includes\(env\.roleId\)\) return only\(REPLY\.notTeam\)/.test(xbody)) out.push(`${XPOSTS_HANDLER}: handleInteraction does not require the team role`);
+  // The working groups' handler: the signature, then a member's Discord account.
+  const gh = stripComments(read(GROUPS_HANDLER)), gbody = gh.slice(gh.indexOf('export async function handleInteraction('));
+  const gverify = gbody.search(HANDLER_VERIFY), gparse = gbody.indexOf('JSON.parse('), gsql = gbody.search(/\(sql[,)]|\bsql`/);
+  if (gverify < 0) out.push(`${GROUPS_HANDLER}: handleInteraction does not refuse an unsigned request with 401`);
+  else if ((gparse >= 0 && gparse < gverify) || (gsql >= 0 && gsql < gverify)) out.push(`${GROUPS_HANDLER}: handleInteraction reads the request before checking its signature`);
+  const member = gbody.search(/if \(person === null \|\| !mine\.length\) return /);
+  if (member < 0 || !/const person = isId\(userId\) \? env\.members\.get\(userId\) \?\? null : null;/.test(gbody) || !/const mine = groupsOf\(person\)/.test(gbody)) out.push(`${GROUPS_HANDLER}: handleInteraction does not require a working group member's Discord account`);
+  else if (gsql >= 0 && gsql < member) out.push(`${GROUPS_HANDLER}: handleInteraction reads the database before checking the member`);
   for (const f of DISCORD_MODULES) if (PUBLISH_OR_KEEP.test(stripComments(read(f)))) out.push(`${f}: can publish or keep`);
   return [...new Set(out)];
 }

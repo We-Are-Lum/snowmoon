@@ -4,6 +4,7 @@ import { base } from './base-chain';
 import { parseSiweMessage, validateSiweMessage } from 'viem/siwe';
 import { IMAGES } from '../config';
 import { nonceOk } from './session';
+import { priceFresh, usdOf } from './eth-price';
 
 /**
  * Base, read through IMAGES.prepaid.rpcUrl (Base's public endpoint) or BASE_RPC_URL. Only two
@@ -38,24 +39,28 @@ export async function verifySignIn(message: string, signature: `0x${string}`, do
 }
 
 const TRANSFER = parseAbi(['event Transfer(address indexed from, address indexed to, uint256 value)']);
+/** SnowmoonEthPay's one event (contracts/snowmoon-eth-pay). */
+const PAID = parseAbi(['event Paid(address indexed payer, uint256 amount)']);
+const FEED = parseAbi(['function latestRoundData() view returns (uint80 roundId, int256 answer, uint256 startedAt, uint256 updatedAt, uint80 answeredInRound)']);
 const USER_OP = parseAbi(['event UserOperationEvent(bytes32 indexed userOpHash, address indexed sender, address indexed paymaster, uint256 nonce, bool success, uint256 actualGasCost, uint256 actualGasUsed)']);
 /** ERC-4337 EntryPoints v0.6 and v0.7 (the same address on every chain). */
 const ENTRY_POINTS = ['0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789', '0x0000000071727de22e5e9d8baf0edac6f37da032'];
 
 export type Payment =
-  | { ok: true; token: 'USDC'; amount: bigint; usd: number; blockNumber: bigint }
-  | { ok: false; why: 'not-found' | 'pending' | 'failed' | 'old' | 'not-to-us' | 'not-from-you' | 'too-small' | 'eth' };
+  | { ok: true; token: 'USDC' | 'ETH'; amount: bigint; usd: number; blockNumber: bigint }
+  | { ok: false; why: 'not-found' | 'pending' | 'failed' | 'old' | 'not-to-us' | 'not-from-you' | 'too-small' | 'eth' | 'price' };
 
 /**
- * What a transaction paid us, from `from` (the signed-in wallet): a Transfer log on the USDC contract from `from` to
- * payTo (works for smart wallets too). Only USDC on Base is added to a balance (owner, 2026-11-25, option A): payTo is
- * Lum's Splits deposit address, whose sweeps move ETH out of it through the EntryPoint, so a smart wallet's ETH, read
- * from payTo's balance rising across its block, could no longer be read reliably. ETH already in a balance stays
- * spendable; it is never read again.
+ * What a transaction paid us, from `from` (the signed-in wallet):
+ * - USDC: a Transfer log on the USDC contract from `from` to payTo (works for smart wallets too).
+ * - ETH (again from 2026-12-05): a Paid event of SnowmoonEthPay (IMAGES.prepaid.ethPay) with `from` as the payer,
+ *   priced at the payment's block. Never from payTo's balance: payTo is Lum's Splits deposit address, whose sweeps
+ *   move ETH out of it, which is why ETH was turned off on 2026-11-25.
  *
- * An ETH payment is recognised only to say so ('eth'), never credited: a plain transaction from `from` to payTo with a
- * value, or the wallet's own operation (ERC-4337 UserOperationEvent with that sender and success, or the wallet itself
- * sending it, EIP-7702) in a block where payTo's ETH balance rose. The second is a hint for the message only.
+ * ETH sent straight to payTo is recognised only to say so ('eth'), never credited: a plain transaction from `from` to
+ * payTo with a value, or the wallet's own operation (ERC-4337 UserOperationEvent with that sender and success, or the
+ * wallet itself sending it, EIP-7702) in a block where payTo's ETH balance rose. The second is a hint for the message
+ * only.
  */
 export async function readPayment(hash: Hash, from: string, client: PublicClient = chain()): Promise<Payment> {
   const payTo = P.payTo?.toLowerCase();
@@ -81,8 +86,32 @@ export async function readPayment(hash: Hash, from: string, client: PublicClient
       /* not a Transfer */
     }
   }
-  if (usdc > 0n) return paid(usdc, receipt.blockNumber);
+  if (usdc > 0n) return paid('USDC', usdc, Number(usdc) / 1e6, receipt.blockNumber);
   if (sawUs) return { ok: false, why: 'not-from-you' };
+
+  // ETH through SnowmoonEthPay (Nate, 2026-12-05): its Paid events for this wallet, in this transaction, summed; each
+  // says exactly who paid and how much, whatever wallet sent it and whatever else moved in the block. Priced at
+  // Chainlink's ETH/USD at the payment's block, if that price was fresh then ('price' otherwise: kept, not refused).
+  const ethPay = P.ethPay?.toLowerCase();
+  if (ethPay) {
+    let wei = 0n, sawPaid = false;
+    for (const log of receipt.logs) {
+      if (log.address.toLowerCase() !== ethPay) continue;
+      try {
+        const e = decodeEventLog({ abi: PAID, data: log.data, topics: log.topics });
+        sawPaid = true;
+        if (e.args.payer.toLowerCase() === who) wei += e.args.amount;
+      } catch {
+        /* not Paid */
+      }
+    }
+    if (wei > 0n) {
+      const [, answer, , updatedAt] = await client.readContract({ address: P.ethUsdFeed, abi: FEED, functionName: 'latestRoundData', blockNumber: receipt.blockNumber });
+      if (answer <= 0n || !priceFresh(updatedAt, block.timestamp, P.ethPriceMaxAgeSeconds)) return { ok: false, why: 'price' };
+      return paid('ETH', wei, usdOf(wei, answer), receipt.blockNumber);
+    }
+    if (sawPaid) return { ok: false, why: 'not-from-you' };
+  }
 
   // Not USDC. Say so if it was ETH to us; it is not added.
   const tx = await client.getTransaction({ hash });
@@ -104,8 +133,8 @@ export async function readPayment(hash: Hash, from: string, client: PublicClient
   return { ok: false, why: after > before ? 'eth' : 'not-to-us' };
 }
 
-function paid(amount: bigint, blockNumber: bigint): Payment {
-  const usd = Math.floor((Number(amount) / 1e6) * 1e6) / 1e6;
+function paid(token: 'USDC' | 'ETH', amount: bigint, usdValue: number, blockNumber: bigint): Payment {
+  const usd = Math.floor(usdValue * 1e6 + 1e-6) / 1e6;
   if (usd < P.minUsd) return { ok: false, why: 'too-small' };
-  return { ok: true, token: 'USDC', amount, usd, blockNumber };
+  return { ok: true, token, amount, usd, blockNumber };
 }
