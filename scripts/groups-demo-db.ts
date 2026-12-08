@@ -88,12 +88,24 @@ await pg.query(`select studio.group_record_call('ep1', $1, 0.067, '(demo) K7, fi
 const r3 = await run(['(demo) Pod: one knee wall; colour hologram'], 0.1, '(demo) Yes, ten cents.');
 const pod3 = await version(pod, 'ep1-design-pass-2/raw/X21-pod-g3.png', { run: r3, parent: pod2, refs: [{ kind: 'version', id: pod2, what: 'the pod, version 2' }, { kind: 'version', id: h1, what: 'the hologram sheet' }], answers: [n1, n2] });
 await pick(pod, pod3);
+// Two Uploads with recipes (2026-12-06): the project's own design pictures standing in for pictures from outside,
+// marked (demo). One recipe unfinished ("Recipe incomplete"), one finished.
+const agree = 'If a work that uses this picture is published, the picture is published with it, with my credit and the work\'s full recipe. I have the right to publish it this way.';
+async function upload(file: string, by: number, recipe: Record<string, unknown>, complete: boolean, madeHow: string) {
+  const f = await F.saveUpload('ep1', readFileSync(path.join(pics!, file)));
+  return (await one<{ id: number }>(`select studio.group_add_upload('ep1', $1, $2, $3, $4, $5, $6, $7, $8, $9, $10) as id`,
+    [by, f.key, f.sha256, f.width, f.height, String(recipe.made_by), madeHow, agree, JSON.stringify(recipe), complete])).id;
+}
+const upA = await upload('ep1-design-pass-2/raw/X19-clothes-g1.png', GARANCE, { v: 1, made_by: '(demo) a member', kind: 'ai', tool: '(demo) an image tool',
+  references: [{ kind: 'version', id: s2, what: '(demo) the street style it builds on' }] }, false, 'An AI tool: (demo) an image tool');
+const upB = await upload('ep1-design-pass-2/raw/X19-clothes-g2.png', NATE, { v: 1, made_by: '(demo) a member', kind: 'hand', made_with: '(demo) pencil and marker, scanned',
+  anything_else: '(demo) traced over a printout of the street style' }, true, 'By hand: (demo) pencil and marker, scanned');
 // A second try that failed its check: recorded against the Run, which goes over its cap (marked, not refused).
 await pg.query(`select studio.group_record_call('ep1', $1, 0.067, '(demo) Pod, second try, failed the check', null, 'Claude')`, [r3]);
 const token = randomBytes(24).toString('base64url');
 await pg.query(`insert into studio.group_review_links (group_key, token_sha256, target_kind, board_id, created_by) values ('ep1', $1, 'study', $2, ${NATE})`, [createHash('sha256').update(token).digest('hex'), arena]);
 const runToken = randomBytes(24).toString('base64url');
 await pg.query(`insert into studio.group_review_links (group_key, token_sha256, target_kind, run_id, created_by) values ('ep1', $1, 'run', $2, ${NATE})`, [createHash('sha256').update(runToken).digest('hex'), r2]);
-writeFileSync(out, JSON.stringify({ port, items: { pod, map, k5, k7, street }, runs: [r1, r2, r3], versions: { pod3, kk5, kk7 }, review: token, reviewRun: runToken }, null, 2));
+writeFileSync(out, JSON.stringify({ port, items: { pod, map, k5, k7, street }, runs: [r1, r2, r3], versions: { pod3, kk5, kk7 }, uploads: { incomplete: upA, complete: upB }, review: token, reviewRun: runToken }, null, 2));
 await new PGLiteSocketServer({ db: pg, port, host: '127.0.0.1' }).start();
 console.log(`groups demo database on 127.0.0.1:${port}; ${out}`);
