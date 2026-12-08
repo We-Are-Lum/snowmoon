@@ -20,6 +20,9 @@ export async function siteTest(pg: PGlite, sql: postgres.Sql, check: Check, proo
   const A = await import('../../src/lib/x-posts/admin');
   const { p4aProblems } = await import('./p4a');
   const sw = X_POSTS as unknown as { cards: boolean; post: boolean };
+  /** The switches as this branch ships them, before the test sets them; the test starts with posting off (release 1's flow). */
+  const shipped = { cards: X_POSTS.cards as boolean, post: X_POSTS.post as boolean, suggest: (X_POSTS as unknown as { suggest: boolean }).suggest };
+  sw.post = false;
   // PGlite is one session, and the site's connection set it to studio_writer: the test's own setup and clean-up that
   // need more than the site's rights run as postgres, then hand the session back.
   const asOwner = (q: string) => pg.exec(`reset role; ${q}; set role studio_writer;`);
@@ -329,7 +332,7 @@ export async function siteTest(pg: PGlite, sql: postgres.Sql, check: Check, proo
   const today = await S.postsToday(sql);
   for (let k = today; k < X_POSTS.perDay; k++) await pg.query(`insert into studio.x_post_log (proposal_id, event, actor_discord_id, actor_name, x_post_id, cost_usd) values (${p7}, 'posted', '${ID.nate}', 'Nate', '19930000000000009${String(k).padStart(2, '0')}', 0)`);
   check('the 11th post today: held for the day', said(await click('nate', 'retry', p10)) === W.REPLY.tryingAgain && (await status(p10)) === 'open' && cardText(lastCard(await messageOf(p10))).includes(W.CARD.heldDay(10)));
-  sw.post = false;
+  sw.post = shipped.post;
 
   // --- The admin page and the command -------------------------------------------------------------------------------
   check('/admin/x-posts: signed out and a non-admin get 404', (await A.xPostsView(sql, null)).status === 404 && (await A.xPostsView(sql, 6852)).status === 404);
@@ -364,13 +367,14 @@ export async function siteTest(pg: PGlite, sql: postgres.Sql, check: Check, proo
   check('only src/lib/x-posts reads or writes the X posts tables', readers.length === 0, readers.join(', '));
   const fetchers = walk('src').filter((f) => /discord\.com\/api|api\.x\.com/.test(read(f)) && f !== 'src/lib/x-posts/apis.ts');
   check("only src/lib/x-posts/apis.ts calls Discord's or X's API (server side)", fetchers.length === 0, fetchers.join(', '));
-  check('the switches as release 1 ships them: cards on, posting off, suggestions off', X_POSTS.cards === true && X_POSTS.post === false && (X_POSTS as unknown as { suggest: boolean }).suggest === false);
+  check('the switches as release 2 ships them: cards on, posting on, suggestions off', shipped.cards === true && shipped.post === true && shipped.suggest === false);
 
   // --- Release 2: the Privacy line and its gate (owner, 2026-12-07) -------------------------------------------------
   const { PRIVACY } = await import('../../src/lib/legal');
   const s7 = (PRIVACY.sections.find((x) => x.n === 7)?.body ?? []).flat().join(' ');
   check('Privacy §7 says X receives the posts the team approves, for @snowmoon_party (the line P6ad requires)', /\bX receives the posts our team approves\b[^.]*@snowmoon_party/.test(s7));
-  check('release 2 ships with posting OFF until the owner has reread that line', X_POSTS.post === false);
+  const { LEGAL, legalKey } = await import('../../src/lib/legal');
+  check("release 2 ships with posting ON only with the owner's reread of Privacy recorded (2026-12-07)", shipped.post === true && LEGAL.ownerReread.privacy?.words === legalKey(PRIVACY) && LEGAL.ownerReread.privacy?.on === '2026-12-07');
   check('site suggestions stay off in release 2 (the team\'s own posts only)', (X_POSTS as unknown as { suggest: boolean }).suggest === false);
   const xAsked = seen.filter((x) => x.path.startsWith('/x/'));
   check('posting was tested against the stand-in X: posts and deletes reached it, all on this machine', xAsked.some((x) => x.method === 'POST') && xAsked.some((x) => x.method === 'DELETE'));

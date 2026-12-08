@@ -459,7 +459,10 @@ export const LEGAL: {
     // §4 additions (v3) is OK." §4's working groups item adds "If you upload a picture to a group, we keep the picture,
     // without its embedded data such as location, … and anyone with the picture's link can open the picture."
     // (docs/legal/working-groups-draft.md, v3). The words before were slizxx.
-    privacy: { words: '193o6na', on: '2026-12-07', by: 'FID 6786' },
+    // 2026-12-07, the owner's reread of the X posts line (release 2, PR #298), typed in the owner's session: "My reread of the 69
+    // lines in 'X posts: every line to reread' is OK, including item 1, the Privacy §7 line"; and no §10 announcement
+    // ("no reader's data goes to X"). The rest of the page is main's, reread as 193o6na. The words before were 193o6na.
+    privacy: { words: 'b1l8vf', on: '2026-12-07', by: 'FID 6786' },
   },
 };
 
@@ -565,8 +568,8 @@ export const PRIVACY: LegalDoc = {
           'ntfy delivers a short alert to us when an image, a storyboard or a take is reported. It carries no content and nothing about you.',
           'If you listen as a podcast, your podcast app fetches the audio from our media host; Spotify serves its own copy.',
           'If you prepay: Base\'s public network endpoint receives the transaction we look up to confirm your payment.',
-          // X posts, release 2 (owner, 2026-12-07; branch x-posts-post; docs/legal/x-posts-draft.md): DRAFT, pending the owner's
-          // reread. Ships only with X_POSTS.post on (P6ad).
+          // X posts, release 2 (owner, 2026-12-07; branch x-posts-post; docs/legal/x-posts-draft.md): reread by the owner on
+          // 2026-12-07. Ships only with X_POSTS.post on (P6ad).
           'X receives the posts our team approves for the project\'s X account, @snowmoon_party, which are public there under its terms.',
           'A "report" or "share" link may open GitHub, Farcaster, X, Bluesky or Lens (through hey.xyz), where what you post is public and under their terms.',
         ],

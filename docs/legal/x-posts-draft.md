@@ -1,12 +1,13 @@
-# X posts, release 2: Privacy (DRAFT)
+# X posts, release 2: Privacy (reread 2026-12-07)
 
-DRAFT (2026-12-07), written by a coding agent (Claude, made by Anthropic) for Nate's reread. Branch `x-posts-post`
+Written by a coding agent (Claude, made by Anthropic) on 2026-12-07 for Nate's reread. **Reread by Nate on 2026-12-07**
+("My reread of the 69 lines … is OK, including item 1, the Privacy §7 line"); no §10 announcement ("no reader's data
+goes to X"). Posting is on in the PR from then; it merges after the X values are in Vercel and the redeploy. Branch `x-posts-post`
 (release 2, stacked on `x-posts`, PR #246). Plan: `docs/proposals/x-posts.md`; go-live: `docs/proposals/x-posts-go-live.md`.
 
-The line under **Ships with release 2** is already in `src/lib/legal.ts` on the branch, so release 2 must not merge
-until Nate says "reread". Posting (`X_POSTS.post`) stays **off** in the branch until then; it goes on in the same PR
-after the reread, so the line and posting go live together (legal texts describe today). `check:principles` P6ad
-refuses posting on without the line.
+The line under **Ships with release 2** is in `src/lib/legal.ts` on the branch, with Nate's reread recorded (P6k). Posting
+(`X_POSTS.post`) is on in the same PR, so the line and posting go live together (legal texts describe today).
+`check:principles` P6ad refuses posting on without the line.
 
 ## Ships with release 2
 
