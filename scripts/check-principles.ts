@@ -25,7 +25,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { DEFAULT_TEMPLATES } from '../src/templates';
 import { LiveScreen } from '../src/components/live-screen';
-import { ADMINS, AGENTS, ASSISTANT, CHALLENGE, CHAT, CLOSED_PROVIDERS, IMAGES, REPO_URL, SIGN_IN_METHODS, SOCIAL_SIGN_IN, VOICE, imagesDailySpendCapUsd } from '../src/lib/config';
+import { ADMINS, AGENTS, ASSISTANT, CHALLENGE, CHAT, CLOSED_PROVIDERS, IMAGES, REPO_URL, SIGN_IN_METHODS, SOCIAL_SIGN_IN, VOICE, X_POSTS, imagesDailySpendCapUsd } from '../src/lib/config';
 import { FLOW_FILE as VOICE_FLOW_FILE, ROUTE_FILE as VOICE_ROUTE_FILE, VOICE_PLANTS, voiceRun, voiceStatic } from './lib/voice-proof';
 import { challengeOpenNow, entriesOpen } from '../src/lib/challenge/rules';
 import { challengeVisibleTo } from '../src/lib/challenge/visibility';
@@ -2413,6 +2413,38 @@ add({
     // Bluesky on, with §4's Bluesky line gone (now that the lines are in, turning it on alone would pass).
     c.on = [...c.on, 'bluesky'];
     c.s4 = c.s4.replace(/\bBluesky account\b/g, 'account');
+  },
+});
+
+// P6ad (branch x-posts-post, owner 2026-12-07): posting to @snowmoon_party (X_POSTS.post) is on only while Privacy §7
+// says X receives the posts the team approves; the site's own suggestions (X_POSTS.suggest), only while Privacy §6 says
+// the team may share what people publish (and deletes the post when it is hidden) and §7 says what Discord receives.
+// Legal texts describe today (pattern of P6p). docs/legal/x-posts-draft.md.
+add({
+  id: 'P6ad',
+  principle: 6,
+  name: 'posting to X is on only while Privacy §7 says what X receives; site suggestions only while §6 and §7 say what is shared and what Discord receives',
+  load: async () => ({
+    post: X_POSTS.post as boolean,
+    suggest: (X_POSTS as unknown as { suggest: boolean }).suggest,
+    s6: (PRIVACY.sections.find((s) => s.n === 6)?.body ?? []).flat().join(' '),
+    s7: (PRIVACY.sections.find((s) => s.n === 7)?.body ?? []).flat().join(' '),
+  }),
+  run: (c) => {
+    const problems: string[] = [];
+    const xLine = /\bX receives the posts our team approves\b[^.]*@snowmoon_party/;
+    if (c.post && !xLine.test(c.s7)) problems.push("X_POSTS.post is on, but Privacy §7 doesn't say X receives the posts the team approves: the owner's reread of docs/legal/x-posts-draft.md first");
+    if (c.suggest) {
+      if (!/\bproject(?:'s|’s) X account\b/.test(c.s6) || !/\bhidden\b[^.]*\bdelete\b/.test(c.s6)) problems.push("X_POSTS.suggest is on, but Privacy §6 doesn't say the team may share what people publish on X and deletes it when hidden");
+      if (!/\bDiscord\b/.test(c.s7)) problems.push("X_POSTS.suggest is on, but Privacy §7 doesn't say what Discord receives");
+      if (!c.post) problems.push('X_POSTS.suggest is on while posting is off');
+    }
+    return problems;
+  },
+  plant: (c) => {
+    // Posting on, with §7's X line gone.
+    c.post = true;
+    c.s7 = c.s7.replace(/X receives the posts our team approves/g, 'X may receive things');
   },
 });
 

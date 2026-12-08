@@ -1395,11 +1395,11 @@ export const X_POSTS = {
   /** The channel works: /xpost, the cards and their buttons. Nothing goes to X. Release 1. */
   cards: true as boolean,
   /**
-   * Posts for real, through X's API as @snowmoon_party. OFF in release 1: a card that reaches its approvals says "Would
-   * post now (posting is off)". Goes on only in the release that carries the Privacy §6 and §7 lines, after the owner's
-   * reread (plan, section 4).
+   * Posts for real, through X's API as @snowmoon_party. ON in release 2 (PR #298), with the Privacy §7 line the owner reread
+   * on 2026-12-07 (P6ad requires it). Release 1 had it off ("Would post now (posting is off)"). The PR merges only after
+   * the four X values are in Vercel and the owner has redeployed (go-live checklist, Part D).
    */
-  post: false as boolean,
+  post: true as boolean,
   /**
    * The site's own suggestions ("Suggested by snowmoon.party"). OFF: they send a person's name and a link to their work
    * to Discord, which Privacy §7 must say first (plan, section 4). Built with release 2.
