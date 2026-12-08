@@ -112,6 +112,7 @@
     "test:bounty-review": "tsx --conditions=react-server scripts/test-bounty-review.ts",
     "test:x-posts": "tsx --conditions=react-server scripts/test-x-posts.ts",
     "test:groups": "tsx --conditions=react-server scripts/test-groups.ts",
+    "test:group-import": "tsx --conditions=react-server scripts/test-group-import.ts",
     "test:upload-recipes": "tsx --conditions=react-server scripts/test-upload-recipes.ts",
     "test:menu-groups": "tsx --conditions=react-server scripts/test-menu-groups.ts",
     "test:sessions": "tsx --conditions=react-server scripts/test-sessions.ts",
