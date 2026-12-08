@@ -63,7 +63,8 @@ export const LEGAL: {
   // #244 (prepaid USDC only): its merge day, 2026-12-05 (PT).
   // #283 (paid extra generations): its merge day, 2026-12-05 (PT), with the PR that turns paying on right after.
   // #292 (upload recipes: Uploads on for approved groups, each with a recipe): its merge day, 2026-12-07 (PT).
-  effective: '2026-12-07',
+  // #287 (ETH through the payment contract): its merge day, 2026-12-08 (PT).
+  effective: '2026-12-08',
   // The owner said "Reread" on 2026-10-10 (words 3iuvyo, 1r2aajz), and on 2026-10-18 of the drafted
   // changes ("I've read the drafted Terms and Privacy changes and approve them: this is my 'reread'"),
   // covering both pages at these words.
