@@ -1,6 +1,7 @@
--- NEXT_x_posts.sql: posts for the Snowmoon X account (@snowmoon_party), proposed and approved by the team in Discord's
--- #x-posts, and suggested by the site (owner, 2026-11-25; branch x-posts; plan docs/proposals/x-posts.md). Unnumbered
--- until merge: it takes the next free number then, checked against origin/main and production. APPLIED by the owner in
+-- 0064_x_posts.sql: posts for the Snowmoon X account (@snowmoon_party), proposed and approved by the team in Discord's
+-- #x-posts, and suggested by the site (owner, 2026-11-25; branch x-posts; plan docs/proposals/x-posts.md). Numbered at
+-- merge on 2026-12-07 (was NEXT_x_posts.sql): the next free number after main's 0063, checked against origin/main; the
+-- SQL is unchanged by the renumbering. APPLIED by the owner in
 -- production on 2026-11-25, version 4 (A ran with no error, B ran, C: the rights table as expected and no error, so the
 -- read-back passed). Drafted by the coding agent (Claude, a closed model
 -- by Anthropic). Tested on in-memory PGlite against main's 0001-0051 (npm run test:x-posts), version 2 included.

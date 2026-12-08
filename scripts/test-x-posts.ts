@@ -1,6 +1,6 @@
 /**
  * X posts from Discord (owner, 2026-11-25; branch x-posts; docs/proposals/x-posts.md). No network, no production
- * database: an in-memory Postgres (PGlite) with every numbered migration, then NEXT_x_posts.sql part by part. Fails
+ * database: an in-memory Postgres (PGlite) with every numbered migration before it, then 0064_x_posts.sql part by part. Fails
  * (exit 1) on any problem; each rule is proven on a planted fault ("proof: …").
  *
  *   npm run test:x-posts
@@ -12,7 +12,7 @@
  *   and redraft only of a posted card, checked in the same transaction (note 2), X refusing or not answering, the budget
  *   and the day's limit, the admin page and the command, P4a's checked exemption.
  * - A posted card is frozen (version 2): only posted to deleted, nothing else changed; a deleted card never changes.
- * - NEXT_x_posts.sql: who runs it; A is B word for word; A leaves everything as it was; B applies twice; C's read-back
+ * - 0064_x_posts.sql: who runs it; A is B word for word; A leaves everything as it was; B applies twice; C's read-back
  *   passes and keeps nothing; D undoes it; studio_writer's rights are exactly the site's (the log insert-only, no
  *   proposal ever deleted), anon and authenticated have none; planted faults make C fail.
  */
@@ -32,7 +32,7 @@ const proof = (label: string, caught: boolean) => check(`proof: ${label}`, caugh
 const read = (f: string) => readFileSync(path.join(ROOT, f), 'utf8');
 
 // --- The migration file -------------------------------------------------------------------------------------------
-const FILE = 'supabase/migrations/NEXT_x_posts.sql';
+const FILE = 'supabase/migrations/0064_x_posts.sql';
 const text = read(FILE);
 const at = (h: string) => text.indexOf(`\n-- ${h}`);
 const between = (a: string, b: string | null) => text.slice(text.indexOf('\n', at(a) + 1) + 1, b ? at(b) : text.length);
@@ -50,7 +50,7 @@ const readBack = uncomment(between('C. READ-BACK', 'D. UNDO'));
 const undo = uncomment(between('D. UNDO', null));
 const TABLES = ['x_proposals', 'x_approvals', 'x_post_log'];
 check('the file says who runs it (postgres, in the Supabase SQL Editor)', /MUST RUN AS postgres/.test(text) && /Supabase SQL Editor/.test(text));
-check('unnumbered on the branch (NEXT_), and says it was applied and by whom', /^NEXT_/.test(path.basename(FILE)) && /APPLIED by the owner/.test(text));
+check('numbered 0064 at merge, and says it was applied and by whom', path.basename(FILE) === '0064_x_posts.sql' && /APPLIED by the owner/.test(text) && /Numbered at\n-- merge/.test(text));
 check('A ends in rollback, B in commit, C in a rolled-back read-back ending READ-BACK PASSED, then D', dry.startsWith('begin;') && dry.endsWith('rollback;') && mig.startsWith('begin;') && mig.endsWith('commit;') && readBack.startsWith('begin;') && readBack.trim().endsWith('rollback;') && /READ-BACK PASSED/.test(readBack) && /drop table/.test(undo));
 check('the dry run is the migration word for word', dry.slice(0, -'rollback;'.length) === mig.slice(0, -'commit;'.length));
 check('the read-back inserts and deletes realistic rows in every table', TABLES.every((t) => new RegExp(`insert into studio\\.${t}`).test(readBack) && new RegExp(`delete from studio\\.${t}`).test(readBack)));
@@ -58,7 +58,7 @@ check('the read-back sets no role (the SQL Editor cannot)', !/set role/i.test(re
 
 const pg = new PGlite();
 await pg.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;`);
-for (const f of readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort()) await pg.exec(read(`supabase/migrations/${f}`));
+for (const f of readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => /^\d{4}_.*\.sql$/.test(f) && f < path.basename(FILE)).sort()) await pg.exec(read(`supabase/migrations/${f}`));
 const snapshot = async () => {
   const q = async (s: string) => JSON.stringify((await pg.query(s)).rows);
   return [

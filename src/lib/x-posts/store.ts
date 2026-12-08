@@ -3,7 +3,7 @@ import { X_POSTS } from '../config';
 import { linksIn, postText } from './count';
 
 /**
- * The X posts tables (migration NEXT_x_posts.sql, applied 2026-11-25): studio.x_proposals (one row per card),
+ * The X posts tables (migration 0064_x_posts.sql, applied 2026-11-25): studio.x_proposals (one row per card),
  * studio.x_approvals (who approves now) and studio.x_post_log (append-only). Only src/lib/x-posts reads or writes them.
  *
  * Every write locks its card (select … for update) and checks its state first, inside one transaction. A card that has

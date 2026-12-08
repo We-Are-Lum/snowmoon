@@ -8,7 +8,7 @@ import '../styles/admin-activity.css';
 
 /**
  * /admin/x-posts for a signed-in admin (owner, 2026-11-25). Everyone else sees `fallback` (the site's usual "not
- * found"). DRAFT wording, pending the owner's reread.
+ * found"). Wording reread by the owner on 2026-12-07 (the Drive list "X posts: every line to reread").
  */
 export function AdminXPosts({ fallback }: { fallback: React.ReactNode }) {
   const auth = useAuth();
