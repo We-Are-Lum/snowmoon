@@ -1031,13 +1031,19 @@ const REVIEW_API = (u: URL) => u.pathname === '/api/admin/picks/review';
 const PICKS_API = (u: URL) => u.pathname === '/api/admin/picks' && u.searchParams.get('chapter') === '1';
 async function checkAdmin(page: Page, scheme: string) {
   const where = `/admin/review/chapter/1 @390 (${scheme})`;
-  const seeded = { key: 'c1-b005-toy-drone', kind: 'seeded', url: 'https://media.snowmoon.party/images/seed/c1/c1-b005-toy-drone-ea7f59a8c05f.jpg', alt: 'AI-generated image: a toy drone', href: '/chapter/1#c1-b5', by: null, likes: 0, createdAt: null, hidden: false };
+  // The moment the stand-in pick is for: the first project picture chapter 1 shows (an admin may hide or redo any of
+  // them, so none is fixed here; 2026-12-08, after c1-b005 was hidden).
+  await open(page, '/chapter/1');
+  const target = await page.locator('figure.seed-image[data-for]').first().getAttribute('data-for', { timeout: 10000 }).catch(() => null);
+  if (!target || !/^c1-b\d+$/.test(target)) return fail(`${where}: chapter 1 shows no project picture to stand a pick in for`);
+  const idx = Number(target.slice('c1-b'.length));
+  const seeded = { key: 'c1-b005-toy-drone', kind: 'seeded', url: 'https://media.snowmoon.party/images/seed/c1/c1-b005-toy-drone-ea7f59a8c05f.jpg', alt: 'AI-generated image: a toy drone', href: `/chapter/1#${target}`, by: null, likes: 0, createdAt: null, hidden: false };
   const reader = { ...seeded, key: '00000000-0000-4000-8000-000000000001', kind: 'reader', href: '/image/00000000-0000-4000-8000-000000000001', by: '@check', likes: 3, createdAt: '2026-10-29T10:00:00.000Z' };
-  const pick = { targetKind: 'moment', target: 'c1-b5', imageKind: 'reader', imageRef: reader.key, byFid: 6786, by: 'naaate', at: '2026-10-29T11:00:00.000Z' };
+  const pick = { targetKind: 'moment', target, imageKind: 'reader', imageRef: reader.key, byFid: 6786, by: 'naaate', at: '2026-10-29T11:00:00.000Z' };
   let asked = 0;
   await page.route(REVIEW_API, (r) => {
     asked++;
-    return r.fulfill({ json: { chapter: 1, moments: [{ target: 'c1-b5', idx: 5, images: [seeded, reader], pick }] } });
+    return r.fulfill({ json: { chapter: 1, moments: [{ target, idx, images: [seeded, reader], pick }] } });
   });
   await open(page, '/admin/review/chapter/1');
   await page.locator('.you-sign-in button').first().waitFor({ timeout: 10000 }).catch(() => fail(`${where}: signed out, no sign-in offered`));
@@ -1067,7 +1073,7 @@ async function checkAdmin(page: Page, scheme: string) {
   await page.evaluate(() => localStorage.removeItem('snowmoon.signin'));
   // A moment with a pick, in the reader.
   const at = `/chapter/1 pick @390 (${scheme})`;
-  await page.route(PICKS_API, (r) => r.fulfill({ json: { picks: [{ target: 'c1-b5', pick, options: [seeded, reader] }] } }));
+  await page.route(PICKS_API, (r) => r.fulfill({ json: { picks: [{ target, pick, options: [seeded, reader] }] } }));
   await page.evaluate(() => localStorage.removeItem('snowmoon.pick-view'));
   await open(page, '/chapter/1');
   const box = page.locator('.admin-pick');
@@ -1076,7 +1082,7 @@ async function checkAdmin(page: Page, scheme: string) {
   if (switchText !== 'Picked by @naaate|Most liked|Newest|Liked by me') fail(`${at}: the switch reads "${switchText}"`);
   if ((await box.locator('.pick-image a').getAttribute('href')) !== reader.href) fail(`${at}: the picked image isn't shown first`);
   if (!/AI image · by @check/.test(await box.locator('figcaption').innerText())) fail(`${at}: the shown image has no AI label naming its maker`);
-  if (!(await page.locator('figure.seed-image[data-for="c1-b5"]').evaluate((e) => (e as HTMLElement).hidden))) fail(`${at}: the seeded image the pick stands in for still shows beside it`);
+  if (!(await page.locator(`figure.seed-image[data-for="${target}"]`).evaluate((e) => (e as HTMLElement).hidden))) fail(`${at}: the seeded image the pick stands in for still shows beside it`);
   await box.locator('.pick-switch button', { hasText: 'Newest' }).click();
   if ((await page.evaluate(() => localStorage.getItem('snowmoon.pick-view'))) !== 'newest') fail(`${at}: the reader's choice isn't kept on the device`);
   await checkFloors(page, '/chapter/1 pick @390', scheme);
@@ -1205,9 +1211,14 @@ async function checkImageZoom(page: Page, scheme: string) {
   const img = page.locator('figure.seed-image img[data-zoom]').first();
   if (!(await img.count())) return fail(`${where}: no image to enlarge`);
   await img.scrollIntoViewIfNeeded();
+  // Pictures load lazily: measure only once the picture, then its enlarged copy, have loaded (2026-12-08).
+  const loaded = (sel: string) => page.waitForFunction((q) => { const i = document.querySelector(q) as HTMLImageElement | null; return !!i && i.complete && i.naturalWidth > 0; }, sel, { timeout: 15000 }).then(() => true, () => false);
+  await img.evaluate((el) => el.setAttribute('data-zoom-under-check', ''));
+  if (!(await loaded('img[data-zoom-under-check]'))) fail(`${where}: the picture to enlarge didn't load in 15 s`);
   await img.click();
   const layer = page.locator('.image-zoom');
   await layer.waitFor({ timeout: 5000 }).catch(() => fail(`${where}: tapping the image doesn't enlarge it`));
+  if (!(await loaded('.image-zoom img'))) fail(`${where}: the enlarged picture didn't load in 15 s`);
   const box = await layer.locator('img').boundingBox();
   if (!box || box.width < 350) fail(`${where}: the enlarged image is ${box?.width ?? 0}px wide`);
   if (!/AI-generated image, not by the author/.test(await layer.innerText())) fail(`${where}: the enlarged image has no AI label`);
