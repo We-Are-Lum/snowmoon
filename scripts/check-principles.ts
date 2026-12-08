@@ -253,21 +253,36 @@ add({
     for (const n of PAGE_CHAPTERS) pages[n] = await page(`/chapter/${n}`);
     // A chapter picture an admin redid and kept (owner, 2026-11-18): the page marks it (data-replaced) and links its
     // recipe on the site (data-recipe-url, /api/chapter-pictures/<id>), which is fetched here signed out.
-    const replaced: Record<string, { chapter: number; href: string; recipe: any }> = {}; // eslint-disable-line @typescript-eslint/no-explicit-any
+    // Keyed by the picture's full name (its recipe's job, e.g. c30-b036-blue-before-dawn), not the page's short data-for
+    // (c30-b36), so the published picture it stands in for is found (2026-12-08).
+    const replaced: Record<string, { chapter: number; href: string; recipe: any; shortId: string }> = {}; // eslint-disable-line @typescript-eslint/no-explicit-any
     for (const n of PAGE_CHAPTERS) {
       const $ = cheerio.load(pages[n]);
       for (const el of $('figure.seed-image[data-replaced]').toArray()) {
-        const job = String($(el).attr('data-for') ?? '');
+        const shortId = String($(el).attr('data-for') ?? '');
         const href = String($(el).attr('data-recipe-url') ?? '');
         const r = href.startsWith('/api/chapter-pictures/') ? await fetch(BASE + href).then((x) => (x.ok ? x.json() : { http: x.status }), () => ({ http: 0 })) : { http: 'no link' };
-        replaced[job] = { chapter: n, href, recipe: r };
+        replaced[typeof r?.job === 'string' && r.job ? r.job : shortId] = { chapter: n, href, recipe: r, shortId };
       }
     }
-    return { images, narration, files, pages, replaced };
+    // The project's pictures an admin has hidden (studio.seeded_hidden): not on the page, so not asked of it. Read only,
+    // when STUDIO_DATABASE_URL is set; otherwise none are known, and a hidden picture still counts as missing.
+    let hidden: string[] | null = null;
+    if (process.env.STUDIO_DATABASE_URL) {
+      const sql = postgres(process.env.STUDIO_DATABASE_URL, { prepare: false, max: 1 });
+      try {
+        await sql.begin('read only', async (t) => {
+          hidden = (await t<{ image_id: string }[]>`select image_id from studio.seeded_hidden`.catch(() => [])).map((x) => x.image_id);
+          throw Object.assign(new Error('rollback'), { rollback: true });
+        }).catch((e) => { if (!e.rollback) throw e; });
+      } finally { await sql.end({ timeout: 2 }); }
+    }
+    return { images, narration, files, pages, replaced, hidden: hidden as string[] | null };
   },
-  run: ({ images, narration, files, pages, replaced }) => {
+  run: ({ images, narration, files, pages, replaced, hidden }) => {
     const problems: string[] = [];
     const href = (rel: string) => `${REPO_URL}/blob/main/${rel}`;
+    const hiddenSet = new Set<string>(hidden ?? []);
     for (const [job, r] of Object.entries(replaced ?? {})) {
       if (r.recipe?.http !== undefined) { problems.push(`${job}: chapter ${r.chapter} shows a redo whose recipe (${r.href || 'no link'}) isn't public (HTTP ${r.recipe.http})`); continue; }
       const missing = recipeProblems({ recipe: r.recipe?.recipe, publishedBy: r.recipe?.published_by });
@@ -284,9 +299,14 @@ add({
         const l = files[im.lettered.record];
         if (!l || l.http || !(l.images ?? []).some((e: { id: string }) => e.id === im.id)) problems.push(`${im.id}: lettering record not public`);
       }
-      if (PAGE_CHAPTERS.includes(im.chapter) && !(im.id in (replaced ?? {}))) {
-        if (!pages[im.chapter].includes(href(im.recipe))) problems.push(`${im.id}: chapter ${im.chapter} page does not link its recipe`);
-        if (im.lettered && !pages[im.chapter].includes(href(im.lettered.record))) problems.push(`${im.id}: chapter ${im.chapter} page does not link its lettering record`);
+      // On its chapter's page: a picture an admin hid isn't shown, so isn't asked for. A redo links its own recipe (checked
+      // above), and the original's too when the redo was made from the original (its reference is the original's file).
+      const redo = (replaced ?? {})[im.id];
+      const usedOriginal = !!redo && (redo.recipe?.recipe?.reference?.sha256 === (im as { sha256?: string }).sha256 || redo.recipe?.recipe?.reference?.url === (im as { url?: string }).url);
+      if (PAGE_CHAPTERS.includes(im.chapter) && !hiddenSet.has(im.id) && (!redo || usedOriginal)) {
+        const why = redo ? ' (the redo shown was made from it)' : '';
+        if (!pages[im.chapter].includes(href(im.recipe))) problems.push(`${im.id}: chapter ${im.chapter} page does not link its recipe${why}`);
+        if (im.lettered && !pages[im.chapter].includes(href(im.lettered.record))) problems.push(`${im.id}: chapter ${im.chapter} page does not link its lettering record${why}`);
       }
     }
     for (const n of narration) {
@@ -304,7 +324,12 @@ add({
     c.files[first.recipe].images.find((e: { id: string }) => e.id === first.id).prompt = '';
     c.pages[1] = c.pages[1].split(`${REPO_URL}/blob/main/${c.narration[0].recipe}`).join('');
     // A redo shown with a recipe that names no model, style or note, and no admin.
-    c.replaced = { ...(c.replaced ?? {}), 'c1-b005-planted': { chapter: 1, href: '/api/chapter-pictures/planted', recipe: { recipe: { prompt: 'p' }, published_by: null } } };
+    c.replaced = { ...(c.replaced ?? {}), 'c1-b005-planted': { chapter: 1, href: '/api/chapter-pictures/planted', recipe: { recipe: { prompt: 'p' }, published_by: null }, shortId: 'c1-b5' } };
+    // A redo made from the original, on a page that links neither recipe (and the original not hidden).
+    const orig = c.images.find((im: { chapter: number; id: string }) => PAGE_CHAPTERS.includes(im.chapter) && !(im.id in c.replaced)) as { chapter: number; id: string; recipe: string; url?: string; sha256?: string };
+    c.replaced[orig.id] = { chapter: orig.chapter, href: '/api/chapter-pictures/planted-2', recipe: { job: orig.id, recipe: { reference: { url: orig.url, sha256: orig.sha256 } }, published_by: null }, shortId: 'planted' };
+    c.pages[orig.chapter] = c.pages[orig.chapter].split(`${REPO_URL}/blob/main/${orig.recipe}`).join('');
+    c.hidden = (c.hidden ?? []).filter((x: string) => x !== orig.id);
   },
 });
 add({
