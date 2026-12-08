@@ -2,7 +2,7 @@ import { getPerson } from '~/lib/auth';
 import { WORKING_GROUPS } from '~/lib/config';
 import { groupByKey, roleIn, uploadsOpen, UPLOAD_AGREEMENT } from '~/lib/groups/access';
 import { groupDb, json, noDb, notFound } from '~/lib/groups/http';
-import { overview, reviewLinks } from '~/lib/groups/store';
+import { groupPictures, overview, reviewLinks } from '~/lib/groups/store';
 import { uploadUrl } from '~/lib/groups/files';
 
 /** A group's Scenes and Studies, Runs and Uploads: to its members only (everyone else: 404). */
@@ -22,7 +22,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ grou
     models: WORKING_GROUPS.models,
     boards: o.boards,
     runs: o.runs,
-    uploadList: o.uploads.map((u) => ({ ...u, url: u.status === 'live' ? uploadUrl(u.key) : null })),
+    uploadList: o.uploads.map((u) => ({ ...u, url: u.status === 'live' ? uploadUrl(u.key) : null, canEdit: !u.frozen && u.status === 'live' && (u.uploadedBy === person || role === 'lead') })),
+    pictures: await groupPictures(sql, group),
     reviewLinks: role === 'lead' ? await reviewLinks(sql, group) : [],
   });
 }

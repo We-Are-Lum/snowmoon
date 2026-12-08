@@ -39,20 +39,21 @@ export const ADMINS: readonly number[] = [6786, 193912];
 /**
  * Working groups (docs/proposals/working-groups-studio.md, phase 1; Nate, 2026-12-03). A group is a private space where
  * its members build Scenes and Studies before anything is public. Who belongs is here, not in a table; there is no
- * invite screen. Person numbers (src/lib/people.ts): 6786 is Nate, 193912 is Garance (her FID; garance.eth maps to it).
+ * invite screen. Person numbers (src/lib/people.ts): 6786 is Nate, 193912 is Garance (his FID; garance.eth maps to it).
  * - `approved`: Nate approves every group by hand. Only an approved group may ever take Uploads.
- * - `uploads`: the switch for Uploads (pictures from outside). OFF until Nate turns it on, after registering with NCMEC
- *   or getting counsel's answer (counsel question 3). Even on, Uploads open only for approved groups, scanned by
- *   Cloudflare's CSAM Scanning Tool on the site's picture domain (pictures.snowmoon.party, the readers' bucket, on the
- *   same Cloudflare zone as media.snowmoon.party; Nate, 2026-12-04: "Keep the book's bucket write-proof"); a group
- *   Nate hasn't approved needs a scanner that checks before storing first (decision D1, docs/agents/design.md §5).
+ * - `uploads`: the switch for Uploads (pictures from outside). ON for approved groups only (Nate, 2026-12-06; today only
+ *   ours, ep1), each with its recipe (src/lib/groups/upload-recipe.ts). Before any group Nate hasn't approved gets uploads,
+ *   we check again: NCMEC registration, counsel's answer (counsel question 3) and D1, a scanner that checks before
+ *   storing (docs/agents/design.md §5). Uploads are stored on the site's picture domain (pictures.snowmoon.party, the
+ *   readers' bucket, on the same Cloudflare zone as media.snowmoon.party; Nate, 2026-12-04: "Keep the book's bucket
+ *   write-proof"), where Cloudflare's CSAM Scanning Tool can see them once it is turned on for the zone.
  * - `privacyCloudflareLine`: the Privacy line on that check ships only once Cloudflare confirms the tool covers R2
  *   behind a custom domain on the zone (Nate, 2026-12-03).
  * - `models`: a picture one of these models makes in a Run is a Version; anything else from outside is an Upload
  *   (Nate, 2026-12-03). Each is a closed model, named with its maker wherever its pictures show.
  */
 export const WORKING_GROUPS = {
-  uploads: false as boolean,
+  uploads: true as boolean,
   privacyCloudflareLine: false as boolean,
   models: [
     { id: 'openai/gpt-image-2.5-sunburst', name: 'GPT Image 2.5 Sunburst', maker: 'OpenAI' },
@@ -1393,6 +1394,44 @@ export const VOICE = {
      */
     overEstimate: 1.2,
   },
+} as const;
+
+/**
+ * X posts from Discord (owner, 2026-11-25; branch x-posts; plan docs/proposals/x-posts.md): the team proposes posts for
+ * @snowmoon_party in Discord's #x-posts and approves them with buttons; a post goes out once 3 people with the team role
+ * approve, at least one of them a lead (Nate, Garance or Luis, by Discord user ID: DISCORD_X_LEADS). Tables: migration
+ * 0064_x_posts.sql (applied 2026-11-25). Keys, IDs and the bot token are Vercel settings the owner adds (DISCORD_*, X_*).
+ */
+export const X_POSTS = {
+  /** The channel works: /xpost, the cards and their buttons. Nothing goes to X. Release 1. */
+  cards: true as boolean,
+  /**
+   * Posts for real, through X's API as @snowmoon_party. OFF in release 1: a card that reaches its approvals says "Would
+   * post now (posting is off)". Goes on only in the release that carries the Privacy §6 and §7 lines, after the owner's
+   * reread (plan, section 4).
+   */
+  post: false as boolean,
+  /**
+   * The site's own suggestions ("Suggested by snowmoon.party"). OFF: they send a person's name and a link to their work
+   * to Discord, which Privacy §7 must say first (plan, section 4). Built with release 2.
+   */
+  suggest: false as boolean,
+  /** 3 distinct people with the team role, at least one of them a lead; the proposer's own approval counts. */
+  approvals: 3,
+  /** What the site lets X charge in a calendar month (UTC), as priced below; X's own console limit is $25. */
+  monthlyUsd: 20,
+  /** At most this many posts a day (Pacific). */
+  perDay: 10,
+  /**
+   * X's pay-per-use prices: "Post: Create" $0.015, "Post: Create (with URL)" $0.200, "Interaction: Delete" $0.010 per
+   * request (docs.x.com/x-api/getting-started/pricing, read 2026-11-25 and again 2026-12-07 before go-live, unchanged; the
+   * page has no date and says prices may change; X's console is the authority).
+   */
+  priceUsd: { post: 0.015, postWithLink: 0.2, delete: 0.01 },
+  /** X's limit for a post, in its own weighted count. */
+  maxWeighted: 280,
+  /** Only the owner registers the slash command (it uses the bot token, which no agent handles). */
+  registerBy: [6786] as readonly number[],
 } as const;
 
 /**

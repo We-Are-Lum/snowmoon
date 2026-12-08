@@ -366,10 +366,10 @@ add({
         continue;
       }
       // Working groups' text boxes (Nate, 2026-12-03, phase 1; docs/proposals/working-groups-studio.md): notes, titles and
-      // a block's reason are read only by the group and never published; an Upload's credit goes with its picture if a work
-      // using it is published (the publishing rule), and the box says so.
+      // a block's reason are read only by the group and never published; an Upload's credit and its recipe (2026-12-06) go
+      // with its picture if a work using it is published (the publishing rule), and the box says so.
       if (file.endsWith('components/groups/group-text-field.tsx')) {
-        for (const [what, re] of [['private', /Private:/], ['read only by the group', /only this group reads it/], ['never published', /Never published/], ['published with the picture as its credit', /published with it, as its credit/], ['described to screen readers', /aria-describedby/]] as const)
+        for (const [what, re] of [['private', /Private:/], ['read only by the group', /only this group reads it/], ['never published', /Never published/], ['published with the picture as its credit', /published with it, as its credit/], ['published with the picture as part of its recipe', /published with it, as part of its recipe/], ['described to screen readers', /aria-describedby/]] as const)
           if (!re.test(text)) problems.push(`${file}: the group's text box must say it is ${what}`);
         if (/fetch\(|supabase|\/api\//.test(text)) problems.push(`${file}: the group's text box must not send its text anywhere itself`);
         continue;
@@ -1805,9 +1805,9 @@ add({
   },
 });
 // Working groups (0060_working_groups.sql, phase 1): a member's notes and uploads, and the group's versions, are the group's only.
-const PRIVATE_FID_TABLES = ['ratings', 'likes', 'take_likes', 'picks', 'contributor_consents', 'image_asks', 'removal_log', 'image_scores', 'wallet_links', 'challenge_marks', 'version_posts', 'challenge_eligibility', 'check_decisions', 'sheet_remix_asks', 'social_links', 'group_notes', 'group_uploads', 'group_versions', 'group_picks'];
+const PRIVATE_FID_TABLES = ['ratings', 'likes', 'take_likes', 'picks', 'contributor_consents', 'image_asks', 'removal_log', 'image_scores', 'wallet_links', 'challenge_marks', 'version_posts', 'challenge_eligibility', 'check_decisions', 'sheet_remix_asks', 'social_links', 'group_notes', 'group_uploads', 'group_versions', 'group_picks', 'group_upload_recipe_edits'];
 /** How each private table names the person: a FID, except check_decisions (the account, as text) and the group tables. */
-const GROUP_PERSON: Record<string, string> = { group_notes: 'person = 42', group_uploads: 'uploaded_by = 42', group_versions: 'directed_by = 42', group_picks: 'picked_by = 42' };
+const GROUP_PERSON: Record<string, string> = { group_notes: 'person = 42', group_uploads: 'uploaded_by = 42', group_versions: 'directed_by = 42', group_picks: 'picked_by = 42', group_upload_recipe_edits: 'edited_by = 42' };
 const personIs42 = (t: string) => (t === 'check_decisions' ? `account = '42'` : GROUP_PERSON[t] ?? 'fid = 42');
 add({
   id: 'P6b',
@@ -1860,6 +1860,11 @@ add({
         insert into studio.group_picks (item_id, version_id, picked_by) values (i, v, 42);
         insert into studio.group_uploads (group_key, uploaded_by, media_key, sha256, width, height, credit, made_how, publish_agreed_at, agreement)
           values ('ep1', 42, 'groups/uploads/ep1/${'c'.repeat(32)}.png', '${'d'.repeat(64)}', 10, 10, 'someone', 'a drawing', now(), '${'I agree to the publishing rule. '.repeat(2)}');
+      end if; end $$;
+      -- Upload recipes (0063_upload_recipes.sql): one edit of a recipe, by person 42.
+      do $$ begin if to_regclass('studio.group_upload_recipe_edits') is not null then
+        insert into studio.group_upload_recipe_edits (upload_id, recipe, complete, edited_by)
+          select id, '{"v": 1, "made_by": "someone", "kind": "hand", "made_with": "pencil"}', true, 42 from studio.group_uploads where uploaded_by = 42 limit 1;
       end if; end $$;`);
     const problems: string[] = [];
     for (const role of ['anon', 'authenticated']) {
