@@ -51,11 +51,11 @@ export async function clean(bytes: Buffer): Promise<{ bytes: Buffer; ext: Ext; w
 /**
  * Smaller views of a Version's picture (Nate, 2026-12-08), kept in the private bucket next to the original and never
  * recorded in the database (their keys come from the original's): a thumbnail for lists and grids, a WebP about 480 px
- * wide; and, only for an original over FULL_LIMIT bytes, its full view as a high-quality WebP at full resolution (Vercel
- * refuses a function's answer over 4.5 MB). The original's bytes, and their sha256, stay the Version's and its recipe's.
+ * wide; and its full view, a high-quality WebP at full resolution (Nate, 2026-12-08: every full view, about a fifth of the
+ * PNG's size; the largest originals were also at Vercel's 4.5 MB limit for a function's answer). The original's bytes,
+ * and their sha256, stay the Version's and its recipe's; the original itself is never sent.
  */
 export const THUMB_WIDTH = 480;
-export const FULL_LIMIT = 4_000_000;
 export type View = 'thumb' | 'full';
 /** groups/versions/<group>/<hex>.<ext> → groups/versions/<group>/<hex>.thumb.webp (or .full.webp); null for anything else. */
 export function viewKey(key: string, view: View): string | null {
@@ -77,7 +77,7 @@ export async function saveVersionImage(group: string, raw: Buffer) {
   const key = `groups/versions/${group}/${randomBytes(16).toString('hex')}.${c.ext}`;
   await putVersionFile(key, c.bytes, TYPES[c.ext]);
   await putVersionFile(viewKey(key, 'thumb')!, await makeThumb(c.bytes), 'image/webp');
-  if (c.bytes.length > FULL_LIMIT) await putVersionFile(viewKey(key, 'full')!, await makeFullWebp(c.bytes), 'image/webp');
+  await putVersionFile(viewKey(key, 'full')!, await makeFullWebp(c.bytes), 'image/webp');
   return { key, sha256: sha(c.bytes), width: c.width, height: c.height };
 }
 
@@ -88,27 +88,26 @@ const sizeOfVersionFile = async (key: string): Promise<number | null> => {
 
 /**
  * Makes a Version's missing views from its original (for Versions stored before views existed; scripts/groups-thumbs.ts):
- * its thumbnail, and its full WebP view if the original is over FULL_LIMIT. Reads the original only if something is
- * missing. With dryRun, says what it would make and makes nothing.
+ * its thumbnail and its full WebP view. Reads the original only if one is missing. With dryRun, says what it would make
+ * and makes nothing.
  */
-export async function ensureViews(key: string, dryRun = false): Promise<{ thumb: 'kept' | 'made'; full: 'kept' | 'made' | 'not needed'; original: number | null }> {
+export async function ensureViews(key: string, dryRun = false): Promise<{ thumb: 'kept' | 'made'; full: 'kept' | 'made'; original: number | null }> {
   const tk = viewKey(key, 'thumb'), fk = viewKey(key, 'full');
   if (!tk || !fk) throw new Error('not a Version\'s picture');
   const original = await sizeOfVersionFile(key);
   if (original === null) throw new Error(`${key}: the original isn't there`);
-  const hasThumb = (await sizeOfVersionFile(tk)) !== null;
-  const needsFull = original > FULL_LIMIT, hasFull = needsFull ? (await sizeOfVersionFile(fk)) !== null : false;
-  if ((hasThumb && (!needsFull || hasFull)) || dryRun) return { thumb: hasThumb ? 'kept' : 'made', full: !needsFull ? 'not needed' : hasFull ? 'kept' : 'made', original };
+  const hasThumb = (await sizeOfVersionFile(tk)) !== null, hasFull = (await sizeOfVersionFile(fk)) !== null;
+  const said = { thumb: hasThumb ? 'kept' : 'made', full: hasFull ? 'kept' : 'made', original } as const;
+  if ((hasThumb && hasFull) || dryRun) return said;
   const bytes = (await readVersionImage(key))!.bytes;
   if (!hasThumb) await putVersionFile(tk, await makeThumb(bytes), 'image/webp');
-  if (needsFull && !hasFull) await putVersionFile(fk, await makeFullWebp(bytes), 'image/webp');
-  return { thumb: hasThumb ? 'kept' : 'made', full: !needsFull ? 'not needed' : hasFull ? 'kept' : 'made', original };
+  if (!hasFull) await putVersionFile(fk, await makeFullWebp(bytes), 'image/webp');
+  return said;
 }
 
 /**
- * A Version's picture as shown: its thumbnail, or its full view (the original itself, or, over FULL_LIMIT, the WebP made
- * from it). A view that is missing (a Version stored before views existed) is made from the original on this first
- * request and kept.
+ * A Version's picture as shown: its thumbnail, or its full view (the full-resolution WebP made from the original). A view
+ * that is missing (a Version stored before views existed) is made from the original on this first request and kept.
  */
 export async function readVersionView(key: string, view: View): Promise<{ bytes: Buffer; type: string } | null> {
   const vk = viewKey(key, view);
@@ -117,7 +116,6 @@ export async function readVersionView(key: string, view: View): Promise<{ bytes:
   if (kept) return { bytes: kept, type: 'image/webp' };
   const original = await readVersionImage(key);
   if (!original) return null;
-  if (view === 'full' && original.bytes.length <= FULL_LIMIT) return original;
   const made = view === 'thumb' ? await makeThumb(original.bytes) : await makeFullWebp(original.bytes);
   await putVersionFile(vk, made, 'image/webp').catch(() => {});
   return { bytes: made, type: 'image/webp' };

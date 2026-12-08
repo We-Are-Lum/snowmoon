@@ -84,10 +84,13 @@ const thumbA = F.viewKey(a.image.key, 'thumb')!, fullB = F.viewKey(b.image.key, 
 const tm = await sharp(readFileSync(file(thumbA))).metadata();
 check('T1 adding a Version makes its thumbnail once, next to the original: a WebP 480 px wide', existsSync(file(thumbA)) && tm.format === 'webp' && tm.width === 480 && tm.height === 320 && path.dirname(thumbA) === path.dirname(a.image.key));
 check('T2 the view keys come from the original\'s, and nothing else has one', thumbA === a.image.key.replace(/\.png$/, '.thumb.webp') && F.viewKey('groups/uploads/ep1/0123456789abcdef0123456789abcdef.png', 'thumb') === null && F.viewKey('../x.png', 'full') === null);
-const origB = readFileSync(file(b.image.key)), fm = await sharp(readFileSync(file(fullB))).metadata();
-check('T3 an original over 4 MB also gets a full view: a WebP at full resolution, well under Vercel\'s 4.5 MB', origB.length > F.FULL_LIMIT && fm.format === 'webp' && fm.width === 1536 && fm.height === 1024 && readFileSync(file(fullB)).length < 4_500_000, `original ${origB.length}, WebP ${readFileSync(file(fullB)).length}`);
-check('T4 the original\'s bytes and their sha256 stay the Version\'s (the recipe\'s)', sha(origB) === b.image.sha256 && (await sql<{ sha256: string }[]>`select sha256 from studio.group_versions where id = ${b.id}`)[0].sha256 === sha(origB));
-check('T5 a small original has no full WebP: its full view is the original itself', !existsSync(file(F.viewKey(a.image.key, 'full')!)) && sha((await F.readVersionView(a.image.key, 'full'))!.bytes) === a.image.sha256);
+const origB = readFileSync(file(b.image.key));
+const fullA = F.viewKey(a.image.key, 'full')!;
+const fa = await sharp(readFileSync(file(fullA))).metadata(), fm = await sharp(readFileSync(file(fullB))).metadata();
+check('T3 every Version gets its full view when added: a WebP at full resolution, next to the original (Nate, 2026-12-08)', fa.format === 'webp' && fa.width === 1536 && fa.height === 1024 && fm.format === 'webp' && fm.width === 1536 && fm.height === 1024);
+check('T4 an original near Vercel\'s 4.5 MB limit has a full view well under it', origB.length > 4_000_000 && readFileSync(file(fullB)).length < 4_500_000, `original ${origB.length}, WebP ${readFileSync(file(fullB)).length}`);
+check('T5 the original\'s bytes and their sha256 stay the Version\'s (the recipe\'s); the full view is never the original', sha(origB) === b.image.sha256 && (await sql<{ sha256: string }[]>`select sha256 from studio.group_versions where id = ${b.id}`)[0].sha256 === sha(origB)
+  && sha((await F.readVersionView(a.image.key, 'full'))!.bytes) !== a.image.sha256 && (await F.readVersionView(a.image.key, 'full'))!.type === 'image/webp');
 unlinkSync(file(thumbA));
 const made = await F.readVersionView(a.image.key, 'thumb');
 check('T6 a Version stored before thumbnails: its first request makes the thumbnail and keeps it', !!made && made.type === 'image/webp' && existsSync(file(thumbA)) && sha(readFileSync(file(thumbA))) === sha(made.bytes));
@@ -101,7 +104,7 @@ const fu = await image.GET(req(`/api/groups/image/${b.id}`, GARANCE), P(b.id));
 const orig = await image.GET(req(`/api/groups/image/${a.id}`, GARANCE), P(a.id));
 check('R1 a member gets the thumbnail with ?size=thumb (WebP), kept a year by their browser only, keyed on the sign-in', th.status === 200 && th.headers.get('content-type') === 'image/webp' && th.headers.get('cache-control') === 'private, max-age=31536000, immutable' && th.headers.get('vary') === 'Authorization');
 const fuBytes = Buffer.from(await fu.arrayBuffer());
-check('R2 the full view of an original over 4 MB is its WebP, under 4.5 MB; a smaller original is sent as it is', fu.status === 200 && fu.headers.get('content-type') === 'image/webp' && fuBytes.length < 4_500_000 && orig.headers.get('content-type') === 'image/png' && sha(Buffer.from(await orig.arrayBuffer())) === a.image.sha256);
+check('R2 every full view is its WebP at full resolution (never the original PNG), under 4.5 MB', fu.status === 200 && fu.headers.get('content-type') === 'image/webp' && fuBytes.length < 4_500_000 && orig.headers.get('content-type') === 'image/webp' && sha(Buffer.from(await orig.arrayBuffer())) !== a.image.sha256);
 check('R3 signed out or not a member: 404, never kept', [await image.GET(req(`/api/groups/image/${a.id}?size=thumb`, null), P(a.id)), await image.GET(req(`/api/groups/image/${a.id}?size=thumb`, STRANGER), P(a.id))].every((r) => r.status === 404 && r.headers.get('cache-control') === 'private, no-store'));
 const link = await S.createReviewLink(W, 'ep1', { kind: 'board', id: board }, NATE);
 const token = (link as { token: string }).token;
@@ -120,7 +123,7 @@ const backfill = (go: boolean) => new Promise<{ code: number | null; out: string
 const dry = await backfill(false);
 check('B1 the backfill\'s dry run says what it would make and makes nothing', dry.code === 0 && /DRY RUN/.test(dry.out) && /"thumbs_made":2/.test(dry.out) && /"full_made":1/.test(dry.out) && !existsSync(file(thumbA)), dry.out.slice(-300));
 const go = await backfill(true);
-check('B2 with --go it makes the two thumbnails and the one full view', go.code === 0 && /"thumbs_made":2/.test(go.out) && /"full_made":1/.test(go.out) && existsSync(file(thumbA)) && existsSync(file(fullB)), go.out.slice(-300));
+check('B2 with --go it makes the two thumbnails and the one missing full view', go.code === 0 && /"thumbs_made":2/.test(go.out) && /"full_made":1/.test(go.out) && existsSync(file(thumbA)) && existsSync(file(fullB)), go.out.slice(-300));
 const again = await backfill(true);
 check('B3 run again: nothing new', again.code === 0 && /"thumbs_made":0/.test(again.out) && /"full_made":0/.test(again.out) && /"thumbs_kept":2/.test(again.out), again.out.slice(-300));
 
