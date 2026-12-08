@@ -1,6 +1,7 @@
 /**
- * Every word the X posts cards show in Discord (plan docs/proposals/x-posts.md, section 3). DRAFT, this edition's own,
- * pending the owner's reread. Drafted by the coding agent (Claude, a closed model by Anthropic). Nothing here is posted
+ * Every word the X posts cards show in Discord (plan docs/proposals/x-posts.md, section 3). This edition's own; reread by
+ * the owner on 2026-12-07 ("My reread of the 69 lines in 'X posts: every line to reread' is OK"; items 2 to 69, this
+ * file and the admin page). Drafted by the coding agent (Claude, a closed model by Anthropic). Nothing here is posted
  * to X: the post is the proposer's own text.
  */
 

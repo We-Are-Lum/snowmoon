@@ -1389,7 +1389,7 @@ export const VOICE = {
  * X posts from Discord (owner, 2026-11-25; branch x-posts; plan docs/proposals/x-posts.md): the team proposes posts for
  * @snowmoon_party in Discord's #x-posts and approves them with buttons; a post goes out once 3 people with the team role
  * approve, at least one of them a lead (Nate, Garance or Luis, by Discord user ID: DISCORD_X_LEADS). Tables: migration
- * NEXT_x_posts.sql (applied 2026-11-25). Keys, IDs and the bot token are Vercel settings the owner adds (DISCORD_*, X_*).
+ * 0064_x_posts.sql (applied 2026-11-25). Keys, IDs and the bot token are Vercel settings the owner adds (DISCORD_*, X_*).
  */
 export const X_POSTS = {
   /** The channel works: /xpost, the cards and their buttons. Nothing goes to X. Release 1. */
@@ -1411,7 +1411,11 @@ export const X_POSTS = {
   monthlyUsd: 20,
   /** At most this many posts a day (Pacific). */
   perDay: 10,
-  /** X's pay-per-use prices (docs.x.com pricing page, 2026-11-25; X's console is the authority). */
+  /**
+   * X's pay-per-use prices: "Post: Create" $0.015, "Post: Create (with URL)" $0.200, "Interaction: Delete" $0.010 per
+   * request (docs.x.com/x-api/getting-started/pricing, read 2026-11-25 and again 2026-12-07 before go-live, unchanged; the
+   * page has no date and says prices may change; X's console is the authority).
+   */
   priceUsd: { post: 0.015, postWithLink: 0.2, delete: 0.01 },
   /** X's limit for a post, in its own weighted count. */
   maxWeighted: 280,
