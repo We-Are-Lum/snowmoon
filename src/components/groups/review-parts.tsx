@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ACTIVITY_WORDS, CHIP_WORDS, FILTER_WORDS, HOME_WORDS, KIND_WORDS, STATE_WORDS, THREAD_WORDS } from '~/lib/groups/review-words';
+import { ACTIVITY_WORDS, ARRANGE_WORDS, CHIP_WORDS, CHOSEN_WORDS, FILTER_WORDS, HOME_WORDS, KIND_WORDS, STATE_WORDS, THREAD_WORDS } from '~/lib/groups/review-words';
 import { GroupTextField } from './group-text-field';
 import { send, useGet, VersionPicture, who, type Board, type GroupData, type Item } from './groups-app';
 
@@ -326,5 +326,92 @@ export function BoardPage({ group, id, fallback, crumbs }: { group: string; id: 
       </div>
       <div className="gr-grid">{shown.map((i) => <ItemCard key={i.id} group={group} i={i} />)}</div>
     </main>
+  );
+}
+
+// ---- "Chosen for this group" (Nate, 2026-12-09) ---------------------------------------------------------------------------
+export type ChosenTile = { itemId: number; label: string; as: string; board: string; picked: boolean; shown: { id: number; n: number; width: number | null; height: number | null } | null };
+
+/** At the top of the group's page: the city, the drawing style and each character, each with its current pick. */
+export function ChosenStrip({ group, tiles, lead }: { group: string; tiles: ChosenTile[]; lead: boolean }) {
+  if (!tiles.length && !lead) return null;
+  return (
+    <section className="gr-section gr-strip gr-chosen" aria-labelledby="h-chosen">
+      <h2 id="h-chosen">{CHOSEN_WORDS.heading}</h2>
+      <p className="gr-note gr-muted">{CHOSEN_WORDS.hint}</p>
+      {tiles.length === 0 ? <p className="gr-note gr-muted">{CHOSEN_WORDS.none}</p> : (
+        <div className="gr-grid gr-grid-strip">
+          {tiles.map((t) => (
+            <Link key={t.itemId} className="gr-card" href={`/groups/${group}/item/${t.itemId}`}>
+              {t.shown ? <VersionPicture id={t.shown.id} width={t.shown.width} height={t.shown.height} alt={`${t.label}, Version ${t.shown.n}`} /> : <div className="gr-pic gr-pic-none" style={{ aspectRatio: '4 / 3' }}>No Version yet</div>}
+              <span className="gr-card-label">{t.as === 'character' ? t.label : CHOSEN_WORDS.as[t.as]}</span>
+              <span className="gr-card-meta">
+                {t.as !== 'character' && <span>{t.label}</span>}
+                {t.shown && <span>v{t.shown.n}</span>}
+                {!t.picked && <span className="gr-chip" data-kind="asks">{CHOSEN_WORDS.notPicked}</span>}
+              </span>
+            </Link>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** The picks' history on a Shot's or Design's page: one current pick, the older ones kept. */
+export function PickHistory({ picks }: { picks: { versionId: number; n: number; at: string }[] }) {
+  if (!picks.length) return null;
+  const date = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+  const [now, ...before] = picks;
+  return (
+    <p className="gr-note gr-muted">
+      {ARRANGE_WORDS.picked(now.n, date(now.at))}{before.length > 0 && <> {ARRANGE_WORDS.before(before.map((p) => `v${p.n} (${date(p.at)})`).join(', '))}</>}
+    </p>
+  );
+}
+
+/** The lead's "Arrange": a Design's place in "Chosen for this group", and moving or renaming a Shot or Design. */
+export function Arrange({ group, itemId, kind, boardKind, label, chosenAs, moveTo, onChange }: {
+  group: string; itemId: number; kind: string; boardKind: string; label: string; chosenAs: string | null; moveTo: { id: number; title: string }[]; onChange: () => void;
+}) {
+  const [as, setAs] = useState(chosenAs ?? '');
+  const [to, setTo] = useState(moveTo[0]?.id ?? 0);
+  const [name, setName] = useState(label);
+  const [said, setSaid] = useState<string | null>(null);
+  return (
+    <details className="gr-older gr-arrange">
+      <summary className="gr-btn">{ARRANGE_WORDS.summary}</summary>
+      {kind === 'design' && (
+        <div className="gr-row">
+          <label className="gr-field">{ARRANGE_WORDS.chosenLabel}{' '}
+            <select className="gr-select" value={as} onChange={(e) => setAs(e.target.value)}>
+              <option value="">{ARRANGE_WORDS.notShown}</option>
+              {['city', 'style', 'character'].map((k) => <option key={k} value={k}>{CHOSEN_WORDS.as[k]}</option>)}
+            </select>
+          </label>
+          <button className="gr-btn" onClick={async () => {
+            const r = await send(`/api/groups/${group}/items/${itemId}/chosen`, 'POST', { as: as || null });
+            setSaid(r.ok ? ARRANGE_WORDS.saved : String(r.body.error ?? 'Not saved.'));
+            if (r.ok) onChange();
+          }}>{ARRANGE_WORDS.save}</button>
+        </div>
+      )}
+      {moveTo.length === 0 ? <p className="gr-note gr-muted">{ARRANGE_WORDS.nowhere(boardKind)}</p> : (
+        <div className="gr-row">
+          <label className="gr-field">{ARRANGE_WORDS.moveLabel(boardKind)}{' '}
+            <select className="gr-select" value={to} onChange={(e) => setTo(Number(e.target.value))}>
+              {moveTo.map((b) => <option key={b.id} value={b.id}>{b.title}</option>)}
+            </select>
+          </label>
+          <GroupTextField id={`name-${itemId}`} label={ARRANGE_WORDS.nameLabel} value={name} onChange={setName} maxLength={80} />
+          <button className="gr-btn" disabled={!name.trim()} onClick={async () => {
+            const r = await send(`/api/groups/${group}/items/${itemId}/move`, 'POST', { board: to, label: name.trim() === label ? null : name.trim() });
+            setSaid(r.ok ? ARRANGE_WORDS.moved(moveTo.find((b) => b.id === to)?.title ?? '') : String(r.body.error ?? 'Not moved.'));
+            if (r.ok) onChange();
+          }}>{ARRANGE_WORDS.move}</button>
+        </div>
+      )}
+      {said && <p className="gr-note" role="status">{said}</p>}
+    </details>
   );
 }

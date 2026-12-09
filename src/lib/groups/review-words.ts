@@ -94,3 +94,28 @@ export const THREAD_WORDS = {
   looksRightBody: 'Looks right.',
   looksRightHint: (n: number) => `Tells the lead Version ${n} looks right to you. Never counted.`,
 } as const;
+
+/** "Chosen for this group" (Nate, 2026-12-09): the city, the drawing style and each character, with their current picks. */
+export const CHOSEN_WORDS = {
+  heading: 'Chosen for this group',
+  hint: 'This group’s own picks. The site’s character pages don’t change.',
+  as: { city: 'The city', style: 'The drawing style', character: 'A character' } as Record<string, string>,
+  notPicked: 'Not picked yet',
+  none: 'Nothing chosen yet. The lead marks the city, the drawing style and each character on their Designs.',
+} as const;
+
+/** The lead's "Arrange" on a Shot's or Design's page, and the picks' history (Nate, 2026-12-09). */
+export const ARRANGE_WORDS = {
+  summary: 'Arrange',
+  chosenLabel: 'Show in “Chosen for this group” as',
+  notShown: 'Not shown',
+  save: 'Save',
+  saved: 'Saved.',
+  moveLabel: (kind: string) => `Move to another ${kind === 'scene' ? 'Scene' : 'Study'}`,
+  nameLabel: 'Name',
+  move: 'Move',
+  moved: (title: string) => `Moved to ${title}.`,
+  nowhere: (kind: string) => `This group has no other ${kind === 'scene' ? 'Scene' : 'Study'} yet.`,
+  picked: (n: number, date: string) => `Picked: v${n}, since ${date}.`,
+  before: (list: string) => `Picked before: ${list}.`,
+} as const;

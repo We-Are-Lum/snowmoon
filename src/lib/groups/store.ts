@@ -116,7 +116,13 @@ export async function itemView(sql: Sql, group: string, itemId: number) {
     from studio.group_versions where item_id = ${itemId} order by n desc`;
   const ids = versions.map((v) => v.id);
   const [pick] = await sql<{ version_id: string }[]>`select version_id from studio.group_current_picks where item_id = ${itemId}`;
-  if (!ids.length) return { item: { id: n(item.id)!, kind: item.kind, label: item.label, boardId: n(item.board_id)!, boardTitle: item.board_title, boardKind: item.board_kind }, pick: null, versions: [], thread: [] };
+  // Its picks, newest first (one current pick; the older ones kept), its mark in "Chosen for this group", and where the lead may move it.
+  const pickHistory = await sql<{ version_id: string; n: number; picked_by: string; picked_at: Date }[]>`
+    select p.version_id, v.n, p.picked_by, p.picked_at from studio.group_picks p join studio.group_versions v on v.id = p.version_id where p.item_id = ${itemId} order by p.picked_at desc, p.id desc limit 20`;
+  const [mark] = await sql<{ chosen_as: string }[]>`select chosen_as from studio.group_chosen where item_id = ${itemId}`;
+  const places = await sql<{ id: string; title: string }[]>`select b.id, b.title from studio.group_boards b where b.group_key = ${group} and b.kind = ${item.board_kind} and b.id <> ${item.board_id} order by b.created_at`;
+  const arrange = { picks: pickHistory.map((p) => ({ versionId: n(p.version_id)!, n: p.n, by: n(p.picked_by)!, at: p.picked_at })), chosenAs: mark?.chosen_as ?? null, moveTo: places.map((b) => ({ id: n(b.id)!, title: b.title })) };
+  if (!ids.length) return { item: { id: n(item.id)!, kind: item.kind, label: item.label, boardId: n(item.board_id)!, boardTitle: item.board_title, boardKind: item.board_kind }, pick: null, versions: [], thread: [], ...arrange };
   const refs = await sql<{ version_id: string; position: number; kind: string; what: string; ref_version_id: string | null; ref_n: number | null; ref_item_id: string | null; ref_item_label: string | null; ref_upload_id: string | null; media_key: string | null; credit: string | null; made_how: string | null; upload_status: string | null; upload_recipe_complete: boolean | null; ref_sheet_version_id: string | null }[]>`
     select r.version_id, r.position, r.kind, r.what, r.ref_version_id, rv.n as ref_n, rv.item_id as ref_item_id, ri.label as ref_item_label,
       r.ref_upload_id, u.media_key, u.credit, u.made_how, u.status as upload_status, u.recipe_complete as upload_recipe_complete, r.ref_sheet_version_id
@@ -150,6 +156,7 @@ export async function itemView(sql: Sql, group: string, itemId: number) {
       earlierPicks: marks.filter((m) => m.version_id === v.id).map((m) => ({ refVersionId: n(m.ref_version_id)!, refItemId: n(m.ref_item_id)!, currentVersionId: n(m.current_version_id)!, currentN: m.current_n })),
       answers: answers.filter((a) => a.version_id === v.id).map((a) => ({ noteId: n(a.note_id)!, body: a.body })),
     })),
+    ...arrange,
     thread: notes.map((x) => ({
       id: n(x.id)!, versionId: n(x.version_id)!, versionN: nOf.get(x.version_id) ?? null, person: n(x.person)!, body: x.body, kind: x.kind, via: x.via, createdAt: x.created_at,
       answeredBy: x.answered_by, followsNoteId: n(x.follows_note_id), state: x.state, askedAgainAs: n(x.asked_again_as), repliedBy: n(x.replied_by),
@@ -352,6 +359,55 @@ export async function activity(sql: Sql, group: string): Promise<Activity[]> {
     out.push({ what, at: new Date(r.at).toISOString(), person: n(r.person)!, itemId: n(r.item_id), item: r.label, n: r.n, count: 1, runId: r.what === 'upload' || r.what.startsWith('run') ? n(r.run_id) : null, kind: r.kind });
   }
   return out.slice(0, 60);
+}
+
+// ---- "Chosen for this group" and arranging (Nate, 2026-12-09) ---------------------------------------------------------
+export const CHOSEN_AS = ['city', 'style', 'character'] as const;
+export type ChosenAs = (typeof CHOSEN_AS)[number];
+
+/**
+ * The Designs the group's page shows first, "Chosen for this group": the city, the drawing style, then each character
+ * (in their Study's order), each with its current pick (else its newest Version, marked not picked). A group's picks
+ * are its own (studio.group_picks); the site's character pages and its own picks (studio.picks) are never read or
+ * changed here.
+ */
+export async function chosen(sql: Sql, group: string) {
+  const rows = await sql<{ item_id: string; label: string; chosen_as: ChosenAs; board_title: string; v_id: string | null; v_n: number | null; w: number | null; h: number | null; picked: boolean }[]>`
+    select c.item_id, i.label, c.chosen_as, b.title as board_title, v.id as v_id, v.n as v_n, v.width as w, v.height as h, cp.version_id is not null as picked
+    from studio.group_chosen c join studio.group_items i on i.id = c.item_id join studio.group_boards b on b.id = i.board_id
+    left join studio.group_current_picks cp on cp.item_id = i.id
+    left join lateral (select v0.id, v0.n, v0.width, v0.height from studio.group_versions v0 where v0.id = cp.version_id or (cp.version_id is null and v0.item_id = i.id)
+      order by (v0.id = cp.version_id) desc nulls last, v0.n desc limit 1) v on true
+    where b.group_key = ${group}
+    order by array_position(array['city', 'style', 'character']::text[], c.chosen_as), b.created_at, i.position, i.id`;
+  return rows.map((r) => ({ itemId: n(r.item_id)!, label: r.label, as: r.chosen_as, board: r.board_title, picked: r.picked,
+    shown: r.v_id ? { id: n(r.v_id)!, n: r.v_n!, width: r.w, height: r.h } : null }));
+}
+
+/** The lead marks a Design for "Chosen for this group" (the city, the drawing style or a character), or takes it off (null). */
+export async function setChosen(sql: Sql, group: string, itemId: unknown, as: unknown, by: number) {
+  if (as !== null && !(CHOSEN_AS as readonly unknown[]).includes(as)) throw new GroupError('city, style, character, or none');
+  const [i] = await sql<{ id: string; kind: string }[]>`select i.id, i.kind from studio.group_items i join studio.group_boards b on b.id = i.board_id where i.id = ${Number(itemId)} and b.group_key = ${group}`;
+  if (!i) throw new GroupError('no such Shot or Design', 404);
+  if (i.kind !== 'design') throw new GroupError('only a Design can be chosen for the group');
+  await sql.begin(async (tx) => {
+    const t = tx as unknown as Sql;
+    await t`delete from studio.group_chosen where item_id = ${i.id}`;
+    if (as !== null) await t`insert into studio.group_chosen (item_id, chosen_as, set_by) values (${i.id}, ${as as string}, ${by})`;
+  });
+}
+
+/** The lead moves a Shot or Design to another Scene or Study of the group (and may rename it), with all it has. */
+export async function moveItem(sql: Sql, group: string, itemId: unknown, boardId: unknown, label: unknown) {
+  const l = typeof label === 'string' ? label.trim() : '';
+  if (l.length > 80) throw new GroupError('a name of 1 to 80 characters');
+  try {
+    const [r] = await sql<{ ok: boolean }[]>`select studio.group_move_item(${group}, ${Number(itemId)}, ${Number(boardId)}, ${l || null}) as ok`;
+    if (!r.ok) throw new GroupError('no such Scene or Study for it in this group (a Design goes to a Study, a Shot to a Scene)', 404);
+  } catch (e) {
+    if ((e as { code?: string }).code === '23505') throw new GroupError('that Scene or Study already has one with that name', 409);
+    throw e;
+  }
 }
 
 /** The lead marks a Version as the current pick of its Shot or Design (kept as a history). */

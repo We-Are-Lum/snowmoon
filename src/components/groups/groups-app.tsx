@@ -8,7 +8,7 @@ import { CONNECT_WORDS as CW } from '~/lib/groups/discord/commands';
 import { GroupTextField } from './group-text-field';
 import { queuePicture } from './picture-queue';
 import { HOME_WORDS } from '~/lib/groups/review-words';
-import { BoardPage, chipsFor, Home, ItemCard, StatusChips, Thread, useMarkSeen, type ThreadNote } from './review-parts';
+import { Arrange, BoardPage, ChosenStrip, chipsFor, Home, ItemCard, PickHistory, StatusChips, Thread, useMarkSeen, type ChosenTile, type ThreadNote } from './review-parts';
 import { IncompleteTag, UploadNewPage, UploadPage } from './upload-screens';
 import '../../styles/groups.css';
 
@@ -30,7 +30,7 @@ export type GroupData = {
   group: { key: string; name: string; lead: number; members: number[] }; role: 'lead' | 'member';
   uploads: { open: boolean; why?: string; agreement: string }; models: { id: string; name: string; maker: string }[];
   boards: Board[]; runs: Run[]; uploadList: Upload[]; reviewLinks: ReviewLink[]; discord?: boolean;
-  me: number; asks?: { answeredForYou: AskLine[]; questionsWaiting: AskLine[] }; activity?: ActivityLine[];
+  me: number; asks?: { answeredForYou: AskLine[]; questionsWaiting: AskLine[] }; activity?: ActivityLine[]; chosen?: ChosenTile[];
 };
 type Ref = { position: number; kind: string; what: string; version: { id: number; n: number; itemId: number; itemLabel: string } | null; upload: { id: number; credit: string; madeHow: string; status: string; url: string | null; recipeComplete: boolean } | null; sheetVersion: string | null };
 type Version = {
@@ -38,7 +38,8 @@ type Version = {
   costUsd: number; directedBy: number; agentName: string | null; createdAt: string; refs: Ref[];
   earlierPicks: { refVersionId: number; refItemId: number; currentVersionId: number; currentN: number }[]; answers: { noteId: number; body: string }[];
 };
-type ItemData = { item: { id: number; kind: string; label: string; boardId: number; boardTitle: string; boardKind: string }; pick: number | null; versions: Version[]; thread: ThreadNote[]; lead: boolean; me: number };
+type ItemData = { item: { id: number; kind: string; label: string; boardId: number; boardTitle: string; boardKind: string }; pick: number | null; versions: Version[]; thread: ThreadNote[]; lead: boolean; me: number;
+  picks: { versionId: number; n: number; by: number; at: string }[]; chosenAs: string | null; moveTo: { id: number; title: string }[] };
 type RunData = { id: number; changes: { change: string; notes: number[] }[]; capUsd: number; costUsd: number; overCap: boolean; calls: number; callsAdded: number; approvedWords: string; agentName: string | null; madeAt: string; versions: { id: number; n: number; itemId: number; label: string; width: number; height: number; costUsd: number }[] };
 
 export const who = (person: number) => (WORKING_GROUPS.handles[person] ? `@${WORKING_GROUPS.handles[person]}` : `person ${person}`);
@@ -273,6 +274,7 @@ function GroupPage({ group, fallback }: { group: string; fallback: ReactNode }) 
       <h1>{d.group.name}</h1>
       <p className="gr-note gr-muted">Lead {who(d.group.lead)} · members {d.group.members.map(who).join(', ')} · you are the {d.role}</p>
       <Private />
+      <ChosenStrip group={group} tiles={d.chosen ?? []} lead={lead} />
       <Home group={group} d={d} onChange={g.reload} />
       {[['Scenes', scenes, 'scene'], ['Studies', studies, 'study']].map(([title, list, kind]) => (
         <section className="gr-section" key={kind as string} aria-labelledby={`h-${kind}`}>
@@ -451,6 +453,8 @@ function ItemPage({ group, id, fallback }: { group: string; id: number; fallback
       })} />
       <Private />
       {d.versions.length === 0 && <p className="gr-note gr-muted">No Version yet. Versions come from a Run.</p>}
+      <PickHistory picks={d.picks} />
+      {d.lead && <Arrange group={group} itemId={d.item.id} kind={d.item.kind} boardKind={d.item.boardKind} label={d.item.label} chosenAs={d.chosenAs} moveTo={d.moveTo} onChange={g.reload} />}
       {shown && (
         <div className="gr-versions">
           <VersionView key={shown.id} group={group} v={shown} label={d.item.label} picked={d.pick === shown.id} lead={d.lead} me={d.me} large onChange={g.reload} />

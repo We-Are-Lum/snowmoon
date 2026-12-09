@@ -2,7 +2,7 @@ import { getPerson } from '~/lib/auth';
 import { WORKING_GROUPS } from '~/lib/config';
 import { groupByKey, roleIn, uploadsOpen, UPLOAD_AGREEMENT } from '~/lib/groups/access';
 import { groupDb, json, noDb, notFound } from '~/lib/groups/http';
-import { activity, asksFor, groupPictures, overview, reviewLinks } from '~/lib/groups/store';
+import { activity, asksFor, chosen, groupPictures, overview, reviewLinks } from '~/lib/groups/store';
 import { uploadUrl } from '~/lib/groups/files';
 
 /**
@@ -31,6 +31,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ grou
     pictures: await groupPictures(sql, group),
     reviewLinks: role === 'lead' ? await reviewLinks(sql, group) : [],
     me: person,
+    // "Chosen for this group" (Nate, 2026-12-09): the city, the drawing style and each character, with their current picks.
+    chosen: await chosen(sql, group),
     asks,
     activity: await activity(sql, group),
     // Working groups in Discord: the lead's "Match Discord roles", only while the switch is on.
