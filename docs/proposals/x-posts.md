@@ -35,7 +35,9 @@ seen only by that person).
 ### Posting
 
 - It posts when **3 people** with the team role have approved, **at least one of them Nate, Garance or Luis**,
-  identified by their Discord user IDs.
+  identified by their Discord user IDs; **or when 2 of Nate, Garance and Luis have approved**, whoever else has (owner,
+  2026-12-09). The proposer's own approval counts, so a lead's card needs one other lead. The same for redrafts and site
+  suggestions.
 - Roles are checked at each click. Someone whose team role was removed can't approve, edit, withdraw or delete.
 - **Posted once, at most.** The database moves a proposal from open to posting in one step, so two clicks at the same
   moment can't post twice (Chorus's check for this never worked: see section 7). If X doesn't answer, the card says
@@ -114,8 +116,11 @@ post's ID and what X charged. The card shows the latest state; the full log is o
 - "Proposed by {name}"
 - "Approved by {names} · {n} of 3"
 - When no lead has approved yet: "Needs Nate, Garance or Luis"
+- With one lead, and one person short of 3: "Needs one more person, or another of Nate, Garance and Luis" (2026-12-09)
+- With one lead alone: "Needs another of Nate, Garance and Luis, or 2 more people" (2026-12-09)
 - "{count} of 280 characters · costs about {$0.015 or $0.20} to post"
-- Footer: "Posts to @{account} once 3 people approve, one of them Nate, Garance or Luis."
+- Footer: "Posts to @{account} once 3 people approve, one of them Nate, Garance or Luis, or once 2 of Nate, Garance and
+  Luis approve." (2026-12-09)
 - Buttons: "Approve" · "Edit" · "Withdraw"
 
 **Card (site suggestion)**
@@ -125,7 +130,8 @@ post's ID and what X charged. The card shows the latest state; the full log is o
 
 **Replies only the clicker sees**
 - No team role: "Only the X posts team can do this. Ask Nate, Garance or Luis for the role."
-- Approved: "Approved: {n} of 3." Taken back: "Your approval is taken back."
+- Approved: "Approved: {n} of 3." The approval that makes it ready: "Approved: ready to post." (2026-12-09) Taken back:
+  "Your approval is taken back."
 - Edit or Withdraw by someone else: "Only the person who proposed this can do that."
 - Delete by someone not allowed: "Only someone who approved this post, or Nate, Garance or Luis, can delete it."
 - Refused at proposal: "This is {count} characters on X; the most is 280." / "This mentions @{name}, which tags that X
@@ -138,8 +144,8 @@ post's ID and what X charged. The card shows the latest state; the full log is o
 **Confirmations**
 - Withdraw: "Withdraw this proposal? It can't be undone." Button: "Withdraw"
 - Delete: "Delete this post from X? It can't be undone." Button: "Delete from X"
-- Delete and redraft: "Delete this post from X and start a new card with its text? The new card needs 3 approvals
-  again." Button: "Delete and redraft"
+- Delete and redraft: "Delete this post from X and start a new card with its text? The new card needs approving again,
+  like any new card." Button: "Delete and redraft" (2026-12-09)
 
 **States**
 - Withdrawn: "Withdrawn by {name}, {date}."
