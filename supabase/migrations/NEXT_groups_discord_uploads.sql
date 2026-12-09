@@ -15,7 +15,8 @@
 -- MUST RUN AS postgres (the role that owns the `studio` schema), in the Supabase SQL Editor. Four parts, in order:
 -- A. the dry run (the migration's own SQL, ending in `rollback;`: it changes nothing), B. the migration (ending in
 -- `commit;`), C. the read-back (rights by has_*_privilege; a realistic picture from Discord held, used once, refused a
--- second time, its Upload made and linked, inside a transaction that ends in `rollback;`; it ends "READ-BACK PASSED"),
+-- second time and refused back to unused or a swapped link, its Upload made and linked, then refused unlinked or its
+-- link back, inside a transaction that ends in `rollback;`; it ends "READ-BACK PASSED"),
 -- and D. the undo, refused once any Upload came from Discord. Safe to run twice.
 --
 -- What it changes (one new table; nothing else):
@@ -23,9 +24,11 @@
 --     Discord channel and message, the picture's link on Discord's own servers only (cdn.discordapp.com or
 --     media.discordapp.net), its type (PNG, JPEG or WebP) and size (at most 8 MB, as on the site), at most 15 minutes
 --     to finish the form, then when it was used and the Upload it became.
---  2. Rights: studio_writer reads and adds rows; it may change only when a row was used, the Upload it became, and
---     the link (to clear it); it may delete only rows never used and past their 15 minutes. anon and authenticated get
---     nothing.
+--  2. Rights: studio_writer reads rows and adds them naming only their columns (made_at always takes now(); a row is
+--     never made used); it may change only when a row was used, the Upload it became, and the link (to clear it); it
+--     may delete only rows never used and past their 15 minutes. anon and authenticated get nothing.
+--  3. One way only (Nate, 2026-12-09), by trigger, for anyone: a used row stays used; once it has its Upload it keeps
+--     it; the link can only be cleared, never changed.
 
 -- A. DRY RUN: the migration below, ending in rollback; nothing is kept. Expect no error.
 begin;
@@ -59,9 +62,29 @@ drop policy if exists writer_delete on studio.group_discord_uploads;
 create policy writer_delete on studio.group_discord_uploads for delete to studio_writer using (used_at is null and expires_at < now());
 revoke all on studio.group_discord_uploads from public, anon, authenticated;
 revoke all on studio.group_discord_uploads from studio_writer;
-grant select, insert, delete on studio.group_discord_uploads to studio_writer;
+grant select, delete on studio.group_discord_uploads to studio_writer;
+-- Inserts name their columns: made_at always takes now(), so expires_at bounds the link's life; a row is never made used.
+grant insert (group_key, person, channel_id, message_id, attachment_url, content_type, size_bytes, expires_at) on studio.group_discord_uploads to studio_writer;
 grant update (used_at, upload_id, attachment_url) on studio.group_discord_uploads to studio_writer;
 grant usage on sequence studio.group_discord_uploads_id_seq to studio_writer;
+-- One way only (Nate, 2026-12-09), by trigger, for anyone: a used row stays used; once it has its Upload, it keeps it;
+-- the picture's link can only be cleared, never changed.
+create or replace function studio.group_discord_uploads_one_way() returns trigger language plpgsql set search_path = studio, pg_temp as $fn$
+begin
+  if old.used_at is not null and new.used_at is distinct from old.used_at then
+    raise exception 'refused: a used picture stays used' using errcode = 'check_violation';
+  end if;
+  if old.upload_id is not null and new.upload_id is distinct from old.upload_id then
+    raise exception 'refused: a picture keeps the Upload it became' using errcode = 'check_violation';
+  end if;
+  if new.attachment_url is distinct from old.attachment_url and new.attachment_url is not null then
+    raise exception 'refused: the picture''s link can only be cleared' using errcode = 'check_violation';
+  end if;
+  return new;
+end $fn$;
+drop trigger if exists group_discord_uploads_one_way on studio.group_discord_uploads;
+create trigger group_discord_uploads_one_way before update on studio.group_discord_uploads for each row execute function studio.group_discord_uploads_one_way();
+revoke all on function studio.group_discord_uploads_one_way() from public, anon, authenticated;
 rollback;
 
 -- B. MIGRATION. Expect COMMIT.
@@ -96,9 +119,29 @@ drop policy if exists writer_delete on studio.group_discord_uploads;
 create policy writer_delete on studio.group_discord_uploads for delete to studio_writer using (used_at is null and expires_at < now());
 revoke all on studio.group_discord_uploads from public, anon, authenticated;
 revoke all on studio.group_discord_uploads from studio_writer;
-grant select, insert, delete on studio.group_discord_uploads to studio_writer;
+grant select, delete on studio.group_discord_uploads to studio_writer;
+-- Inserts name their columns: made_at always takes now(), so expires_at bounds the link's life; a row is never made used.
+grant insert (group_key, person, channel_id, message_id, attachment_url, content_type, size_bytes, expires_at) on studio.group_discord_uploads to studio_writer;
 grant update (used_at, upload_id, attachment_url) on studio.group_discord_uploads to studio_writer;
 grant usage on sequence studio.group_discord_uploads_id_seq to studio_writer;
+-- One way only (Nate, 2026-12-09), by trigger, for anyone: a used row stays used; once it has its Upload, it keeps it;
+-- the picture's link can only be cleared, never changed.
+create or replace function studio.group_discord_uploads_one_way() returns trigger language plpgsql set search_path = studio, pg_temp as $fn$
+begin
+  if old.used_at is not null and new.used_at is distinct from old.used_at then
+    raise exception 'refused: a used picture stays used' using errcode = 'check_violation';
+  end if;
+  if old.upload_id is not null and new.upload_id is distinct from old.upload_id then
+    raise exception 'refused: a picture keeps the Upload it became' using errcode = 'check_violation';
+  end if;
+  if new.attachment_url is distinct from old.attachment_url and new.attachment_url is not null then
+    raise exception 'refused: the picture''s link can only be cleared' using errcode = 'check_violation';
+  end if;
+  return new;
+end $fn$;
+drop trigger if exists group_discord_uploads_one_way on studio.group_discord_uploads;
+create trigger group_discord_uploads_one_way before update on studio.group_discord_uploads for each row execute function studio.group_discord_uploads_one_way();
+revoke all on function studio.group_discord_uploads_one_way() from public, anon, authenticated;
 commit;
 
 -- C. READ-BACK (after B), as postgres. Expect "READ-BACK PASSED".
@@ -109,7 +152,11 @@ declare p1 bigint; up1 bigint; got bigint;
 begin
   -- Rights: studio_writer reads, adds, marks used, links the Upload and clears the link; deletes only what was never
   -- used; can't rewrite whose picture it is or where it came from. anon and authenticated nothing.
-  if not (has_table_privilege('studio_writer', 'studio.group_discord_uploads', 'select') and has_table_privilege('studio_writer', 'studio.group_discord_uploads', 'insert')
+  if has_column_privilege('studio_writer', 'studio.group_discord_uploads', 'made_at', 'insert') or has_column_privilege('studio_writer', 'studio.group_discord_uploads', 'used_at', 'insert')
+     or has_column_privilege('studio_writer', 'studio.group_discord_uploads', 'upload_id', 'insert') then
+    raise exception 'READ-BACK FAILED: studio_writer can choose when a picture was held, or hold one already used'; end if;
+  if not (has_table_privilege('studio_writer', 'studio.group_discord_uploads', 'select') and has_column_privilege('studio_writer', 'studio.group_discord_uploads', 'attachment_url', 'insert')
+          and has_column_privilege('studio_writer', 'studio.group_discord_uploads', 'expires_at', 'insert')
           and has_table_privilege('studio_writer', 'studio.group_discord_uploads', 'delete')
           and has_column_privilege('studio_writer', 'studio.group_discord_uploads', 'used_at', 'update') and has_column_privilege('studio_writer', 'studio.group_discord_uploads', 'upload_id', 'update')
           and has_column_privilege('studio_writer', 'studio.group_discord_uploads', 'attachment_url', 'update')
@@ -154,6 +201,14 @@ begin
   got := null;
   update studio.group_discord_uploads set used_at = now() where id = p1 and person = 193912 and used_at is null and expires_at > now() returning id into got;
   if got is not null then raise exception 'READ-BACK FAILED: a held picture was used twice'; end if;
+  begin
+    update studio.group_discord_uploads set used_at = null where id = p1;
+    raise exception 'READ-BACK FAILED: a used picture was set back to unused';
+  exception when check_violation then null; end;
+  begin
+    update studio.group_discord_uploads set attachment_url = 'https://cdn.discordapp.com/attachments/1312345678901234567/1312345678901235001/other.png' where id = p1;
+    raise exception 'READ-BACK FAILED: a used picture''s link was swapped';
+  exception when check_violation then null; end;
   up1 := studio.group_add_upload('ep1', 193912, 'groups/uploads/ep1/e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1.png', repeat('e', 64), 1536, 1024, 'Garance', 'An AI tool', agree,
     jsonb_build_object('v', 1, 'made_by', 'Garance', 'kind', 'ai', 'anything_else', 'Midjourney, a pod facing out'), false);
   begin
@@ -162,6 +217,14 @@ begin
   exception when check_violation then null; end;
   update studio.group_discord_uploads set upload_id = up1, attachment_url = null where id = p1;
   if (select attachment_url from studio.group_discord_uploads where id = p1) is not null then raise exception 'READ-BACK FAILED: the link was not cleared'; end if;
+  begin
+    update studio.group_discord_uploads set upload_id = null where id = p1;
+    raise exception 'READ-BACK FAILED: a picture lost the Upload it became';
+  exception when check_violation then null; end;
+  begin
+    update studio.group_discord_uploads set attachment_url = 'https://cdn.discordapp.com/attachments/1312345678901234567/1312345678901235000/pods.png' where id = p1;
+    raise exception 'READ-BACK FAILED: a cleared link came back';
+  exception when check_violation then null; end;
 
   -- Realistic rows delete cleanly (as postgres; the site never deletes a used one).
   delete from studio.group_discord_uploads where id = p1;
@@ -178,4 +241,5 @@ rollback;
 --     raise exception 'UNDO REFUSED: an Upload came from Discord'; end if;
 -- end $$;
 -- drop table if exists studio.group_discord_uploads;
+-- drop function if exists studio.group_discord_uploads_one_way();
 -- commit;
