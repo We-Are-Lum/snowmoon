@@ -1,5 +1,5 @@
 import 'server-only';
-import { CopyObjectCommand, DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { CopyObjectCommand, DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { mkdirSync, readFileSync, writeFileSync, copyFileSync, rmSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { IMAGES, REHEARSAL } from '../config';
@@ -173,6 +173,14 @@ export async function movePublicKeyToPrivate(key: string, privateKey: string): P
   const { client, pub, priv } = r2();
   await client.send(new CopyObjectCommand({ Bucket: priv, Key: privateKey, CopySource: `${pub}/${key}` }));
   await client.send(new DeleteObjectCommand({ Bucket: pub, Key: key }));
+}
+
+/** A private file's size in bytes, or null if it isn't there (one HEAD request; the file isn't downloaded). */
+export async function sizePrivate(key: string): Promise<number | null> {
+  if (rehearsalStore()) { const f = localPath('private', key); return existsSync(f) ? readFileSync(f).length : null; }
+  const { client, priv } = r2();
+  const out = await client.send(new HeadObjectCommand({ Bucket: priv, Key: key })).catch(() => null);
+  return out && typeof out.ContentLength === 'number' ? out.ContentLength : null;
 }
 
 export async function getPrivate(key: string): Promise<Buffer | null> {
