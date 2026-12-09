@@ -122,7 +122,7 @@ export async function logWouldPost(sql: Sql, id: number): Promise<void> {
 
 // --- Editing and withdrawing --------------------------------------------------------------------------------------
 
-export type EditResult = Moved | { notAllowed: true } | { edited: true };
+export type EditResult = Moved | { notAllowed: true; proposer: string } | { edited: true };
 
 /**
  * A new text and link. A team card: its proposer only. A site suggestion: anyone on the team, who becomes its proposer
@@ -132,7 +132,7 @@ export async function edit(sql: Sql, id: number, who: Who, body: string, link: s
   return sql.begin(async (tx) => {
     const p = await lock(tx, id);
     if (!p || (p.status !== 'open' && p.status !== 'failed')) return moved(p);
-    if (p.source === 'team' && p.proposer_discord_id !== who.id) return { notAllowed: true };
+    if (p.source === 'team' && p.proposer_discord_id !== who.id) return { notAllowed: true, proposer: p.proposer_name ?? '' };
     await tx`update studio.x_proposals set body = ${body}, link = ${link}, proposer_discord_id = ${who.id}, proposer_name = ${who.name}, status = 'open', updated_at = now() where id = ${id} and status in ('open', 'failed')`;
     await tx`delete from studio.x_approvals where proposal_id = ${id}`;
     await tx`insert into studio.x_approvals (proposal_id, discord_user_id, discord_name) values (${id}, ${who.id}, ${who.name})`;
@@ -146,12 +146,12 @@ export const mayEdit = (p: Proposal, who: Who) => p.source === 'site' || p.propo
 /** Who may withdraw: a team card's proposer; a site suggestion, only a lead (owner, 2026-11-25). */
 export const mayWithdraw = (p: Proposal, who: Who, leads: string[]) => (p.source === 'team' ? p.proposer_discord_id === who.id : leads.includes(who.id));
 
-export type WithdrawResult = Moved | { notAllowed: true } | { withdrawn: true };
+export type WithdrawResult = Moved | { notAllowed: true; source: 'team' | 'site'; proposer: string } | { withdrawn: true };
 export async function withdraw(sql: Sql, id: number, who: Who, leads: string[]): Promise<WithdrawResult> {
   return sql.begin(async (tx) => {
     const p = await lock(tx, id);
     if (!p || (p.status !== 'open' && p.status !== 'failed')) return moved(p);
-    if (!mayWithdraw(p, who, leads)) return { notAllowed: true };
+    if (!mayWithdraw(p, who, leads)) return { notAllowed: true, source: p.source, proposer: p.proposer_name ?? '' };
     await tx`update studio.x_proposals set status = 'withdrawn', updated_at = now() where id = ${id} and status in ('open', 'failed')`;
     await log(tx, id, 'withdrawn', who);
     return { withdrawn: true };

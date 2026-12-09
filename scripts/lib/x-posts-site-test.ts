@@ -185,15 +185,19 @@ export async function siteTest(pg: PGlite, sql: postgres.Sql, check: Check, proo
   check('the footer states both ways', cardText(lastCard(mm)).length > 0 && (lastCard(mm)?.embeds[0] as unknown as { footer: { text: string } }).footer.text === W.CARD.footer('snowmoon_party', 3, 2));
 
   // --- Editing ------------------------------------------------------------------------------------------------------
-  check("Edit by someone else on a team card: refused", said(await click('ben', 'edit', p1)) === W.REPLY.notProposer);
+  check("Edit by someone else on a team card: refused, naming who can and what to do instead", said(await click('ben', 'edit', p1)) === W.REPLY.notProposerEdit('Ana') && said(await click('ben', 'edit', p1)) === 'Only Ana can edit this card: Ana proposed it. To suggest a change, reply in the channel, or start your own card with /xpost.');
   const box = await click('ana', 'edit', p1);
   check('Edit by the proposer opens the box with the text and link', box.body.type === 9 && box.body.data?.components?.[0].components[0].value === 'Chapter 4 is narrated now. @everyone listen' && box.body.data?.components?.[1].components[0].value === 'https://snowmoon.party/read/4');
-  check("saving someone else's edit: refused, nothing changed", said(await saveEdit('ben', p1, 'Mine now')) === W.REPLY.notProposer && (await approvalsN(p1)) === 3);
+  check("saving someone else's edit: refused, nothing changed", said(await saveEdit('ben', p1, 'Mine now')) === W.REPLY.notProposerEdit('Ana') && (await approvalsN(p1)) === 3);
   check('saving the edit: approvals start again from the proposer, logged', said(await saveEdit('ana', p1, 'Chapter 4 is narrated now.', 'https://snowmoon.party/read/4')) === W.REPLY.savedEdit && (await approvalsN(p1)) === 1 && (await events(p1)).at(-1) === 'edited');
   check('the card says it was edited and approvals start again', cardText(lastCard(m1)).includes(W.CARD.edited('Ana')) && cardText(lastCard(m1)).includes('1 of 3'));
 
   // --- Withdrawing --------------------------------------------------------------------------------------------------
-  check('Withdraw by someone else: refused', said(await click('ben', 'withdraw', p1)) === W.REPLY.notProposer);
+  check('Withdraw by someone else: refused, naming who can and what to do instead', said(await click('ben', 'withdraw', p1)) === W.REPLY.notProposerWithdraw('Ana') && said(await click('ben', 'withdraw-yes', p1)) === W.REPLY.notProposerWithdraw('Ana') && (await status(p1)) === 'open');
+  await pg.query(`insert into studio.x_proposals (source, body, subject_kind, subject_id) values ('site', 'A suggestion to withdraw.', 'voice_take', '78888888-8888-4888-8888-888888888888')`);
+  const sg = await lastId();
+  check('Withdraw of a site suggestion by someone who isn\'t a lead: refused, saying who can and what to do instead', said(await click('ben', 'withdraw', sg)) === W.REPLY.notLead && said(await click('ben', 'withdraw-yes', sg)) === W.REPLY.notLead && (await status(sg)) === 'open');
+  check('the replies name the person, never a pronoun', !/\b(he|she|they|his|her|their)\b/i.test(W.REPLY.notProposerEdit('Ana') + W.REPLY.notProposerWithdraw('Ana') + W.REPLY.notLead));
   const conf = await click('ana', 'withdraw', p1);
   check('Withdraw asks first, only the proposer sees it', ephemeral(conf) && said(conf) === W.CONFIRM.withdraw && conf.body.data?.components?.[0].components[0].custom_id === `xp:withdraw-yes:${p1}`);
   const done = await click('ana', 'withdraw-yes', p1);
