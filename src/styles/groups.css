@@ -113,3 +113,4 @@ a.gr-btn[data-strong='true'] { color: var(--btn-ink); }
 .gr-activity a { display: inline-block; min-height: 44px; line-height: 44px; }
 .gr-filters { margin: 8px 0 12px; }
 .gr-filter[aria-pressed='true'] { background: var(--btn); color: var(--btn-ink); }
+.gr-strip h3 a { display: inline-block; min-height: 44px; line-height: 44px; }

@@ -212,6 +212,7 @@ export function Home({ group, d, onChange }: { group: string; d: GroupData; onCh
     <>
       <Strip id="h-needs" title={HOME_WORDS.needsYou}>
         {nothing && <p className="gr-note gr-muted">{HOME_WORDS.nothingNeedsYou}</p>}
+        {!nothing && fresh.length === 0 && <p className="gr-note gr-muted">{HOME_WORDS.nothingNew}</p>}
         {fresh.length > 0 && (
           <div>
             <h3>{HOME_WORDS.newSince(fresh.length)}</h3>
