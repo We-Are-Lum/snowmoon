@@ -127,7 +127,7 @@ owner applies it. Tested on PGlite against main's migrations through 0064, in `n
 
 ## Checks
 
-- `npm run test:x-posts`: 237 passed, 0 failed. It covers:
+- `npm run test:x-posts`: 236 passed, 0 failed. It covers:
   - **The picture:** shrinking a 6000 × 4000 picture to fit X, and refusing a GIF, an SVG and non-pictures.
   - **The fetch's guards:** http, addresses, localhost, internal names, other ports, the attachment-host allowlist,
     private addresses, DNS rebinding, a redirect to a private address, and the size cap.
@@ -150,8 +150,8 @@ owner applies it. Tested on PGlite against main's migrations through 0064, in `n
   - **Delete and redraft:** carries the picture.
   - **The network:** every interaction in the test reads pages and pictures through a stand-in; nothing is fetched from
     the network.
-- `tsc --noEmit`: see the PR.
-- Not run: `next build` and a local `check:principles`. The disk had 6 GB free, close to the 5 GB line, and other
+- `tsc --noEmit`: exit 0, under the heavy lock.
+- Not run: `next build` and a local `check:principles`. The disk had 6 GB free, then 4 GB (below the 5 GB line); other
   sessions are using it.
 
 ## Principles
