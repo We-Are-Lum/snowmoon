@@ -28,7 +28,8 @@ The rest of the item (Uploads) is unchanged.
 
 - Resolving is kept as a history (resolve, Won't do, reopen; append only, the latest counts; Nate, 2026-12-09). It goes
   with its note: deleting a note deletes its history.
-- "Last looked": one time per member and per shot or design, replaced each time they open it (or "Mark all as seen").
+- "Last looked": one time per member and per shot or design, replaced each time they open it (or "Mark all as seen", or
+  go through it).
   Only that member's own pages use it; nobody else sees it, and it is never shown as a number about anyone.
 - "Looks right" is a note like any other (kept with your name until you delete it), so the existing words cover it.
 - A reply to a question and "Ask again" are notes too.
