@@ -54,13 +54,16 @@ export const P4A_SOCIAL_SIGN_IN = new Set([
 // and hands each request to one of the two handlers; and each handler refuses an unsigned request (401) before it
 // parses or reads anything, then requires the server and, for X posts, the team role, for working groups, a Discord
 // account connected to a working group member's account on the site. Amended 2026-12-08 for Nate's decision 1
-// ("each person connects their Discord account to their site account (replacing DISCORD_GROUPS_MEMBERS)"; the amended
-// conditions await his yes on branch groups-discord): before the member check, the groups' handler reaches the
+// ("each person connects their Discord account to their site account (replacing DISCORD_GROUPS_MEMBERS)"), with his yes
+// on 2026-12-09: "My yes to the amended P4a exemption: after the signature and server checks, the groups handler finds
+// the person through their connected account; /connect and /disconnect act only on the caller's own connection."
+// Checked: before the member check, the groups' handler reaches the
 // database only to find the caller's own connection (personForDiscord) and, for /connect and /disconnect only, to
 // connect or disconnect the caller's own Discord account (ownAccount: useConnectCode and disconnectDiscord, with the
 // caller's Discord ID and nothing else). Nothing it reaches publishes (PUBLISH_OR_KEEP over the route, the dispatcher,
-// both handlers and their stores): it keeps X posts' cards, the groups' notes and thread links, and the Discord
-// connections; a post reaches X only with 3 people's approvals, one of them a lead.
+// both handlers and their stores): it keeps X posts' cards, the groups' notes and thread links, the Discord
+// connections, and the Uploads members make from their own messages with "Add as upload" (private to the group, like
+// every Upload); a post reaches X only with 3 people's approvals, one of them a lead.
 export const P4A_DISCORD = new Set(['src/app/api/discord/interactions/route.ts']);
 const DISCORD_ROUTE_IMPORTS = new Set(['next/server', '~/lib/db', '~/lib/discord/interactions']);
 const DISCORD_DISPATCHER = 'src/lib/discord/interactions.ts';

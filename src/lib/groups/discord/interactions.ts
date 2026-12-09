@@ -1,14 +1,15 @@
 import 'server-only';
 import type postgres from 'postgres';
 import { WORKING_GROUPS } from '../../config';
-import { groupsOf, isLead, isMember } from '../access';
-import { readVersionImage } from '../files';
-import { addNote, openNotes, type DiscordOrigin } from '../store';
+import { groupsOf, isLead, isMember, UPLOAD_AGREEMENT, uploadsOpen } from '../access';
+import { MAX_BYTES, readVersionImage, saveUpload } from '../files';
+import { addNote, addUpload, openNotes, type DiscordOrigin } from '../store';
+import { UPLOAD_KINDS } from '../upload-recipe';
 import { disconnectDiscord, personForDiscord, useConnectCode } from '../../discord/connections';
 import { editOriginal, matchRoles, NO_PINGS, type DiscordMessage } from './api';
-import { ASK, ASK_SAVE, MAX_NOTE, NAMES, SITE, WORDS } from './commands';
+import { ASK, ASK_SAVE, KIND_OPTIONS, MAX_NOTE, NAMES, SITE, UPLOAD_SAVE, WORDS } from './commands';
 import { verifyDiscord, type GroupsDiscordEnv } from './env';
-import { itemHome, linkThread, searchItems, shownVersion, threadItem, unlinkThread, versionItem, type ItemHome } from './store';
+import { clearHeldLink, holdPicture, itemHome, linkHeldPicture, linkThread, searchItems, shownVersion, threadItem, unlinkThread, useHeldPicture, versionItem, type ItemHome } from './store';
 
 /**
  * Discord's requests to POST /api/discord/interactions for working groups (Nate, 2026-12-07; brief
@@ -29,6 +30,7 @@ export type Deps = { sql: Sql | null; env: GroupsDiscordEnv; now?: number };
 export type Answer = { status: number; body: unknown; later?: () => Promise<void> };
 
 type Option = { name: string; value?: unknown; focused?: boolean };
+type Attachment = { id?: string; filename?: string; content_type?: string; size?: number; url?: string };
 type DiscordUser = { id?: string; username?: string; global_name?: string | null };
 type Interaction = {
   id?: string;
@@ -43,8 +45,11 @@ type Interaction = {
     custom_id?: string;
     target_id?: string;
     options?: Option[];
-    components?: { components?: { custom_id?: string; value?: string }[] }[];
-    resolved?: { messages?: Record<string, { id?: string; content?: string; author?: DiscordUser; timestamp?: string; channel_id?: string }> };
+    components?: { type?: number; components?: { custom_id?: string; value?: string }[]; component?: unknown }[];
+    resolved?: {
+      messages?: Record<string, { id?: string; content?: string; author?: DiscordUser; timestamp?: string; channel_id?: string; attachments?: Attachment[] }>;
+      attachments?: Record<string, Attachment>;
+    };
   };
 };
 
@@ -53,6 +58,64 @@ const json = (body: unknown, status = 200): Answer => ({ status, body });
 const only = (content: string): Answer => json({ type: 4, data: { content: content.slice(0, 2000), flags: 64, allowed_mentions: NO_PINGS } });
 const itemUrl = (h: { group: string; itemId: number }) => `${SITE}/groups/${h.group}/item/${h.itemId}`;
 const isId = (s: unknown): s is string => typeof s === 'string' && /^\d{17,20}$/.test(s);
+
+/** Discord's own servers for attached files: the only place a picture from Discord is fetched from. */
+const DISCORD_FILES = new Set(['cdn.discordapp.com', 'media.discordapp.net']);
+const PICTURE_TYPES: Record<string, string> = { 'image/png': 'image/png', 'image/jpeg': 'image/jpeg', 'image/jpg': 'image/jpeg', 'image/webp': 'image/webp' };
+const BY_EXT: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
+
+/** An attached file as a picture the site may take: on Discord's servers, PNG, JPEG or WebP, at most 8 MB; else why not. */
+export function pictureOf(a: Attachment | undefined): { url: string; contentType: string; size: number } | { refused: string } {
+  let host = '';
+  try { host = a?.url ? new URL(a.url).hostname : ''; } catch { host = ''; }
+  if (!a?.url || !DISCORD_FILES.has(host) || !a.url.startsWith('https://')) return { refused: WORDS.uploadNoPicture(WORKING_GROUPS.discordUploadCommand) };
+  const type = PICTURE_TYPES[String(a.content_type ?? '').split(';')[0].trim().toLowerCase()] ?? BY_EXT[String(a.filename ?? '').split('.').pop()?.toLowerCase() ?? ''];
+  if (!type) return { refused: WORDS.uploadNotPicture };
+  const size = Number(a.size);
+  if (!Number.isSafeInteger(size) || size <= 0) return { refused: WORDS.uploadNoPicture(WORKING_GROUPS.discordUploadCommand) };
+  if (size > MAX_BYTES) return { refused: WORDS.uploadTooBig };
+  return { url: a.url, contentType: type, size };
+}
+
+/** The recipe form and the publishing agreement (Discord's newer form parts: a text block, then labelled fields). */
+export function uploadForm(heldId: number) {
+  return { type: 9, data: { custom_id: `${UPLOAD_SAVE}${heldId}`, title: WORDS.uploadTitle, components: [
+    { type: 10, content: WORDS.uploadIntro(UPLOAD_AGREEMENT) },
+    { type: 18, label: WORDS.madeByLabel, component: { type: 4, custom_id: 'made_by', style: 1, required: true, max_length: 200 } },
+    { type: 18, label: WORDS.kindLabel, component: { type: 3, custom_id: 'kind', required: true, options: KIND_OPTIONS } },
+    { type: 18, label: WORDS.howLabel, description: WORDS.howDescription, component: { type: 4, custom_id: 'how', style: 2, required: false, max_length: 4000 } },
+    { type: 18, label: WORDS.agreeLabel, component: { type: 22, custom_id: 'agree', required: true, min_values: 1, max_values: 1, options: [{ label: WORDS.agreeOption, value: 'agree' }] } },
+  ] } };
+}
+
+/** What a sent-back form holds, by field: a text, or a list (a select or the agreement box). */
+export function formValues(components: unknown): Map<string, string | string[]> {
+  const out = new Map<string, string | string[]>();
+  const walk = (c: unknown): void => {
+    if (Array.isArray(c)) { c.forEach(walk); return; }
+    if (!c || typeof c !== 'object') return;
+    const o = c as { custom_id?: unknown; value?: unknown; values?: unknown; component?: unknown; components?: unknown };
+    if (typeof o.custom_id === 'string') {
+      if (Array.isArray(o.values)) out.set(o.custom_id, o.values.map(String));
+      else if (typeof o.value === 'string') out.set(o.custom_id, o.value);
+    }
+    walk(o.component);
+    walk(o.components);
+  };
+  walk(components);
+  return out;
+}
+
+/** Fetches a held picture from Discord's servers (never anywhere else, never following a redirect), at most 8 MB. */
+async function fetchPicture(url: string): Promise<Buffer> {
+  if (!DISCORD_FILES.has(new URL(url).hostname)) throw new Error('not Discord');
+  const r = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(15_000) });
+  if (!r.ok) throw new Error(`status ${r.status}`);
+  if (Number(r.headers.get('content-length') ?? 0) > MAX_BYTES) throw new Error('too big');
+  const bytes = Buffer.from(await r.arrayBuffer());
+  if (!bytes.length || bytes.length > MAX_BYTES) throw new Error('too big');
+  return bytes;
+}
 
 /** The buttons under a shown Version: a box for a change, and a link to it on the site. */
 export function versionButtons(versionId: number, url: string) {
@@ -154,6 +217,67 @@ async function answer(i: Interaction, sql: Sql, deps: Deps, person: number, mine
     const found = await searchItems(sql, mine, typed);
     const many = mine.length > 1;
     return json({ type: 8, data: { choices: found.map((h) => ({ name: `${h.label} · ${h.board}${many ? ` (${h.group})` : ''}`.slice(0, 100), value: String(h.itemId) })) } });
+  }
+
+  // "Add as upload" (Nate, 2026-12-08, decision 5): your own message with one picture attached opens the recipe form
+  // and the publishing agreement. The fallback, /upload with the picture as an option, only while its switch is on.
+  const startUpload = async (a: Attachment | undefined, messageId: string | null): Promise<Answer> => {
+    const here = channel ? await threadItem(sql, channel) : null;
+    const group = here && isMember(here.group, person) ? here.group : mine.length === 1 ? mine[0] : null;
+    if (!group) return only(WORDS.uploadWhichGroup);
+    const open = uploadsOpen(group);
+    if (!open.open) return only(open.why);
+    const pic = pictureOf(a);
+    if ('refused' in pic) return only(pic.refused);
+    if (!channel) return only(WORDS.uploadWhichGroup);
+    const held = await holdPicture(sql, { group, person, channelId: channel, messageId, url: pic.url, contentType: pic.contentType, size: pic.size });
+    return json(uploadForm(held));
+  };
+  if (i.type === 2 && i.data?.type === 3 && i.data?.name === NAMES.addAsUpload) {
+    const m = i.data.target_id ? i.data.resolved?.messages?.[i.data.target_id] : undefined;
+    const authorId = m?.author?.id;
+    if (!m || !isId(authorId) || authorId !== i.member?.user?.id) return only(WORDS.uploadNotYours);
+    const atts = m.attachments ?? [];
+    if (atts.length > 1) return only(WORDS.uploadOnePicture);
+    if (!atts.length) return only(WORDS.uploadNoPicture(WORKING_GROUPS.discordUploadCommand));
+    return startUpload(atts[0], isId(m.id) ? m.id : null);
+  }
+  if (i.type === 2 && i.data?.name === NAMES.upload) {
+    if (!WORKING_GROUPS.discordUploadCommand) return only(WORDS.gone);
+    const id = String(opt('picture') ?? '');
+    return startUpload(i.data.resolved?.attachments?.[id], null);
+  }
+  // The form, sent back: agreed and saying who made it, the held picture is copied to the site at once and becomes an
+  // Upload with that recipe (unfinished is fine: "Recipe incomplete"). The answer is "thinking" first, then the result.
+  if (i.type === 5 && (i.data?.custom_id ?? '').startsWith(UPLOAD_SAVE)) {
+    const heldId = Number((i.data?.custom_id ?? '').slice(UPLOAD_SAVE.length));
+    const v = formValues(i.data?.components);
+    const agreed = v.get('agree');
+    if (!Array.isArray(agreed) || !agreed.includes('agree')) return only(WORDS.uploadNeedsAgreement);
+    const madeBy = String(v.get('made_by') ?? '').trim();
+    if (!madeBy) return only(WORDS.uploadNeedsMaker);
+    const kindRaw = v.get('kind');
+    const kind = Array.isArray(kindRaw) && (UPLOAD_KINDS as readonly string[]).includes(kindRaw[0]) ? kindRaw[0] : null;
+    const how = String(v.get('how') ?? '').trim();
+    if (!/^\d{1,15}$/.test(String(heldId))) return only(WORDS.uploadGone);
+    const held = await useHeldPicture(sql, heldId, person);
+    if (!held || !isMember(held.group, person)) return only(WORDS.uploadGone);
+    if (!uploadsOpen(held.group).open) { await clearHeldLink(sql, held.id); return only(WORDS.uploadGone); }
+    const token = i.token ?? '';
+    return {
+      ...json({ type: 5, data: { flags: 64 } }),
+      later: async () => {
+        try {
+          const saved = await saveUpload(held.group, await fetchPicture(held.url));
+          const u = await addUpload(sql, held.group, person, saved, { v: 1, made_by: madeBy, kind, anything_else: how }, UPLOAD_AGREEMENT);
+          await linkHeldPicture(sql, held.id, u.id);
+          await editOriginal(env, token, { content: WORDS.uploaded(`${SITE}/groups/${held.group}/upload/${u.id}`, u.complete), components: [] });
+        } catch {
+          await clearHeldLink(sql, held.id).catch(() => {});
+          await editOriginal(env, token, { content: WORDS.uploadFailed, components: [] });
+        }
+      },
+    };
   }
 
   // Slash commands.

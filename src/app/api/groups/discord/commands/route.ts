@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getPerson } from '~/lib/auth';
 import { WORKING_GROUPS } from '~/lib/config';
 import { upsertCommands } from '~/lib/groups/discord/api';
-import { COMMANDS } from '~/lib/groups/discord/commands';
+import { commandsToRegister } from '~/lib/groups/discord/commands';
 import { groupsDiscordEnv } from '~/lib/groups/discord/env';
 import { json } from '~/lib/groups/http';
 
@@ -17,6 +17,7 @@ export async function POST(request: Request) {
   if (!WORKING_GROUPS.discord || !WORKING_GROUPS.discordRegisterBy.includes(person)) return json({ error: 'Not found' }, 404);
   const env = groupsDiscordEnv();
   if (!env.applicationId || !env.guildId || !env.botToken) return json({ error: 'The Discord settings are missing in Vercel.' }, 503);
-  const r = await upsertCommands(env, COMMANDS);
-  return r.ok ? json({ ok: true, registered: COMMANDS.map((c) => c.name) }) : json({ ok: false, error: `Discord refused: ${r.failed.join(', ')}` }, 502);
+  const commands = commandsToRegister();
+  const r = await upsertCommands(env, commands);
+  return r.ok ? json({ ok: true, registered: commands.map((c) => c.name) }) : json({ ok: false, error: `Discord refused: ${r.failed.join(', ')}` }, 502);
 }

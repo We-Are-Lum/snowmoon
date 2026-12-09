@@ -6,11 +6,16 @@
  * /disconnect are for anyone in the server, since a member connects before they have the group's role. The site refuses
  * anyone who isn't a member anyway. Server channels only (contexts [0]).
  */
+import { WORKING_GROUPS } from '../../config';
+import { KIND_LABEL, UPLOAD_KINDS } from '../upload-recipe';
+
 export const SITE = 'https://snowmoon.party';
-export const NAMES = { note: 'note', notes: 'notes', show: 'show', link: 'link', unlink: 'unlink', addAsNote: 'Add as note', connect: 'connect', disconnect: 'disconnect' } as const;
+export const NAMES = { note: 'note', notes: 'notes', show: 'show', link: 'link', unlink: 'unlink', addAsNote: 'Add as note', connect: 'connect', disconnect: 'disconnect', addAsUpload: 'Add as upload', upload: 'upload' } as const;
 /** Button and box ids: "wg:ask:<Version id>" opens the box; "wg:ask-save:<Version id>" saves it. */
 export const ASK = 'wg:ask:';
 export const ASK_SAVE = 'wg:ask-save:';
+/** The upload form's id: "wg:upload:<held picture id>". */
+export const UPLOAD_SAVE = 'wg:upload:';
 export const MAX_NOTE = 2000;
 /** Whether a Discord interaction is the working groups' (one of their commands, or a "wg:" button or box), for the shared endpoint. */
 export function isGroupsInteraction(i: unknown): boolean {
@@ -32,12 +37,25 @@ export const COMMANDS = [
   { ...base, name: NAMES.link, description: 'Lead: link this thread to a Shot or Design.', options: [shot(true, 'The Shot or Design')] },
   { ...base, name: NAMES.unlink, description: 'Lead: unlink this thread from its Shot or Design.' },
   { type: 3, name: NAMES.addAsNote, contexts: [0], default_member_permissions: '0' },
+  // Nate, 2026-12-08 (decision 5): your own message with one picture attached becomes an Upload, after the recipe form
+  // and the publishing agreement.
+  { type: 3, name: NAMES.addAsUpload, contexts: [0], default_member_permissions: '0' },
   // Anyone in the server: a member connects before the bot gives them the group's role. A wrong code counts against
   // the Discord account that typed it (src/lib/discord/connections.ts).
   { type: 1, contexts: [0], name: NAMES.connect, description: 'Connect your Discord account to snowmoon.party, with the code from snowmoon.party/groups.',
     options: [{ type: 3, name: 'code', description: 'The code shown on snowmoon.party/groups', required: true, max_length: 20 }] },
   { type: 1, contexts: [0], name: NAMES.disconnect, description: 'Disconnect your Discord account from snowmoon.party.' },
 ] as const;
+
+/**
+ * The fallback, kept ready (Nate, 2026-12-09): if "Add as upload" turns out not to receive the message's picture, /upload
+ * takes the picture as an attachment option instead. Registered only while WORKING_GROUPS.discordUploadCommand is on.
+ */
+export const UPLOAD_COMMAND = { ...base, name: NAMES.upload, description: 'Add a picture as an Upload for your working group, with its recipe.',
+  options: [{ type: 11, name: 'picture', description: 'One picture (PNG, JPEG or WebP, at most 8 MB)', required: true }] } as const;
+
+/** What "Register the Discord commands" adds: the commands, and /upload only while its switch is on. */
+export const commandsToRegister = (): readonly { name: string }[] => (WORKING_GROUPS.discordUploadCommand ? [...COMMANDS, UPLOAD_COMMAND] : COMMANDS);
 
 export const WORDS = {
   off: 'Working groups in Discord are off.',
@@ -76,7 +94,28 @@ export const WORDS = {
   connectTooMany: 'Too many wrong codes from this Discord account. Try again in an hour.',
   disconnected: 'Disconnected: this Discord account is no longer connected to snowmoon.party, and your group\'s roles here are taken away.',
   notConnected: 'This Discord account isn\'t connected to snowmoon.party.',
+  uploadNotYours: 'Only your own message can become your Upload.',
+  uploadNoPicture: (fallback: boolean) => `That message has no picture the site can see.${fallback ? ' Use /upload with the picture instead.' : ''}`,
+  uploadOnePicture: 'One picture at a time for now: attach just one to the message.',
+  uploadNotPicture: 'Only a PNG, JPEG or WebP picture can be an Upload.',
+  uploadTooBig: 'A picture must be at most 8 MB.',
+  uploadWhichGroup: 'Use it in a thread linked to one of your group\'s Shots or Designs.',
+  uploadTitle: 'Add as upload',
+  uploadIntro: (agreement: string) => `To add this picture, agree to how it would be published: "${agreement}" Anything you leave out of the recipe can be added on the site.`,
+  madeByLabel: 'Who made it',
+  kindLabel: 'What kind',
+  howLabel: 'How it was made, if known',
+  howDescription: 'The tool, the prompt, the settings…',
+  agreeLabel: 'The agreement above',
+  agreeOption: 'I agree',
+  uploadNeedsAgreement: 'Agree to the publishing agreement first.',
+  uploadNeedsMaker: 'Say who made it.',
+  uploadGone: 'That form has expired. Use "Add as upload" again.',
+  uploaded: (url: string, complete: boolean) => `Added as an Upload: ${url}${complete ? '' : ' Recipe incomplete: add the rest on the site.'}`,
+  uploadFailed: 'The picture couldn\'t be copied just now. Use "Add as upload" again.',
 } as const;
+
+export const KIND_OPTIONS = UPLOAD_KINDS.map((k) => ({ label: KIND_LABEL[k], value: k }));
 
 /** The site's words for connecting a Discord account (the groups page; DRAFT, for Nate's reread). */
 export const CONNECT_WORDS = {

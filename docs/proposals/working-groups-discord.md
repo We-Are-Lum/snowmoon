@@ -47,8 +47,19 @@ to everything and the owner's "Register the Discord commands" button doesn't sho
    channel by accident.
 4. **"Add as note" takes only your own message** (Nate, 7 December: refused unless the message's author is the person
    using it), so nobody's words go in under someone else's name, and other people's words never reach the site.
-5. **Attachments:** `/note` takes no picture yet. The brief says a picture attached to `/note` is an Upload; that comes
-   with Uploads' recipes (#292) and the switch for Uploads, in a later step.
+5. **Uploads from Discord** (Nate, 8 December, decision 5: "attach one picture to your own message, then "Add as
+   upload" opens the recipe form and the publishing agreement; the site copies it at once. One picture at a time for
+   now; no file field in a form"): "Add as upload" on your own message with one PNG, JPEG or WebP picture (at most 8 MB,
+   as on the site) opens Discord's form: the agreement in its exact words, who made it, what kind, how it was made (all
+   optional but who made it), and "I agree". Sent back, the site copies the picture from Discord's own servers at once
+   (never another address, never following a redirect), re-saves it without its metadata like every Upload, and makes
+   it the member's Upload with that recipe ("Recipe incomplete" until finished on the site). The form can't carry the
+   picture's link back, so the site holds the link for at most 15 minutes (`NEXT_groups_discord_uploads.sql`), clears
+   it once copied, and deletes unused ones after a day. In a linked thread the Upload goes to that thread's group;
+   elsewhere, to the member's only group. **Fallback, kept ready** (Nate, 9 December): if the real app shows "Add as
+   upload" doesn't receive the picture, `/upload` with the picture as an attachment option opens the same form; it is
+   off (`WORKING_GROUPS.discordUploadCommand`), neither registered nor accepted until switched on. Tested for real once
+   #297 is on for ep1 only.
 6. **One switch for all groups** (today there is one group). A per-group switch can come with the second group.
 7. **Not in this step:** Runs in Discord (the change list, Go, new Versions posted by the site), Pick, Compare,
    `/board`, `/budget`, `/share`.
@@ -85,7 +96,8 @@ second app):
 5. **The group's channels:** a private forum channel per Scene or Study, seen only by that role (and the bot); a post
    per Shot or Design; in each post, `/link shot:` it (the lead).
 6. After "Register the Discord commands": Server Settings → Integrations → Snowmoon → let the group's role use
-   `/note`, `/notes`, `/show`, `/link`, `/unlink` and "Add as note" (hidden from everyone else by default). `/connect`
+   `/note`, `/notes`, `/show`, `/link`, `/unlink`, "Add as note" and "Add as upload" (hidden from everyone else by
+   default). `/connect`
    and `/disconnect` are for anyone in the server: a member connects before they have the role.
 
 **In Vercel** (Production; values never in chat): `DISCORD_GROUPS_ROLES` = `ep1:<the role ID>`. Not
@@ -100,23 +112,26 @@ the members' agreement, and `WORKING_GROUPS.discord = true`, then "Register the 
 
 ## The database
 
-Two files, neither applied; both need to be before this merges, in this order, each tested in PGlite by
+Three files, none applied; all need to be before this merges, in this order, each tested in PGlite by
 `npm run test:groups-discord`:
 
 1. `supabase/migrations/NEXT_groups_discord.sql`: the thread links, and each note's `via` (site or Discord) and where
    a Discord note came from.
 2. `supabase/migrations/NEXT_discord_connections.sql` (8 December): connected Discord accounts, one-time codes (as
-   sha256) and wrong tries.
+   sha256) and wrong tries. A code is used in one atomic step (a single update while unused and in time; Nate, 9
+   December), tested with two uses at once.
+3. `supabase/migrations/NEXT_groups_discord_uploads.sql` (9 December): a picture from "Add as upload", held for the
+   form (at most 15 minutes), and the Upload it became.
 
 ## Principles
 
 - **P4a (sign-in for writes):** the endpoint can't require a site sign-in (Discord sends it). It is a checked exemption,
   as Nate approved for X posts on this route on 2026-11-26, and for working groups on 2026-12-07 ("My P4a answer is
   yes: the same exemption as X posts, for this route."): signature first (401), then the server, then a member's
-  Discord account; it keeps only the group's notes and thread links, which only the group sees. **Amended 8 December
-  for connected accounts, awaiting Nate's yes:** the member is now found through their own connected account (a
-  database read), and `/connect` and `/disconnect` work before that check, touching only the caller's own connection
-  (checked in `scripts/lib/p4a.ts`, with planted faults).
+  Discord account; it keeps only the group's notes and thread links, which only the group sees. **Amended for connected
+  accounts, with Nate's yes on 9 December:** "My yes to the amended P4a exemption: after the signature and server
+  checks, the groups handler finds the person through their connected account; /connect and /disconnect act only on
+  the caller's own connection." Checked in `scripts/lib/p4a.ts`, with planted faults.
 - **People do the creative acts:** every note is a member's own words; the site only files it.
 - **Privacy:** only what a member chose to make a note reaches the site; pictures reach Discord only when a member
   shows one in a linked thread, and Discord keeps them under its own terms (the draft legal lines say so). Since 8

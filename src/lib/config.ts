@@ -60,12 +60,15 @@ export const ADMINS: readonly number[] = [6786, 193912];
  *   own Discord account with a one-time code (/connect; src/lib/discord/connections.ts, Nate 2026-12-08: it replaced
  *   DISCORD_GROUPS_MEMBERS); anyone else is refused.
  * - `discordRegisterBy`: who may register the commands in the server (it uses the bot token, kept in Vercel).
+ * - `discordUploadCommand`: the fallback /upload command (a picture as an attachment option), kept ready in case "Add as
+ *   upload" doesn't receive the message's picture in the real app (Nate, 2026-12-09). Off: not registered, and refused.
  */
 export const WORKING_GROUPS = {
   uploads: true as boolean,
   privacyCloudflareLine: false as boolean,
   discord: false as boolean,
   discordRegisterBy: [6786] as readonly number[],
+  discordUploadCommand: false as boolean,
   models: [
     { id: 'openai/gpt-image-2.5-sunburst', name: 'GPT Image 2.5 Sunburst', maker: 'OpenAI' },
     { id: 'google/gemini-3.1-flash-image', name: 'Gemini 3.1 Flash Image', maker: 'Google' },

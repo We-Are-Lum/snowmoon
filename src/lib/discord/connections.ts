@@ -78,14 +78,17 @@ export async function useConnectCode(sql: Sql, discordUserId: string, typed: str
     const [m] = await tx<{ n: number }[]>`select count(*)::int as n from studio.discord_connect_misses where discord_user_id = ${discordUserId} and at > now() - interval '1 hour'`;
     if (m.n >= CONNECT.missesPerHour) return { ok: false, why: 'too-many-tries' };
     const code = normalizeCode(typed);
-    const [c] = code ? await tx<{ person: string }[]>`select person from studio.discord_connect_codes
-      where code_hash = ${hash(code)} and used_at is null and expires_at > now() for update` : [];
+    // One atomic step (Nate, 2026-12-09): a single update that only succeeds while the code is unused and in time, so
+    // two uses at once can't both succeed (the second waits for the first, then finds it used).
+    const [c] = code ? await tx<{ person: string }[]>`update studio.discord_connect_codes set used_at = now(), used_by = ${discordUserId}
+      where code_hash = ${hash(code)} and used_at is null and expires_at > now() returning person` : [];
     if (!code || !c) {
       await tx`insert into studio.discord_connect_misses (discord_user_id) values (${discordUserId})`;
       return { ok: false, why: m.n + 1 >= CONNECT.missesPerHour ? 'too-many-tries' : 'wrong' };
     }
     const person = Number(c.person);
-    await tx`update studio.discord_connect_codes set used_at = now(), used_by = ${discordUserId} where code_hash = ${hash(code!)}`;
+    // One person's two codes used at once, from two Discord accounts: one after the other.
+    await tx`select pg_advisory_xact_lock(hashtext(${`discord-person:${person}`}))`;
     const ended = await tx<{ discord_user_id: string }[]>`update studio.discord_connections set ended_at = now(), ended_by = 'replaced'
       where ended_at is null and (person = ${person} or discord_user_id = ${discordUserId}) returning discord_user_id`;
     await tx`insert into studio.discord_connections (person, discord_user_id) values (${person}, ${discordUserId})`;

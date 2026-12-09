@@ -238,7 +238,7 @@ function RegisterDiscord() {
   return (
     <section className="gr-section" aria-label="Discord">
       <h2>Discord</h2>
-      <p className="gr-note">Adds /note, /notes, /show, /link, /unlink, “Add as note”, /connect and /disconnect to the Snowmoon server, beside /xpost.</p>
+      <p className="gr-note">Adds /note, /notes, /show, /link, /unlink, “Add as note”, “Add as upload”, /connect and /disconnect to the Snowmoon server, beside /xpost.</p>
       <button className="gr-btn" onClick={async () => {
         setSaid('Registering…');
         const r = await send('/api/groups/discord/commands', 'POST');

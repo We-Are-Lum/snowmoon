@@ -128,6 +128,49 @@ await pg.exec(mig);
   await pg.exec(mig2);
 }
 
+// --- NEXT_groups_discord_uploads.sql: a picture from Discord, held for the form ------------------------------------
+{
+  const FILE3 = 'supabase/migrations/NEXT_groups_discord_uploads.sql';
+  const t3 = read(FILE3);
+  const at3 = (h: string) => t3.indexOf(`\n-- ${h}`);
+  const part = (a: string, b: string | null) => t3.slice(t3.indexOf('\n', at3(a) + 1) + 1, b ? at3(b) : t3.length);
+  const dry3 = strip(part('A. DRY RUN', 'B. MIGRATION')), mig3 = strip(part('B. MIGRATION', 'C. READ-BACK')), rb3 = part('C. READ-BACK', 'D. UNDO').trim();
+  const undo3 = part('D. UNDO', null).split('\n').filter((l) => l.startsWith('-- ')).map((l) => l.slice(3)).filter((l) => !/^Paste|^UNDO/.test(l)).join('\n');
+  check('U-M1 the file says who runs it, that it is not applied, and runs after the other two NEXT files; unnumbered', /MUST RUN AS postgres/.test(t3) && /Supabase SQL Editor/.test(t3) && /NOT APPLIED anywhere/.test(t3) && /run it after the other two NEXT files/.test(t3) && /^NEXT_/.test(path.basename(FILE3)));
+  check('U-M2 A ends in rollback, B in commit, C in a rolled-back read-back ending READ-BACK PASSED, D undoes; the dry run is the migration word for word',
+    dry3.endsWith('rollback;') && mig3.endsWith('commit;') && rb3.startsWith('begin;') && rb3.endsWith('rollback;') && /READ-BACK PASSED/.test(rb3) && /drop table if exists studio\.group_discord_uploads/.test(undo3)
+    && dry3.slice(0, -'rollback;'.length) === mig3.slice(0, -'commit;'.length));
+  check('U-M3 the read-back inserts and deletes a realistic held picture and its Upload, and sets no role', /insert into studio\.group_discord_uploads/.test(rb3) && /delete from studio\.group_discord_uploads/.test(rb3) && /group_add_upload\(/.test(rb3) && /delete from studio\.group_uploads/.test(rb3) && !/set role/i.test(rb3));
+  const has = async () => Number((await pg.query<{ n: number }>(`select count(*)::int as n from information_schema.tables where table_schema = 'studio' and table_name = 'group_discord_uploads'`)).rows[0].n);
+  await pg.exec(dry3);
+  const afterDry = await has();
+  await pg.exec(mig3);
+  check('U-M4 the dry run leaves nothing; B makes the table and applies twice; C passes and keeps nothing', afterDry === 0 && (await has()) === 1 && !(await throws(() => pg.exec(mig3))) && !(await throws(() => pg.exec(rb3)))
+    && Number((await pg.query<{ n: number }>(`select (select count(*) from studio.group_discord_uploads) + (select count(*) from studio.group_uploads) as n`)).rows[0].n) === 0);
+  for (const [label, from, to] of [
+    ['a link may point anywhere', "attachment_url text check (attachment_url is null or attachment_url ~ '^https://(cdn\\.discordapp\\.com|media\\.discordapp\\.net)/'),", 'attachment_url text,'],
+    ['a picture may be held more than 15 minutes', "constraint group_discord_uploads_fifteen_minutes check (expires_at > made_at and expires_at <= made_at + interval '15 minutes'),", ''],
+    ['the link may stay after the Upload is made', 'constraint group_discord_uploads_link_cleared check (upload_id is null or attachment_url is null),', ''],
+    ['studio_writer may rewrite whose picture it is', 'grant update (used_at, upload_id, attachment_url) on studio.group_discord_uploads to studio_writer;', 'grant update on studio.group_discord_uploads to studio_writer;'],
+  ] as const) {
+    const bad = new PGlite();
+    await bad.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;`);
+    for (const f of readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort()) await bad.exec(read(`supabase/migrations/${f}`));
+    await bad.exec(mig3.split(from).join(to));
+    proof(`C fails when ${label}`, await throws(() => bad.exec(rb3), /READ-BACK FAILED/));
+    await bad.close();
+  }
+  await pg.exec(`do $$ declare u bigint; begin
+    u := studio.group_add_upload('ep1', 193912, 'groups/uploads/ep1/f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1.png', repeat('f', 64), 10, 10, 'Garance', 'By hand', repeat('x', 40), '{"v": 1, "made_by": "Garance", "kind": "hand"}', false);
+    insert into studio.group_discord_uploads (group_key, person, channel_id, content_type, size_bytes, expires_at, used_at, upload_id) values ('ep1', 193912, '1312345678901234567', 'image/png', 10, now() + interval '1 minute', now(), u); end $$;`);
+  check('U-M5 D is refused once an Upload came from Discord', await throws(() => pg.exec(undo3), /UNDO REFUSED/));
+  await pg.exec('rollback');
+  await pg.exec(`delete from studio.group_discord_uploads; delete from studio.group_upload_recipe_edits; delete from studio.group_uploads;`);
+  await pg.exec(undo3);
+  check('U-M6 D undoes it when nothing came from Discord', (await has()) === 0);
+  await pg.exec(mig3);
+}
+
 // --- A stand-in for Discord's REST API ----------------------------------------------------------------------------
 type Got = { method: string; url: string; headers: IncomingMessage['headers']; body: Buffer };
 const got: Got[] = [];
@@ -257,13 +300,22 @@ const roleCalls = () => got.filter((x) => x.url.includes('/roles/')).map((x) => 
   check('K8 Garance connects his own account with his own code', content(gc) === C.WORDS.connected('@garance') && (await K.personForDiscord(sql as never, D.garance)) === GARANCE);
   const state = (await (await connRoute.GET(authed(GARANCE))).json()) as { connected: { since: string } | null };
   check('K9 the page learns since when, never the Discord account itself', !!state.connected && !Number.isNaN(Date.parse(state.connected.since)) && !JSON.stringify(state).includes(D.garance));
+  // Using a code is one atomic step (Nate, 2026-12-09): two uses at once, from two Discord accounts, can't both succeed.
+  const twin = await K.makeConnectCode(sql as never, 6161);
+  const both = await Promise.all([K.useConnectCode(sql as never, '1300000000000000006', twin.ok ? twin.code : ''), K.useConnectCode(sql as never, '1300000000000000007', twin.ok ? twin.code : '')]);
+  const conns = await count('discord_connections', `person = 6161`);
+  const connSrc = read('src/lib/discord/connections.ts').replace(/\/\/.*$/gm, '');
+  check('K9b one code used twice at once: exactly one succeeds, the other is a wrong try, one connection made; the use is a single update guarded by "unused and in time"',
+    both.filter((b) => b.ok).length === 1 && both.filter((b) => !b.ok && b.why === 'wrong').length === 1 && conns === 1
+    && /update studio\.discord_connect_codes set used_at = now\(\), used_by = \$\{discordUserId\}\s+where code_hash = \$\{hash\(code\)\} and used_at is null and expires_at > now\(\) returning person/.test(connSrc) && !/for update/.test(connSrc));
+  for (const d of ['1300000000000000006', '1300000000000000007']) await K.disconnectDiscord(sql as never, d);
   // Wrong tries: 5 an hour per Discord account, then even a right code is refused.
   const tries = [];
   for (let k = 0; k < 5; k++) tries.push(content(await connect(D.stranger, `WRONG-COD${k}`)));
   const o = await makeCode(OTHER_LEAD);
   const blocked = await connect(D.stranger, o.code ?? '');
   check('K10 five wrong codes from one Discord account in an hour; after that even a right one is refused', tries.slice(0, 4).every((t) => t === C.WORDS.connectWrong) && tries[4] === C.WORDS.connectTooMany
-    && content(blocked) === C.WORDS.connectTooMany && (await K.personForDiscord(sql as never, D.stranger)) === null && (await count('discord_connect_codes', 'used_at is not null')) === 2);
+    && content(blocked) === C.WORDS.connectTooMany && (await K.personForDiscord(sql as never, D.stranger)) === null && (await count('discord_connect_codes', `used_at is not null and used_by = '${D.stranger}'`)) === 0);
   const oc = await connect(D.other, o.code ?? '');
   check('K11 the code still works for another account (wrong tries count per Discord account)', content(oc) === C.WORDS.connected('your account') && (await K.personForDiscord(sql as never, D.other)) === OTHER_LEAD);
   // At most 5 codes an hour per person.
@@ -459,6 +511,114 @@ const otherV = await addV(otherItem, '#900', [], 'other', otherRun);
   check('AM4 outside a linked thread, or a message with no text: refused', content(loose) === C.WORDS.notLinkedHere && content(blank) === C.WORDS.messageNoText);
 }
 
+// "Add as upload" (Nate, 2026-12-08, decision 5), and the /upload fallback kept ready (2026-12-09).
+{
+  const CDN = 'https://cdn.discordapp.com/attachments/1400000000000000001/1600000000000000001/pods.png?ex=1&is=2&hm=3';
+  const picture = await sharp({ create: { width: 120, height: 80, channels: 3, background: '#2a4' } }).png().withMetadata({ exif: { IFD0: { Artist: 'someone' } } }).toBuffer();
+  let cdnStatus = 200;
+  const realFetch = globalThis.fetch;
+  const fetched: string[] = [];
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input instanceof Request ? input.url : input);
+    if (url.startsWith('https://cdn.discordapp.com/') || url.startsWith('https://media.discordapp.net/')) {
+      fetched.push(url);
+      return cdnStatus === 200 ? new Response(new Uint8Array(picture), { status: 200, headers: { 'content-type': 'image/png', 'content-length': String(picture.length) } }) : new Response('gone', { status: cdnStatus });
+    }
+    return realFetch(input, init);
+  }) as typeof fetch;
+  const att = (o: Partial<{ id: string; filename: string; content_type: string; size: number; url: string }> = {}) => ({ id: '1600000000000000001', filename: 'pods.png', content_type: 'image/png', size: picture.length, url: CDN, ...o });
+  const message = (author: string, attachments: unknown[], id = '1700000000000000011') => ({ [id]: { id, content: 'the pods, facing out', channel_id: THREAD, timestamp: '2026-12-09T02:30:00.000Z', author: { id: author, username: 'x' }, attachments } });
+  const addAsUpload = (who: string, author: string, attachments: unknown[], channel = THREAD) => call({ ...base(who, channel), type: 2, data: { name: 'Add as upload', type: 3, target_id: '1700000000000000011', resolved: { messages: message(author, attachments) } } });
+  const form = (who: string, custom_id: string, f: { made_by?: string; kind?: string[]; how?: string; agree?: string[] }) => call({ ...base(who, THREAD), type: 5, data: { custom_id, components: [
+    { type: 10, id: 1 },
+    { type: 18, id: 2, component: { type: 4, id: 3, custom_id: 'made_by', value: f.made_by ?? '' } },
+    { type: 18, id: 4, component: { type: 3, id: 5, custom_id: 'kind', values: f.kind ?? [] } },
+    { type: 18, id: 6, component: { type: 4, id: 7, custom_id: 'how', value: f.how ?? '' } },
+    { type: 18, id: 8, component: { type: 22, id: 9, custom_id: 'agree', values: f.agree ?? [] } },
+  ] } });
+  const uploadsBefore = await count('group_uploads');
+  const theirs = await addAsUpload(D.nate, D.garance, [att()]);
+  check('UP1 "Add as upload" on someone else\'s message (the lead included): refused, nothing held', ephemeral(theirs) && content(theirs) === C.WORDS.uploadNotYours && (await count('group_discord_uploads')) === 0);
+  const none = await addAsUpload(D.garance, D.garance, []), two = await addAsUpload(D.garance, D.garance, [att(), att({ id: '1600000000000000002' })]);
+  const gif = await addAsUpload(D.garance, D.garance, [att({ filename: 'a.gif', content_type: 'image/gif' })]), big = await addAsUpload(D.garance, D.garance, [att({ size: 9 * 1024 * 1024 })]);
+  const elsewhere = await addAsUpload(D.garance, D.garance, [att({ url: 'https://example.com/pods.png' })]), notHttps = await addAsUpload(D.garance, D.garance, [att({ url: 'http://cdn.discordapp.com/a/b/pods.png' })]);
+  check('UP2 no picture, two pictures, a GIF, over 8 MB, or a link not on Discord\'s own servers: each refused with its reason, nothing held',
+    content(none) === C.WORDS.uploadNoPicture(false) && content(two) === C.WORDS.uploadOnePicture && content(gif) === C.WORDS.uploadNotPicture && content(big) === C.WORDS.uploadTooBig
+    && content(elsewhere) === C.WORDS.uploadNoPicture(false) && content(notHttps) === C.WORDS.uploadNoPicture(false) && (await count('group_discord_uploads')) === 0);
+  const open = await addAsUpload(D.garance, D.garance, [att()]);
+  const f = body(open) as { type: number; data: { custom_id: string; title: string; components: { type: number; content?: string; label?: string; component?: { type: number; custom_id: string; required?: boolean; options?: { value: string }[]; min_values?: number } }[] } };
+  const [held] = await sql<{ id: string; person: string; group_key: string; message_id: string; attachment_url: string; mins: number }[]>`select id, person, group_key, message_id, attachment_url, extract(epoch from expires_at - made_at)::int / 60 as mins from studio.group_discord_uploads`;
+  const { UPLOAD_AGREEMENT } = await import('../src/lib/groups/access');
+  check('UP3 your own message with one picture: the form opens at once (the agreement in its exact words, who made it, what kind, how, "I agree"), the picture\'s link held 15 minutes',
+    f.type === 9 && f.data.custom_id === `${C.UPLOAD_SAVE}${held.id}` && f.data.title === 'Add as upload' && f.data.components.length === 5 && f.data.components[0].type === 10 && f.data.components[0].content!.includes(`"${UPLOAD_AGREEMENT}"`)
+    && f.data.components.slice(1).every((c) => c.type === 18) && f.data.components[2].component!.options!.map((o) => o.value).join() === 'ai,hand,photo,code,other'
+    && f.data.components[4].component!.type === 22 && f.data.components[4].component!.required === true && f.data.components[4].component!.min_values === 1
+    && Number(held.person) === GARANCE && held.group_key === 'ep1' && held.message_id === '1700000000000000011' && held.attachment_url === CDN && held.mins === 15 && fetched.length === 0);
+  const id = `${C.UPLOAD_SAVE}${held.id}`;
+  const noAgree = await form(D.garance, id, { made_by: 'Garance', kind: ['ai'], agree: [] }), noMaker = await form(D.garance, id, { made_by: '  ', kind: ['ai'], agree: ['agree'] });
+  const notHis = await form(D.nate, id, { made_by: 'Nate', kind: ['ai'], agree: ['agree'] });
+  check('UP4 sent back without agreeing, without who made it, or by another member: refused, the picture still held for its owner',
+    content(noAgree) === C.WORDS.uploadNeedsAgreement && content(noMaker) === C.WORDS.uploadNeedsMaker && content(notHis) === C.WORDS.uploadGone && (await count('group_discord_uploads', 'used_at is null')) === 1);
+  got.length = 0;
+  const ok = await form(D.garance, id, { made_by: 'Garance', kind: ['ai'], how: 'Midjourney v7, "a pod facing out"', agree: ['agree'] });
+  check('UP5 agreed and saying who made it: "thinking", privately, then the copy', JSON.stringify(body(ok)) === '{"type":5,"data":{"flags":64}}' && typeof ok.later === 'function');
+  await ok.later!();
+  const [u] = await sql<{ id: string; uploaded_by: string; agreement: string; recipe: Record<string, unknown>; recipe_complete: boolean; media_key: string; sha256: string }[]>`select id, uploaded_by, agreement, recipe, recipe_complete, media_key, sha256 from studio.group_uploads order by id desc limit 1`;
+  const [after] = await sql<{ used_at: Date | null; upload_id: string | null; attachment_url: string | null }[]>`select used_at, upload_id, attachment_url from studio.group_discord_uploads where id = ${held.id}`;
+  const edit = got.find((x) => x.method === 'PATCH');
+  const said = edit ? (JSON.parse(edit.body.toString()) as { content: string }).content : '';
+  const stored = readFileSync(path.join(STORE, 'public', u.media_key));
+  const meta = await sharp(stored).metadata();
+  check('UP6 the picture is copied from Discord at once and becomes Garance\'s Upload, with the agreement\'s exact words and the form\'s recipe (unfinished: "Recipe incomplete")',
+    (await count('group_uploads')) === uploadsBefore + 1 && Number(u.uploaded_by) === GARANCE && u.agreement === UPLOAD_AGREEMENT && u.recipe.made_by === 'Garance' && u.recipe.kind === 'ai'
+    && u.recipe.anything_else === 'Midjourney v7, "a pod facing out"' && u.recipe_complete === false && fetched.length === 1 && fetched[0] === CDN);
+  check('UP7 kept as the site keeps every Upload: re-saved without its metadata, on the readers\' picture store', /^groups\/uploads\/ep1\/[0-9a-f]{32}\.png$/.test(u.media_key) && !meta.exif && meta.width === 120);
+  check('UP8 the held link is used, linked to the Upload and cleared; the reply says where it is and that its recipe is incomplete',
+    !!after.used_at && Number(after.upload_id) === Number(u.id) && after.attachment_url === null && said === C.WORDS.uploaded(`https://snowmoon.party/groups/ep1/upload/${u.id}`, false) && /Recipe incomplete/.test(said));
+  const twice = await form(D.garance, id, { made_by: 'Garance', kind: ['ai'], agree: ['agree'] });
+  check('UP9 the same form sent again: refused (single use), nothing new', content(twice) === C.WORDS.uploadGone && (await count('group_uploads')) === uploadsBefore + 1);
+  // A copy that fails: said so, the link cleared, nothing made.
+  const open2 = await addAsUpload(D.garance, D.garance, [att()]);
+  const id2 = (body(open2) as { data: { custom_id: string } }).data.custom_id;
+  cdnStatus = 404; got.length = 0;
+  const bad = await form(D.garance, id2, { made_by: 'Garance', kind: ['hand'], agree: ['agree'] });
+  await bad.later!();
+  cdnStatus = 200;
+  const [b2] = await sql<{ attachment_url: string | null; upload_id: string | null }[]>`select attachment_url, upload_id from studio.group_discord_uploads where id = ${Number(id2.slice(C.UPLOAD_SAVE.length))}`;
+  check('UP10 a copy that fails: said so, the link cleared, no Upload', b2.attachment_url === null && b2.upload_id === null && (await count('group_uploads')) === uploadsBefore + 1
+    && (JSON.parse(got.find((x) => x.method === 'PATCH')!.body.toString()) as { content: string }).content === C.WORDS.uploadFailed);
+  // Too late: the form was open more than 15 minutes.
+  const open3 = await addAsUpload(D.garance, D.garance, [att()]);
+  const id3 = (body(open3) as { data: { custom_id: string } }).data.custom_id;
+  await sql`reset role`;
+  await sql`update studio.group_discord_uploads set made_at = now() - interval '20 minutes', expires_at = now() - interval '5 minutes' where id = ${Number(id3.slice(C.UPLOAD_SAVE.length))}`;
+  await sql`set role studio_writer`;
+  const late = await form(D.garance, id3, { made_by: 'Garance', kind: ['hand'], agree: ['agree'] });
+  check('UP11 after 15 minutes: refused, use it again', content(late) === C.WORDS.uploadGone);
+  // Uploads off, or a member of two groups outside a linked thread.
+  (WORKING_GROUPS as { uploads: boolean }).uploads = false;
+  const off = await addAsUpload(D.garance, D.garance, [att()]);
+  (WORKING_GROUPS as { uploads: boolean }).uploads = true;
+  const other = WORKING_GROUPS.groups.find((g) => g.key === 'other') as unknown as { members: number[] };
+  other.members.push(GARANCE);
+  const which = await addAsUpload(D.garance, D.garance, [att()], LOOSE);
+  other.members.pop();
+  check('UP12 while uploads are off: refused with the reason; a member of two groups outside a linked thread is asked to use one', content(off) === 'Uploads are off for now.' && content(which) === C.WORDS.uploadWhichGroup);
+  // The fallback /upload: refused while its switch is off; on, the same form from the attachment option.
+  const slash = (who: string) => call({ ...base(who, THREAD), type: 2, data: { name: 'upload', type: 1, options: [{ name: 'picture', value: '1600000000000000009' }], resolved: { attachments: { '1600000000000000009': att({ id: '1600000000000000009' }) } } } });
+  const fbOff = await slash(D.garance);
+  (WORKING_GROUPS as { discordUploadCommand: boolean }).discordUploadCommand = true;
+  const fbOn = await slash(D.garance);
+  const regOn = C.commandsToRegister().map((c) => c.name);
+  (WORKING_GROUPS as { discordUploadCommand: boolean }).discordUploadCommand = false;
+  check('UP13 /upload: off, refused and not registered; on, it opens the same form from the picture option, and registering adds it',
+    content(fbOff) === C.WORDS.gone && (body(fbOn) as { type: number; data?: { custom_id?: string } }).type === 9 && /^wg:upload:\d+$/.test((body(fbOn) as { data: { custom_id: string } }).data.custom_id)
+    && !C.commandsToRegister().some((c) => c.name === 'upload') && regOn.includes('upload'));
+  check('UP14 the "Add as upload" link from Discord is never something else\'s: only the two Discord file servers, over https, without following a redirect',
+    /redirect: 'error'/.test(read('src/lib/groups/discord/interactions.ts')) && /new Set\(\['cdn\.discordapp\.com', 'media\.discordapp\.net'\]\)/.test(read('src/lib/groups/discord/interactions.ts')));
+  globalThis.fetch = realFetch;
+}
+
 // The site shows where a note came from.
 {
   const view = await S.itemView(W, 'ep1', f21);
@@ -478,9 +638,9 @@ const otherV = await addV(otherItem, '#900', [], 'other', otherRun);
 // Registering the commands, beside /xpost.
 {
   const cmds = C.COMMANDS as readonly { name: string; contexts: readonly number[]; default_member_permissions?: string }[];
-  check('R1 the commands: /note, /notes, /show, /link, /unlink and "Add as note" (hidden until Nate allows the groups\' roles), then /connect and /disconnect (anyone in the server); server only',
-    cmds.map((c) => c.name).join() === 'note,notes,show,link,unlink,Add as note,connect,disconnect' && cmds.every((c) => JSON.stringify(c.contexts) === '[0]')
-    && cmds.slice(0, 6).every((c) => c.default_member_permissions === '0') && cmds.slice(6).every((c) => c.default_member_permissions === undefined));
+  check('R1 the commands: /note, /notes, /show, /link, /unlink, "Add as note" and "Add as upload" (hidden until Nate allows the groups\' roles), then /connect and /disconnect (anyone in the server); server only',
+    cmds.map((c) => c.name).join() === 'note,notes,show,link,unlink,Add as note,Add as upload,connect,disconnect' && cmds.every((c) => JSON.stringify(c.contexts) === '[0]')
+    && cmds.slice(0, 7).every((c) => c.default_member_permissions === '0') && cmds.slice(7).every((c) => c.default_member_permissions === undefined));
   got.length = 0;
   const r = await API.upsertCommands(env, C.COMMANDS);
   check('R2 each is added or updated one by one with the bot token (never the bulk overwrite that would remove /xpost)', r.ok && got.length === C.COMMANDS.length && got.every((x) => x.method === 'POST' && x.url === `/applications/${APP}/guilds/${GUILD}/commands` && x.headers.authorization === 'Bot test-bot-token'));
@@ -490,7 +650,7 @@ const otherV = await addV(otherItem, '#900', [], 'other', otherRun);
   const out = await route.POST(req(null)), gar = await route.POST(req(GARANCE));
   got.length = 0;
   const ok = await route.POST(req(NATE));
-  check('R3 the register route: signed out 401, a member who isn\'t the owner 404, the owner registers all eight', out.status === 401 && gar.status === 404 && ok.status === 200 && got.length === 8);
+  check('R3 the register route: signed out 401, a member who isn\'t the owner 404, the owner registers all nine (not /upload while its switch is off)', out.status === 401 && gar.status === 404 && ok.status === 200 && got.length === 9);
   (WORKING_GROUPS as { discord: boolean }).discord = false;
   const off = await route.POST(req(NATE));
   const groups = await import('../src/app/api/groups/route');

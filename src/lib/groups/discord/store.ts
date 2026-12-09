@@ -71,3 +71,38 @@ export async function searchItems(sql: Sql, groups: string[], typed: string): Pr
     order by b.title, i.label limit 25`;
   return rows.map((r) => ({ itemId: n(r.id)!, group: r.group_key, label: r.label, kind: r.kind, board: r.title }));
 }
+
+/**
+ * A picture a member chose with "Add as upload" (or /upload), held while Discord's form is open (Nate, 2026-12-08,
+ * decision 5; NEXT_groups_discord_uploads.sql): the form must be Discord's first answer and doesn't carry the picture's
+ * link back, so the link waits here, at most 15 minutes. Used once; then the Upload it became is linked and the link
+ * cleared (or cleared if the copy failed). Links never used are deleted after a day.
+ */
+export type HeldPicture = { id: number; group: string; person: number; channelId: string; messageId: string | null; url: string; contentType: string; size: number };
+export const HOLD_MINUTES = 15;
+
+export async function holdPicture(sql: Sql, p: Omit<HeldPicture, 'id'>): Promise<number> {
+  await sql`delete from studio.group_discord_uploads where used_at is null and expires_at < now() - interval '1 day'`;
+  const [r] = await sql<{ id: string }[]>`insert into studio.group_discord_uploads (group_key, person, channel_id, message_id, attachment_url, content_type, size_bytes, expires_at)
+    values (${p.group}, ${p.person}, ${p.channelId}, ${p.messageId}, ${p.url}, ${p.contentType}, ${p.size}, now() + make_interval(mins => ${HOLD_MINUTES})) returning id`;
+  return n(r.id)!;
+}
+
+/** The form came back: the held picture, used once, only by the member who chose it and only in time; else null. */
+export async function useHeldPicture(sql: Sql, id: number, person: number): Promise<HeldPicture | null> {
+  if (!Number.isSafeInteger(id) || id <= 0) return null;
+  const [r] = await sql<{ id: string; group_key: string; person: string; channel_id: string; message_id: string | null; attachment_url: string; content_type: string; size_bytes: number }[]>`
+    update studio.group_discord_uploads set used_at = now() where id = ${id} and person = ${person} and used_at is null and expires_at > now()
+    returning id, group_key, person, channel_id, message_id, attachment_url, content_type, size_bytes`;
+  return r ? { id: n(r.id)!, group: r.group_key, person: n(r.person)!, channelId: r.channel_id, messageId: r.message_id, url: r.attachment_url, contentType: r.content_type, size: r.size_bytes } : null;
+}
+
+/** The Upload it became; the Discord link is cleared at the same time. */
+export async function linkHeldPicture(sql: Sql, id: number, uploadId: number): Promise<void> {
+  await sql`update studio.group_discord_uploads set upload_id = ${uploadId}, attachment_url = null where id = ${id}`;
+}
+
+/** The copy failed: the link is cleared all the same (the member uses "Add as upload" again). */
+export async function clearHeldLink(sql: Sql, id: number): Promise<void> {
+  await sql`update studio.group_discord_uploads set attachment_url = null where id = ${id} and upload_id is null`;
+}

@@ -17,14 +17,16 @@ edition's own.
 > came from and when; and the Discord threads the lead linked to the group's pictures. If you connect your Discord
 > account: its Discord user ID, with your account, and when you connected and disconnected it; the one-time code you
 > make to connect it, scrambled, for a day; and, for a day, each wrong code typed with /connect, with the Discord
-> account that typed it.
+> account that typed it. A picture you add from Discord as an Upload is kept like any Upload, with the Discord message
+> it came from.
 
 ## Privacy, §7 (outside services): a new item
 
 > If your working group works in Discord: Discord receives what you type there and, when a member asks to show one,
 > a group picture with its name, and keeps them under its own terms and privacy policy. When you connect your Discord
 > account, we ask Discord to give it your group's role in the Snowmoon server, and to take the role away when you
-> disconnect or leave the group. It receives nothing else about you from us.
+> disconnect or leave the group. When you add a picture from Discord as an Upload, we copy it from Discord's servers.
+> It receives nothing else about you from us.
 
 ## Notes for the reread
 
@@ -35,6 +37,9 @@ edition's own.
   connecting and disconnecting stays (rows are never deleted). It keeps no Discord names. A one-time code is kept only
   as its sha256 ("scrambled"), and codes and wrong tries are deleted after a day. The v1 line "It keeps no Discord user
   IDs or names" is no longer true and is gone.
+- v2 (2026-12-09): "Add as upload" copies the member's own picture from Discord's servers once they agree (the same
+  agreement as on the site, in its exact words); the Discord link is held at most 15 minutes and cleared once copied
+  (unused ones deleted after a day); the Upload keeps which Discord message it came from.
 - Pictures go to Discord only when a member uses `/show` in a thread the lead linked; they are kept by Discord (in the
   message and on its media servers) under Discord's terms, as any picture posted there.
 - No new outside service beyond Discord; the X posts lines (branch `x-posts`) are separate and unchanged.
