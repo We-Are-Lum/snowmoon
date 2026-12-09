@@ -113,6 +113,7 @@
     "test:x-posts": "tsx --conditions=react-server scripts/test-x-posts.ts",
     "test:groups": "tsx --conditions=react-server scripts/test-groups.ts",
     "test:groups-discord": "tsx --conditions=react-server scripts/test-groups-discord.ts",
+    "test:group-review": "tsx --conditions=react-server scripts/test-group-review.ts",
     "test:groups-thumbs": "tsx --conditions=react-server scripts/test-groups-thumbs.ts",
     "test:upload-recipes": "tsx --conditions=react-server scripts/test-upload-recipes.ts",
     "test:menu-groups": "tsx --conditions=react-server scripts/test-menu-groups.ts",

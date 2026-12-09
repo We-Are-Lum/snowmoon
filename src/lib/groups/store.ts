@@ -20,19 +20,42 @@ export class GroupError extends Error {
 const n = (v: unknown) => (v === null || v === undefined ? null : Number(v));
 const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
 export type Change = { change: string; notes: number[] };
-export const NOTE_KINDS = ['note', 'change', 'question', 'answer'] as const;
+/**
+ * Note kinds. On screen: "Ask for a change" (change), "Question", "Note", a reply to a Question (answer), and "Looks
+ * right" (stored as 'keep' since 0060; Nate, 2026-12-08, decision 10: "a note to the lead, never counted or ranked").
+ * 'keep' here is only that note's kind, never a decision to keep or publish anything. Asks (a change, a Question) have a
+ * state (studio.group_note_states, NEXT_group_review.sql); every other kind has none.
+ */
+export const NOTE_KIND = { note: 'note', change: 'change', question: 'question', answer: 'answer', looksRight: 'keep' } as const;
+export const NOTE_KINDS = ['note', 'change', 'question', 'answer', 'keep'] as const;
+/** What a member writes in the note box: everything but a reply (a reply answers a Question; see replyToQuestion). */
+export const WRITTEN_KINDS = ['change', 'question', 'note', 'keep'] as const;
+export const ASK_KINDS = ['change', 'question'] as const;
+export type NoteState = 'open' | 'in_run' | 'answered' | 'asked_again' | 'resolved' | 'wont_do';
+/** An ask still waiting: open, or a Run is working on it. */
+export const WAITING: readonly NoteState[] = ['open', 'in_run'];
 
-/** The group's Scenes and Studies, each Shot or Design with the Version shown (the pick, else the newest), its Runs and Uploads. */
-export async function overview(sql: Sql, group: string) {
+/**
+ * The group's Scenes and Studies, each Shot or Design with the Version shown (the pick, else the newest), its Runs and
+ * Uploads. For a member (`person`), each Shot or Design also says whether it has a Version newer than their last look,
+ * and how many of their own asks on it are answered and waiting for them. Asks waiting count only asks (an "Ask for a
+ * change" or a Question), never a Note or a "Looks right".
+ */
+export async function overview(sql: Sql, group: string, person: number | null = null) {
   const boards = await sql<{ id: string; kind: string; title: string; created_at: Date }[]>`
     select id, kind, title, created_at from studio.group_boards where group_key = ${group} order by kind desc, created_at`;
-  const items = await sql<{ id: string; board_id: string; kind: string; label: string; versions: number; shown_id: string | null; shown_n: number | null; picked: boolean; open_notes: number; marked: boolean; width: number | null; height: number | null }[]>`
+  const items = await sql<{ id: string; board_id: string; kind: string; label: string; versions: number; shown_id: string | null; shown_n: number | null; picked: boolean; open_asks: number; in_run: boolean; answered_for_you: number; newest_at: Date | null; seen_at: Date | null; marked: boolean; width: number | null; height: number | null }[]>`
     select i.id, i.board_id, i.kind, i.label,
       (select count(*)::int from studio.group_versions v where v.item_id = i.id) as versions,
       coalesce(cp.version_id, lv.id) as shown_id, coalesce(pv.n, lv.n) as shown_n, cp.version_id is not null as picked,
       coalesce(pv.width, lv.width) as width, coalesce(pv.height, lv.height) as height,
-      (select count(*)::int from studio.group_notes nt join studio.group_versions v2 on v2.id = nt.version_id
-        where v2.item_id = i.id and not exists (select 1 from studio.group_version_answers a where a.note_id = nt.id)) as open_notes,
+      (select count(*)::int from studio.group_note_states st join studio.group_versions v2 on v2.id = st.version_id
+        where v2.item_id = i.id and st.state in ('open', 'in_run')) as open_asks,
+      exists (select 1 from studio.group_note_states st join studio.group_versions v2 on v2.id = st.version_id where v2.item_id = i.id and st.state = 'in_run') as in_run,
+      (select count(*)::int from studio.group_note_states st join studio.group_versions v2 on v2.id = st.version_id
+        where v2.item_id = i.id and st.state = 'answered' and st.person = ${person ?? 0}) as answered_for_you,
+      (select max(v3.created_at) from studio.group_versions v3 where v3.item_id = i.id) as newest_at,
+      (select se.seen_at from studio.group_item_seen se where se.item_id = i.id and se.person = ${person ?? 0}) as seen_at,
       exists (select 1 from studio.group_earlier_picks e where e.version_id = coalesce(cp.version_id, lv.id)) as marked
     from studio.group_items i
     join studio.group_boards b on b.id = i.board_id
@@ -41,8 +64,8 @@ export async function overview(sql: Sql, group: string) {
     left join lateral (select v.id, v.n, v.width, v.height from studio.group_versions v where v.item_id = i.id order by v.n desc limit 1) lv on true
     where b.group_key = ${group}
     order by i.board_id, i.position, i.id`;
-  const runs = await sql<{ id: string; changes: Change[]; cap_usd: string; cost_usd: string; over_cap: boolean; approved_words: string; agent_name: string | null; made_at: Date; versions: number; calls: number }[]>`
-    select r.id, r.changes, r.cap_usd, r.cost_usd, r.over_cap, r.approved_words, r.agent_name, r.made_at,
+  const runs = await sql<{ id: string; changes: Change[]; cap_usd: string; cost_usd: string; over_cap: boolean; approved_words: string; agent_name: string | null; made_at: Date; finished_at: Date | null; versions: number; calls: number }[]>`
+    select r.id, r.changes, r.cap_usd, r.cost_usd, r.over_cap, r.approved_words, r.agent_name, r.made_at, r.finished_at,
       (select count(*)::int from studio.group_versions v where v.run_id = r.id) as versions,
       (select count(*)::int from studio.group_run_calls c where c.run_id = r.id) as calls
     from studio.group_runs r where r.group_key = ${group} order by r.made_at desc limit 50`;
@@ -52,8 +75,9 @@ export async function overview(sql: Sql, group: string) {
   return {
     boards: boards.map((b) => ({ id: n(b.id)!, kind: b.kind as 'scene' | 'study', title: b.title, items: items.filter((i) => i.board_id === b.id).map((i) => ({
       id: n(i.id)!, kind: i.kind as 'shot' | 'design', label: i.label, versions: i.versions, shown: i.shown_id ? { id: n(i.shown_id)!, n: i.shown_n!, width: i.width, height: i.height } : null,
-      picked: i.picked, openNotes: i.open_notes, marked: i.marked })) })),
-    runs: runs.map((r) => ({ id: n(r.id)!, changes: r.changes, capUsd: Number(r.cap_usd), costUsd: Number(r.cost_usd), overCap: r.over_cap, calls: r.calls, approvedWords: r.approved_words, agentName: r.agent_name, madeAt: r.made_at, versions: r.versions })),
+      picked: i.picked, openAsks: i.open_asks, inRun: i.in_run, marked: i.marked,
+      ...(person !== null ? { isNew: !!i.newest_at && (!i.seen_at || new Date(i.newest_at) > new Date(i.seen_at)), answeredForYou: i.answered_for_you } : {}) })) })),
+    runs: runs.map((r) => ({ id: n(r.id)!, changes: r.changes, capUsd: Number(r.cap_usd), costUsd: Number(r.cost_usd), overCap: r.over_cap, calls: r.calls, approvedWords: r.approved_words, agentName: r.agent_name, madeAt: r.made_at, finishedAt: r.finished_at, versions: r.versions })),
     uploads: uploads.map((u) => ({ id: n(u.id)!, key: u.media_key, credit: u.credit, madeHow: u.made_how, status: u.status, uploadedBy: n(u.uploaded_by)!, width: u.width, height: u.height, createdAt: u.created_at, recipeComplete: u.recipe_complete, frozen: u.frozen })),
   };
 }
@@ -92,7 +116,7 @@ export async function itemView(sql: Sql, group: string, itemId: number) {
     from studio.group_versions where item_id = ${itemId} order by n desc`;
   const ids = versions.map((v) => v.id);
   const [pick] = await sql<{ version_id: string }[]>`select version_id from studio.group_current_picks where item_id = ${itemId}`;
-  if (!ids.length) return { item: { id: n(item.id)!, kind: item.kind, label: item.label, boardId: n(item.board_id)!, boardTitle: item.board_title, boardKind: item.board_kind }, pick: null, versions: [] };
+  if (!ids.length) return { item: { id: n(item.id)!, kind: item.kind, label: item.label, boardId: n(item.board_id)!, boardTitle: item.board_title, boardKind: item.board_kind }, pick: null, versions: [], thread: [] };
   const refs = await sql<{ version_id: string; position: number; kind: string; what: string; ref_version_id: string | null; ref_n: number | null; ref_item_id: string | null; ref_item_label: string | null; ref_upload_id: string | null; media_key: string | null; credit: string | null; made_how: string | null; upload_status: string | null; upload_recipe_complete: boolean | null; ref_sheet_version_id: string | null }[]>`
     select r.version_id, r.position, r.kind, r.what, r.ref_version_id, rv.n as ref_n, rv.item_id as ref_item_id, ri.label as ref_item_label,
       r.ref_upload_id, u.media_key, u.credit, u.made_how, u.status as upload_status, u.recipe_complete as upload_recipe_complete, r.ref_sheet_version_id
@@ -104,10 +128,13 @@ export async function itemView(sql: Sql, group: string, itemId: number) {
   const marks = await sql<{ version_id: string; ref_version_id: string; ref_item_id: string; current_version_id: string; current_n: number }[]>`
     select e.version_id, e.ref_version_id, e.ref_item_id, e.current_version_id, cv.n as current_n
     from studio.group_earlier_picks e join studio.group_versions cv on cv.id = e.current_version_id where e.version_id in ${sql(ids)}`;
-  const notes = await sql<{ id: string; version_id: string; person: string; body: string; kind: string; via: string; created_at: Date; answered_by: number | null }[]>`
-    select nt.id, nt.version_id, nt.person, nt.body, nt.kind, nt.via, nt.created_at,
-      (select min(v.n) from studio.group_version_answers a join studio.group_versions v on v.id = a.version_id where a.note_id = nt.id) as answered_by
-    from studio.group_notes nt where nt.version_id in ${sql(ids)} order by nt.created_at`;
+  // One thread for the whole Shot or Design (Nate, 2026-12-08), each note with the Version it was left on and its state.
+  const notes = await sql<{ id: string; version_id: string; person: string; body: string; kind: string; via: string; created_at: Date; answered_by: number | null; follows_note_id: string | null;
+    state: NoteState | null; last_action: string | null; last_by: string | null; last_reason: string | null; last_at: Date | null; asked_again_as: string | null; replied_by: string | null }[]>`
+    select nt.id, nt.version_id, nt.person, nt.body, nt.kind, nt.via, nt.created_at, st.answered_in as answered_by, nt.follows_note_id,
+      st.state, st.last_action, st.last_by, st.last_reason, st.last_at, st.asked_again_as, st.replied_by
+    from studio.group_notes nt join studio.group_note_states st on st.note_id = nt.id where nt.version_id in ${sql(ids)} order by nt.created_at, nt.id`;
+  const nOf = new Map(versions.map((v) => [v.id, v.n]));
   const answers = await sql<{ version_id: string; note_id: string; body: string }[]>`
     select a.version_id, a.note_id, nt.body from studio.group_version_answers a join studio.group_notes nt on nt.id = a.note_id where a.version_id in ${sql(ids)}`;
   return {
@@ -121,8 +148,12 @@ export async function itemView(sql: Sql, group: string, itemId: number) {
         upload: r.ref_upload_id ? { id: n(r.ref_upload_id)!, key: r.media_key!, credit: r.credit!, madeHow: r.made_how!, status: r.upload_status!, recipeComplete: r.upload_recipe_complete === true } : null,
         sheetVersion: r.ref_sheet_version_id })),
       earlierPicks: marks.filter((m) => m.version_id === v.id).map((m) => ({ refVersionId: n(m.ref_version_id)!, refItemId: n(m.ref_item_id)!, currentVersionId: n(m.current_version_id)!, currentN: m.current_n })),
-      notes: notes.filter((x) => x.version_id === v.id).map((x) => ({ id: n(x.id)!, person: n(x.person)!, body: x.body, kind: x.kind, via: x.via, createdAt: x.created_at, answeredBy: x.answered_by })),
       answers: answers.filter((a) => a.version_id === v.id).map((a) => ({ noteId: n(a.note_id)!, body: a.body })),
+    })),
+    thread: notes.map((x) => ({
+      id: n(x.id)!, versionId: n(x.version_id)!, versionN: nOf.get(x.version_id) ?? null, person: n(x.person)!, body: x.body, kind: x.kind, via: x.via, createdAt: x.created_at,
+      answeredBy: x.answered_by, followsNoteId: n(x.follows_note_id), state: x.state, askedAgainAs: n(x.asked_again_as), repliedBy: n(x.replied_by),
+      last: x.last_action ? { action: x.last_action, by: n(x.last_by)!, at: x.last_at, reason: x.last_reason } : null,
     })),
   };
 }
@@ -136,12 +167,12 @@ export async function versionHome(sql: Sql, versionId: number) {
 }
 
 /** Where a note left in Discord came from (NEXT_groups_discord.sql): the command, button or message, its thread, when, and who added it. */
-export type DiscordOrigin = { from: 'note' | 'ask' | 'message'; channel_id: string; interaction_id?: string; message_id?: string; at: string; added_by: number };
+export type DiscordOrigin = { from: 'note' | 'ask' | 'message' | 'right'; channel_id: string; interaction_id?: string; message_id?: string; at: string; added_by: number };
 
 export async function addNote(sql: Sql, group: string, versionId: unknown, person: number, body: unknown, kind: unknown = 'note', discord: DiscordOrigin | null = null) {
   const text = typeof body === 'string' ? body.trim() : '';
   if (!text || text.length > 2000) throw new GroupError('a note of 1 to 2,000 characters');
-  const k = typeof kind === 'string' && (NOTE_KINDS as readonly string[]).includes(kind) ? kind : 'note';
+  const k = typeof kind === 'string' && (WRITTEN_KINDS as readonly string[]).includes(kind) ? kind : 'note';
   const home = await versionHome(sql, Number(versionId));
   if (!home || home.group !== group) throw new GroupError('no such Version', 404);
   const [r] = discord
@@ -155,6 +186,172 @@ export async function deleteNote(sql: Sql, group: string, noteId: unknown, perso
   const r = await sql`delete from studio.group_notes nt using studio.group_versions v, studio.group_items i, studio.group_boards b
     where nt.id = ${Number(noteId)} and nt.person = ${person} and v.id = nt.version_id and i.id = v.item_id and b.id = i.board_id and b.group_key = ${group}`;
   if (!r.count) throw new GroupError('no note of yours with that number', 404);
+}
+
+// ---- Notes with a life (Nate, 2026-12-08/09; NEXT_group_review.sql) -------------------------------------------------
+type StateRow = { note_id: string; version_id: string; person: string; kind: string; state: NoteState | null; item_id: string; last_action: string | null };
+
+/** One note of this group, with its state (null for a kind that has none). */
+async function noteHere(sql: Sql, group: string, noteId: unknown): Promise<{ id: number; person: number; kind: string; versionId: number; itemId: number; state: NoteState | null; lastAction: string | null } | null> {
+  const idn = Number(noteId);
+  if (!Number.isSafeInteger(idn) || idn <= 0) return null;
+  const [r] = await sql<StateRow[]>`select st.note_id, st.version_id, st.person, st.kind, st.state, st.last_action, v.item_id
+    from studio.group_note_states st join studio.group_versions v on v.id = st.version_id join studio.group_items i on i.id = v.item_id join studio.group_boards b on b.id = i.board_id
+    where st.note_id = ${idn} and b.group_key = ${group}`;
+  return r ? { id: n(r.note_id)!, person: n(r.person)!, kind: r.kind, versionId: n(r.version_id)!, itemId: n(r.item_id)!, state: r.state, lastAction: r.last_action } : null;
+}
+
+export type Resolution = 'resolved' | 'wont_do' | 'reopened';
+
+/**
+ * Resolve, Won't do, or reopen an ask; each is recorded, append only, and the latest counts (Nate, 2026-12-09).
+ * - Resolved: the ask's author or the lead (decision 7: "A note is resolved by its author or the lead").
+ * - Won't do: the lead only (answer 2), with a reason of 1 to 500 characters.
+ * - Reopen: a Resolved ask, by its author or the lead; a Won't do, by the lead.
+ * Only asks (an "Ask for a change" or a Question) can be resolved; never a Note, a reply or a "Looks right".
+ */
+export async function resolveNote(sql: Sql, group: string, noteId: unknown, person: number, lead: boolean, action: unknown, reason: unknown = null) {
+  if (action !== 'resolved' && action !== 'wont_do' && action !== 'reopened') throw new GroupError('resolved, wont_do or reopened');
+  const why = typeof reason === 'string' ? reason.trim() : '';
+  if (action === 'wont_do' && (!why || why.length > 500)) throw new GroupError('a reason of 1 to 500 characters');
+  return await sql.begin(async (tx) => {
+    const t = tx as unknown as Sql;
+    await t`select pg_advisory_xact_lock(hashtext(${`group-note:${Number(noteId)}`}))`;
+    const note = await noteHere(t, group, noteId);
+    if (!note) throw new GroupError('no such note', 404);
+    if (!(ASK_KINDS as readonly string[]).includes(note.kind)) throw new GroupError('only an ask (a change or a Question) can be resolved');
+    const author = note.person === person;
+    const closed = note.state === 'resolved' || note.state === 'wont_do';
+    if (action === 'resolved') {
+      if (!author && !lead) throw new GroupError('only the person who asked, or the lead, resolves it', 403);
+      if (closed) throw new GroupError('it is already closed', 409);
+    } else if (action === 'wont_do') {
+      if (!lead) throw new GroupError('only the lead marks it Won\'t do', 403);
+      if (closed) throw new GroupError('it is already closed', 409);
+    } else {
+      if (!closed) throw new GroupError('it is not closed', 409);
+      if (note.state === 'wont_do' ? !lead : !author && !lead) throw new GroupError(note.state === 'wont_do' ? 'only the lead reopens a Won\'t do' : 'only the person who asked, or the lead, reopens it', 403);
+    }
+    await t`insert into studio.group_note_resolutions (note_id, action, person, reason) values (${note.id}, ${action}, ${person}, ${action === 'wont_do' ? why : null})`;
+    return { note: note.id, action };
+  });
+}
+
+/** The Version a Shot or Design shows: its pick, else its newest. */
+async function shownOf(sql: Sql, itemId: number): Promise<number | null> {
+  const [r] = await sql<{ id: string }[]>`select coalesce((select version_id from studio.group_current_picks where item_id = ${itemId}),
+    (select id from studio.group_versions where item_id = ${itemId} order by n desc limit 1)) as id`;
+  return n(r?.id);
+}
+
+/**
+ * "Ask again" on an answered ask: a new ask, in the asker's new words, on the Version the Shot or Design shows now; the
+ * old one moves to "Asked again" and the thread keeps both. The ask's author or the lead (as for resolving).
+ */
+export async function askAgain(sql: Sql, group: string, noteId: unknown, person: number, lead: boolean, body: unknown) {
+  const text = typeof body === 'string' ? body.trim() : '';
+  if (!text || text.length > 2000) throw new GroupError('a note of 1 to 2,000 characters');
+  return await sql.begin(async (tx) => {
+    const t = tx as unknown as Sql;
+    await t`select pg_advisory_xact_lock(hashtext(${`group-note:${Number(noteId)}`}))`;
+    const note = await noteHere(t, group, noteId);
+    if (!note) throw new GroupError('no such note', 404);
+    if (note.state !== 'answered') throw new GroupError('only an answered ask can be asked again', 409);
+    if (note.person !== person && !lead) throw new GroupError('only the person who asked, or the lead, asks again', 403);
+    const shown = await shownOf(t, note.itemId);
+    const [r] = await t<{ id: string }[]>`insert into studio.group_notes (version_id, person, body, kind, follows_note_id)
+      values (${shown ?? note.versionId}, ${person}, ${text}, ${note.kind}, ${note.id}) returning id`;
+    return n(r.id)!;
+  });
+}
+
+/** A reply to a Question (any member): it answers it, and the Question moves to "Answered". */
+export async function replyToQuestion(sql: Sql, group: string, questionId: unknown, person: number, body: unknown) {
+  const text = typeof body === 'string' ? body.trim() : '';
+  if (!text || text.length > 2000) throw new GroupError('a reply of 1 to 2,000 characters');
+  const q = await noteHere(sql, group, questionId);
+  if (!q || q.kind !== NOTE_KIND.question) throw new GroupError('no such Question', 404);
+  if (q.state === 'resolved' || q.state === 'wont_do') throw new GroupError('that Question is closed', 409);
+  const [r] = await sql<{ id: string }[]>`insert into studio.group_notes (version_id, person, body, kind, follows_note_id)
+    values (${q.versionId}, ${person}, ${text}, ${NOTE_KIND.answer}, ${q.id}) returning id`;
+  return n(r.id)!;
+}
+
+/** A member looked at a Shot or Design ("last looked", only theirs). */
+export async function markSeen(sql: Sql, group: string, itemId: unknown, person: number) {
+  const [i] = await sql<{ id: string }[]>`select i.id from studio.group_items i join studio.group_boards b on b.id = i.board_id where i.id = ${Number(itemId)} and b.group_key = ${group}`;
+  if (!i) throw new GroupError('no such Shot or Design', 404);
+  await sql`insert into studio.group_item_seen (person, item_id) values (${person}, ${i.id}) on conflict (person, item_id) do update set seen_at = now()`;
+}
+
+/** "Mark all as seen": every Shot and Design of the group, looked at now. */
+export async function markAllSeen(sql: Sql, group: string, person: number) {
+  const r = await sql`insert into studio.group_item_seen (person, item_id)
+    select ${person}, i.id from studio.group_items i join studio.group_boards b on b.id = i.board_id where b.group_key = ${group}
+    on conflict (person, item_id) do update set seen_at = now()`;
+  return r.count;
+}
+
+/** The Run's end (the agent's group_finish_run): "In a run" ends with it. */
+export async function finishRun(sql: Sql, group: string, runId: number) {
+  const [r] = await sql<{ ok: boolean }[]>`select studio.group_finish_run(${group}, ${runId}) as ok`;
+  if (!r.ok) throw new GroupError('no such Run of this group, or it has already ended', 404);
+}
+
+/**
+ * For the group's Home: this member's asks that are answered and waiting for them (to resolve or ask again), and the
+ * Questions nobody has answered yet. Oldest first.
+ */
+export async function asksFor(sql: Sql, group: string, person: number) {
+  const rows = await sql<{ note_id: string; kind: string; person: string; body: string; state: NoteState; answered_in: number | null; replied_by: string | null; item_id: string; label: string; n: number; created_at: Date }[]>`
+    select st.note_id, st.kind, st.person, nt.body, st.state, st.answered_in, st.replied_by, v.item_id, i.label, v.n, st.created_at
+    from studio.group_note_states st join studio.group_notes nt on nt.id = st.note_id join studio.group_versions v on v.id = st.version_id
+    join studio.group_items i on i.id = v.item_id join studio.group_boards b on b.id = i.board_id
+    where b.group_key = ${group} and ((st.state = 'answered' and st.person = ${person}) or (st.kind = 'question' and st.state in ('open', 'in_run')))
+    order by st.created_at`;
+  const one = (r: (typeof rows)[number]) => ({ id: n(r.note_id)!, kind: r.kind, person: n(r.person)!, body: r.body, state: r.state, answeredIn: r.answered_in, repliedBy: n(r.replied_by), itemId: n(r.item_id)!, item: r.label, versionN: r.n, createdAt: r.created_at });
+  return {
+    answeredForYou: rows.filter((r) => r.state === 'answered' && n(r.person) === person).map(one),
+    questionsWaiting: rows.filter((r) => r.kind === 'question' && (r.state === 'open' || r.state === 'in_run')).map(one),
+  };
+}
+
+export type Activity = { what: 'versions' | 'note' | 'pick' | 'resolution' | 'upload' | 'run-started' | 'run-finished'; at: string; person: number; itemId: number | null; item: string | null; n: number | null; count: number; runId: number | null; kind: string | null };
+
+/**
+ * Who did what in the group, newest first, the last 14 days (at most 60 lines): new Versions (a Run's on one day as one
+ * line), notes, picks, resolving, Uploads, Runs started and ended. Each line is one person's act; nothing is counted
+ * per person or ranked.
+ */
+export async function activity(sql: Sql, group: string): Promise<Activity[]> {
+  const rows = await sql<{ what: string; at: Date; person: string; item_id: string | null; label: string | null; n: number | null; run_id: string | null; kind: string | null }[]>`
+    select * from (
+      select 'version' as what, v.created_at as at, v.directed_by as person, v.item_id, i.label, v.n, v.run_id, null::text as kind
+        from studio.group_versions v join studio.group_items i on i.id = v.item_id join studio.group_boards b on b.id = i.board_id where b.group_key = ${group}
+      union all select 'note', nt.created_at, nt.person, v.item_id, i.label, v.n, null, nt.kind
+        from studio.group_notes nt join studio.group_versions v on v.id = nt.version_id join studio.group_items i on i.id = v.item_id join studio.group_boards b on b.id = i.board_id where b.group_key = ${group}
+      union all select 'pick', p.picked_at, p.picked_by, p.item_id, i.label, v.n, null, null
+        from studio.group_picks p join studio.group_versions v on v.id = p.version_id join studio.group_items i on i.id = p.item_id join studio.group_boards b on b.id = i.board_id where b.group_key = ${group}
+      union all select 'resolution', r.made_at, r.person, v.item_id, i.label, v.n, null, r.action
+        from studio.group_note_resolutions r join studio.group_notes nt on nt.id = r.note_id join studio.group_versions v on v.id = nt.version_id join studio.group_items i on i.id = v.item_id join studio.group_boards b on b.id = i.board_id where b.group_key = ${group}
+      union all select 'upload', u.created_at, u.uploaded_by, null, null, null, u.id, null from studio.group_uploads u where u.group_key = ${group}
+      union all select 'run-started', r.made_at, r.approved_by, null, null, null, r.id, null from studio.group_runs r where r.group_key = ${group}
+      union all select 'run-finished', r.finished_at, r.approved_by, null, null, null, r.id, null from studio.group_runs r where r.group_key = ${group} and r.finished_at is not null
+    ) a where a.at > now() - interval '14 days' order by a.at desc limit 400`;
+  const out: Activity[] = [];
+  const day = (d: Date) => new Date(d).toISOString().slice(0, 10);
+  for (const r of rows) {
+    if (r.what === 'version' && r.run_id) {
+      // A Run's new Versions on one day are one line.
+      const prev = out.find((o) => o.what === 'versions' && o.runId === n(r.run_id) && day(new Date(o.at)) === day(r.at));
+      if (prev) { prev.count++; continue; }
+      out.push({ what: 'versions', at: new Date(r.at).toISOString(), person: n(r.person)!, itemId: n(r.item_id), item: r.label, n: r.n, count: 1, runId: n(r.run_id), kind: null });
+      continue;
+    }
+    const what = (r.what === 'version' ? 'versions' : r.what) as Activity['what'];
+    out.push({ what, at: new Date(r.at).toISOString(), person: n(r.person)!, itemId: n(r.item_id), item: r.label, n: r.n, count: 1, runId: r.what === 'upload' || r.what.startsWith('run') ? n(r.run_id) : null, kind: r.kind });
+  }
+  return out.slice(0, 60);
 }
 
 /** The lead marks a Version as the current pick of its Shot or Design (kept as a history). */
@@ -271,13 +468,19 @@ export async function addVersion(sql: Sql, group: string, a: { itemId: number; r
 }
 
 /** Notes not yet answered by any Version: what the agent works from. */
+/**
+ * The asks still waiting (open, or a Run is working on them), oldest first: what the agent works from
+ * (group_read_notes) and what /notes shows in Discord. Only asks (an "Ask for a change" or a Question): a Note, a reply
+ * or a "Looks right" is never one; an answered, resolved, Won't do or asked-again ask no longer waits.
+ */
 export async function openNotes(sql: Sql, group: string) {
-  const rows = await sql<{ id: string; version_id: string; n: number; item_id: string; label: string; board_title: string; person: string; body: string; kind: string; via: string; created_at: Date }[]>`
-    select nt.id, nt.version_id, v.n, v.item_id, i.label, b.title as board_title, nt.person, nt.body, nt.kind, nt.via, nt.created_at
-    from studio.group_notes nt join studio.group_versions v on v.id = nt.version_id join studio.group_items i on i.id = v.item_id join studio.group_boards b on b.id = i.board_id
-    where b.group_key = ${group} and not exists (select 1 from studio.group_version_answers a where a.note_id = nt.id)
+  const rows = await sql<{ id: string; version_id: string; n: number; item_id: string; label: string; board_title: string; person: string; body: string; kind: string; via: string; created_at: Date; state: NoteState }[]>`
+    select nt.id, nt.version_id, v.n, v.item_id, i.label, b.title as board_title, nt.person, nt.body, nt.kind, nt.via, nt.created_at, st.state
+    from studio.group_note_states st join studio.group_notes nt on nt.id = st.note_id join studio.group_versions v on v.id = nt.version_id
+    join studio.group_items i on i.id = v.item_id join studio.group_boards b on b.id = i.board_id
+    where b.group_key = ${group} and st.state in ('open', 'in_run')
     order by nt.created_at`;
-  return rows.map((r) => ({ id: n(r.id)!, versionId: n(r.version_id)!, versionN: r.n, itemId: n(r.item_id)!, item: r.label, board: r.board_title, person: n(r.person)!, body: r.body, kind: r.kind, via: r.via, createdAt: r.created_at }));
+  return rows.map((r) => ({ id: n(r.id)!, versionId: n(r.version_id)!, versionN: r.n, itemId: n(r.item_id)!, item: r.label, board: r.board_title, person: n(r.person)!, body: r.body, kind: r.kind, via: r.via, createdAt: r.created_at, state: r.state }));
 }
 
 // ---- Review links: unlisted, view only, revocable; only the token's hash is kept ----------------------------------------

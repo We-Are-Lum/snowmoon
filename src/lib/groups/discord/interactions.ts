@@ -3,11 +3,11 @@ import type postgres from 'postgres';
 import { WORKING_GROUPS } from '../../config';
 import { groupsOf, isLead, isMember, UPLOAD_AGREEMENT, uploadsOpen } from '../access';
 import { MAX_BYTES, readVersionImage, saveUpload } from '../files';
-import { addNote, addUpload, openNotes, type DiscordOrigin } from '../store';
+import { addNote, addUpload, NOTE_KIND, openNotes, type DiscordOrigin } from '../store';
 import { UPLOAD_KINDS } from '../upload-recipe';
 import { disconnectDiscord, personForDiscord, useConnectCode } from '../../discord/connections';
 import { editOriginal, matchRoles, NO_PINGS, type DiscordMessage } from './api';
-import { ASK, ASK_SAVE, KIND_OPTIONS, MAX_NOTE, NAMES, SITE, UPLOAD_SAVE, WORDS } from './commands';
+import { ASK, ASK_SAVE, KIND_OPTIONS, LOOKS_RIGHT, MAX_NOTE, NAMES, SITE, UPLOAD_SAVE, WORDS } from './commands';
 import { verifyDiscord, type GroupsDiscordEnv } from './env';
 import { clearHeldLink, holdPicture, itemHome, linkHeldPicture, linkThread, searchItems, shownVersion, threadItem, unlinkThread, useHeldPicture, versionItem, type ItemHome } from './store';
 
@@ -117,23 +117,24 @@ async function fetchPicture(url: string): Promise<Buffer> {
   return bytes;
 }
 
-/** The buttons under a shown Version: a box for a change, and a link to it on the site. */
+/** The buttons under a shown Version: a box for a change, "Looks right" (a note to the lead), and a link to it on the site. */
 export function versionButtons(versionId: number, url: string) {
   return [{ type: 1, components: [
     { type: 2, style: 1, label: WORDS.askButton, custom_id: `${ASK}${versionId}` },
+    { type: 2, style: 2, label: WORDS.looksRightButton, custom_id: `${LOOKS_RIGHT}${versionId}` },
     { type: 2, style: 5, label: WORDS.openButton, url },
   ] }];
 }
 
-/** The open notes as one message (Discord's 2,000 characters), oldest first, each with its Shot or Design, Version, author and kind. */
-export function notesMessage(rows: { item: string; versionN: number; person: number; body: string; kind: string }[], where: string, siteUrl: string): string {
+/** The asks waiting, as one message (Discord's 2,000 characters), oldest first, each with its Shot or Design, Version, author, kind and whether a Run is on it. */
+export function notesMessage(rows: { item: string; versionN: number; person: number; body: string; kind: string; state?: string }[], where: string, siteUrl: string): string {
   if (!rows.length) return WORDS.noOpen;
   const name = (p: number) => `@${WORKING_GROUPS.handles[p] ?? p}`;
   const lines = [WORDS.openHead(where)];
   let shown = 0;
   for (const r of rows) {
     const body = r.body.replace(/\s+/g, ' ').trim();
-    const line = `• ${r.item} v${r.versionN}, ${name(r.person)} (${r.kind}): ${body.length > 220 ? `${body.slice(0, 219)}…` : body}`;
+    const line = `• ${r.item} v${r.versionN}, ${name(r.person)} (${WORDS.askKind[r.kind] ?? r.kind}${r.state === 'in_run' ? `, ${WORDS.inRun}` : ''}): ${body.length > 220 ? `${body.slice(0, 219)}…` : body}`;
     if ([...lines, line].join('\n').length > 1800) break;
     lines.push(line);
     shown++;
@@ -292,7 +293,8 @@ async function answer(i: Interaction, sql: Sql, deps: Deps, person: number, mine
         const v = await shownVersion(sql, h.group, h.itemId);
         if (!v) return only(WORDS.noVersion(h.label));
         const origin: DiscordOrigin = { from: 'note', channel_id: channel, interaction_id: isId(i.id) ? i.id : undefined, at, added_by: person };
-        await addNote(sql, h.group, v.id, person, text, 'note', origin);
+        const k = String(opt('kind') ?? 'note');
+        await addNote(sql, h.group, v.id, person, text, ['note', 'change', 'question'].includes(k) ? k : 'note', origin);
         return only(WORDS.noted(h.label, v.n, itemUrl(h)));
       }
       case NAMES.notes: {
@@ -301,7 +303,7 @@ async function answer(i: Interaction, sql: Sql, deps: Deps, person: number, mine
         if (chosen !== undefined && chosen !== '' && !h) return only(WORDS.gone);
         const rows = (await Promise.all(mine.map((g) => openNotes(sql, g)))).flat().filter((r) => !h || r.itemId === h.itemId)
           .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
-        return only(notesMessage(rows.map((r) => ({ item: r.item, versionN: r.versionN, person: r.person, body: r.body, kind: r.kind })), h ? `${h.label} (${h.board})` : 'all your groups', h ? itemUrl(h) : `${SITE}/groups`));
+        return only(notesMessage(rows.map((r) => ({ item: r.item, versionN: r.versionN, person: r.person, body: r.body, kind: r.kind, state: r.state })), h ? `${h.label} (${h.board})` : 'all your groups', h ? itemUrl(h) : `${SITE}/groups`));
       }
       case NAMES.show: {
         const h = channel ? await threadItem(sql, channel) : null;
@@ -356,6 +358,15 @@ async function answer(i: Interaction, sql: Sql, deps: Deps, person: number, mine
     const written = typeof m.timestamp === 'string' && !Number.isNaN(Date.parse(m.timestamp)) ? new Date(m.timestamp).toISOString() : at;
     await addNote(sql, h.group, v.id, person, text, 'note', { from: 'message', channel_id: channel, message_id: isId(m.id) ? m.id : undefined, at: written, added_by: person });
     return only(WORDS.addedAsNote(h.label, v.n, itemUrl(h)));
+  }
+
+  // "Looks right" (Nate, 2026-12-08, decision 10): a note to the lead on that Version, never counted or ranked.
+  if (i.type === 3 && (i.data?.custom_id ?? '').startsWith(LOOKS_RIGHT)) {
+    const raw = (i.data?.custom_id ?? '').slice(LOOKS_RIGHT.length);
+    const vi = /^\d{1,15}$/.test(raw) ? await versionItem(sql, Number(raw)) : null;
+    if (!vi || !isMember(vi.group, person)) return only(WORDS.gone);
+    await addNote(sql, vi.group, vi.versionId, person, WORDS.looksRightBody, NOTE_KIND.looksRight, { from: 'right', channel_id: channel, interaction_id: isId(i.id) ? i.id : undefined, at, added_by: person });
+    return only(WORDS.looksRightNoted(vi.label, vi.n, itemUrl(vi)));
   }
 
   // "Ask for a change": the button opens a box; the box, saved, is a note (a change) on that Version.

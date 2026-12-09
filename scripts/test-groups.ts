@@ -210,12 +210,12 @@ await S.pickVersion(W, 'ep1', v3.id, NATE);
 cv = await S.itemView(W, 'ep1', clothes);
 check('R19 "made with an earlier pick" once another Version is picked, naming the pick now', cv!.versions[0].earlierPicks.length === 1 && cv!.versions[0].earlierPicks[0].currentN === 3);
 const pv = await S.itemView(W, 'ep1', pod);
-check('R20 the item shows every Version, newest first, the current pick, what each used and the notes it answers', pv!.pick === v3.id && pv!.versions.map((v) => v.n).join() === '3,2,1' && pv!.versions[0].refs[0]?.version?.n === 2 && pv!.versions[0].answers[0]?.noteId === n1 && pv!.versions[1].notes.length === 2);
+check('R20 the item shows every Version, newest first, the current pick, what each used and the notes it answers, with one thread of every note', pv!.pick === v3.id && pv!.versions.map((v) => v.n).join() === '3,2,1' && pv!.versions[0].refs[0]?.version?.n === 2 && pv!.versions[0].answers[0]?.noteId === n1 && pv!.thread.filter((t) => t.versionId === v2.id).length === 2);
 check('R20b a Version that changes its own earlier Version is not marked', pv!.versions.every((v) => v.earlierPicks.length === 0));
 check('R21 another group can\'t read this item', (await S.itemView(W, 'other', pod)) === null);
 const ov1 = await S.overview(W, 'ep1');
 const podCard = ov1.boards.find((b) => b.id === study)!.items.find((i) => i.id === pod)!;
-check('R22 the overview shows the pick, the open notes and the mark', podCard.picked && podCard.shown?.n === 3 && podCard.openNotes === 1 && ov1.boards.find((b) => b.id === study)!.items.find((i) => i.id === clothes)!.marked);
+check('R22 the overview shows the pick, the asks waiting and the mark', podCard.picked && podCard.shown?.n === 3 && podCard.openAsks === 1 && ov1.boards.find((b) => b.id === study)!.items.find((i) => i.id === clothes)!.marked);
 check('R23 a pick of another group\'s Version is refused', await throws(() => S.pickVersion(W, 'other', v1.id, OTHER_LEAD), /no such Version/));
 check('R24 a member deletes only their own note', await throws(() => S.deleteNote(W, 'ep1', n1, NATE), /no note of yours/) && !(await throws(() => S.deleteNote(W, 'ep1', n2, NATE))));
 // Review links
@@ -393,7 +393,7 @@ const [agentRow] = await sql<{ id: string }[]>`insert into studio.agents (person
 await sql`set role studio_writer`;
 const agent = (person: number) => ({ id: agentRow.id, person, route: 'key' as const, name: 'Claude', scopes: ['read', 'drafts'] as never[], clientId: null, address: null }) as unknown as Parameters<(typeof GROUP_TOOLS)[number]['run']>[0];
 const tool = (n: string) => GROUP_TOOLS.find((t) => t.name === n)!;
-check('T1 four tools: read notes, record a Run, record a paid call, add a Version', GROUP_TOOLS.map((t) => t.name).join() === 'group_read_notes,group_start_run,group_record_call,group_add_version');
+check('T1 five tools: read the asks waiting, record a Run, end a Run, record a paid call, add a Version', GROUP_TOOLS.map((t) => t.name).join() === 'group_read_notes,group_start_run,group_finish_run,group_record_call,group_add_version');
 check('T2 listed only to an agent whose person is in a group', GROUP_TOOLS.every((t) => t.listed!(agent(NATE)) && t.listed!(agent(GARANCE)) && !t.listed!(agent(STRANGER))));
 const open1 = await S.addNote(W, 'ep1', v3.id, GARANCE, 'The rail could be brass.', 'change');
 const rn = (await tool('group_read_notes').run(agent(NATE), { group: 'ep1' })) as { notes: { id: number; body: string; person: number }[]; boards: unknown[] };
