@@ -236,8 +236,8 @@ function MatchDiscordRoles({ group }: { group: string }) {
 function RegisterDiscord() {
   const [said, setSaid] = useState<string | null>(null);
   return (
-    <section className="gr-section" aria-label="Discord">
-      <h2>Discord</h2>
+    <section className="gr-section" aria-label="Discord commands">
+      <h2>Discord commands</h2>
       <p className="gr-note">Adds /note, /notes, /show, /link, /unlink, “Add as note”, “Add as upload”, /connect and /disconnect to the Snowmoon server, beside /xpost.</p>
       <button className="gr-btn" onClick={async () => {
         setSaid('Registering…');
