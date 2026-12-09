@@ -111,6 +111,9 @@ await pg.exec(mig);
     ['a code may last more than 10 minutes', "constraint discord_connect_codes_ten_minutes check (expires_at > made_at and expires_at <= made_at + interval '10 minutes'),", ''],
     ['one Discord account may be live for two people', 'create unique index if not exists discord_connections_live_discord on studio.discord_connections (discord_user_id) where ended_at is null;', ''],
     ['studio_writer may rewrite who a connection is', 'grant update (ended_at, ended_by) on studio.discord_connections to studio_writer;', 'grant update on studio.discord_connections to studio_writer;'],
+    ['a used code may be set back to unused (no trigger)', 'create trigger discord_codes_one_way before update on studio.discord_connect_codes for each row execute function studio.discord_codes_one_way();', ''],
+    ['an ended connection may be made live again (no trigger)', 'create trigger discord_connections_one_way before update on studio.discord_connections for each row execute function studio.discord_connections_one_way();', ''],
+    ['studio_writer may choose when a code was made', 'grant insert (code_hash, person, expires_at) on studio.discord_connect_codes to studio_writer;', 'grant insert on studio.discord_connect_codes to studio_writer;'],
   ] as const) {
     const bad = new PGlite();
     await bad.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;`);
@@ -152,6 +155,8 @@ await pg.exec(mig);
     ['a picture may be held more than 15 minutes', "constraint group_discord_uploads_fifteen_minutes check (expires_at > made_at and expires_at <= made_at + interval '15 minutes'),", ''],
     ['the link may stay after the Upload is made', 'constraint group_discord_uploads_link_cleared check (upload_id is null or attachment_url is null),', ''],
     ['studio_writer may rewrite whose picture it is', 'grant update (used_at, upload_id, attachment_url) on studio.group_discord_uploads to studio_writer;', 'grant update on studio.group_discord_uploads to studio_writer;'],
+    ['a used picture may be set back to unused, or its link swapped (no trigger)', 'create trigger group_discord_uploads_one_way before update on studio.group_discord_uploads for each row execute function studio.group_discord_uploads_one_way();', ''],
+    ['studio_writer may choose when a picture was held', 'grant insert (group_key, person, channel_id, message_id, attachment_url, content_type, size_bytes, expires_at) on studio.group_discord_uploads to studio_writer;', 'grant insert on studio.group_discord_uploads to studio_writer;'],
   ] as const) {
     const bad = new PGlite();
     await bad.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;`);
