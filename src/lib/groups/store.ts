@@ -483,6 +483,39 @@ export async function moveItem(sql: Sql, group: string, itemId: unknown, boardId
   }
 }
 
+// ---- Rounds (Nate, 2026-12-09): a Run lands, members go through it and leave notes; at two, the lead starts the next -----
+/** Members who have to have given feedback before the lead starts the next Run (Nate: "when at least two have given feedback"). */
+export const ROUND_FEEDBACK = 2;
+
+/**
+ * Who has gone through a Run: for each member, how many of its Shots and Designs they have looked at since its
+ * Versions landed ("last looked"), and whether they left a note on any of its Versions (feedback). Ready once
+ * ROUND_FEEDBACK members have given feedback. Only shown: nothing ever starts a Run on its own.
+ */
+export async function runRound(sql: Sql, group: string, runId: number, members: readonly number[]) {
+  const [r] = await sql`select id from studio.group_runs where id = ${runId} and group_key = ${group}`;
+  if (!r) return null;
+  const rows = await sql<{ person: string; looked: number; of: number; noted: boolean }[]>`
+    with landed as (select v.item_id, max(v.created_at) as at from studio.group_versions v where v.run_id = ${runId} group by v.item_id)
+    select m.person,
+      (select count(*)::int from landed l join studio.group_item_seen se on se.item_id = l.item_id and se.person = m.person and se.seen_at >= l.at) as looked,
+      (select count(*)::int from landed) as of,
+      exists (select 1 from studio.group_notes nt join studio.group_versions v on v.id = nt.version_id where v.run_id = ${runId} and nt.person = m.person) as noted
+    from unnest(${members as number[]}::bigint[]) as m(person)`;
+  const people = rows.map((x) => ({ person: n(x.person)!, looked: x.looked, of: x.of, noted: x.noted }));
+  const fed = people.filter((p) => p.noted).length;
+  return { members: people, feedback: fed, needed: ROUND_FEEDBACK, ready: fed >= ROUND_FEEDBACK };
+}
+
+/** For the group's Run lists: which Runs are ready for the next (ROUND_FEEDBACK members left notes on their Versions). */
+export async function readyRuns(sql: Sql, group: string, members: readonly number[]): Promise<Set<number>> {
+  const rows = await sql<{ id: string; fed: number }[]>`
+    select r.id, count(distinct nt.person)::int as fed from studio.group_runs r
+    join studio.group_versions v on v.run_id = r.id join studio.group_notes nt on nt.version_id = v.id
+    where r.group_key = ${group} and nt.person = any(${members as number[]}::bigint[]) group by r.id`;
+  return new Set(rows.filter((x) => x.fed >= ROUND_FEEDBACK).map((x) => n(x.id)!));
+}
+
 /** The lead marks a Version as the current pick of its Shot or Design (kept as a history). */
 export async function pickVersion(sql: Sql, group: string, versionId: unknown, by: number) {
   const [v] = await sql<{ item_id: string }[]>`select v.item_id from studio.group_versions v join studio.group_items i on i.id = v.item_id

@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ACTIVITY_WORDS, ARRANGE_WORDS, CHIP_WORDS, CHOSEN_WORDS, FILTER_WORDS, GO_WORDS, HOME_WORDS, KIND_WORDS, STATE_WORDS, THREAD_WORDS } from '~/lib/groups/review-words';
+import { ACTIVITY_WORDS, ARRANGE_WORDS, CHIP_WORDS, CHOSEN_WORDS, FILTER_WORDS, GO_WORDS, HOME_WORDS, KIND_WORDS, ROUND_WORDS, STATE_WORDS, THREAD_WORDS } from '~/lib/groups/review-words';
 import { GroupTextField } from './group-text-field';
 import { send, useGet, VersionPicture, who, type Board, type GroupData, type Item } from './groups-app';
 
@@ -251,7 +251,7 @@ export function Home({ group, d, onChange }: { group: string; d: GroupData; onCh
         )}
         <h3>{HOME_WORDS.runsRunning}</h3>
         {running.length === 0 ? <p className="gr-note gr-muted">{HOME_WORDS.noRuns}</p> : (
-          <ul className="gr-list">{running.map((r) => <li key={r.id}><Link href={`/groups/${group}/run/${r.id}`}>Run {r.id}</Link><span>{HOME_WORDS.runLine(r.changes.length, usd(r.costUsd), usd(r.capUsd))}</span></li>)}</ul>
+          <ul className="gr-list">{running.map((r) => <li key={r.id}><Link href={`/groups/${group}/run/${r.id}`}>Run {r.id}</Link><span>{HOME_WORDS.runLine(r.changes.length, usd(r.costUsd), usd(r.capUsd))}</span>{r.ready && <span className="gr-chip" data-kind="review">{ROUND_WORDS.chip}</span>}</li>)}</ul>
         )}
       </Strip>
       <Strip id="h-current" title={HOME_WORDS.current}>

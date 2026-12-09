@@ -7,7 +7,7 @@ import { WORKING_GROUPS } from '~/lib/config';
 import { CONNECT_WORDS as CW } from '~/lib/groups/discord/commands';
 import { GroupTextField } from './group-text-field';
 import { queuePicture } from './picture-queue';
-import { GO_WORDS, HOME_WORDS } from '~/lib/groups/review-words';
+import { GO_WORDS, HOME_WORDS, ROUND_WORDS } from '~/lib/groups/review-words';
 import { Compare, GoThroughPage } from './go-through';
 import { Arrange, BoardPage, ChosenStrip, chipsFor, Home, ItemCard, PickHistory, StatusChips, Thread, useMarkSeen, type ChosenTile, type ThreadNote } from './review-parts';
 import { IncompleteTag, UploadNewPage, UploadPage } from './upload-screens';
@@ -22,7 +22,7 @@ import '../../styles/groups.css';
 type Shown = { id: number; n: number; width: number | null; height: number | null } | null;
 export type Item = { id: number; kind: 'shot' | 'design'; label: string; versions: number; shown: Shown; picked: boolean; openAsks: number; inRun: boolean; marked: boolean; isNew?: boolean; answeredForYou?: number };
 export type Board = { id: number; kind: 'scene' | 'study'; title: string; items: Item[] };
-type Run = { id: number; changes: { change: string; notes: number[] }[]; capUsd: number; costUsd: number; overCap: boolean; calls: number; approvedWords: string; agentName: string | null; madeAt: string; finishedAt: string | null; versions: number };
+type Run = { id: number; changes: { change: string; notes: number[] }[]; capUsd: number; costUsd: number; overCap: boolean; calls: number; approvedWords: string; agentName: string | null; madeAt: string; finishedAt: string | null; versions: number; ready?: boolean };
 type Upload = { id: number; key: string; credit: string; madeHow: string; status: string; uploadedBy: number; width: number; height: number; createdAt: string; url: string | null; recipeComplete: boolean; frozen: boolean; canEdit: boolean };
 type ReviewLink = { id: number; targetKind: string; boardId: number | null; runId: number | null; title: string | null; createdAt: string; revoked: boolean };
 type AskLine = { id: number; kind: string; person: number; body: string; state: string; answeredIn: number | null; repliedBy: number | null; itemId: number; item: string; versionN: number; createdAt: string };
@@ -41,7 +41,8 @@ type Version = {
 };
 type ItemData = { item: { id: number; kind: string; label: string; boardId: number; boardTitle: string; boardKind: string }; pick: number | null; versions: Version[]; thread: ThreadNote[]; lead: boolean; me: number;
   picks: { versionId: number; n: number; by: number; at: string }[]; chosenAs: string | null; moveTo: { id: number; title: string }[] };
-type RunData = { id: number; changes: { change: string; notes: number[] }[]; capUsd: number; costUsd: number; overCap: boolean; calls: number; callsAdded: number; approvedWords: string; agentName: string | null; madeAt: string; versions: { id: number; n: number; itemId: number; label: string; width: number; height: number; costUsd: number }[] };
+type Round = { members: { person: number; looked: number; of: number; noted: boolean }[]; feedback: number; needed: number; ready: boolean };
+type RunData = { id: number; changes: { change: string; notes: number[] }[]; capUsd: number; costUsd: number; overCap: boolean; calls: number; callsAdded: number; approvedWords: string; agentName: string | null; madeAt: string; versions: { id: number; n: number; itemId: number; label: string; width: number; height: number; costUsd: number }[]; round?: Round | null };
 
 export const who = (person: number) => (WORKING_GROUPS.handles[person] ? `@${WORKING_GROUPS.handles[person]}` : `person ${person}`);
 const usd = (n: number) => `$${n.toFixed(n < 1 ? 3 : 2)}`;
@@ -305,6 +306,7 @@ function GroupPage({ group, fallback }: { group: string; fallback: ReactNode }) 
                 <Link href={`/groups/${group}/run/${r.id}`}>Run {r.id}</Link>
                 <span>{r.changes.length} change{r.changes.length === 1 ? '' : 's'} · {r.versions} Version{r.versions === 1 ? '' : 's'} · spent {usd(r.costUsd)} of the {usd(r.capUsd)} cap on {r.calls} paid call{r.calls === 1 ? '' : 's'}</span>
                 {r.overCap && <span className="gr-tag" data-kind="over">Over the cap</span>}
+                {r.ready && <span className="gr-chip" data-kind="review">{ROUND_WORDS.chip}</span>}
                 {lead && <ReviewLinkButton group={group} kind="run" id={r.id} links={d.reviewLinks.filter((l) => l.runId === r.id)} onChange={g.reload} />}
               </li>
             ))}
@@ -549,6 +551,14 @@ function RunPage({ group, id, fallback }: { group: string; id: number; fallback:
       <h1>Run {r.id}</h1>
       <Private />
       {r.versions.length > 0 && <div className="gr-row"><Link className="gr-btn" data-strong="true" href={`/groups/${group}/go-through/run/${r.id}`}>{GO_WORDS.goRun}</Link></div>}
+      {r.round && r.versions.length > 0 && (
+        <section className="gr-section" aria-labelledby="h-round">
+          <h2 id="h-round">{ROUND_WORDS.heading}</h2>
+          <ul className="gr-list">{r.round.members.map((m) => <li key={m.person}><span>{ROUND_WORDS.line(who(m.person), m.looked, m.of, m.noted)}</span></li>)}</ul>
+          <p className="gr-note">{r.round.ready ? ROUND_WORDS.ready(r.round.feedback) : ROUND_WORDS.notReady(r.round.feedback, r.round.needed)}</p>
+          <p className="gr-note gr-muted">{ROUND_WORDS.leadOnly}</p>
+        </section>
+      )}
       <p className="gr-note">Cap {usd(r.capUsd)}, approved by the lead: “{r.approvedWords}”{/[.!?]$/.test(r.approvedWords.trim()) ? '' : '.'}{r.agentName ? ` Made by ${r.agentName}.` : ''}</p>
       <p className="gr-note">Spent {usd(r.costUsd)} on {r.calls} paid call{r.calls === 1 ? '' : 's'}: {r.callsAdded} added as {r.callsAdded === 1 ? 'a Version' : 'Versions'}{r.calls - r.callsAdded > 0 ? `, ${r.calls - r.callsAdded} set aside or failed` : ''}.</p>
       {r.overCap && <p className="gr-private">Over the cap by {usd(r.costUsd - r.capUsd)}. Spending past the cap is recorded, not refused: the pictures were already made and paid for.</p>}

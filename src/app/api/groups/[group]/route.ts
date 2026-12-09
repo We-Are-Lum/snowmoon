@@ -2,7 +2,7 @@ import { getPerson } from '~/lib/auth';
 import { WORKING_GROUPS } from '~/lib/config';
 import { groupByKey, roleIn, uploadsOpen, UPLOAD_AGREEMENT } from '~/lib/groups/access';
 import { groupDb, json, noDb, notFound } from '~/lib/groups/http';
-import { activity, asksFor, chosen, groupPictures, overview, reviewLinks } from '~/lib/groups/store';
+import { activity, asksFor, chosen, groupPictures, overview, readyRuns, reviewLinks } from '~/lib/groups/store';
 import { uploadUrl } from '~/lib/groups/files';
 
 /**
@@ -26,7 +26,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ grou
     uploads: { ...uploadsOpen(group), agreement: UPLOAD_AGREEMENT },
     models: WORKING_GROUPS.models,
     boards: o.boards,
-    runs: o.runs,
+    // Rounds (Nate, 2026-12-09): a Run is ready for the next once two members have given feedback on it.
+    runs: await (async () => { const ready = await readyRuns(sql, group, [...new Set([g.lead, ...g.members])]); return o.runs.map((r) => ({ ...r, ready: ready.has(r.id) })); })(),
     uploadList: o.uploads.map((u) => ({ ...u, url: u.status === 'live' ? uploadUrl(u.key) : null, canEdit: !u.frozen && u.status === 'live' && (u.uploadedBy === person || role === 'lead') })),
     pictures: await groupPictures(sql, group),
     reviewLinks: role === 'lead' ? await reviewLinks(sql, group) : [],

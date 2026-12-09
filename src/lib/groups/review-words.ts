@@ -159,3 +159,14 @@ export const ARRANGE_WORDS = {
   picked: (n: number, date: string) => `Picked: v${n}, since ${date}.`,
   before: (list: string) => `Picked before: ${list}.`,
 } as const;
+
+/** Rounds (Nate, 2026-12-09): who has gone through a Run, and whether it is ready for the next. */
+export const ROUND_WORDS = {
+  heading: 'Who has gone through it',
+  line: (who: string, looked: number, of: number, noted: boolean) =>
+    `${who}: ${of > 0 && looked >= of ? 'went through it' : `looked at ${looked} of ${of}`}, ${noted ? 'left notes' : 'no notes yet'}`,
+  ready: (k: number) => `Ready for the next Run: ${k} members have given feedback.`,
+  notReady: (k: number, need: number) => `Not ready yet: ${k} of the ${need} needed have given feedback.`,
+  leadOnly: 'The lead starts the next Run; nothing starts on its own.',
+  chip: 'Ready for the next Run',
+} as const;

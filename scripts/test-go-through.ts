@@ -75,6 +75,40 @@ check('G5 a Run: its Versions in the order made', run.title === `Run ${run1}` &&
 check('G6 another group\'s Scene, Study or Run: none', (await S.goThrough(W, 'ep1', NATE, { kind: 'board', id: otherBoard })) === null && (await S.goThrough(W, 'other', OTHER_LEAD, { kind: 'run', id: run1 })) === null);
 check('G7 "before" is the Version it changes, else the one before it', (await S.goThrough(W, 'ep1', NATE, { kind: 'run', id: run2 }))!.items[0].before?.id === p1 && m2 > m1);
 
+// Rounds (Nate, 2026-12-09): who has gone through a Run; ready once two members have given feedback; never on its own.
+{
+  const run3 = await S.startRun(W, 'ep1', { changes: [{ change: 'round 3', notes: [] }], capUsd: 1, approvedBy: NATE, approvedWords: 'go', agentId: null, agentName: null });
+  await new Promise((r) => setTimeout(r, 20));
+  const p3 = await addV(pod, '#567', run3, p2), m3 = await addV(map, '#678', run3, m2);
+  const members = [NATE, GARANCE];
+  let r = (await S.runRound(W, 'ep1', run3, members))!;
+  check('O1 a Run that just landed: nobody has gone through it, no feedback, not ready', JSON.stringify(r.members.map((m) => [m.person, m.looked, m.of, m.noted])) === JSON.stringify([[NATE, 0, 2, false], [GARANCE, 0, 2, false]]) && r.feedback === 0 && !r.ready && r.needed === 2);
+  await S.markSeen(W, 'ep1', pod, GARANCE); await S.markSeen(W, 'ep1', map, GARANCE);
+  await S.addNote(W, 'ep1', p3, GARANCE, 'The pod is right now.', S.NOTE_KIND.looksRight);
+  r = (await S.runRound(W, 'ep1', run3, members))!;
+  check('O2 Garance went through it and left a note: one of two', r.members[1].looked === 2 && r.members[1].noted && r.feedback === 1 && !r.ready);
+  // A look from before the Run's Versions landed doesn't count.
+  await S.markSeen(W, 'ep1', pod, NATE);
+  await sql`reset role`;
+  await sql`update studio.group_item_seen set seen_at = now() - interval '1 day' where person = ${NATE} and item_id = ${pod}`;
+  await sql`set role studio_writer`;
+  r = (await S.runRound(W, 'ep1', run3, members))!;
+  check('O3 a look from before the Run landed doesn\'t count', r.members[0].looked === 0);
+  await S.addNote(W, 'ep1', m3, NATE, 'The map needs the lift.', 'change');
+  r = (await S.runRound(W, 'ep1', run3, members))!;
+  check('O4 a second member\'s note: ready for the next Run (shown only)', r.feedback === 2 && r.ready && (await S.readyRuns(W, 'ep1', members)).has(run3));
+  check('O5 another group\'s Run: none', (await S.runRound(W, 'other', run3, [OTHER_LEAD])) === null);
+  const runRoute = await import('../src/app/api/groups/[group]/runs/[run]/route');
+  const rr = await runRoute.GET(new Request(`http://localhost/api/groups/ep1/runs/${run3}`, { headers: { authorization: `Bearer ${signFarcasterSession(GARANCE)}` } }), { params: Promise.resolve({ group: 'ep1', run: String(run3) }) });
+  const rj = (await rr.json()) as { round: { ready: boolean; members: { person: number }[] } };
+  const ro = await runRoute.GET(new Request(`http://localhost/api/groups/ep1/runs/${run3}`, { headers: { authorization: `Bearer ${signFarcasterSession(OTHER_LEAD)}` } }), { params: Promise.resolve({ group: 'ep1', run: String(run3) }) });
+  check('O6 the Run\'s page brings who has gone through it, for every member (the lead included); not in the group 404', rr.status === 200 && rj.round.ready && rj.round.members.map((m) => m.person).sort().join() === [NATE, GARANCE].sort().join() && ro.status === 404);
+  const site = [...readdirSync(path.join(ROOT, 'src/app/api/groups'), { recursive: true }).map(String).filter((f) => f.endsWith('route.ts')).map((f) => `src/app/api/groups/${f}`),
+    ...readdirSync(path.join(ROOT, 'src/components/groups')).map((f) => `src/components/groups/${f}`)].map(read).join('\n');
+  check('O7 nothing starts a Run on its own: no route or page of the group\'s starts one, and the Run page says the lead does', !/startRun|group_start_run/.test(site) && /ROUND_WORDS\.leadOnly/.test(read('src/components/groups/groups-app.tsx')) && /leadOnly: 'The lead starts the next Run; nothing starts on its own\.'/.test(read('src/lib/groups/review-words.ts')));
+  check('O8 "Ready for the next Run" on the group\'s Run lists and the Home', /r\.ready && <span className="gr-chip" data-kind="review">\{ROUND_WORDS\.chip\}<\/span>/.test(read('src/components/groups/groups-app.tsx')) && /r\.ready && <span className="gr-chip" data-kind="review">\{ROUND_WORDS\.chip\}<\/span>/.test(read('src/components/groups/review-parts.tsx')));
+}
+
 // The route.
 const route = await import('../src/app/api/groups/[group]/go-through/[...set]/route');
 const get = (fid: number | null, set: string[]) => route.GET(new Request(`http://localhost/api/groups/ep1/go-through/${set.join('/')}`, { headers: fid ? { authorization: `Bearer ${signFarcasterSession(fid)}` } : {} }), { params: Promise.resolve({ group: 'ep1', set }) });
