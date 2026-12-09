@@ -91,3 +91,6 @@ a.gr-btn[data-strong='true'] { color: var(--btn-ink); }
 /* Phone width (390): a tag in a narrow card wraps instead of pushing the page sideways; the file picker is a full tap target. */
 .gr-card-meta .gr-tag { white-space: normal; }
 .gr-field input[type='file'] { display: block; min-height: 44px; padding: 10px 0; font: inherit; font-size: 15px; max-width: 100%; }
+/* A one-time code to type in Discord (/connect): large, easy to read on a phone. */
+.gr-code { margin: 8px 0; }
+.gr-code code { font-size: 26px; letter-spacing: 0.08em; padding: 6px 10px; border: 1px solid var(--line, currentColor); border-radius: 8px; user-select: all; }

@@ -31,9 +31,16 @@ to everything and the owner's "Register the Discord commands" button doesn't sho
 
 ## Reasonable readings (where the request left room)
 
-1. **Who is who:** members are matched to their Discord accounts by a Vercel setting, `DISCORD_GROUPS_MEMBERS`
-   (`6786:<Nate's Discord user ID>,193912:<Garance's>`), not a linking screen: the brief keeps members in config with no
-   invite screen, and Discord user IDs stay out of this public code. A Discord ID listed twice counts for nobody.
+1. **Who is who** (changed 8 December 2026, Nate's decision 1: "The site is the record of who's who; each person
+   connects their Discord account to their site account (replacing DISCORD_GROUPS_MEMBERS)"): each member connects
+   their own Discord account. On /groups, "Connect Discord" shows a one-time code; typed with `/connect` in the Snowmoon
+   server, it connects the Discord account that typed it (his answer 3: "at least 8 random characters, single use, 10
+   minutes, and a limit on wrong tries per Discord user": 10 characters, kept only as their sha256; at most 5 wrong
+   tries an hour per Discord account; at most 5 codes an hour per person). `/disconnect`, or Disconnect on /groups,
+   ends it. Connecting another account ends the earlier one. The bot gives a connected member's account their group's
+   role in the server (and takes it away on disconnect), so the group's channels show to its members only ("Anyone in
+   a group can see its Discord channels"); the lead's "Match Discord roles" on the group's page redoes that after a
+   change to the members. `src/lib/discord/connections.ts`, `NEXT_discord_connections.sql`.
 2. **Threads:** the brief's layout (a private forum channel per Scene or Study, a post per Shot or Design) needs the
    site to know which post is which Shot: the lead says so with `/link`. The site never creates channels.
 3. **Pictures go to Discord only by `/show`, only in a thread the lead linked**, so a picture can't land in a public
@@ -50,64 +57,68 @@ to everything and the owner's "Register the Discord commands" button doesn't sho
 
 Both use the app's one Interactions Endpoint, `/api/discord/interactions`, and the same settings:
 `DISCORD_PUBLIC_KEY`, `DISCORD_APPLICATION_ID`, `DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID`. Working groups add one,
-`DISCORD_GROUPS_MEMBERS`. The bot token is used only to register the commands; replies go through each interaction's
-own token.
+`DISCORD_GROUPS_ROLES` (each group's role in the server: `ep1:<role ID>`). The bot token is used to register the
+commands and to give and take away the groups' roles; replies go through each interaction's own token.
 
-### Merging with X posts (`x-posts`, PR #246, unmerged)
+### Merged with X posts (#246)
 
-This branch is off `main`, where X posts isn't yet. Whichever of the two merges second needs these changes in the same PR:
-
-- **The route** hands each request to the handler that knows it: working groups' commands (`note`, `notes`, `show`,
-  `link`, `unlink`, "Add as note") and ids starting `wg:` go to `src/lib/groups/discord/interactions.ts`; everything
-  else to X posts' handler. Each handler checks Discord's signature itself. 404 only while both switches are off.
-- **P4a:** one checked exemption for the route covering both handlers, each proven on planted faults as now.
-- **Registering commands:** X posts' "Register commands" replaces the server's whole command list (Discord's bulk
-  overwrite), which would remove the working groups' commands. It should add or update `/xpost` by name, as this
-  branch does for its six.
-- The Ed25519 check is the same code in both (`src/lib/x-posts/signatures.ts`, `src/lib/groups/discord/env.ts`); keep one.
+Done in this branch (8 December 2026): the one endpoint hands working groups' commands (`note`, `notes`, `show`,
+`link`, `unlink`, "Add as note", `connect`, `disconnect`) and ids starting `wg:` to
+`src/lib/groups/discord/interactions.ts`, everything else to X posts' handler (`src/lib/discord/interactions.ts`); one
+P4a exemption covers both; both register their commands by name, never the bulk overwrite.
 
 ## What Nate does (one step at a time when it's time; none of it needed while the switch is off)
 
-**In the Discord Developer Portal** (discord.com/developers/applications):
+**In the Discord Developer Portal** (discord.com/developers/applications), the Snowmoon app X posts uses (never a
+second app):
 
-1. Open the Snowmoon app that X posts uses. If it doesn't exist yet, it is made once, for both (X posts' setup steps).
-   Never a second app.
-2. **General Information:** the Application ID and Public Key (Vercel `DISCORD_APPLICATION_ID`, `DISCORD_PUBLIC_KEY`;
-   skip if X posts' setup already added them).
-3. **Bot:** the token (Vercel `DISCORD_BOT_TOKEN`; skip if already added). Leave all three privileged intents
-   (Presence, Server Members, Message Content) **off**: nothing here needs them.
-4. **Installation:** install to the Snowmoon server with the `applications.commands` scope (X posts adds `bot` for its
-   cards; working groups need nothing more).
-5. **Interactions Endpoint URL:** `https://snowmoon.party/api/discord/interactions`, saved only once a release with a
-   switch on is live: Discord checks it with a signed ping when saving, and the endpoint answers only while a switch is on.
+1. **Bot:** leave all three privileged intents (Presence, Server Members, Message Content) **off**: nothing here needs
+   them.
+2. **Interactions Endpoint URL:** `https://snowmoon.party/api/discord/interactions` (X posts' step B5), once a release
+   with a switch on is live.
 
-**In Discord itself:**
+**In Discord itself** (Developer Mode on: User Settings → Advanced):
 
-6. User Settings → Advanced → Developer Mode on; then right-click the server → Copy Server ID (Vercel
-   `DISCORD_GUILD_ID`, if not already there), and right-click each member → Copy User ID (for `DISCORD_GROUPS_MEMBERS`).
-7. After "Register the Discord commands": Server Settings → Integrations → Snowmoon → let only the group's members use
-   `/note`, `/notes`, `/show`, `/link`, `/unlink` and "Add as note" (they are hidden from everyone else by default).
-8. A private forum channel per Scene or Study, seen only by the group's members; a post per Shot or Design; in each
-   post, `/link shot:` it (the lead).
+3. **The bot may give roles:** Server Settings → Roles → the Snowmoon bot's role → **Manage Roles** on.
+4. **A role per group**, e.g. "Episode 1 group", with no permissions of its own; drag the Snowmoon bot's role **above**
+   it (a bot can only give roles below its own). Right-click the role → Copy Role ID (for `DISCORD_GROUPS_ROLES`).
+5. **The group's channels:** a private forum channel per Scene or Study, seen only by that role (and the bot); a post
+   per Shot or Design; in each post, `/link shot:` it (the lead).
+6. After "Register the Discord commands": Server Settings → Integrations → Snowmoon → let the group's role use
+   `/note`, `/notes`, `/show`, `/link`, `/unlink` and "Add as note" (hidden from everyone else by default). `/connect`
+   and `/disconnect` are for anyone in the server: a member connects before they have the role.
 
-**In Vercel** (Production; values never in chat): `DISCORD_GROUPS_MEMBERS`, plus any of `DISCORD_PUBLIC_KEY`,
-`DISCORD_APPLICATION_ID`, `DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID` that X posts' setup hasn't added. Then a redeploy
-(`vercel redeploy` on the current production deployment).
+**In Vercel** (Production; values never in chat): `DISCORD_GROUPS_ROLES` = `ep1:<the role ID>`. Not
+`DISCORD_GROUPS_MEMBERS` (it no longer exists). Then a redeploy (`vercel redeploy` on the current production
+deployment).
+
+**Each member** (Nate, Garance): on snowmoon.party/groups, "Connect Discord", then `/connect` with the code in the
+Snowmoon server. Their group's channels then show.
 
 **The release that turns it on:** the legal lines (`docs/legal/working-groups-discord-draft.md`) after Nate's reread,
 the members' agreement, and `WORKING_GROUPS.discord = true`, then "Register the Discord commands" on /groups.
 
 ## The database
 
-`supabase/migrations/NEXT_groups_discord.sql` (not applied; it needs to be before this merges): the thread links, and
-each note's `via` (site or Discord) and where a Discord note came from. Tested in PGlite by `npm run test:groups-discord`.
+Two files, neither applied; both need to be before this merges, in this order, each tested in PGlite by
+`npm run test:groups-discord`:
+
+1. `supabase/migrations/NEXT_groups_discord.sql`: the thread links, and each note's `via` (site or Discord) and where
+   a Discord note came from.
+2. `supabase/migrations/NEXT_discord_connections.sql` (8 December): connected Discord accounts, one-time codes (as
+   sha256) and wrong tries.
 
 ## Principles
 
 - **P4a (sign-in for writes):** the endpoint can't require a site sign-in (Discord sends it). It is a checked exemption,
   as Nate approved for X posts on this route on 2026-11-26, and for working groups on 2026-12-07 ("My P4a answer is
   yes: the same exemption as X posts, for this route."): signature first (401), then the server, then a member's
-  Discord account; it keeps only the group's notes and thread links, which only the group sees.
+  Discord account; it keeps only the group's notes and thread links, which only the group sees. **Amended 8 December
+  for connected accounts, awaiting Nate's yes:** the member is now found through their own connected account (a
+  database read), and `/connect` and `/disconnect` work before that check, touching only the caller's own connection
+  (checked in `scripts/lib/p4a.ts`, with planted faults).
 - **People do the creative acts:** every note is a member's own words; the site only files it.
 - **Privacy:** only what a member chose to make a note reaches the site; pictures reach Discord only when a member
-  shows one in a linked thread, and Discord keeps them under its own terms (the draft legal lines say so).
+  shows one in a linked thread, and Discord keeps them under its own terms (the draft legal lines say so). Since 8
+  December the site also keeps each member's connected Discord user ID (from connecting until disconnecting), a
+  scrambled form of each one-time code and wrong tries for a day: new lines in the legal draft, for Nate's reread.

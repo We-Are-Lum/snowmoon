@@ -4,7 +4,8 @@ import { WORKING_GROUPS } from '../../config';
 import { groupsOf, isLead, isMember } from '../access';
 import { readVersionImage } from '../files';
 import { addNote, openNotes, type DiscordOrigin } from '../store';
-import { editOriginal, NO_PINGS, type DiscordMessage } from './api';
+import { disconnectDiscord, personForDiscord, useConnectCode } from '../../discord/connections';
+import { editOriginal, matchRoles, NO_PINGS, type DiscordMessage } from './api';
 import { ASK, ASK_SAVE, MAX_NOTE, NAMES, SITE, WORDS } from './commands';
 import { verifyDiscord, type GroupsDiscordEnv } from './env';
 import { itemHome, linkThread, searchItems, shownVersion, threadItem, unlinkThread, versionItem, type ItemHome } from './store';
@@ -14,11 +15,14 @@ import { itemHome, linkThread, searchItems, shownVersion, threadItem, unlinkThre
  * docs/proposals/working-groups-studio.md, "Later: working in Discord"; docs/proposals/working-groups-discord.md).
  * Interactions only: no Gateway bot, no polling; ordinary messages never become notes by themselves. Every request is
  * checked first: the switch (404 while WORKING_GROUPS.discord is off), Discord's Ed25519 signature (401 without it,
- * before anything is read), then the server, then that the Discord account is a working group member's
- * (DISCORD_GROUPS_MEMBERS). What a member can do: leave a note (/note, the "Ask for a change" box, "Add as note" on
+ * before anything is read), then the server. /connect and /disconnect come next: they touch only the connection of the
+ * Discord account that typed them (src/lib/discord/connections.ts; a code a member made on the site, single use, 10
+ * minutes, wrong tries limited). Everything else requires that the Discord account is connected to a working group
+ * member's account on the site (Nate, 2026-12-08: "The site is the record of who's who"; it replaced
+ * DISCORD_GROUPS_MEMBERS). What a member can do: leave a note (/note, the "Ask for a change" box, "Add as note" on
  * their own message), read open notes (/notes), show a Shot's or Design's shown Version in its thread (/show); the lead
  * links and unlinks threads. Notes are the group's, kept on the site (never published); nothing here publishes. The
- * answer goes back within Discord's 3 seconds; /show's picture follows in `later`.
+ * answer goes back within Discord's 3 seconds; /show's picture and the group roles follow in `later`.
  */
 type Sql = postgres.Sql;
 export type Deps = { sql: Sql | null; env: GroupsDiscordEnv; now?: number };
@@ -89,15 +93,45 @@ export async function handleInteraction(raw: string, headers: Headers, deps: Dep
   if (i.type === 1) return json({ type: 1 });
   if (!env.guildId || i.guild_id !== env.guildId) return only(WORDS.wrongServer);
   const userId = i.member?.user?.id;
-  const person = isId(userId) ? env.members.get(userId) ?? null : null;
-  const mine = groupsOf(person).map((g) => g.group.key);
-  if (person === null || !mine.length) return i.type === 4 ? json({ type: 8, data: { choices: [] } }) : only(WORDS.notMember);
-  if (!sql) return i.type === 4 ? json({ type: 8, data: { choices: [] } }) : only(WORDS.noDatabase);
+  const none = i.type === 4 ? json({ type: 8, data: { choices: [] } }) : null;
+  if (!isId(userId)) return none ?? only(WORDS.notMember);
+  if (!sql) return none ?? only(WORDS.noDatabase);
   try {
+    // Connecting and disconnecting: only the Discord account that typed it, and only its own connection.
+    if (i.type === 2 && (i.data?.name === NAMES.connect || i.data?.name === NAMES.disconnect)) return await ownAccount(i, sql, env, userId);
+    const person = await personForDiscord(sql, userId);
+    const mine = groupsOf(person).map((g) => g.group.key);
+    if (person === null || !mine.length) return none ?? only(WORDS.notMember);
     return await answer(i, sql, deps, person, mine);
   } catch {
-    return i.type === 4 ? json({ type: 8, data: { choices: [] } }) : only(WORDS.failed);
+    return none ?? only(WORDS.failed);
   }
+}
+
+const handle = (person: number) => (WORKING_GROUPS.handles[person] ? `@${WORKING_GROUPS.handles[person]}` : 'your account');
+
+/**
+ * /connect <code> and /disconnect, for the Discord account that typed them. Connecting gives the account its person's
+ * group roles (and takes them from the account the person had connected before); disconnecting takes them away.
+ */
+async function ownAccount(i: Interaction, sql: Sql, env: GroupsDiscordEnv, userId: string): Promise<Answer> {
+  if (i.data?.name === NAMES.connect) {
+    const typed = String(i.data?.options?.find((o) => o.name === 'code')?.value ?? '').trim();
+    if (!typed) return only(WORDS.connectNoCode);
+    const r = await useConnectCode(sql, userId, typed);
+    if (!r.ok) return only(r.why === 'too-many-tries' ? WORDS.connectTooMany : WORDS.connectWrong);
+    const groups = groupsOf(r.person).map((g) => g.group.key);
+    return {
+      ...only(WORDS.connected(handle(r.person))),
+      later: async () => {
+        await matchRoles(env, userId, groups);
+        for (const d of r.endedDiscordIds) await matchRoles(env, d, []);
+      },
+    };
+  }
+  const person = await disconnectDiscord(sql, userId);
+  if (person === null) return only(WORDS.notConnected);
+  return { ...only(WORDS.disconnected), later: async () => { await matchRoles(env, userId, []); } };
 }
 
 /** A member's request, once the switch, the signature, the server and the membership are checked. */

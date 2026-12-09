@@ -7,7 +7,7 @@
  *
  *   npm run test:groups-discord
  */
-import { generateKeyPairSync, sign as edSign } from 'node:crypto';
+import { createHash, generateKeyPairSync, sign as edSign } from 'node:crypto';
 import { createServer, type IncomingMessage } from 'node:http';
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
@@ -87,13 +87,59 @@ await pg.exec(undo);
 check('M13 D undoes it when nothing used it', (await pg.query<{ n: number }>(`select count(*)::int as n from information_schema.columns where table_schema = 'studio' and ((table_name = 'group_notes' and column_name in ('via', 'discord')) or table_name = 'group_discord_threads')`)).rows[0].n === 0);
 await pg.exec(mig);
 
+// --- NEXT_discord_connections.sql: a person's Discord account, connected by a one-time code ---------------------
+{
+  const FILE2 = 'supabase/migrations/NEXT_discord_connections.sql';
+  const t2 = read(FILE2);
+  const at2 = (h: string) => t2.indexOf(`\n-- ${h}`);
+  const part = (a: string, b: string | null) => t2.slice(t2.indexOf('\n', at2(a) + 1) + 1, b ? at2(b) : t2.length);
+  const dry2 = strip(part('A. DRY RUN', 'B. MIGRATION')), mig2 = strip(part('B. MIGRATION', 'C. READ-BACK')), rb2 = part('C. READ-BACK', 'D. UNDO').trim();
+  const undo2 = part('D. UNDO', null).split('\n').filter((l) => l.startsWith('-- ')).map((l) => l.slice(3)).filter((l) => !/^Paste|^UNDO/.test(l)).join('\n');
+  check('K-M1 the file says who runs it (postgres, in the Supabase SQL Editor), that it is not applied, and runs after NEXT_groups_discord.sql', /MUST RUN AS postgres/.test(t2) && /Supabase SQL Editor/.test(t2) && /NOT APPLIED anywhere/.test(t2) && /run it after that one/.test(t2));
+  check('K-M2 unnumbered on its branch (NEXT_)', /^NEXT_/.test(path.basename(FILE2)));
+  check('K-M3 A ends in rollback, B in commit, C in a rolled-back read-back ending READ-BACK PASSED, D undoes', dry2.startsWith('begin;') && dry2.endsWith('rollback;') && mig2.startsWith('begin;') && mig2.endsWith('commit;')
+    && rb2.startsWith('begin;') && rb2.endsWith('rollback;') && /READ-BACK PASSED/.test(rb2) && /drop table if exists studio\.discord_connections/.test(undo2));
+  check('K-M4 the dry run is the migration word for word', dry2.slice(0, -'rollback;'.length) === mig2.slice(0, -'commit;'.length));
+  check('K-M5 the read-back inserts and deletes realistic rows in all three tables, and sets no role', ['discord_connections', 'discord_connect_codes', 'discord_connect_misses'].every((t) => new RegExp(`insert into studio\\.${t}`).test(rb2) && new RegExp(`delete from studio\\.${t}`).test(rb2)) && !/set role/i.test(rb2));
+  const tables = async () => Number((await pg.query<{ n: number }>(`select count(*)::int as n from information_schema.tables where table_schema = 'studio' and table_name in ('discord_connections', 'discord_connect_codes', 'discord_connect_misses')`)).rows[0].n);
+  await pg.exec(dry2);
+  check('K-M6 the dry run leaves nothing', (await tables()) === 0);
+  await pg.exec(mig2);
+  check('K-M7 B makes the three tables, and applies twice', (await tables()) === 3 && !(await throws(() => pg.exec(mig2))));
+  check('K-M8 C passes and keeps nothing', !(await throws(() => pg.exec(rb2))) && Number((await pg.query<{ n: number }>(`select (select count(*) from studio.discord_connections) + (select count(*) from studio.discord_connect_codes) + (select count(*) from studio.discord_connect_misses) as n`)).rows[0].n) === 0);
+  for (const [label, from, to] of [
+    ['a code may last more than 10 minutes', "constraint discord_connect_codes_ten_minutes check (expires_at > made_at and expires_at <= made_at + interval '10 minutes'),", ''],
+    ['one Discord account may be live for two people', 'create unique index if not exists discord_connections_live_discord on studio.discord_connections (discord_user_id) where ended_at is null;', ''],
+    ['studio_writer may rewrite who a connection is', 'grant update (ended_at, ended_by) on studio.discord_connections to studio_writer;', 'grant update on studio.discord_connections to studio_writer;'],
+  ] as const) {
+    const bad = new PGlite();
+    await bad.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;`);
+    for (const f of readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort()) await bad.exec(read(`supabase/migrations/${f}`));
+    await bad.exec(mig2.split(from).join(to));
+    proof(`C fails when ${label}`, await throws(() => bad.exec(rb2), /READ-BACK FAILED/));
+    await bad.close();
+  }
+  await pg.exec(`insert into studio.discord_connections (person, discord_user_id) values (6786, '1312345678901234567')`);
+  check('K-M9 D is refused once an account has been connected', await throws(() => pg.exec(undo2), /UNDO REFUSED/));
+  await pg.exec('rollback');
+  await pg.exec(`delete from studio.discord_connections`);
+  await pg.exec(undo2);
+  check('K-M10 D undoes it when nobody connected', (await tables()) === 0);
+  await pg.exec(mig2);
+}
+
 // --- A stand-in for Discord's REST API ----------------------------------------------------------------------------
 type Got = { method: string; url: string; headers: IncomingMessage['headers']; body: Buffer };
 const got: Got[] = [];
 const stub = createServer((req, res) => {
   const chunks: Buffer[] = [];
   req.on('data', (c) => chunks.push(c));
-  req.on('end', () => { got.push({ method: req.method ?? '', url: req.url ?? '', headers: req.headers, body: Buffer.concat(chunks) }); res.writeHead(200, { 'content-type': 'application/json' }); res.end('{"id":"1500000000000000001"}'); });
+  req.on('end', () => {
+    got.push({ method: req.method ?? '', url: req.url ?? '', headers: req.headers, body: Buffer.concat(chunks) });
+    // A Discord account that isn't in the server: Discord's "Unknown Member".
+    if (/\/members\/1300000000000000008\//.test(req.url ?? '')) { res.writeHead(404, { 'content-type': 'application/json' }); res.end('{"message":"Unknown Member","code":10007}'); return; }
+    res.writeHead(200, { 'content-type': 'application/json' }); res.end('{"id":"1500000000000000001"}');
+  });
 });
 await new Promise<void>((r) => stub.listen(0, '127.0.0.1', r));
 const STUB = `http://127.0.0.1:${(stub.address() as { port: number }).port}`;
@@ -116,7 +162,8 @@ const API = await import('../src/lib/groups/discord/api');
 const { signFarcasterSession } = await import('../src/lib/farcaster-session');
 const W = sql as unknown as Parameters<typeof S.overview>[0];
 const NATE = 6786, GARANCE = 193912, OTHER_LEAD = 5151;
-const D = { nate: '1300000000000000001', garance: '1300000000000000002', other: '1300000000000000003', stranger: '1300000000000000009' };
+const D = { nate: '1300000000000000001', garance: '1300000000000000002', other: '1300000000000000003', garance2: '1300000000000000004', loner: '1300000000000000005', away: '1300000000000000008', stranger: '1300000000000000009' };
+const ROLE = { ep1: '1900000000000000001', other: '1900000000000000002' };
 const GUILD = '1200000000000000001', APP = '1100000000000000001';
 const THREAD = '1400000000000000001', THREAD2 = '1400000000000000002', LOOSE = '1400000000000000099';
 (WORKING_GROUPS.groups as unknown as { key: string; name: string; lead: number; members: number[]; approved: boolean }[]).push({ key: 'other', name: 'Other', lead: OTHER_LEAD, members: [OTHER_LEAD], approved: false });
@@ -124,17 +171,18 @@ const THREAD = '1400000000000000001', THREAD2 = '1400000000000000002', LOOSE = '
 // Config: off, and who may register.
 check('C1 working groups in Discord are off in the code', WORKING_GROUPS.discord === false);
 check('C2 only the owner may register the commands', JSON.stringify(WORKING_GROUPS.discordRegisterBy) === JSON.stringify([NATE]));
-const members = E.parseMembers(`${NATE}:${D.nate},${GARANCE}:${D.garance},${OTHER_LEAD}:${D.other}, junk, 1:12,7:${D.stranger},8:${D.stranger}`);
-check('C3 DISCORD_GROUPS_MEMBERS: well-formed pairs only; a Discord ID listed twice counts for nobody', members.get(D.nate) === NATE && members.get(D.garance) === GARANCE && !members.has(D.stranger) && members.size === 3);
+const roles = E.parseRoles(`ep1:${ROLE.ep1},other:${ROLE.other}, junk, x:12,dup:1900000000000000003,dup:1900000000000000004`);
+check('C3 DISCORD_GROUPS_ROLES: well-formed pairs only; a group listed twice counts for neither', roles.get('ep1') === ROLE.ep1 && roles.get('other') === ROLE.other && !roles.has('dup') && roles.size === 2);
+check('C3b DISCORD_GROUPS_MEMBERS is gone: who is who is the site\'s connected accounts', !/DISCORD_GROUPS_MEMBERS/.test(read('src/lib/groups/discord/env.ts').replace(/\/\*[\s\S]*?\*\//g, '')) && !/members/.test(read('src/lib/groups/discord/env.ts').replace(/\/\*[\s\S]*?\*\//g, '')));
 check('C4 the same Discord settings as X posts: one app, never a second bot', /DISCORD_PUBLIC_KEY/.test(read('src/lib/groups/discord/env.ts')) && /DISCORD_APPLICATION_ID/.test(read('src/lib/groups/discord/env.ts'))
   && /DISCORD_BOT_TOKEN/.test(read('src/lib/groups/discord/env.ts')) && /DISCORD_GUILD_ID/.test(read('src/lib/groups/discord/env.ts')));
-const srcAll = ['src/lib/groups/discord/env.ts', 'src/lib/groups/discord/api.ts', 'src/lib/groups/discord/interactions.ts', 'src/lib/groups/discord/store.ts', 'src/lib/groups/discord/commands.ts', 'src/app/api/discord/interactions/route.ts'].map(read).join('\n');
+const srcAll = ['src/lib/groups/discord/env.ts', 'src/lib/groups/discord/api.ts', 'src/lib/groups/discord/interactions.ts', 'src/lib/groups/discord/store.ts', 'src/lib/groups/discord/commands.ts', 'src/app/api/discord/interactions/route.ts', 'src/lib/discord/connections.ts', 'src/app/api/groups/discord/connection/route.ts', 'src/app/api/groups/[group]/discord-roles/route.ts'].map(read).join('\n');
 check('C5 interactions only: no Gateway connection, no reading channels, no polling', !/discord\.js|from 'ws'|gateway|\/channels\/|setInterval/i.test(srcAll.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')));
 
 // Keys: a throwaway Ed25519 pair, standing in for the app's.
 const { publicKey, privateKey } = generateKeyPairSync('ed25519');
 const PUB = (publicKey.export({ format: 'der', type: 'spki' }) as Buffer).subarray(-32).toString('hex');
-const env = { publicKey: PUB, applicationId: APP, botToken: 'test-bot-token', guildId: GUILD, members, discordApi: STUB };
+const env = { publicKey: PUB, applicationId: APP, botToken: 'test-bot-token', guildId: GUILD, roles, discordApi: STUB };
 const now = () => Date.now();
 const signed = (raw: string, ts = String(Math.floor(now() / 1000)), key = privateKey) => new Headers({ 'x-signature-ed25519': edSign(null, Buffer.from(ts + raw), key).toString('hex'), 'x-signature-timestamp': ts });
 let n = 0;
@@ -165,6 +213,114 @@ const count = async (t: string, where = 'true') => Number((await sql.unsafe(`sel
   check('V5 no app key set: 401', (await H.handleInteraction(raw, signed(raw), { sql: sql as never, env: { ...env, publicKey: '' } })).status === 401);
   const ping = JSON.stringify({ type: 1 });
   check('V6 Discord\'s PING gets its PONG', JSON.stringify((await H.handleInteraction(ping, signed(ping), { sql: sql as never, env })).body) === '{"type":1}');
+}
+
+// Connecting a Discord account (Nate, 2026-12-08): a code made on the site, typed with /connect.
+const K = await import('../src/lib/discord/connections');
+const connRoute = await import('../src/app/api/groups/discord/connection/route');
+const authed = (fid: number | null, method = 'GET') => new Request('http://localhost/api/groups/discord/connection', { method, headers: fid ? { authorization: `Bearer ${signFarcasterSession(fid)}` } : {} });
+const makeCode = async (fid: number) => (await (await connRoute.POST(authed(fid, 'POST'))).json()) as { code?: string; expiresAt?: string; error?: string };
+const connect = (who: string, code: string) => cmd(who, LOOSE, 'connect', [{ name: 'code', value: code }]);
+const roleCalls = () => got.filter((x) => x.url.includes('/roles/')).map((x) => `${x.method} ${x.url.replace(`/guilds/${GUILD}/members/`, '')}`);
+{
+  const out = await connRoute.POST(authed(null, 'POST')), stranger = await connRoute.POST(authed(4242, 'POST'));
+  (WORKING_GROUPS as { discord: boolean }).discord = false;
+  const off = await connRoute.POST(authed(NATE, 'POST'));
+  (WORKING_GROUPS as { discord: boolean }).discord = true;
+  check('K1 making a code: signed out 401; someone in no working group 404; while off 404', out.status === 401 && stranger.status === 404 && off.status === 404 && (await count('discord_connect_codes')) === 0);
+  const before = (await (await connRoute.GET(authed(NATE))).json()) as { connected: unknown };
+  const c = await makeCode(NATE);
+  const raw = (c.code ?? '').replace('-', '');
+  const [row] = await sql<{ code_hash: string; person: string; mins: number }[]>`select code_hash, person, extract(epoch from expires_at - made_at)::int / 60 as mins from studio.discord_connect_codes`;
+  check('K2 a member\'s code: 10 characters from an easy-to-read set (shown as 5-5), lasting 10 minutes, kept only as its sha256',
+    before.connected === null && /^[ABCDEFGHJKMNPQRSTVWXYZ2-9]{5}-[ABCDEFGHJKMNPQRSTVWXYZ2-9]{5}$/.test(c.code ?? '') && Math.abs(Date.parse(c.expiresAt ?? '') - Date.now() - 600_000) < 5000
+    && Number(row.person) === NATE && row.mins === 10 && row.code_hash === createHash('sha256').update(raw).digest('hex') && !JSON.stringify(await sql`select * from studio.discord_connect_codes`).includes(raw));
+  const codes = new Set(Array.from({ length: 2000 }, () => K.newCode()));
+  const letters = new Set([...codes].join(''));
+  check('K3 codes are random: 2,000 made, all different, every character of the set used', codes.size === 2000 && letters.size === K.CODE_ALPHABET.length);
+  got.length = 0;
+  const a = await connect(D.nate, ` ${(c.code ?? '').toLowerCase()} `);
+  check('K4 /connect with it (any case, with or without the dash): connected, said privately, naming the account', ephemeral(a) && content(a) === C.WORDS.connected('@naaate') && typeof a.later === 'function' && (await K.personForDiscord(sql as never, D.nate)) === NATE);
+  await a.later!();
+  check('K5 then the bot gives the account its group\'s role, with the bot token and a reason in the audit log', JSON.stringify(roleCalls()) === JSON.stringify([`PUT ${D.nate}/roles/${ROLE.ep1}`, `DELETE ${D.nate}/roles/${ROLE.other}`])
+    && got.every((x) => x.headers.authorization === 'Bot test-bot-token' && /snowmoon\.party/.test(decodeURIComponent(String(x.headers['x-audit-log-reason'])))));
+  const again = await connect(D.garance, c.code ?? '');
+  check('K6 the same code a second time: refused, and counted as a wrong try for that Discord account', content(again) === C.WORDS.connectWrong && (await count('discord_connect_misses', `discord_user_id = '${D.garance}'`)) === 1 && (await K.personForDiscord(sql as never, D.garance)) === null);
+  const late = await makeCode(GARANCE);
+  await sql`reset role`;
+  await sql`update studio.discord_connect_codes set made_at = now() - interval '11 minutes', expires_at = now() - interval '1 minute' where code_hash = ${createHash('sha256').update((late.code ?? '').replace('-', '')).digest('hex')}`;
+  await sql`set role studio_writer`;
+  const expired = await connect(D.garance, late.code ?? '');
+  check('K7 a code after its 10 minutes: refused', content(expired) === C.WORDS.connectWrong && (await K.personForDiscord(sql as never, D.garance)) === null);
+  const g = await makeCode(GARANCE);
+  const gc = await connect(D.garance, g.code ?? '');
+  check('K8 Garance connects his own account with his own code', content(gc) === C.WORDS.connected('@garance') && (await K.personForDiscord(sql as never, D.garance)) === GARANCE);
+  const state = (await (await connRoute.GET(authed(GARANCE))).json()) as { connected: { since: string } | null };
+  check('K9 the page learns since when, never the Discord account itself', !!state.connected && !Number.isNaN(Date.parse(state.connected.since)) && !JSON.stringify(state).includes(D.garance));
+  // Wrong tries: 5 an hour per Discord account, then even a right code is refused.
+  const tries = [];
+  for (let k = 0; k < 5; k++) tries.push(content(await connect(D.stranger, `WRONG-COD${k}`)));
+  const o = await makeCode(OTHER_LEAD);
+  const blocked = await connect(D.stranger, o.code ?? '');
+  check('K10 five wrong codes from one Discord account in an hour; after that even a right one is refused', tries.slice(0, 4).every((t) => t === C.WORDS.connectWrong) && tries[4] === C.WORDS.connectTooMany
+    && content(blocked) === C.WORDS.connectTooMany && (await K.personForDiscord(sql as never, D.stranger)) === null && (await count('discord_connect_codes', 'used_at is not null')) === 2);
+  const oc = await connect(D.other, o.code ?? '');
+  check('K11 the code still works for another account (wrong tries count per Discord account)', content(oc) === C.WORDS.connected('your account') && (await K.personForDiscord(sql as never, D.other)) === OTHER_LEAD);
+  // At most 5 codes an hour per person.
+  for (let k = 0; k < 4; k++) await makeCode(OTHER_LEAD);
+  const sixth = await connRoute.POST(authed(OTHER_LEAD, 'POST'));
+  check('K12 at most 5 codes an hour per person', (await count('discord_connect_codes', `person = ${OTHER_LEAD}`)) === 5 && sixth.status === 429);
+  // Connecting a new Discord account replaces the old one (both kept as history); the old one loses the roles.
+  const g2 = await makeCode(GARANCE);
+  got.length = 0;
+  const moved = await connect(D.garance2, g2.code ?? '');
+  await moved.later!();
+  const hist = await sql<{ discord_user_id: string; ended_by: string | null }[]>`select discord_user_id, ended_by from studio.discord_connections where person = ${GARANCE} order by id`;
+  check('K13 connecting another Discord account ends the earlier one ("replaced"), keeps both, and moves the roles',
+    (await K.personForDiscord(sql as never, D.garance)) === null && (await K.personForDiscord(sql as never, D.garance2)) === GARANCE && JSON.stringify(hist.map((h) => [h.discord_user_id, h.ended_by])) === JSON.stringify([[D.garance, 'replaced'], [D.garance2, null]])
+    && JSON.stringify(roleCalls()) === JSON.stringify([`PUT ${D.garance2}/roles/${ROLE.ep1}`, `DELETE ${D.garance2}/roles/${ROLE.other}`, `DELETE ${D.garance}/roles/${ROLE.ep1}`, `DELETE ${D.garance}/roles/${ROLE.other}`]));
+  got.length = 0;
+  const bye = await cmd(D.garance2, LOOSE, 'disconnect');
+  await bye.later!();
+  const bye2 = await cmd(D.garance2, LOOSE, 'disconnect');
+  check('K14 /disconnect: ended, said privately, roles taken away; a second time says it isn\'t connected', content(bye) === C.WORDS.disconnected && content(bye2) === C.WORDS.notConnected
+    && (await K.personForDiscord(sql as never, D.garance2)) === null && JSON.stringify(roleCalls()) === JSON.stringify([`DELETE ${D.garance2}/roles/${ROLE.ep1}`, `DELETE ${D.garance2}/roles/${ROLE.other}`]));
+  const g3 = await makeCode(GARANCE);
+  await connect(D.garance, g3.code ?? '');
+  // Disconnecting from the site.
+  const l = await K.makeConnectCode(sql as never, 4242);
+  await connect(D.loner, l.ok ? l.code : '');
+  Object.assign(process.env, { DISCORD_GUILD_ID: GUILD, DISCORD_BOT_TOKEN: 'test-bot-token', DISCORD_API_URL: STUB, DISCORD_GROUPS_ROLES: `ep1:${ROLE.ep1},other:${ROLE.other}` });
+  const n1 = await cmd(D.loner, LOOSE, 'notes');
+  check('K15 a connected account whose person is in no group is still refused', content(n1) === C.WORDS.notMember);
+  got.length = 0;
+  const site = (await (await connRoute.DELETE(new Request('http://localhost/api/groups/discord/connection', { method: 'DELETE', headers: { authorization: `Bearer ${signFarcasterSession(OTHER_LEAD)}` } }))).json()) as { disconnected: boolean };
+  check('K16 Disconnect on the site ends it and takes the roles away', site.disconnected && (await K.personForDiscord(sql as never, D.other)) === null && roleCalls().every((r) => r.startsWith(`DELETE ${D.other}/`)) && roleCalls().length === 2);
+  // (An hour later, as far as the limit knows.)
+  await sql`reset role`;
+  await sql`update studio.discord_connect_codes set made_at = made_at - interval '2 hours', expires_at = expires_at - interval '2 hours' where person = ${OTHER_LEAD}`;
+  await sql`set role studio_writer`;
+  const o2 = await K.makeConnectCode(sql as never, OTHER_LEAD);
+  await connect(D.other, o2.ok ? o2.code : '');
+}
+// The lead's "Match Discord roles".
+{
+  const rolesRoute = await import('../src/app/api/groups/[group]/discord-roles/route');
+  const post = (fid: number | null) => rolesRoute.POST(new Request('http://localhost/api/groups/ep1/discord-roles', { method: 'POST', headers: fid ? { authorization: `Bearer ${signFarcasterSession(fid)}` } : {} }), { params: Promise.resolve({ group: 'ep1' }) });
+  const a = await K.makeConnectCode(sql as never, 5252);
+  await connect(D.away, a.ok ? a.code : '');
+  const out = await post(null), gar = await post(GARANCE);
+  got.length = 0;
+  const ok = await post(NATE);
+  const b = (await ok.json()) as { given: number; taken: number; notInServer: number; failed: number };
+  const calls = roleCalls();
+  check('K17 only the lead matches the roles: members\' connected accounts get ep1\'s role, everyone else\'s loses it, and an account not in the server is counted',
+    out.status === 401 && gar.status === 403 && ok.status === 200 && b.given === 2 && b.taken === 2 && b.notInServer === 1 && b.failed === 0
+    && calls.includes(`PUT ${D.nate}/roles/${ROLE.ep1}`) && calls.includes(`PUT ${D.garance}/roles/${ROLE.ep1}`) && calls.includes(`DELETE ${D.other}/roles/${ROLE.ep1}`) && calls.includes(`DELETE ${D.loner}/roles/${ROLE.ep1}`) && calls.every((c) => c.endsWith(ROLE.ep1)));
+  delete process.env.DISCORD_GROUPS_ROLES;
+  const none = await post(NATE);
+  check('K18 with no role set for the group in Vercel, it says so (503) and touches nothing', none.status === 503);
+  for (const k of ['DISCORD_GUILD_ID', 'DISCORD_BOT_TOKEN', 'DISCORD_API_URL']) delete process.env[k];
 }
 
 // The records: a Scene with two Shots, Versions, and another group's Shot.
@@ -321,8 +477,10 @@ const otherV = await addV(otherItem, '#900', [], 'other', otherRun);
 
 // Registering the commands, beside /xpost.
 {
-  check('R1 the commands: /note, /notes, /show, /link, /unlink and "Add as note"; server only; hidden until Nate allows the members',
-    C.COMMANDS.map((c) => c.name).join() === 'note,notes,show,link,unlink,Add as note' && C.COMMANDS.every((c) => JSON.stringify(c.contexts) === '[0]' && c.default_member_permissions === '0'));
+  const cmds = C.COMMANDS as readonly { name: string; contexts: readonly number[]; default_member_permissions?: string }[];
+  check('R1 the commands: /note, /notes, /show, /link, /unlink and "Add as note" (hidden until Nate allows the groups\' roles), then /connect and /disconnect (anyone in the server); server only',
+    cmds.map((c) => c.name).join() === 'note,notes,show,link,unlink,Add as note,connect,disconnect' && cmds.every((c) => JSON.stringify(c.contexts) === '[0]')
+    && cmds.slice(0, 6).every((c) => c.default_member_permissions === '0') && cmds.slice(6).every((c) => c.default_member_permissions === undefined));
   got.length = 0;
   const r = await API.upsertCommands(env, C.COMMANDS);
   check('R2 each is added or updated one by one with the bot token (never the bulk overwrite that would remove /xpost)', r.ok && got.length === C.COMMANDS.length && got.every((x) => x.method === 'POST' && x.url === `/applications/${APP}/guilds/${GUILD}/commands` && x.headers.authorization === 'Bot test-bot-token'));
@@ -332,7 +490,7 @@ const otherV = await addV(otherItem, '#900', [], 'other', otherRun);
   const out = await route.POST(req(null)), gar = await route.POST(req(GARANCE));
   got.length = 0;
   const ok = await route.POST(req(NATE));
-  check('R3 the register route: signed out 401, a member who isn\'t the owner 404, the owner registers all six', out.status === 401 && gar.status === 404 && ok.status === 200 && got.length === 6);
+  check('R3 the register route: signed out 401, a member who isn\'t the owner 404, the owner registers all eight', out.status === 401 && gar.status === 404 && ok.status === 200 && got.length === 8);
   (WORKING_GROUPS as { discord: boolean }).discord = false;
   const off = await route.POST(req(NATE));
   const groups = await import('../src/app/api/groups/route');
@@ -356,6 +514,11 @@ const otherV = await addV(otherItem, '#900', [], 'other', otherRun);
   proof('a handler without the signature check', discordRouteProblems(route, plant('src/lib/groups/discord/interactions.ts', handler.replace(/if \(!verifyDiscord[^\n]*\n/, ''))).length > 0);
   proof('a handler that parses before the signature check', discordRouteProblems(route, plant('src/lib/groups/discord/interactions.ts', handler.replace("if (!WORKING_GROUPS.discord) return json({ error: 'Not found' }, 404);", "if (!WORKING_GROUPS.discord) return json({ error: 'Not found' }, 404);\n  JSON.parse(raw);"))).length > 0);
   proof('a handler that lets any Discord account in', discordRouteProblems(route, plant('src/lib/groups/discord/interactions.ts', handler.replace('if (person === null || !mine.length) return ', 'if (false) return '))).length > 0);
+  proof('a handler that reads the database before the member check', discordRouteProblems(route, plant('src/lib/groups/discord/interactions.ts', handler.replace('    const person = await personForDiscord(sql, userId);', '    await sql`select 1`;\n    const person = await personForDiscord(sql, userId);'))).length > 0);
+  proof('a handler that finds the person some other way than their own connection', discordRouteProblems(route, plant('src/lib/groups/discord/interactions.ts', handler.replace('const person = await personForDiscord(sql, userId);', 'const person = Number(i.data?.options?.[0]?.value ?? 0) || null;'))).length > 0);
+  proof('/connect or /disconnect that reaches more than the caller\'s own connection', discordRouteProblems(route, plant('src/lib/groups/discord/interactions.ts', handler.replace('  const person = await disconnectDiscord(sql, userId);', '  await sql`delete from studio.group_notes`;\n  const person = await disconnectDiscord(sql, userId);'))).length > 0);
+  proof('/connect for someone else\'s Discord account', discordRouteProblems(route, plant('src/lib/groups/discord/interactions.ts', handler.replace('useConnectCode(sql, userId, typed)', "useConnectCode(sql, String(i.data?.options?.find((o) => o.name === 'who')?.value), typed)"))).length > 0);
+  proof('a connections store that can publish', discordRouteProblems(route, plant('src/lib/discord/connections.ts', read('src/lib/discord/connections.ts') + "\nconst x = 'publish';\n")).length > 0);
   proof('a store that can publish', discordRouteProblems(route, plant('src/lib/groups/discord/store.ts', read('src/lib/groups/discord/store.ts') + "\nconst x = 'publish';\n")).length > 0);
   // The handler itself: a real unsigned request never reaches the database (no connection at all here).
   const raw = JSON.stringify({ ...base(D.nate, THREAD), type: 2, data: { name: 'note', type: 1, options: [{ name: 'text', value: 'unsigned' }] } });

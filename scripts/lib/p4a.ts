@@ -52,17 +52,22 @@ export const P4A_SOCIAL_SIGN_IN = new Set([
 // straight to the shared dispatcher (src/lib/discord/interactions.ts) and imports nothing else of ours; the dispatcher
 // refuses (401) any request without Discord's Ed25519 signature before it parses anything, never reads the database,
 // and hands each request to one of the two handlers; and each handler refuses an unsigned request (401) before it
-// parses or reads anything, then requires the server and, for X posts, the team role, for working groups, a working
-// group member's Discord account (DISCORD_GROUPS_MEMBERS). Nothing it reaches publishes (PUBLISH_OR_KEEP over the route,
-// the dispatcher, both handlers and their stores): it keeps X posts' cards and the groups' notes and thread links; a
-// post reaches X only with 3 people's approvals, one of them a lead.
+// parses or reads anything, then requires the server and, for X posts, the team role, for working groups, a Discord
+// account connected to a working group member's account on the site. Amended 2026-12-08 for Nate's decision 1
+// ("each person connects their Discord account to their site account (replacing DISCORD_GROUPS_MEMBERS)"; the amended
+// conditions await his yes on branch groups-discord): before the member check, the groups' handler reaches the
+// database only to find the caller's own connection (personForDiscord) and, for /connect and /disconnect only, to
+// connect or disconnect the caller's own Discord account (ownAccount: useConnectCode and disconnectDiscord, with the
+// caller's Discord ID and nothing else). Nothing it reaches publishes (PUBLISH_OR_KEEP over the route, the dispatcher,
+// both handlers and their stores): it keeps X posts' cards, the groups' notes and thread links, and the Discord
+// connections; a post reaches X only with 3 people's approvals, one of them a lead.
 export const P4A_DISCORD = new Set(['src/app/api/discord/interactions/route.ts']);
 const DISCORD_ROUTE_IMPORTS = new Set(['next/server', '~/lib/db', '~/lib/discord/interactions']);
 const DISCORD_DISPATCHER = 'src/lib/discord/interactions.ts';
 const DISPATCHER_IMPORTS = new Set(['server-only', 'postgres', '../config', '../groups/discord/commands', '../groups/discord/env', '../groups/discord/interactions', '../x-posts/apis', '../x-posts/interactions']);
 const XPOSTS_HANDLER = 'src/lib/x-posts/interactions.ts';
 const GROUPS_HANDLER = 'src/lib/groups/discord/interactions.ts';
-const DISCORD_MODULES = [DISCORD_DISPATCHER, XPOSTS_HANDLER, 'src/lib/x-posts/store.ts', GROUPS_HANDLER, 'src/lib/groups/discord/store.ts'];
+const DISCORD_MODULES = [DISCORD_DISPATCHER, XPOSTS_HANDLER, 'src/lib/x-posts/store.ts', GROUPS_HANDLER, 'src/lib/groups/discord/store.ts', 'src/lib/discord/connections.ts'];
 const HANDLER_VERIFY = /if \(!verifyDiscord\(env\.publicKey, headers\.get\('x-signature-ed25519'\), headers\.get\('x-signature-timestamp'\), raw, deps\.now\)\) return json\(\{ error: 'invalid request signature' \}, 401\);/;
 
 /** Problems with the Discord route (P4A_DISCORD), its dispatcher, or either handler it hands requests to. */
@@ -96,8 +101,16 @@ export function discordRouteProblems(r: Src, read: (rel: string) => string): str
   if (gverify < 0) out.push(`${GROUPS_HANDLER}: handleInteraction does not refuse an unsigned request with 401`);
   else if ((gparse >= 0 && gparse < gverify) || (gsql >= 0 && gsql < gverify)) out.push(`${GROUPS_HANDLER}: handleInteraction reads the request before checking its signature`);
   const member = gbody.search(/if \(person === null \|\| !mine\.length\) return /);
-  if (member < 0 || !/const person = isId\(userId\) \? env\.members\.get\(userId\) \?\? null : null;/.test(gbody) || !/const mine = groupsOf\(person\)/.test(gbody)) out.push(`${GROUPS_HANDLER}: handleInteraction does not require a working group member's Discord account`);
-  else if (gsql >= 0 && gsql < member) out.push(`${GROUPS_HANDLER}: handleInteraction reads the database before checking the member`);
+  if (member < 0 || !/const person = await personForDiscord\(sql, userId\);/.test(gbody) || !/const mine = groupsOf\(person\)/.test(gbody)) out.push(`${GROUPS_HANDLER}: handleInteraction does not require a working group member's connected Discord account`);
+  else {
+    // Before the member check: only the caller's own connection, and /connect or /disconnect for the caller's own account.
+    const pre = gbody.slice(0, member).replace('personForDiscord(sql, userId)', '')
+      .replace(/if \(i\.type === 2 && \(i\.data\?\.name === NAMES\.connect \|\| i\.data\?\.name === NAMES\.disconnect\)\) return await ownAccount\(i, sql, env, userId\);/, '');
+    if (/[(,]\s*sql\s*[,)]|\bsql`/.test(pre)) out.push(`${GROUPS_HANDLER}: handleInteraction reads the database before checking the member`);
+    const own = gh.match(/async function ownAccount\([\s\S]*?\n\}\n/)?.[0] ?? '';
+    const ownRest = own.replace('sql: Sql', '').replace('useConnectCode(sql, userId, typed)', '').replace('disconnectDiscord(sql, userId)', '');
+    if (!own || /\bsql\b/.test(ownRest)) out.push(`${GROUPS_HANDLER}: /connect or /disconnect reaches more than the caller's own connection`);
+  }
   for (const f of DISCORD_MODULES) if (PUBLISH_OR_KEEP.test(stripComments(read(f)))) out.push(`${f}: can publish or keep`);
   return [...new Set(out)];
 }

@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { authFetch, useAuth } from '~/lib/client-auth';
 import { WORKING_GROUPS } from '~/lib/config';
+import { CONNECT_WORDS as CW } from '~/lib/groups/discord/commands';
 import { GroupTextField } from './group-text-field';
 import { queuePicture } from './picture-queue';
 import { IncompleteTag, UploadNewPage, UploadPage } from './upload-screens';
@@ -24,7 +25,7 @@ type ReviewLink = { id: number; targetKind: string; boardId: number | null; runI
 type GroupData = {
   group: { key: string; name: string; lead: number; members: number[] }; role: 'lead' | 'member';
   uploads: { open: boolean; why?: string; agreement: string }; models: { id: string; name: string; maker: string }[];
-  boards: Board[]; runs: Run[]; uploadList: Upload[]; reviewLinks: ReviewLink[];
+  boards: Board[]; runs: Run[]; uploadList: Upload[]; reviewLinks: ReviewLink[]; discord?: boolean;
 };
 type Ref = { position: number; kind: string; what: string; version: { id: number; n: number; itemId: number; itemLabel: string } | null; upload: { id: number; credit: string; madeHow: string; status: string; url: string | null; recipeComplete: boolean } | null; sheetVersion: string | null };
 type Note = { id: number; person: number; body: string; kind: string; via?: string; createdAt: string; answeredBy: number | null };
@@ -135,7 +136,7 @@ function Private() {
 }
 
 function GroupList({ fallback }: { fallback: ReactNode }) {
-  const g = useGet<{ groups: { key: string; name: string; role: string }[]; discordRegister?: boolean }>('/api/groups', true);
+  const g = useGet<{ groups: { key: string; name: string; role: string }[]; discord?: boolean; discordRegister?: boolean }>('/api/groups', true);
   if (g.status === null) return <div className="gr" aria-busy="true" />;
   if (!g.data?.groups.length) return <>{fallback}</>;
   return (
@@ -148,8 +149,86 @@ function GroupList({ fallback }: { fallback: ReactNode }) {
           <li key={x.key}><Link href={`/groups/${x.key}`}>{x.name}</Link><span className="gr-tag">{x.role}</span></li>
         ))}
       </ul>
+      {g.data.discord && <DiscordConnect />}
       {g.data.discordRegister && <RegisterDiscord />}
     </main>
+  );
+}
+
+/**
+ * A member's Discord account (Nate, 2026-12-08): connect it with a one-time code typed as /connect in the Snowmoon
+ * server (the page checks every 5 seconds while the code lasts), or disconnect it. The Discord account itself is never
+ * shown here; only since when it is connected.
+ */
+function DiscordConnect() {
+  const c = useGet<{ connected: { since: string } | null }>('/api/groups/discord/connection', true);
+  const [code, setCode] = useState<{ code: string; expiresAt: string } | null>(null);
+  const [said, setSaid] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const { reload } = c;
+  const connected = c.data?.connected ?? null;
+  useEffect(() => {
+    if (!code || connected) return;
+    const t = setInterval(() => {
+      if (Date.parse(code.expiresAt) <= Date.now()) { setCode(null); setSaid(CW.expired); return; }
+      reload();
+    }, 5000);
+    return () => clearInterval(t);
+  }, [code, connected, reload]);
+  useEffect(() => { if (connected) setCode(null); }, [connected]);
+  if (c.status === null) return <section className="gr-section" aria-label={CW.heading} aria-busy="true" />;
+  if (!c.data) return null;
+  return (
+    <section className="gr-section" aria-labelledby="h-discord">
+      <h2 id="h-discord">{CW.heading}</h2>
+      {connected ? (
+        <>
+          <p className="gr-note">{CW.connected(new Date(connected.since).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))}</p>
+          <button className="gr-btn" onClick={async () => {
+            const r = await send('/api/groups/discord/connection', 'DELETE');
+            setSaid(r.ok ? CW.disconnectedNote : String(r.body.error ?? 'Failed.'));
+            reload();
+          }}>{CW.disconnectButton}</button>
+        </>
+      ) : code ? (
+        <>
+          <p className="gr-note">{CW.codeIntro}</p>
+          <p className="gr-code"><code>{code.code}</code></p>
+          <button className="gr-btn" onClick={async () => {
+            await navigator.clipboard?.writeText(code.code).then(() => setCopied(true), () => setCopied(false));
+          }}>{copied ? CW.copied : CW.copy}</button>
+          <p className="gr-note gr-muted" role="status">{CW.waiting}</p>
+        </>
+      ) : (
+        <>
+          <p className="gr-note">{CW.notConnected}</p>
+          <button className="gr-btn" data-strong="true" onClick={async () => {
+            setSaid(null); setCopied(false);
+            const r = await send('/api/groups/discord/connection', 'POST');
+            if (r.ok) setCode({ code: String(r.body.code), expiresAt: String(r.body.expiresAt) });
+            else setSaid(r.body.error === 'too-many' ? CW.tooMany : String(r.body.error ?? 'Failed.'));
+          }}>{CW.connectButton}</button>
+        </>
+      )}
+      {said && <p className="gr-note" role="status">{said}</p>}
+    </section>
+  );
+}
+
+/** The lead's button: every connected account gets the group's Discord role if its person is a member, and loses it if not. */
+function MatchDiscordRoles({ group }: { group: string }) {
+  const [said, setSaid] = useState<string | null>(null);
+  return (
+    <section className="gr-section" aria-label={CW.heading}>
+      <h2>{CW.heading}</h2>
+      <button className="gr-btn" onClick={async () => {
+        setSaid('…');
+        const r = await send(`/api/groups/${group}/discord-roles`, 'POST');
+        const b = r.body as { given?: number; taken?: number; notInServer?: number; error?: string };
+        setSaid(r.ok ? CW.matched(b.given ?? 0, b.taken ?? 0, b.notInServer ?? 0) : String(b.error ?? 'Failed.'));
+      }}>{CW.matchButton}</button>
+      {said && <p className="gr-note" role="status">{said}</p>}
+    </section>
   );
 }
 
@@ -159,7 +238,7 @@ function RegisterDiscord() {
   return (
     <section className="gr-section" aria-label="Discord">
       <h2>Discord</h2>
-      <p className="gr-note">Adds /note, /notes, /show, /link, /unlink and “Add as note” to the Snowmoon server, beside /xpost.</p>
+      <p className="gr-note">Adds /note, /notes, /show, /link, /unlink, “Add as note”, /connect and /disconnect to the Snowmoon server, beside /xpost.</p>
       <button className="gr-btn" onClick={async () => {
         setSaid('Registering…');
         const r = await send('/api/groups/discord/commands', 'POST');
@@ -209,6 +288,7 @@ function GroupPage({ group, fallback }: { group: string; fallback: ReactNode }) 
         )}
       </section>
       <Uploads group={group} data={d} onChange={g.reload} />
+      {lead && d.discord && <MatchDiscordRoles group={group} />}
     </main>
   );
 }

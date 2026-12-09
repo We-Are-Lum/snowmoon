@@ -5,31 +5,33 @@ import { xEnv } from '../../x-posts/apis';
  * Working groups in Discord (docs/proposals/working-groups-discord.md): the settings, and Discord's request signature.
  * The same Discord app as X posts (branch x-posts): the same DISCORD_PUBLIC_KEY, DISCORD_APPLICATION_ID,
  * DISCORD_BOT_TOKEN and DISCORD_GUILD_ID, so there is never a second bot. One setting is the working groups' own:
- * DISCORD_GROUPS_MEMBERS, which matches each member to their Discord account ("6786:<Discord user ID>,193912:<…>"), kept
- * in Vercel so Discord user IDs stay out of this public code. Read when asked, never at import; a missing value is an
- * empty string (or an empty map), and every check then refuses. Discord's API address comes from X posts' settings
- * (DISCORD_API_URL points it at a stand-in for the tests).
+ * DISCORD_GROUPS_ROLES, each group's role in the Snowmoon server ("ep1:<role ID>"), which the bot gives a member's
+ * connected Discord account so the group's channels show (Nate, 2026-12-08: "Anyone in a group can see its Discord
+ * channels"). Who is who is the site's: each person connects their own Discord account (src/lib/discord/connections.ts),
+ * which replaced DISCORD_GROUPS_MEMBERS. Read when asked, never at import; a missing value is an empty string (or an
+ * empty map), and every check then refuses. Discord's API address comes from X posts' settings (DISCORD_API_URL points
+ * it at a stand-in for the tests).
  */
 export type GroupsDiscordEnv = {
   publicKey: string;
   applicationId: string;
   botToken: string;
   guildId: string;
-  /** Discord user ID → the member's person number on the site. */
-  members: ReadonlyMap<string, number>;
+  /** Group key → the group's role in the server. */
+  roles: ReadonlyMap<string, string>;
   discordApi: string;
 };
 
-/** "6786:123456789012345678,193912:234567890123456789": only well-formed pairs; a Discord ID listed twice counts for neither. */
-export function parseMembers(s: string): Map<string, number> {
-  const out = new Map<string, number>(), twice = new Set<string>();
+/** "ep1:123456789012345678,other:234567890123456789": only well-formed pairs; a group listed twice counts for neither. */
+export function parseRoles(s: string): Map<string, string> {
+  const out = new Map<string, string>(), twice = new Set<string>();
   for (const pair of s.split(',')) {
-    const m = pair.trim().match(/^(\d{1,12}):(\d{17,20})$/);
+    const m = pair.trim().match(/^([a-z0-9][a-z0-9-]{1,39}):(\d{17,20})$/);
     if (!m) continue;
-    if (out.has(m[2])) twice.add(m[2]);
-    out.set(m[2], Number(m[1]));
+    if (out.has(m[1])) twice.add(m[1]);
+    out.set(m[1], m[2]);
   }
-  for (const id of twice) out.delete(id);
+  for (const g of twice) out.delete(g);
   return out;
 }
 
@@ -39,7 +41,7 @@ export function groupsDiscordEnv(e: NodeJS.ProcessEnv = process.env): GroupsDisc
     applicationId: e.DISCORD_APPLICATION_ID ?? '',
     botToken: e.DISCORD_BOT_TOKEN ?? '',
     guildId: e.DISCORD_GUILD_ID ?? '',
-    members: parseMembers(e.DISCORD_GROUPS_MEMBERS ?? ''),
+    roles: parseRoles(e.DISCORD_GROUPS_ROLES ?? ''),
     // Discord's API address is X posts' (one app, one place): DISCORD_API_URL, else Discord's own.
     discordApi: xEnv(e).discordApi,
   };

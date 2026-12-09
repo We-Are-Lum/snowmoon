@@ -51,3 +51,44 @@ export async function upsertCommands(env: GroupsDiscordEnv, commands: readonly {
   }
   return { ok: failed.length === 0, failed };
 }
+
+export type RoleResult = 'ok' | 'not-in-server' | 'failed';
+
+/**
+ * Gives (on) or takes away (off) a group's role from a Discord account in the Snowmoon server, with the bot token
+ * (Discord's "Add/Remove Guild Member Role": the bot needs Manage Roles, and its own role above the group's; no
+ * privileged intent). Both are safe to repeat. A Discord account that isn't in the server is "not-in-server".
+ */
+export async function setRole(env: GroupsDiscordEnv, discordUserId: string, roleId: string, on: boolean, reason: string): Promise<RoleResult> {
+  if (!env.botToken || !env.guildId || !/^\d{17,20}$/.test(discordUserId) || !/^\d{17,20}$/.test(roleId)) return 'failed';
+  try {
+    const r = await fetch(`${env.discordApi}/guilds/${env.guildId}/members/${discordUserId}/roles/${roleId}`, {
+      method: on ? 'PUT' : 'DELETE',
+      headers: { Authorization: `Bot ${env.botToken}`, 'X-Audit-Log-Reason': encodeURIComponent(reason.slice(0, 200)) },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (r.ok) return 'ok';
+    const body = (await r.json().catch(() => null)) as { code?: number } | null;
+    return r.status === 404 && body?.code === 10007 ? 'not-in-server' : 'failed';
+  } catch {
+    return 'failed';
+  }
+}
+
+/**
+ * Makes a Discord account's group roles match the groups its person is in: each group with a role in
+ * DISCORD_GROUPS_ROLES (or only `onlyGroup`) is given if the person is a member, taken away if not. `groups` is empty
+ * for a disconnected account, so every role goes.
+ */
+export async function matchRoles(env: GroupsDiscordEnv, discordUserId: string, groups: readonly string[], onlyGroup?: string): Promise<{ given: number; taken: number; notInServer: boolean; failed: number }> {
+  const out = { given: 0, taken: 0, notInServer: false, failed: 0 };
+  for (const [group, roleId] of env.roles) {
+    if (onlyGroup && group !== onlyGroup) continue;
+    const on = groups.includes(group);
+    const r = await setRole(env, discordUserId, roleId, on, `snowmoon.party working group ${group}: ${on ? 'member' : 'not a member'}`);
+    if (r === 'ok') on ? out.given++ : out.taken++;
+    else if (r === 'not-in-server') out.notInServer = true;
+    else out.failed++;
+  }
+  return out;
+}

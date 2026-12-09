@@ -56,9 +56,9 @@ export const ADMINS: readonly number[] = [6786, 193912];
  *   app as X posts and its one Interactions Endpoint (/api/discord/interactions): interactions only, no Gateway bot, no
  *   polling. OFF: the endpoint answers 404 to anything for working groups. It goes on only in the release whose Privacy
  *   lines name Discord (docs/legal/working-groups-discord-draft.md), after Nate's reread, with the members' agreement
- *   (pictures and notes shown or left in Discord are kept by Discord under its own terms). Members are matched to their
- *   Discord accounts by DISCORD_GROUPS_MEMBERS, a Vercel setting Nate adds (Discord user IDs stay out of this public
- *   code); anyone else is refused.
+ *   (pictures and notes shown or left in Discord are kept by Discord under its own terms). Each member connects their
+ *   own Discord account with a one-time code (/connect; src/lib/discord/connections.ts, Nate 2026-12-08: it replaced
+ *   DISCORD_GROUPS_MEMBERS); anyone else is refused.
  * - `discordRegisterBy`: who may register the commands in the server (it uses the bot token, kept in Vercel).
  */
 export const WORKING_GROUPS = {

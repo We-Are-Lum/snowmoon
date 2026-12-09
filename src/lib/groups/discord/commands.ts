@@ -1,12 +1,13 @@
 /**
  * Working groups' Discord commands and every word they show (docs/proposals/working-groups-discord.md; DRAFT wording,
  * for Nate's reread). Registered in the server by the owner (src/app/api/groups/discord/commands/route.ts), one by one,
- * beside X posts' /xpost. Hidden by default (default_member_permissions "0": only the server's admins see them until
- * Nate lets the two members use them in Server Settings → Integrations); the site refuses anyone who isn't a member
- * anyway. Server channels only (contexts [0]).
+ * beside X posts' /xpost. The group commands are hidden by default (default_member_permissions "0": only the server's
+ * admins see them until Nate lets the groups' roles use them in Server Settings → Integrations); /connect and
+ * /disconnect are for anyone in the server, since a member connects before they have the group's role. The site refuses
+ * anyone who isn't a member anyway. Server channels only (contexts [0]).
  */
 export const SITE = 'https://snowmoon.party';
-export const NAMES = { note: 'note', notes: 'notes', show: 'show', link: 'link', unlink: 'unlink', addAsNote: 'Add as note' } as const;
+export const NAMES = { note: 'note', notes: 'notes', show: 'show', link: 'link', unlink: 'unlink', addAsNote: 'Add as note', connect: 'connect', disconnect: 'disconnect' } as const;
 /** Button and box ids: "wg:ask:<Version id>" opens the box; "wg:ask-save:<Version id>" saves it. */
 export const ASK = 'wg:ask:';
 export const ASK_SAVE = 'wg:ask-save:';
@@ -31,12 +32,17 @@ export const COMMANDS = [
   { ...base, name: NAMES.link, description: 'Lead: link this thread to a Shot or Design.', options: [shot(true, 'The Shot or Design')] },
   { ...base, name: NAMES.unlink, description: 'Lead: unlink this thread from its Shot or Design.' },
   { type: 3, name: NAMES.addAsNote, contexts: [0], default_member_permissions: '0' },
+  // Anyone in the server: a member connects before the bot gives them the group's role. A wrong code counts against
+  // the Discord account that typed it (src/lib/discord/connections.ts).
+  { type: 1, contexts: [0], name: NAMES.connect, description: 'Connect your Discord account to snowmoon.party, with the code from snowmoon.party/groups.',
+    options: [{ type: 3, name: 'code', description: 'The code shown on snowmoon.party/groups', required: true, max_length: 20 }] },
+  { type: 1, contexts: [0], name: NAMES.disconnect, description: 'Disconnect your Discord account from snowmoon.party.' },
 ] as const;
 
 export const WORDS = {
   off: 'Working groups in Discord are off.',
   wrongServer: 'This works only in the Snowmoon server.',
-  notMember: 'This is for working group members.',
+  notMember: 'This is for working group members. If you are one, connect your Discord account first: on snowmoon.party/groups choose "Connect Discord", then type /connect here with the code.',
   gone: 'That isn\'t available any more.',
   noDatabase: 'The site can\'t reach its records just now. Try again later.',
   failed: 'Something went wrong on the site. Try again later.',
@@ -64,4 +70,28 @@ export const WORDS = {
   askBox: (label: string, n: number) => `A change for ${label} v${n}`.slice(0, 45),
   askField: 'What should change?',
   registerOff: 'Working groups in Discord are off.',
+  connectNoCode: 'Type the code from snowmoon.party/groups after /connect.',
+  connected: (handle: string) => `Connected: this Discord account is now ${handle} on snowmoon.party. You can use the working group commands here, and your group's channels appear in a moment.`,
+  connectWrong: 'That code isn\'t right, or it has expired or been used. Make a new one on snowmoon.party/groups.',
+  connectTooMany: 'Too many wrong codes from this Discord account. Try again in an hour.',
+  disconnected: 'Disconnected: this Discord account is no longer connected to snowmoon.party, and your group\'s roles here are taken away.',
+  notConnected: 'This Discord account isn\'t connected to snowmoon.party.',
+} as const;
+
+/** The site's words for connecting a Discord account (the groups page; DRAFT, for Nate's reread). */
+export const CONNECT_WORDS = {
+  heading: 'Discord',
+  notConnected: 'Your Discord account isn\'t connected. Connect it to use your group\'s channels and commands in the Snowmoon Discord server.',
+  connectButton: 'Connect Discord',
+  codeIntro: 'In the Snowmoon Discord server, type /connect and this code. It works once, for 10 minutes.',
+  copy: 'Copy',
+  copied: 'Copied',
+  waiting: 'Waiting for /connect…',
+  expired: 'This code has expired. Make a new one.',
+  tooMany: 'You\'ve made 5 codes in the last hour. Try again later.',
+  connected: (since: string) => `Connected to your Discord account since ${since}.`,
+  disconnectButton: 'Disconnect',
+  disconnectedNote: 'Disconnected. Your group\'s roles in the Discord server are taken away.',
+  matchButton: 'Match Discord roles',
+  matched: (given: number, taken: number, notInServer: number) => `Discord roles matched: ${given} given, ${taken} taken away${notInServer ? `; ${notInServer} connected account${notInServer === 1 ? ' isn\'t' : 's aren\'t'} in the server` : ''}.`,
 } as const;
