@@ -16,8 +16,19 @@
 .gr-tag[data-kind='draft'] { border-color: var(--ink); color: var(--ink); }
 .gr-tag[data-kind='over'] { border-color: var(--warn); color: var(--warn); }
 .gr-section { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--rule); }
-.gr-board { display: flex; flex-direction: column; gap: 10px; }
+.gr-board { display: block; }
+.gr-board[open] > * + * { margin-top: 10px; }
 .gr-board-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+/* Each Scene or Study opens and closes (only the first starts open; Nate, 2026-12-08). */
+.gr-board > summary, .gr-older > summary { list-style: none; cursor: pointer; min-height: 44px; align-items: center; }
+.gr-board > summary::-webkit-details-marker, .gr-older > summary::-webkit-details-marker { display: none; }
+.gr-board > summary h3::before { content: '▸ '; color: var(--muted); }
+.gr-board[open] > summary h3::before { content: '▾ '; }
+.gr-board > summary:focus-visible, .gr-older > summary:focus-visible, .gr-pic-open:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.gr-board-count { font-size: 13px; font-weight: normal; color: var(--muted); white-space: nowrap; }
+.gr-older > summary { display: inline-flex; width: fit-content; }
+.gr-older[open] > summary { margin-bottom: 12px; }
+.gr-pic-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
 .gr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 @media (min-width: 900px) { .gr-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); } }
 .gr-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 8px; border: 1px solid var(--rule); border-radius: 10px; background: var(--card); color: var(--ink); text-decoration: none; }
@@ -51,12 +62,14 @@ a.gr-card { color: var(--ink); }
 .gr-notes li p { margin: 0; white-space: pre-wrap; }
 .gr-note-by { font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .gr-recipe { border: 1px solid var(--rule); border-radius: 8px; padding: 6px 10px; font-size: 14px; }
-.gr-recipe summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; color: var(--ink); }
+.gr-recipe summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--ink); }
 .gr-recipe dl { margin: 6px 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 10px; }
 .gr-recipe dt { color: var(--muted); }
 .gr-recipe dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
 .gr-refs { margin: 4px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
 .gr-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+/* A list's own link (a Run, a group) is a tap target on a phone: 44 px tall (Nate, 2026-12-08). */
+.gr-list > li > a:first-child, .gr-list > li > span > a:first-child { display: inline-flex; align-items: center; min-height: 44px; }
 .gr-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--rule); font-size: 14px; }
 .gr-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; overflow-wrap: anywhere; word-break: break-all; }
 .gr-agreement { margin: 0; padding: 8px 10px; border-left: 3px solid var(--rule); font-style: italic; font-size: 14px; line-height: 1.45; }

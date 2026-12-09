@@ -1,9 +1,9 @@
 import 'server-only';
 import { createHash, randomBytes } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
-import { getPrivate, putPrivate, putPublicKey, movePublicKeyToPrivate, publicUrl } from '../images/store';
+import { getPrivate, putPrivate, putPublicKey, movePublicKeyToPrivate, publicUrl, sizePrivate } from '../images/store';
 
 /**
  * Working groups' pictures (docs/proposals/working-groups-studio.md, phase 1).
@@ -48,12 +48,77 @@ export async function clean(bytes: Buffer): Promise<{ bytes: Buffer; ext: Ext; w
   return { bytes: out, ext: fmt, width: info.width, height: info.height };
 }
 
+/**
+ * Smaller views of a Version's picture (Nate, 2026-12-08), kept in the private bucket next to the original and never
+ * recorded in the database (their keys come from the original's): a thumbnail for lists and grids, a WebP about 480 px
+ * wide; and its full view, a high-quality WebP at full resolution (Nate, 2026-12-08: every full view, about a fifth of the
+ * PNG's size; the largest originals were also at Vercel's 4.5 MB limit for a function's answer). The original's bytes,
+ * and their sha256, stay the Version's and its recipe's; the original itself is never sent.
+ */
+export const THUMB_WIDTH = 480;
+export type View = 'thumb' | 'full';
+/** groups/versions/<group>/<hex>.<ext> → groups/versions/<group>/<hex>.thumb.webp (or .full.webp); null for anything else. */
+export function viewKey(key: string, view: View): string | null {
+  return VERSION_KEY.test(key) ? `${key.slice(0, key.lastIndexOf('.'))}.${view}.webp` : null;
+}
+export const makeThumb = (bytes: Buffer) => sharp(bytes).resize({ width: THUMB_WIDTH, withoutEnlargement: true }).webp({ quality: 78 }).toBuffer();
+export const makeFullWebp = (bytes: Buffer) => sharp(bytes).webp({ quality: 90 }).toBuffer();
+const putVersionFile = async (key: string, bytes: Buffer, type: string) => {
+  if (testStore()) { const f = local('private', key); mkdirSync(path.dirname(f), { recursive: true }); writeFileSync(f, bytes); }
+  else await putPrivate(key, bytes, type);
+};
+const getVersionFile = async (key: string): Promise<Buffer | null> => {
+  if (testStore()) { const f = local('private', key); return existsSync(f) ? readFileSync(f) : null; }
+  return getPrivate(key);
+};
+
 export async function saveVersionImage(group: string, raw: Buffer) {
   const c = await clean(raw);
   const key = `groups/versions/${group}/${randomBytes(16).toString('hex')}.${c.ext}`;
-  if (testStore()) { const f = local('private', key); mkdirSync(path.dirname(f), { recursive: true }); writeFileSync(f, c.bytes); }
-  else await putPrivate(key, c.bytes, TYPES[c.ext]);
+  await putVersionFile(key, c.bytes, TYPES[c.ext]);
+  await putVersionFile(viewKey(key, 'thumb')!, await makeThumb(c.bytes), 'image/webp');
+  await putVersionFile(viewKey(key, 'full')!, await makeFullWebp(c.bytes), 'image/webp');
   return { key, sha256: sha(c.bytes), width: c.width, height: c.height };
+}
+
+const sizeOfVersionFile = async (key: string): Promise<number | null> => {
+  if (testStore()) { const f = local('private', key); return existsSync(f) ? statSync(f).size : null; }
+  return sizePrivate(key);
+};
+
+/**
+ * Makes a Version's missing views from its original (for Versions stored before views existed; scripts/groups-thumbs.ts):
+ * its thumbnail and its full WebP view. Reads the original only if one is missing. With dryRun, says what it would make
+ * and makes nothing.
+ */
+export async function ensureViews(key: string, dryRun = false): Promise<{ thumb: 'kept' | 'made'; full: 'kept' | 'made'; original: number | null }> {
+  const tk = viewKey(key, 'thumb'), fk = viewKey(key, 'full');
+  if (!tk || !fk) throw new Error('not a Version\'s picture');
+  const original = await sizeOfVersionFile(key);
+  if (original === null) throw new Error(`${key}: the original isn't there`);
+  const hasThumb = (await sizeOfVersionFile(tk)) !== null, hasFull = (await sizeOfVersionFile(fk)) !== null;
+  const said = { thumb: hasThumb ? 'kept' : 'made', full: hasFull ? 'kept' : 'made', original } as const;
+  if ((hasThumb && hasFull) || dryRun) return said;
+  const bytes = (await readVersionImage(key))!.bytes;
+  if (!hasThumb) await putVersionFile(tk, await makeThumb(bytes), 'image/webp');
+  if (!hasFull) await putVersionFile(fk, await makeFullWebp(bytes), 'image/webp');
+  return said;
+}
+
+/**
+ * A Version's picture as shown: its thumbnail, or its full view (the full-resolution WebP made from the original). A view
+ * that is missing (a Version stored before views existed) is made from the original on this first request and kept.
+ */
+export async function readVersionView(key: string, view: View): Promise<{ bytes: Buffer; type: string } | null> {
+  const vk = viewKey(key, view);
+  if (!vk) return null;
+  const kept = await getVersionFile(vk);
+  if (kept) return { bytes: kept, type: 'image/webp' };
+  const original = await readVersionImage(key);
+  if (!original) return null;
+  const made = view === 'thumb' ? await makeThumb(original.bytes) : await makeFullWebp(original.bytes);
+  await putVersionFile(vk, made, 'image/webp').catch(() => {});
+  return { bytes: made, type: 'image/webp' };
 }
 
 export async function readVersionImage(key: string): Promise<{ bytes: Buffer; type: string } | null> {

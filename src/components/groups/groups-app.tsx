@@ -1,10 +1,11 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { authFetch, useAuth } from '~/lib/client-auth';
 import { WORKING_GROUPS } from '~/lib/config';
 import { GroupTextField } from './group-text-field';
+import { queuePicture } from './picture-queue';
 import { IncompleteTag, UploadNewPage, UploadPage } from './upload-screens';
 import '../../styles/groups.css';
 
@@ -71,25 +72,47 @@ async function send(url: string, method: string, payload?: unknown): Promise<{ o
   return { ok: r.ok, body };
 }
 
-/** A Version's picture, fetched with the member's sign-in (the image route is members-only). */
-export function VersionPicture({ id, width, height, alt }: { id: number; width: number | null; height: number | null; alt: string }) {
+/**
+ * A Version's picture, fetched with the member's sign-in (the image route is members-only). Nate, 2026-12-08: it loads
+ * only when it comes near the screen, a few at a time (picture-queue.ts); lists and grids get the thumbnail; the full
+ * picture ("full") loads only where someone opens it, after its thumbnail. The browser keeps both (the route says so).
+ */
+export function VersionPicture({ id, width, height, alt, size = 'thumb' }: { id: number; width: number | null; height: number | null; alt: string; size?: 'thumb' | 'full' }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
   const [src, setSrc] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    let url: string | null = null, alive = true;
+    const el = box.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === 'undefined') { setNear(true); return; }
+    const io = new IntersectionObserver((seen) => { if (seen.some((e) => e.isIntersecting)) { setNear(true); io.disconnect(); } }, { rootMargin: '400px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!near) return;
+    let alive = true;
+    const urls: string[] = [], stop = new AbortController();
+    const load = (view: 'thumb' | 'full') => queuePicture(async () => {
+      if (!alive) return null;
+      const r = await authFetch(`/api/groups/image/${id}${view === 'thumb' ? '?size=thumb' : ''}`, { signal: stop.signal }).catch(() => null);
+      if (!r) return null;
+      if (!r.ok) { await r.arrayBuffer().catch(() => null); return null; }
+      return r.blob().catch(() => null);
+    });
+    const show = (b: Blob | null) => { if (!b || !alive) return false; const u = URL.createObjectURL(b); urls.push(u); setSrc(u); return true; };
     void (async () => {
-      const r = await authFetch(`/api/groups/image/${id}`).catch(() => null);
-      if (!alive) return;
-      if (!r?.ok) return setFailed(true);
-      url = URL.createObjectURL(await r.blob());
-      if (alive) setSrc(url);
+      const thumb = show(await load('thumb'));
+      const full = size === 'full' && alive ? show(await load('full')) : false;
+      if (alive && !thumb && !full) setFailed(true);
     })();
-    return () => { alive = false; if (url) URL.revokeObjectURL(url); };
-  }, [id]);
+    return () => { alive = false; stop.abort(); for (const u of urls) URL.revokeObjectURL(u); };
+  }, [near, id, size]);
   const ratio = width && height ? `${width} / ${height}` : '4 / 3';
   return (
-    <div className="gr-pic" style={{ aspectRatio: ratio }}>
-      {src ? <img src={src} alt={alt} /> : <div className="gr-pic-none" style={{ aspectRatio: ratio }}>{failed ? 'Picture not found' : 'Loading…'}</div>}
+    <div ref={box} className="gr-pic" style={{ aspectRatio: ratio }}>
+      {src ? <img src={src} alt={alt} /> : <div className="gr-pic-none" style={{ aspectRatio: ratio }}>{failed ? 'Picture not found' : near ? 'Loading…' : ''}</div>}
     </div>
   );
 }
@@ -135,6 +158,8 @@ function GroupPage({ group, fallback }: { group: string; fallback: ReactNode }) 
   if (!g.data) return g.status === 404 ? <>{fallback}</> : <main className="gr"><p className="gr-error">Couldn’t load this group ({g.status}).</p></main>;
   const d = g.data, lead = d.role === 'lead';
   const scenes = d.boards.filter((b) => b.kind === 'scene'), studies = d.boards.filter((b) => b.kind === 'study');
+  // Each Scene and Study is a section; only the first starts open (Nate, 2026-12-08), so a closed one loads no pictures.
+  const firstBoard = (scenes[0] ?? studies[0])?.id ?? null;
   return (
     <main className="gr">
       <nav className="gr-crumbs" aria-label="Where you are"><Link href="/groups">Groups</Link><span aria-hidden="true">›</span><span>{d.group.name}</span></nav>
@@ -145,7 +170,7 @@ function GroupPage({ group, fallback }: { group: string; fallback: ReactNode }) 
         <section className="gr-section" key={kind as string} aria-labelledby={`h-${kind}`}>
           <h2 id={`h-${kind}`}>{title as string}</h2>
           {(list as Board[]).length === 0 && <p className="gr-note gr-muted">None yet.</p>}
-          {(list as Board[]).map((b) => <BoardView key={b.id} group={group} board={b} lead={lead} links={d.reviewLinks.filter((l) => l.boardId === b.id)} onChange={g.reload} />)}
+          {(list as Board[]).map((b) => <BoardView key={b.id} group={group} board={b} lead={lead} open={b.id === firstBoard} links={d.reviewLinks.filter((l) => l.boardId === b.id)} onChange={g.reload} />)}
         </section>
       ))}
       {lead && <NewBoard group={group} onDone={g.reload} />}
@@ -170,13 +195,14 @@ function GroupPage({ group, fallback }: { group: string; fallback: ReactNode }) 
   );
 }
 
-function BoardView({ group, board, lead, links, onChange }: { group: string; board: Board; lead: boolean; links: ReviewLink[]; onChange: () => void }) {
+function BoardView({ group, board, lead, open, links, onChange }: { group: string; board: Board; lead: boolean; open: boolean; links: ReviewLink[]; onChange: () => void }) {
+  const n = board.items.length, unit = board.kind === 'scene' ? 'Shot' : 'Design';
   return (
-    <div className="gr-board">
-      <div className="gr-board-head">
-        <h3>{board.title} <span className="gr-tag">{BOARD[board.kind]}</span></h3>
-        {lead && <ReviewLinkButton group={group} kind="board" id={board.id} links={links} onChange={onChange} />}
-      </div>
+    <details className="gr-board" open={open}>
+      <summary className="gr-board-head">
+        <h3>{board.title} <span className="gr-tag">{BOARD[board.kind]}</span> <span className="gr-board-count">{n} {unit}{n === 1 ? '' : 's'}</span></h3>
+      </summary>
+      {lead && <div className="gr-row"><ReviewLinkButton group={group} kind="board" id={board.id} links={links} onChange={onChange} /></div>}
       {board.items.length === 0 && <p className="gr-note gr-muted">No {board.kind === 'scene' ? 'Shots' : 'Designs'} yet.</p>}
       <div className="gr-grid">
         {board.items.map((i) => (
@@ -193,7 +219,7 @@ function BoardView({ group, board, lead, links, onChange }: { group: string; boa
         ))}
       </div>
       {lead && <NewItem group={group} board={board} onDone={onChange} />}
-    </div>
+    </details>
   );
 }
 
@@ -308,6 +334,9 @@ function ItemPage({ group, id, fallback }: { group: string; id: number; fallback
   if (!g.data) return g.status === 404 ? <>{fallback}</> : <main className="gr"><p className="gr-error">Couldn’t load this ({g.status}).</p></main>;
   const d = g.data;
   const kind = ITEM[d.item.kind as 'shot' | 'design'] ?? 'Item';
+  // The Version the Shot or Design shows (its pick, else its newest), large; the rest behind "Show older" (Nate, 2026-12-08).
+  const shown = d.versions.find((v) => v.id === d.pick) ?? d.versions[0] ?? null;
+  const others = d.versions.filter((v) => v.id !== shown?.id);
   return (
     <main className="gr">
       <nav className="gr-crumbs" aria-label="Where you are">
@@ -318,21 +347,33 @@ function ItemPage({ group, id, fallback }: { group: string; id: number; fallback
       <h1>{d.item.label}</h1>
       <Private />
       {d.versions.length === 0 && <p className="gr-note gr-muted">No Version yet. Versions come from a Run.</p>}
-      <div className="gr-versions">
-        {d.versions.map((v) => <VersionView key={v.id} group={group} v={v} label={d.item.label} picked={d.pick === v.id} lead={d.lead} me={d.me} onChange={g.reload} />)}
-      </div>
+      {shown && (
+        <div className="gr-versions">
+          <VersionView key={shown.id} group={group} v={shown} label={d.item.label} picked={d.pick === shown.id} lead={d.lead} me={d.me} large onChange={g.reload} />
+        </div>
+      )}
+      {others.length > 0 && (
+        <details className="gr-older">
+          <summary className="gr-btn">{others.every((v) => v.n < shown!.n) ? `Show older (${others.length})` : `Show the other Versions (${others.length})`}</summary>
+          <div className="gr-versions">
+            {others.map((v) => <VersionView key={v.id} group={group} v={v} label={d.item.label} picked={d.pick === v.id} lead={d.lead} me={d.me} large={false} onChange={g.reload} />)}
+          </div>
+        </details>
+      )}
     </main>
   );
 }
 
-function VersionView({ group, v, label, picked, lead, me, onChange }: { group: string; v: Version; label: string; picked: boolean; lead: boolean; me: number; onChange: () => void }) {
+function VersionView({ group, v, label, picked, lead, me, large, onChange }: { group: string; v: Version; label: string; picked: boolean; lead: boolean; me: number; large: boolean; onChange: () => void }) {
+  const [full, setFull] = useState(large);
   const [note, setNote] = useState('');
   const [kind, setKind] = useState<'note' | 'change' | 'question'>('change');
   const [err, setErr] = useState<string | null>(null);
   const made = v.source === 'model' ? `made by ${v.agentName ?? 'an agent'} with ${modelName(v.recipe.model)}` : `drawn in code${v.agentName ? ` by ${v.agentName}` : ''}`;
   return (
     <article className="gr-version" data-picked={picked} aria-labelledby={`v-${v.id}`}>
-      <VersionPicture id={v.id} width={v.width} height={v.height} alt={`${label}, Version ${v.n}`} />
+      {full ? <VersionPicture id={v.id} width={v.width} height={v.height} alt={`${label}, Version ${v.n}`} size="full" />
+        : <button className="gr-pic-open" aria-label={`Open Version ${v.n}'s full picture`} onClick={() => setFull(true)}><VersionPicture id={v.id} width={v.width} height={v.height} alt={`${label}, Version ${v.n}`} /></button>}
       <div className="gr-version-side">
         <div className="gr-row">
           <h2 id={`v-${v.id}`}>Version {v.n}</h2>
