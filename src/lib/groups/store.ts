@@ -470,6 +470,10 @@ export async function setChosen(sql: Sql, group: string, itemId: unknown, as: un
 export async function moveItem(sql: Sql, group: string, itemId: unknown, boardId: unknown, label: unknown) {
   const l = typeof label === 'string' ? label.trim() : '';
   if (l.length > 80) throw new GroupError('a name of 1 to 80 characters');
+  // A name already in the new place: said before trying (the database would refuse it anyway).
+  const [clash] = await sql<{ id: string }[]>`select o.id from studio.group_items o join studio.group_items i on i.id = ${Number(itemId)}
+    where o.board_id = ${Number(boardId)} and o.id <> i.id and o.label = coalesce(${l || null}::text, i.label)`;
+  if (clash) throw new GroupError('that Scene or Study already has one with that name', 409);
   try {
     const [r] = await sql<{ ok: boolean }[]>`select studio.group_move_item(${group}, ${Number(itemId)}, ${Number(boardId)}, ${l || null}) as ok`;
     if (!r.ok) throw new GroupError('no such Scene or Study for it in this group (a Design goes to a Study, a Shot to a Scene)', 404);
