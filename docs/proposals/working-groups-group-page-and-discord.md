@@ -2,8 +2,28 @@
 
 > Copied on 8 December 2026 from the Google Doc "Snowmoon: Working groups, the group page and Discord (exploration,
 > DRAFT)" (https://docs.google.com/document/d/1EiIx-q0CxF2UuTq2niU-8ioMI-a0v8ErA__pHnAMa8U/edit), word for word except
-> for Markdown formatting. **A draft for discussion, not decided; nothing is built from it yet** (Nate, 8 December 2026).
-> Nate answers its open decisions (section 9) before anything is built.
+> for Markdown formatting. **A draft for discussion; nothing is built from it until Nate says** (Nate, 8 December 2026).
+>
+> **Nate's decisions of 8 December 2026 are written in:** in full in the next section, and as "Decided" notes beside
+> the passages they settle or change (section 9 has one under each question). Where a note and the exploration's own
+> text disagree, the note wins. The exploration's text is otherwise unchanged.
+>
+> **Since it was written:** step 1, the loading fix, is live (#299, 8 December 2026).
+
+## Nate's decisions (8 December 2026)
+
+Word for word, in his order (his 10 is the exploration's question 6, his 5 is new, his 6 is question 5):
+
+1. Permissions mirror on the site and in Discord. The site is the record of who's who; each person connects their Discord account to their site account (replacing DISCORD_GROUPS_MEMBERS). Anyone in a group can see its Discord channels and leave notes; makers can generate within their allowance on either side.
+2. One allowance per maker, tied to their site account and shared by the site and Discord: 20 tries a week, at most 10 in one day. A group cap of $30 a month on top.
+3. A change goes to the model as written; "rewrite with the agent" is an optional choice.
+4. New Versions are posted into their Discord threads as pictures, with buttons: Discord should be highly interactive.
+5. Uploads from Discord: attach one picture to your own message, then "Add as upload" opens the recipe form and the publishing agreement; the site copies it at once. One picture at a time for now; no file field in a form.
+6. Forum posts: yes, try the bot creating them, starting with Studies.
+7. A note is resolved by its author or the lead.
+8. Leaving notes needs a connected account with note permission; review-link holders without one only look.
+9. Paying for extra tries: later, not at the start.
+10. Yes to a "Looks right" button: a note to the lead, never counted or ranked.
 
 **DRAFT, 8 December 2026.** Written by Claude (a closed model by Anthropic) for Nate, from his request of 8 December: how the group page should work so the team can easily go through the work and leave comments, see what is current and what is being worked on, see what others have done and the comments raised; who can make new versions, with a daily budget per person, while Nate runs bigger passes answering the comments; and how all of that works with the Discord bot (review links, uploads by attaching a picture, the bot asking for the recipe, making pictures from Discord). Nothing here is decided. It is a proposal to react to; the open decisions are listed at the end.
 
@@ -14,8 +34,12 @@
 - **Give notes a life:** Open, In a run, Answered (by version n), Resolved. The person who asked resolves it, or asks again. Every Shot and Design then shows a clear status.
 - **Three roles:** the lead (picks, approves runs and budgets), makers (leave notes and make quick "try again" versions within a daily allowance), members (notes only). Review-link holders only look.
 - **Budgets in the database, checked before any call:** a small daily allowance per maker (for example 5 tries a day, about $0.30 at today's average of about $0.06 a picture), a monthly cap for the group, and the lead's runs each with an approved cap, as now.
+
+  > **Decided (Nate, 2):** "One allowance per maker, tied to their site account and shared by the site and Discord: 20 tries a week, at most 10 in one day. A group cap of $30 a month on top."
 - **Runs from notes:** the lead selects open asks, the agent drafts the change list and an estimate, the lead approves a cap, the new Versions land answering their notes.
 - **Discord as a front door onto the same group,** interactions only (no reading of chat): new Versions posted into each Shot's thread with buttons, review links, uploads through a form with a file field and the recipe questions, and "Try again" from Discord within the same budgets.
+
+  > **Decided (Nate, 5):** no file field in a form: "attach one picture to your own message, then "Add as upload" opens the recipe form and the publishing agreement; the site copies it at once. One picture at a time for now."
 - **Order:** the loading fix now; then statuses, Review mode and note states; then budgets and "try again" on the site; then Discord posting, review links and uploads; then making pictures from Discord.
 
 ## 1. What the group has today
@@ -72,6 +96,8 @@ Below them, an activity list: who added what, newest first, grouped by day ("Gar
 
 "Ask again" on an answered note reopens it with the new words, so the thread keeps the history. "Looks right" is a note of its own kind: a signal to the lead, never counted or ranked anywhere (P5).
 
+> **Decided (Nate, 7 and 10):** "A note is resolved by its author or the lead." "Yes to a "Looks right" button: a note to the lead, never counted or ranked."
+
 ### 3.5 Status of a Shot or Design
 
 | Chip | When |
@@ -107,6 +133,8 @@ The heart of "easily go through and leave comments":
 
 Today the group is Nate (lead) and Garance (member). Making Garance a maker would let him try his own changes the same day, without waiting for a Run.
 
+> **Decided (Nate, 1 and 8):** "Permissions mirror on the site and in Discord. The site is the record of who's who; each person connects their Discord account to their site account (replacing DISCORD_GROUPS_MEMBERS). Anyone in a group can see its Discord channels and leave notes; makers can generate within their allowance on either side." "Leaving notes needs a connected account with note permission; review-link holders without one only look."
+
 ## 5. Budgets and "try again"
 
 ### 5.1 Try again with a change (makers)
@@ -116,6 +144,8 @@ Today the group is Nate (lead) and Garance (member). Making Garance a maker woul
 - The new Version lands on the Shot, marked "Tried by @garance", answering that note, and shows in everyone's Needs review.
 - Choice for later: let the agent write the prompt from the note and the recipe (better pictures, but an extra model call and a step that can misread the note). Start without it.
 
+> **Decided (Nate, 3):** "A change goes to the model as written; "rewrite with the agent" is an optional choice."
+
 ### 5.2 The allowances
 
 - **Per maker, per day:** a number of tries, shown as a number, not dollars (for example 5). The lead can add more for a day.
@@ -123,6 +153,8 @@ Today the group is Nate (lead) and Garance (member). Making Garance a maker woul
 - **Runs:** each with the cap the lead approves, as now.
 - **Checked before spending:** each try reserves its estimate in the database first and settles to the real cost after, as the paid Ephelion flow already does, so two taps at once can't overspend. (Runs today record spending past their cap and mark it; tries should be refused instead.)
 - **Who pays:** today Nate's gateway account, so budgets are permissions on his spending, not payments. A later option: a maker pays for tries beyond the allowance from their own balance (the site's prepaid USDC and ETH balance). That would be a payment, so P7 and the Terms apply.
+
+> **Decided (Nate, 2 and 9):** "One allowance per maker, tied to their site account and shared by the site and Discord: 20 tries a week, at most 10 in one day. A group cap of $30 a month on top." "Paying for extra tries: later, not at the start."
 
 ### 5.3 Runs from notes (the lead)
 
@@ -147,10 +179,14 @@ First step: keep the agent working off the site as now, and have the site show t
 - Option: the lead runs one command and the bot creates a post for every Shot in a Scene and links each one. Discord lets a bot create forum posts with only the Send Messages permission. (Today's #297 has the lead link posts by hand.)
 - A #studio channel for Run summaries and a short daily digest ("12 new Versions, 5 asks, 2 Uploads without a recipe", with a link to Review mode).
 
+> **Decided (Nate, 6):** "Forum posts: yes, try the bot creating them, starting with Studies."
+
 ### 6.3 New Versions in their threads
 
 - When a Version is added, the bot posts it in its Shot's thread: a thumbnail, "version 8, answers @garance: ...", and buttons: Ask for a change, Looks right, Compare (a private before and after, using Discord's media gallery, up to 10 pictures), Try again (makers), Open.
 - A Run's summary goes to #studio: what it answered, the cost against the cap, and a link to review it.
+
+> **Decided (Nate, 4):** "New Versions are posted into their Discord threads as pictures, with buttons: Discord should be highly interactive."
 
 ### 6.4 Review links
 
@@ -164,6 +200,8 @@ First step: keep the agent working off the site as now, and have the site show t
 - The site copies the picture straight away: Discord's file links stop working after about 24 hours. It re-saves it without its metadata and stores it on pictures.snowmoon.party, as with site uploads.
 - Skipping the recipe is allowed; the Upload is marked "No recipe yet", nothing using it can publish, and the bot's reply carries an "Add the recipe" button. The daily digest lists Uploads still missing one. No other nagging.
 - Discord's docs note that files uploaded through a form aren't content-scanned by Discord until they're sent in a message, so the site's own check (Cloudflare's tool now, the D1 scanner before any wider group) is what counts.
+
+> **Decided (Nate, 5):** "Uploads from Discord: attach one picture to your own message, then "Add as upload" opens the recipe form and the publishing agreement; the site copies it at once. One picture at a time for now; no file field in a form." (So there is no /upload form with a file field; the "Add as upload" path above is the only one.)
 
 ### 6.6 Making pictures from Discord
 
@@ -185,6 +223,8 @@ First step: keep the agent working off the site as now, and have the site show t
 ### 6.8 Privacy
 
 Whatever is posted to Discord (thumbnails, note text, names) is kept by Discord under its own terms; #297's legal draft already names Discord. Posting thumbnails needs its own line. The alternative is links only: nothing but a link and the note's text goes to Discord, at the cost of an extra tap to see each picture.
+
+> **Decided (Nate, 4):** pictures, not links only: "New Versions are posted into their Discord threads as pictures, with buttons." (So posting pictures needs its own Privacy line, in the release that starts it.)
 
 ## 7. Order of work
 
@@ -210,14 +250,25 @@ Each step: its own branch, migrations tested before Nate applies them, legal lin
 ## 9. Open decisions for Nate
 
 1. Who can make new Versions: the lead only, named makers (for example Garance), or every member?
+   - **Decided (Nate, 1):** "Permissions mirror on the site and in Discord. The site is the record of who's who; each person connects their Discord account to their site account (replacing DISCORD_GROUPS_MEMBERS). Anyone in a group can see its Discord channels and leave notes; makers can generate within their allowance on either side."
 2. The numbers: tries per maker per day, and the group's monthly cap.
+   - **Decided (Nate, 2):** "One allowance per maker, tied to their site account and shared by the site and Discord: 20 tries a week, at most 10 in one day. A group cap of $30 a month on top."
 3. Try again: the change goes to the model as written, or the agent rewrites it into a prompt first?
+   - **Decided (Nate, 3):** "A change goes to the model as written; "rewrite with the agent" is an optional choice."
 4. Pictures in Discord: thumbnails posted into private threads, or links only?
+   - **Decided (Nate, 4):** "New Versions are posted into their Discord threads as pictures, with buttons: Discord should be highly interactive."
 5. Should the bot create the forum posts for a Scene's Shots itself?
+   - **Decided (Nate, 6):** "Forum posts: yes, try the bot creating them, starting with Studies."
 6. Is a "Looks right" button fine, given it is never counted?
+   - **Decided (Nate, 10):** "Yes to a "Looks right" button: a note to the lead, never counted or ranked."
 7. Who can resolve a note: only its author, or the lead too?
+   - **Decided (Nate, 7):** "A note is resolved by its author or the lead."
 8. Review-link guests: view only (as now), or a way for them to leave notes later?
+   - **Decided (Nate, 8):** "Leaving notes needs a connected account with note permission; review-link holders without one only look."
 9. Later: may makers pay for extra tries from their own balance?
+   - **Decided (Nate, 9):** "Paying for extra tries: later, not at the start."
+
+One more decision answers a question this list didn't ask. **Decided (Nate, 5):** "Uploads from Discord: attach one picture to your own message, then "Add as upload" opens the recipe form and the publishing agreement; the site copies it at once. One picture at a time for now; no file field in a form."
 
 ## Sources
 
