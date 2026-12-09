@@ -354,6 +354,75 @@ export async function activity(sql: Sql, group: string): Promise<Activity[]> {
   return out.slice(0, 60);
 }
 
+// ---- Go through (Nate, 2026-12-09: Review mode, named "Go through" on screen) -----------------------------------------
+export type GoSet = { kind: 'new' } | { kind: 'board'; id: number } | { kind: 'run'; id: number };
+/** "new", "board/<id>" or "run/<id>", as in the page's address; anything else is null. */
+export function parseGoSet(parts: readonly string[]): GoSet | null {
+  if (parts.length === 1 && parts[0] === 'new') return { kind: 'new' };
+  if (parts.length === 2 && (parts[0] === 'board' || parts[0] === 'run') && /^\d{1,12}$/.test(parts[1])) return { kind: parts[0], id: Number(parts[1]) };
+  return null;
+}
+export type GoItem = {
+  itemId: number; item: string; board: string; boardKind: string;
+  version: { id: number; n: number; width: number; height: number };
+  before: { id: number; n: number; width: number; height: number } | null;
+  answers: { noteId: number; person: number; body: string }[];
+};
+
+/**
+ * A set to go through, one picture at a time: what is new to this member since they last looked (each Shot's or
+ * Design's newest Version), one Scene or Study (each one's shown Version, in order), or one Run (its Versions, in the
+ * order made). Each with the Version before it (the one it changes, else the one before it) and the asks it answers.
+ * Null when the Scene, Study or Run isn't this group's.
+ */
+export async function goThrough(sql: Sql, group: string, person: number, set: GoSet): Promise<{ title: string; kind: GoSet['kind']; items: GoItem[] } | null> {
+  type Row = { id: string; n: number; width: number; height: number; item_id: string; label: string; board_title: string; board_kind: string; before_id: string | null; before_n: number | null; before_w: number | null; before_h: number | null };
+  const before = sql`left join lateral (select bv.id as before_id, bv.n as before_n, bv.width as before_w, bv.height as before_h from studio.group_versions bv
+      where bv.item_id = v.item_id and (bv.id = v.parent_version_id or (v.parent_version_id is null and bv.n < v.n)) order by (bv.id = v.parent_version_id) desc, bv.n desc limit 1) bf on true`;
+  let title = '';
+  let rows: Row[] = [];
+  if (set.kind === 'new') {
+    title = 'new';
+    rows = await sql<Row[]>`select v.id, v.n, v.width, v.height, v.item_id, i.label, b.title as board_title, b.kind as board_kind, bf.*
+      from studio.group_items i join studio.group_boards b on b.id = i.board_id
+      join lateral (select * from studio.group_versions v0 where v0.item_id = i.id order by v0.n desc limit 1) v on true
+      ${before}
+      where b.group_key = ${group} and v.created_at > coalesce((select se.seen_at from studio.group_item_seen se where se.item_id = i.id and se.person = ${person}), '-infinity'::timestamptz)
+      order by b.kind desc, b.created_at, i.position, i.id`;
+  } else if (set.kind === 'board') {
+    const [b] = await sql<{ title: string }[]>`select title from studio.group_boards where id = ${set.id} and group_key = ${group}`;
+    if (!b) return null;
+    title = b.title;
+    rows = await sql<Row[]>`select v.id, v.n, v.width, v.height, v.item_id, i.label, b.title as board_title, b.kind as board_kind, bf.*
+      from studio.group_items i join studio.group_boards b on b.id = i.board_id
+      join lateral (select * from studio.group_versions v0 where v0.id = coalesce((select cp.version_id from studio.group_current_picks cp where cp.item_id = i.id),
+        (select v1.id from studio.group_versions v1 where v1.item_id = i.id order by v1.n desc limit 1))) v on true
+      ${before}
+      where b.id = ${set.id} order by i.position, i.id`;
+  } else {
+    const [r] = await sql<{ id: string }[]>`select id from studio.group_runs where id = ${set.id} and group_key = ${group}`;
+    if (!r) return null;
+    title = `Run ${set.id}`;
+    rows = await sql<Row[]>`select v.id, v.n, v.width, v.height, v.item_id, i.label, b.title as board_title, b.kind as board_kind, bf.*
+      from studio.group_versions v join studio.group_items i on i.id = v.item_id join studio.group_boards b on b.id = i.board_id
+      ${before}
+      where v.run_id = ${set.id} and b.group_key = ${group} order by v.created_at, v.id`;
+  }
+  const ids = rows.map((r) => r.id);
+  const answers = ids.length ? await sql<{ version_id: string; note_id: string; person: string; body: string }[]>`
+    select a.version_id, nt.id as note_id, nt.person, nt.body from studio.group_version_answers a join studio.group_notes nt on nt.id = a.note_id
+    where a.version_id in ${sql(ids)} order by nt.created_at` : [];
+  return {
+    title, kind: set.kind,
+    items: rows.map((r) => ({
+      itemId: n(r.item_id)!, item: r.label, board: r.board_title, boardKind: r.board_kind,
+      version: { id: n(r.id)!, n: r.n, width: r.width, height: r.height },
+      before: r.before_id ? { id: n(r.before_id)!, n: r.before_n!, width: r.before_w!, height: r.before_h! } : null,
+      answers: answers.filter((a) => a.version_id === r.id).map((a) => ({ noteId: n(a.note_id)!, person: n(a.person)!, body: a.body })),
+    })),
+  };
+}
+
 /** The lead marks a Version as the current pick of its Shot or Design (kept as a history). */
 export async function pickVersion(sql: Sql, group: string, versionId: unknown, by: number) {
   const [v] = await sql<{ item_id: string }[]>`select v.item_id from studio.group_versions v join studio.group_items i on i.id = v.item_id

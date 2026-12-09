@@ -94,3 +94,43 @@ export const THREAD_WORDS = {
   looksRightBody: 'Looks right.',
   looksRightHint: (n: number) => `Tells the lead Version ${n} looks right to you. Never counted.`,
 } as const;
+
+/** "Go through" (Review mode, named so on screen: Nate, 2026-12-09) and Compare. */
+export const GO_WORDS = {
+  title: 'Go through',
+  setNew: 'New since you last looked',
+  setRun: (id: number) => `Run ${id}`,
+  of: (k: number, n: number) => `${k} of ${n}`,
+  versionLine: (item: string, n: number) => `${item} · Version ${n}`,
+  answers: (who: string, body: string) => `Answers ${who}: “${body}”`,
+  before: (n: number) => `Before: Version ${n}`,
+  showingBefore: (n: number) => `Showing Version ${n}, the one before`,
+  hint: 'Swipe, or use the arrow keys.',
+  looksRight: 'Looks right',
+  askForChange: 'Ask for a change',
+  question: 'Question',
+  skip: 'Skip',
+  previous: 'Previous',
+  send: 'Send and go on',
+  cancel: 'Cancel',
+  askLabel: 'What should change?',
+  questionLabel: 'Your question',
+  summary: (looked: number, asks: number, questions: number) => `${looked} looked at, ${asks} ask${asks === 1 ? '' : 's'} for a change, ${questions} question${questions === 1 ? '' : 's'}.`,
+  done: 'All done.',
+  back: 'Back to the group',
+  empty: 'Nothing to go through here.',
+  goNew: 'Go through these',
+  goBoard: (kind: string) => `Go through this ${kind === 'scene' ? 'Scene' : 'Study'}`,
+  goRun: 'Go through this Run',
+  open: 'Open its page',
+} as const;
+
+export const COMPARE_WORDS = {
+  heading: 'Compare',
+  first: 'First',
+  second: 'Second',
+  version: (n: number) => `Version ${n}`,
+  show: (n: number) => `Show Version ${n}`,
+  showing: (n: number) => `Showing Version ${n}`,
+  same: 'Choose two different Versions.',
+} as const;
