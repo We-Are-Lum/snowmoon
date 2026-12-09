@@ -15,6 +15,27 @@ export const COMMAND = {
   text: 'The post, as it will appear on X',
   link: 'A link to add at the end (a post with a link costs more)',
   confirm: 'Yes, I mean the @ mention (it tags that X account)',
+  // Release 3 (owner, 2026-12-09), DRAFT for the owner's reread.
+  picture: 'A picture to post with it (one for now)',
+  alt: 'Alt text: what the picture shows, for people who can’t see it',
+} as const;
+
+/** /xpicture: change a card's picture, or take it off (release 3; DRAFT for the owner's reread). */
+export const COMMAND_PICTURE = {
+  name: 'xpicture',
+  description: 'Change the picture on a card, or take it off',
+  card: 'The card’s number (at the foot of the card)',
+  picture: 'The new picture',
+  alt: 'Its alt text: what the picture shows',
+  takeOff: 'Take the picture off instead',
+} as const;
+
+/** The post's preview on the card (release 3; DRAFT for the owner's reread). */
+export const PREVIEW = {
+  title: 'Preview: how the post may look on X',
+  footer: 'A preview. X has the final say on how the post looks.',
+  noCard: 'X will make its own card for this link when the post goes out.',
+  pictureAndLink: 'With a picture, X shows the picture; the link stays in the words as a link, and X may not show its card.',
 } as const;
 
 export const CARD = {
@@ -40,6 +61,12 @@ export const CARD = {
   held: (limit: number) => `Held: this month's X budget ($${limit}) is used up. ${LEADS_TEXT} can post it with Try again next month.`,
   heldDay: (perDay: number) => `Held: ${perDay} posts have gone out today. ${LEADS_TEXT} can post it with Try again tomorrow.`,
   edited: (name: string) => `Edited by ${name}. Approvals start again.`,
+  pictureChanged: (name: string) => `Picture changed by ${name}. Approvals start again.`,
+  pictureTakenOff: (name: string) => `Picture taken off by ${name}. Approvals start again.`,
+  cardNumber: (id: number) => `Card ${id}`,
+  /** The picture's price, beside the post's: the alt text's, and the upload's, which X's pricing page doesn't list. */
+  picturePrice: (altUsd: number | null, uploadUsd: number | null) =>
+    [altUsd ? `the alt text adds $${altUsd.toFixed(3)}` : null, uploadUsd === null ? 'X’s pricing page doesn’t list the picture upload’s price' : `the picture upload adds $${uploadUsd.toFixed(3)}`].filter(Boolean).join('; '),
 } as const;
 
 export const BUTTON = {
@@ -57,7 +84,7 @@ export const CONFIRM = {
   redraft: 'Delete this post from X and start a new card with its text? The new card needs approving again, like any new card.',
 } as const;
 
-export const EDIT_BOX = { title: 'Edit the post', post: 'Post', link: 'Link (optional)' } as const;
+export const EDIT_BOX = { title: 'Edit the post', post: 'Post', link: 'Link (optional)', alt: 'Alt text for the picture (optional)' } as const;
 
 /** Replies only the clicker sees. */
 export const REPLY = {
@@ -100,4 +127,15 @@ export const REPLY = {
   deleting: 'Deleting from X…',
   notReady: `This needs 3 approvals, one of them from ${LEADS_TEXT}, or 2 from ${LEADS_LIST}, before it can post.`,
   wrongServer: 'This only works in the Snowmoon server.',
+  // Release 3 (owner, 2026-12-09), DRAFT for the owner's reread.
+  pictureProblem: (reason: string) => `The picture couldn’t be used: ${reason}. Nothing was made.`,
+  altTooLong: (max: number) => `The alt text is longer than X allows (${max} characters).`,
+  altWithoutPicture: 'Alt text goes with a picture: attach one too.',
+  pictureChangedDone: 'Picture changed. Approvals start again.',
+  pictureTakenOffDone: 'Picture taken off. Approvals start again.',
+  noPictureGiven: 'Attach a picture, or choose take-off to take the picture off.',
+  noSuchCard: (n: number) => `There’s no card ${n}.`,
+  pictureStoreOff: 'Pictures can’t be kept right now (the site’s private storage isn’t set up). Propose it without the picture, or tell Nate.',
+  picturesOff: 'Pictures are switched off on the site.',
+  notProposerPicture: (name: string) => `Only ${name} can change this card’s picture: ${name} proposed it. To suggest one, reply in the channel with it.`,
 } as const;

@@ -187,6 +187,62 @@ check('D removes the three tables and the trigger function', (await snapshot()) 
 await pg.exec(mig);
 check('B applies again after D', /x_proposals/.test(await snapshot()));
 
+// --- NEXT_x_posts_pictures.sql (release 3: a card's picture and the link card) ---------------------------------------
+{
+  const PFILE = 'supabase/migrations/NEXT_x_posts_pictures.sql';
+  const ptext = read(PFILE);
+  const pat = (h: string) => ptext.indexOf(`\n-- ${h}`);
+  const pbetween = (a: string, b: string | null) => ptext.slice(ptext.indexOf('\n', pat(a) + 1) + 1, b ? pat(b) : ptext.length);
+  const pdry = strip(pbetween('A. DRY RUN', 'B. MIGRATION'));
+  const pmig = strip(pbetween('B. MIGRATION', 'C. READ-BACK'));
+  const preadBack = uncomment(pbetween('C. READ-BACK', 'D. UNDO'));
+  const pundo = uncomment(pbetween('D. UNDO', null));
+  check('pictures: the file says who runs it, that it is not applied, and that it goes to Claude to test first', /MUST RUN AS postgres/.test(ptext) && /NOT APPLIED/.test(ptext) && /goes to Claude to test/.test(ptext));
+  check('pictures: A is B word for word; A ends in rollback, B in commit; C ends READ-BACK PASSED in a rollback; D undoes', pdry.slice(0, -'rollback;'.length) === pmig.slice(0, -'commit;'.length) && pdry.endsWith('rollback;') && pmig.endsWith('commit;') && /READ-BACK PASSED/.test(preadBack) && preadBack.trim().endsWith('rollback;') && /drop column if exists picture_key/.test(pundo));
+  check('pictures: the read-back inserts and deletes realistic rows, and sets no role', /insert into studio\.x_proposals/.test(preadBack) && /delete from studio\.x_proposals/.test(preadBack) && !/set role/i.test(preadBack));
+  const shape = async () => {
+    const q = async (x: string) => JSON.stringify((await pg.query(x)).rows);
+    return [
+      await q(`select table_name, column_name, data_type from information_schema.columns where table_schema = 'studio' and table_name like 'x\\_%' order by 1, 2`),
+      await q(`select conrelid::regclass::text, conname, pg_get_constraintdef(oid) from pg_constraint where conrelid::regclass::text like 'studio.x\\_%' order by 1, 2`),
+      await q(`select md5(pg_get_functiondef('studio.x_proposals_freeze()'::regprocedure)) as f`),
+    ].join('\n');
+  };
+  const before0064 = await shape();
+  await pg.exec(pdry);
+  check('pictures: the dry run leaves everything as it was', (await shape()) === before0064);
+  await pg.exec(pmig);
+  let ptwice = true;
+  try {
+    await pg.exec(pmig);
+  } catch (e) {
+    ptwice = false;
+    console.log(String(e));
+  }
+  check('pictures: the migration applies, and applies again', ptwice);
+  const prb = await runReadBack(preadBack);
+  check('pictures: the read-back passes', prb.ok, prb.why);
+  check('pictures: the read-back keeps nothing', Number((await pg.query<{ n: number }>(`select (select count(*) from studio.x_proposals) + (select count(*) from studio.x_post_log) as n`)).rows[0].n) === 0);
+  check('pictures: studio_writer\'s rights unchanged (proposals: select, insert, update; log: select, insert)', (await rights('studio_writer', 'x_proposals')) === 'select,insert,update' && (await rights('studio_writer', 'x_post_log')) === 'select,insert');
+  const freeze0064 = `create or replace function studio.x_proposals_freeze() returns trigger language plpgsql set search_path = '' as $f$ begin if old.status = 'deleted' then raise exception 'final' using errcode = 'check_violation'; end if; if old.status = 'posted' and not (new.status = 'deleted' and new.deleted_at is not null and (new.body, new.link, new.x_post_id) is not distinct from (old.body, old.link, old.x_post_id)) then raise exception 'plant: frozen' using errcode = 'check_violation'; end if; return new; end $f$;`;
+  for (const [name, plant] of [
+    ['a freeze that leaves the picture out', freeze0064],
+    ['no check on the picture fields', 'alter table studio.x_proposals drop constraint x_proposals_picture_shape;'],
+    ['the old list of log events', "alter table studio.x_post_log drop constraint x_post_log_event_check; alter table studio.x_post_log add constraint x_post_log_event_check check (event in ('proposed', 'approved', 'posted', 'deleted'));"],
+    ['a cost allowed on any event', 'alter table studio.x_post_log drop constraint x_post_log_cost;'],
+    ['a picture change allowed without who', "alter table studio.x_post_log drop constraint x_post_log_actor;"],
+  ] as const) {
+    await pg.exec(`begin; ${plant}`);
+    const r = await runReadBack(preadBack.replace(/^begin;/, 'savepoint s;').replace(/rollback;\s*$/, 'rollback to savepoint s;'));
+    await pg.exec('rollback;').catch(() => {});
+    proof(`pictures: the read-back fails on ${name}`, !r.ok && /READ-BACK FAILED|violates|plant: /.test(r.why));
+  }
+  await pg.exec(pundo);
+  check("pictures: D puts back 0064's exact shape (columns, checks and the freeze)", (await shape()) === before0064);
+  await pg.exec(pmig);
+  check('pictures: B applies again after D', /picture_sha256/.test(await shape()));
+}
+
 // --- The site, as studio_writer -----------------------------------------------------------------------------------
 {
   const { PGLiteSocketServer } = await import('@electric-sql/pglite-socket');

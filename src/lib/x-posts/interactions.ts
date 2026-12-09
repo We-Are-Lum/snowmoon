@@ -1,14 +1,17 @@
 import type postgres from 'postgres';
 import { X_POSTS } from '../config';
-import { editCard, editReply, NO_PINGS, postCard, xCreatePost, xDeletePost, type XEnv } from './apis';
+import { editCard, editReply, NO_PINGS, postCard, xCreatePost, xDeletePost, xSetAlt, xUploadMedia, type XEnv } from './apis';
+import { cardLink, readLinkCard } from './linkcard';
+import { getPicture, keyFor, preparePicture, putPicture, readAttachment, storeReady } from './media';
+import { guardedFetcher, type Fetcher } from './remote';
 import { card, cid, parseCid } from './card';
 import { mentionsIn, postText, xLength } from './count';
 import { verifyDiscord } from './signatures';
 import {
-  approvalsOf, checkDelete, claim, edit, finishPost, getProposal, isReady, logDeleteFailed, logOf, logWouldPost, markDeleted, mayDelete, mayEdit, mayWithdraw,
-  propose, setMessage, toggleApproval, withdraw, type Moved, type Who,
+  approvalsOf, changePicture, checkDelete, claim, edit, finishPost, getProposal, isReady, logDeleteFailed, logMediaUploaded, logOf, logWouldPost, markDeleted, mayDelete,
+  mayEdit, mayWithdraw, propose, setLinkCard, setMessage, toggleApproval, withdraw, type Moved, type Picture, type Who,
 } from './store';
-import { BUTTON, COMMAND, CONFIRM, EDIT_BOX, REPLY } from './wording';
+import { BUTTON, COMMAND, COMMAND_PICTURE, CONFIRM, EDIT_BOX, REPLY } from './wording';
 
 /**
  * Discord's requests to POST /api/discord/interactions (owner, 2026-11-25; plan docs/proposals/x-posts.md): the
@@ -19,7 +22,8 @@ import { BUTTON, COMMAND, CONFIRM, EDIT_BOX, REPLY } from './wording';
  */
 
 type Sql = postgres.Sql;
-export type Deps = { sql: Sql | null; env: XEnv; now?: number };
+/** `fetcher` reads a Discord attachment or a link's page; the tests pass a stand-in (default: the guarded fetch). */
+export type Deps = { sql: Sql | null; env: XEnv; now?: number; fetcher?: Fetcher };
 export type Answer = { status: number; body: unknown; later?: () => Promise<void> };
 
 type Member = { user?: { id?: string; username?: string; global_name?: string | null }; nick?: string | null; roles?: string[] };
@@ -28,7 +32,14 @@ type Interaction = {
   token?: string;
   guild_id?: string;
   member?: Member;
-  data?: { name?: string; custom_id?: string; options?: { name: string; value: unknown }[]; components?: { components?: { custom_id?: string; value?: string }[] }[] };
+  data?: {
+    name?: string;
+    custom_id?: string;
+    options?: { name: string; value: unknown }[];
+    components?: { components?: { custom_id?: string; value?: string }[] }[];
+    /** A command's attachments, by id (an attachment option's value is its id). */
+    resolved?: { attachments?: Record<string, { url?: string; content_type?: string; size?: number; filename?: string }> };
+  };
 };
 
 /** The command Discord shows, registered by the owner from /admin/x-posts. */
@@ -42,9 +53,45 @@ export const COMMANDS = [
       { type: 3, name: 'text', description: COMMAND.text, required: true, max_length: 4000 },
       { type: 3, name: 'link', description: COMMAND.link, required: false, max_length: 2000 },
       { type: 5, name: 'confirm', description: COMMAND.confirm, required: false },
+      { type: 11, name: 'picture', description: COMMAND.picture, required: false },
+      { type: 3, name: 'alt', description: COMMAND.alt, required: false, max_length: 1000 },
+    ],
+  },
+  {
+    name: COMMAND_PICTURE.name,
+    description: COMMAND_PICTURE.description,
+    type: 1,
+    contexts: [0],
+    options: [
+      { type: 4, name: 'card', description: COMMAND_PICTURE.card, required: true, min_value: 1 },
+      { type: 11, name: 'picture', description: COMMAND_PICTURE.picture, required: false },
+      { type: 3, name: 'alt', description: COMMAND_PICTURE.alt, required: false, max_length: 1000 },
+      { type: 5, name: 'take-off', description: COMMAND_PICTURE.takeOff, required: false },
     ],
   },
 ];
+
+/** A reply only the clicker sees, sent later (the answer was "thinking…" while the picture was read). */
+const deferred = (): Answer => json({ type: 5, data: { flags: 64 } });
+
+/** Reads, checks, shrinks and keeps a picture from Discord. The picture as the card keeps it, or why not. */
+async function keepPicture(fetcher: Fetcher, url: string, alt: string | null): Promise<Picture | { problem: string }> {
+  const raw = await readAttachment(fetcher, url);
+  if (!Buffer.isBuffer(raw)) return raw;
+  const prepared = await preparePicture(raw);
+  if ('problem' in prepared) return prepared;
+  const key = keyFor(prepared.sha256);
+  await putPicture(key, prepared.bytes);
+  return { key, sha256: prepared.sha256, width: prepared.width, height: prepared.height, bytes: prepared.bytes.length, alt };
+}
+
+/** Reads the link's card for the preview, and keeps it with the card (never on a posted one). */
+async function keepLinkCard(sql: Sql, fetcher: Fetcher, id: number): Promise<void> {
+  const p = await getProposal(sql, id);
+  if (!p) return;
+  const link = cardLink(p.body, p.link);
+  await setLinkCard(sql, id, link ? await readLinkCard(fetcher, link) : null);
+}
 
 const json = (body: unknown, status = 200): Answer => ({ status, body });
 /** A reply only the clicker sees; never pings anyone. */
@@ -98,6 +145,7 @@ async function placeCard(sql: Sql, env: XEnv, id: number): Promise<void> {
 
 /** A ready card: posted for real (X_POSTS.post), or, while posting is off, logged as "would post". */
 export async function postWhenReady(sql: Sql, env: XEnv, id: number, who: Who | null): Promise<void> {
+  // The picture goes up to X first, and only while posting is on (owner, 2026-12-09).
   if (!X_POSTS.post) {
     await logWouldPost(sql, id);
     await refreshCard(sql, env, id);
@@ -109,13 +157,31 @@ export async function postWhenReady(sql: Sql, env: XEnv, id: number, who: Who | 
     return;
   }
   await refreshCard(sql, env, id);
-  const r = await xCreatePost(env, c.text);
-  await finishPost(sql, id, who, c.price, r);
+  let mediaId: string | null = null;
+  if (c.picture) {
+    const bytes = await getPicture(c.picture.key);
+    if (!bytes) {
+      await finishPost(sql, id, who, c.price, { ok: false, refused: true, reason: 'the picture couldn’t be read from the site’s storage' });
+      return refreshCard(sql, env, id);
+    }
+    const up = await xUploadMedia(env, bytes);
+    if (!up.ok) {
+      await finishPost(sql, id, who, c.price, { ok: false, refused: up.refused, reason: `the picture: ${up.reason}` });
+      return refreshCard(sql, env, id);
+    }
+    mediaId = up.id;
+    const alt = c.picture.alt ? await xSetAlt(env, up.id, c.picture.alt) : false;
+    const cost = (alt ? X_POSTS.priceUsd.mediaMetadata : 0) + (X_POSTS.priceUsd.mediaUpload ?? 0);
+    await logMediaUploaded(sql, id, who, c.picture.sha256, cost, c.picture.alt && !alt ? 'alt text not set' : X_POSTS.priceUsd.mediaUpload === null ? 'upload price not listed' : null);
+  }
+  const r = await xCreatePost(env, c.text, mediaId ? [mediaId] : []);
+  await finishPost(sql, id, who, c.price, r, r.ok ? mediaId : null);
   await refreshCard(sql, env, id);
 }
 
 export async function handleInteraction(raw: string, headers: Headers, deps: Deps): Promise<Answer> {
   const { sql, env } = deps;
+  const fetcher = deps.fetcher ?? guardedFetcher();
   if (!X_POSTS.cards) return json({ error: 'Not found' }, 404);
   if (!verifyDiscord(env.publicKey, headers.get('x-signature-ed25519'), headers.get('x-signature-timestamp'), raw, deps.now)) return json({ error: 'invalid request signature' }, 401);
   let i: Interaction;
@@ -135,8 +201,65 @@ export async function handleInteraction(raw: string, headers: Headers, deps: Dep
     const opt = (n: string) => i.data?.options?.find((o) => o.name === n)?.value;
     const v = validate(String(opt('text') ?? ''), typeof opt('link') === 'string' ? (opt('link') as string) : null, opt('confirm') === true);
     if ('error' in v) return only(v.error);
-    const id = await propose(sql, who, v.body, v.link);
-    return { ...only(REPLY.proposed), later: () => placeCard(sql, env, id) };
+    const alt = typeof opt('alt') === 'string' && (opt('alt') as string).trim() ? (opt('alt') as string).trim() : null;
+    const attachment = typeof opt('picture') === 'string' ? i.data?.resolved?.attachments?.[opt('picture') as string] : undefined;
+    if (alt && alt.length > X_POSTS.picture.maxAlt) return only(REPLY.altTooLong(X_POSTS.picture.maxAlt));
+    if (alt && !attachment) return only(REPLY.altWithoutPicture);
+    if (!attachment) {
+      const id = await propose(sql, who, v.body, v.link);
+      return { ...only(REPLY.proposed), later: async () => (await keepLinkCard(sql, fetcher, id), await placeCard(sql, env, id)) };
+    }
+    if (!X_POSTS.pictures) return only(REPLY.picturesOff);
+    if (!storeReady()) return only(REPLY.pictureStoreOff);
+    // Copied now: Discord's attachment link expires in about a day. Slower than Discord's 3 seconds, so "thinking…" first.
+    const token = i.token ?? '';
+    return {
+      ...deferred(),
+      later: async () => {
+        const kept = await keepPicture(fetcher, attachment.url ?? '', alt).catch(() => ({ problem: 'it couldn’t be kept' }));
+        if ('problem' in kept) return void (await editReply(env, token, REPLY.pictureProblem(kept.problem)));
+        const id = await propose(sql, who, v.body, v.link, kept);
+        await keepLinkCard(sql, fetcher, id);
+        await placeCard(sql, env, id);
+        await editReply(env, token, REPLY.proposed);
+      },
+    };
+  }
+
+  // /xpicture: change a card's picture, or take it off. The same people as Edit; approvals start again.
+  if (i.type === 2 && i.data?.name === COMMAND_PICTURE.name) {
+    const opt = (n: string) => i.data?.options?.find((o) => o.name === n)?.value;
+    const n = Number(opt('card'));
+    const p = Number.isInteger(n) && n > 0 ? await getProposal(sql, n) : null;
+    if (!p) return only(REPLY.noSuchCard(Number.isInteger(n) ? n : 0));
+    if (p.status !== 'open' && p.status !== 'failed') return only(movedReply({ moved: p.status }));
+    if (!mayEdit(p, who)) return only(REPLY.notProposerPicture(p.proposer_name ?? ''));
+    const takeOff = opt('take-off') === true;
+    const alt = typeof opt('alt') === 'string' && (opt('alt') as string).trim() ? (opt('alt') as string).trim() : null;
+    const attachment = typeof opt('picture') === 'string' ? i.data?.resolved?.attachments?.[opt('picture') as string] : undefined;
+    if (alt && alt.length > X_POSTS.picture.maxAlt) return only(REPLY.altTooLong(X_POSTS.picture.maxAlt));
+    if (takeOff) {
+      const r = await changePicture(sql, n, who, null);
+      if ('notAllowed' in r) return only(REPLY.notProposerPicture(r.proposer));
+      if (!('changed' in r)) return only(movedReply(r));
+      return { ...only(REPLY.pictureTakenOffDone), later: () => refreshCard(sql, env, n) };
+    }
+    if (!attachment) return only(REPLY.noPictureGiven);
+    if (!X_POSTS.pictures) return only(REPLY.picturesOff);
+    if (!storeReady()) return only(REPLY.pictureStoreOff);
+    const token = i.token ?? '';
+    return {
+      ...deferred(),
+      later: async () => {
+        const kept = await keepPicture(fetcher, attachment.url ?? '', alt).catch(() => ({ problem: 'it couldn’t be kept' }));
+        if ('problem' in kept) return void (await editReply(env, token, REPLY.pictureProblem(kept.problem)));
+        const r = await changePicture(sql, n, who, kept);
+        if ('notAllowed' in r) return void (await editReply(env, token, REPLY.notProposerPicture(r.proposer)));
+        if (!('changed' in r)) return void (await editReply(env, token, movedReply(r)));
+        await refreshCard(sql, env, n);
+        await editReply(env, token, REPLY.pictureChangedDone);
+      },
+    };
   }
 
   // The edit box, saved.
@@ -146,10 +269,12 @@ export async function handleInteraction(raw: string, headers: Headers, deps: Dep
     const fields = Object.fromEntries((i.data?.components ?? []).flatMap((r) => r.components ?? []).map((f) => [f.custom_id ?? '', f.value ?? '']));
     const v = validate(fields.post ?? '', fields.link ?? null, true);
     if ('error' in v) return only(v.error);
-    const r = await edit(sql, c.id, who, v.body, v.link);
+    const alt = 'alt' in fields ? (fields.alt.trim() ? fields.alt.trim() : null) : undefined;
+    if (alt && alt.length > X_POSTS.picture.maxAlt) return only(REPLY.altTooLong(X_POSTS.picture.maxAlt));
+    const r = await edit(sql, c.id, who, v.body, v.link, alt);
     if ('notAllowed' in r) return only(REPLY.notProposerEdit(r.proposer));
     if (!('edited' in r)) return only(movedReply(r));
-    return { ...only(REPLY.savedEdit), later: () => refreshCard(sql, env, c.id) };
+    return { ...only(REPLY.savedEdit), later: async () => (await keepLinkCard(sql, fetcher, c.id), await refreshCard(sql, env, c.id)) };
   }
 
   if (i.type !== 3) return only(REPLY.gone);
@@ -178,6 +303,7 @@ export async function handleInteraction(raw: string, headers: Headers, deps: Dep
           components: [
             { type: 1, components: [{ type: 4, custom_id: 'post', label: EDIT_BOX.post, style: 2, required: true, max_length: 4000, value: p.body }] },
             { type: 1, components: [{ type: 4, custom_id: 'link', label: EDIT_BOX.link, style: 1, required: false, max_length: 2000, value: p.link ?? '' }] },
+            ...(p.picture_key ? [{ type: 1, components: [{ type: 4, custom_id: 'alt', label: EDIT_BOX.alt, style: 2, required: false, max_length: 1000, value: p.picture_alt ?? '' }] }] : []),
           ],
         },
       });
