@@ -1785,6 +1785,37 @@ add({
   },
 });
 
+add({
+  id: 'P5l',
+  principle: 5,
+  name: 'working groups\' "Looks right" is a note to the lead (Nate, 2026-12-08, decision 10: "never counted or ranked"): it has no state, the asks waiting are counted by state, and no code counts, sorts or scores it',
+  load: async () => {
+    const files = [...walk('src/lib/groups', /\.tsx?$/), ...walk('src/components/groups', /\.tsx?$/), ...walk('src/app/api/groups', /\.tsx?$/), 'src/lib/agents/groups.ts'].filter((f) => existsSync(path.join(ROOT, f)));
+    const views = walk('supabase/migrations', /\.sql$/).map(read).filter((t) => /create or replace view studio\.group_note_states/.test(t));
+    return { skipped: false, items: files.map((f) => ({ file: f, src: read(f) })), views };
+  },
+  run: ({ items, views }) => {
+    const out: string[] = [];
+    // Its state: none (only asks have one), in the view every count reads.
+    if (views.length === 0) out.push('no migration defines studio.group_note_states (each note\'s state)');
+    for (const v of views as string[]) if (!/when nt\.kind not in \('change', 'question'\) then null/.test(v)) out.push('studio.group_note_states gives a kind other than an ask (such as "Looks right") a state');
+    const store = (items as { file: string; src: string }[]).find((i) => i.file === 'src/lib/groups/store.ts')?.src ?? '';
+    if (!/st\.state in \('open', 'in_run'\)\) as open_asks/.test(store)) out.push('src/lib/groups/store.ts: the asks waiting are not counted by state');
+    // No line that names the kind counts, sorts, ranks or scores it.
+    const COUNTS = /\.length\b|\bcount\s*\(|\.sort\s*\(|order by|\.reduce\s*\(|\bscore|\brank/i;
+    for (const { file, src } of items as { file: string; src: string }[]) {
+      const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+      code.split('\n').forEach((line, k) => {
+        if (/looksRight|['"`]keep['"`]/.test(line) && COUNTS.test(line)) out.push(`${file}:${k + 1}: counts, sorts or scores "Looks right": ${line.trim().slice(0, 120)}`);
+      });
+    }
+    return out;
+  },
+  plant: (c) => {
+    c.items.push({ file: 'src/lib/groups/planted.ts', src: 'const looksRightCount = notes.filter((x) => x.kind === NOTE_KIND.looksRight).length;' });
+  },
+});
+
 // ---------------------------------------------------------------------------
 // P6. No third-party requests; individual ratings not publicly readable.
 // ---------------------------------------------------------------------------
