@@ -293,6 +293,15 @@ check('L4 P6b: the recipe edits (who edited) are private', /'group_upload_recipe
 }
 
 check('G1 no protocol errors between the site and the test database', gate.protocolErrors().length === 0, gate.protocolErrors().join('; '));
+// "Upload a picture" near the top of the group's page and of every Shot and Design (Nate, 2026-12-09).
+{
+  const app = read('src/components/groups/groups-app.tsx');
+  const group = app.slice(app.indexOf('function GroupPage('), app.indexOf('function BoardView('));
+  const item = app.slice(app.indexOf('function ItemPage('), app.indexOf('function VersionView('));
+  const top = (src: string) => src.indexOf('<UploadTop ') > 0 && src.indexOf('<UploadTop ') < src.search(/<section|\{\[\['Scenes'|d\.versions\.length === 0/);
+  check('U-TOP "Upload a picture" near the top of the group\'s page (before the Scenes and Studies) and of every Shot and Design (before its Versions), only while the group takes Uploads',
+    top(group) && top(item) && /function UploadTop\(\{ group, open \}[\s\S]*?if \(!open\) return null;/.test(app) && /uploads: \{ open: uploadsOpen\(group\)\.open \}/.test(read('src/app/api/groups/[group]/items/[item]/route.ts')));
+}
 await sql.end({ timeout: 1 }).catch(() => {});
 await server.stop();
 await pg.close();
