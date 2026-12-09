@@ -1,0 +1,8 @@
+/* A take's player (TakePlayer in src/components/ephelion-take.tsx): its picture as a 16:9 stage, the "AI" badge on it,
+   and the audio player at its foot. Imported by the component itself, so it is styled wherever it is used: the take
+   page, and the admins' bounty review (2026-12-09: there the picture showed at its natural size, overflowing the card,
+   because these rules lived only in ephelion.css, which that page doesn't load). Moved from ephelion.css unchanged. */
+.eph-take-stage { position: relative; background: var(--night); border-radius: 3px; overflow: hidden; aspect-ratio: 16 / 9; display: flex; align-items: flex-end; }
+.eph-take-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.eph-take-audio { position: relative; width: calc(100% - 24px); margin: 12px; }
+.eph-ai { position: absolute; left: 10px; top: 10px; font-family: var(--label); font-size: var(--text-label); border: 1px solid var(--night-muted); color: var(--night-ink); border-radius: 3px; padding: 1px 5px; background: rgba(0, 0, 0, 0.4); }
