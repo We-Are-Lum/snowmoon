@@ -120,3 +120,4 @@ a.gr-btn[data-strong='true'] { color: var(--btn-ink); }
 .gr-compare-side { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .gr-compare-pic { margin: 8px 0; }
 .gr-compare-pic figcaption { font-family: var(--label); font-size: 13px; color: var(--muted); margin-top: 4px; }
+.gr-go-item h2 a { display: inline-flex; align-items: center; min-height: 44px; }
