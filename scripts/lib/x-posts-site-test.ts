@@ -450,7 +450,7 @@ export async function siteTest(pg: PGlite, sql: postgres.Sql, check: Check, proo
     const m1 = await messageOf(q1);
     const e1 = embedsOf(m1);
     check('the card has a preview: titled as one, the account\'s name and handle, the words, the picture, and "X has the final say"', e1.length === 2 && e1[1].title === 'Preview: how the post may look on X' && e1[1].author?.name === 'Snowmoon · @snowmoon_party' && (e1[1].description ?? '').startsWith('Zei on the sky bridge.') && /^https:\/\/snowmoon\.party\/api\/x-posts\/picture\/\d+\?v=[0-9a-f]{16}&s=[A-Za-z0-9_-]{32}$/.test(e1[1].image?.url ?? '') && e1[1].footer?.text === W.PREVIEW.footer);
-    check('the card shows the picture\'s price beside the post\'s: $0.005 for the alt text, and that X doesn\'t list the upload\'s', cardText(lastCard(m1)).includes('$0.015 to post; the alt text adds $0.005; X’s pricing page doesn’t list the picture upload’s price'));
+    check('the card shows the picture\'s price beside the post\'s: $0.005 for the alt text, and that X doesn\'t list the upload\'s', cardText(lastCard(m1)).includes('$0.015 to post; the alt text adds $0.005 (“Media Metadata” on X’s pricing page); X’s pricing page doesn’t list the picture upload’s price'));
     check('the card gives its number, for /xpicture', (e1[0].footer?.text ?? '').endsWith(`Card ${q1}`));
     check('posting off: nothing went to X', xSeen().length === xBefore);
 

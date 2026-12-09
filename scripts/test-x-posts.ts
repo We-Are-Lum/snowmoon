@@ -198,7 +198,7 @@ check('B applies again after D', /x_proposals/.test(await snapshot()));
   const preadBack = uncomment(pbetween('C. READ-BACK', 'D. UNDO'));
   const pundo = uncomment(pbetween('D. UNDO', null));
   check('pictures: the file says who runs it, that it is not applied, and that it goes to Claude to test first', /MUST RUN AS postgres/.test(ptext) && /NOT APPLIED/.test(ptext) && /goes to Claude to test/.test(ptext));
-  check('pictures: A is B word for word; A ends in rollback, B in commit; C ends READ-BACK PASSED in a rollback; D undoes', pdry.slice(0, -'rollback;'.length) === pmig.slice(0, -'commit;'.length) && pdry.endsWith('rollback;') && pmig.endsWith('commit;') && /READ-BACK PASSED/.test(preadBack) && preadBack.trim().endsWith('rollback;') && /drop column if exists picture_key/.test(pundo));
+  check('pictures: A is B word for word; A ends in rollback, B in commit; C ends READ-BACK PASSED in a rollback; D undoes', pdry.slice(0, -'rollback;'.length) === pmig.slice(0, -'commit;'.length) && pdry.endsWith('rollback;') && pmig.endsWith('commit;') && /READ-BACK PASSED/.test(preadBack) && preadBack.trim().endsWith('rollback;') && /drop column if exists picture_key/.test(pundo) && /UNDO REFUSED/.test(pundo));
   check('pictures: the read-back inserts and deletes realistic rows, and sets no role', /insert into studio\.x_proposals/.test(preadBack) && /delete from studio\.x_proposals/.test(preadBack) && !/set role/i.test(preadBack));
   const shape = async () => {
     const q = async (x: string) => JSON.stringify((await pg.query(x)).rows);
@@ -236,6 +236,19 @@ check('B applies again after D', /x_proposals/.test(await snapshot()));
     const r = await runReadBack(preadBack.replace(/^begin;/, 'savepoint s;').replace(/rollback;\s*$/, 'rollback to savepoint s;'));
     await pg.exec('rollback;').catch(() => {});
     proof(`pictures: the read-back fails on ${name}`, !r.ok && /READ-BACK FAILED|violates|plant: /.test(r.why));
+  }
+  // D refuses once anything uses the new columns (Claude's test on Postgres 16, 2026-12-09), and changes nothing.
+  for (const [what, plant, clear] of [
+    ['a card has a picture', `insert into studio.x_proposals (source, proposer_discord_id, proposer_name, body, picture_key, picture_sha256, picture_width, picture_height, picture_bytes) values ('team', '100000000000000001', 'naaate', 'x', 'x-posts/${'a'.repeat(64)}.jpg', '${'a'.repeat(64)}', 10, 10, 10)`, `delete from studio.x_proposals where body = 'x'`],
+    ['the log has a picture change', `insert into studio.x_proposals (source, proposer_discord_id, proposer_name, body) values ('team', '100000000000000001', 'naaate', 'y'); insert into studio.x_post_log (proposal_id, event, actor_discord_id, actor_name, detail) select id, 'picture_changed', '100000000000000001', 'naaate', 'removed' from studio.x_proposals where body = 'y'`, `delete from studio.x_post_log where event = 'picture_changed'; delete from studio.x_proposals where body = 'y'`],
+    ['the log has an upload', `insert into studio.x_proposals (source, proposer_discord_id, proposer_name, body) values ('team', '100000000000000001', 'naaate', 'z'); insert into studio.x_post_log (proposal_id, event, cost_usd) select id, 'media_uploaded', 0.005 from studio.x_proposals where body = 'z'`, `delete from studio.x_post_log where event = 'media_uploaded'; delete from studio.x_proposals where body = 'z'`],
+  ] as const) {
+    await pg.exec(plant);
+    const shapeBefore = await shape();
+    const r = await pg.exec(pundo).then(() => 'ran', (e) => String((e as Error).message));
+    await pg.exec('rollback;').catch(() => {});
+    check(`pictures: D refuses when ${what} ("UNDO REFUSED"), and nothing is changed`, /UNDO REFUSED/.test(r) && (await shape()) === shapeBefore, r);
+    await pg.exec(clear);
   }
   await pg.exec(pundo);
   check("pictures: D puts back 0064's exact shape (columns, checks and the freeze)", (await shape()) === before0064);

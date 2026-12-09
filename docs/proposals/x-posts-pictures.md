@@ -59,6 +59,8 @@
 - **Whether X drops the link card when a post has a picture.** X's cards documentation (developer.x.com, help.x.com)
   answers "402" or "403", and docs.x.com has no cards page. The preview assumes X shows the picture and may not show the
   card, and says so. The first real post with a picture and a link will show which.
+- **Which call the "Media Metadata" row covers.** The page lists "Media Metadata" at $0.005 per request but doesn't
+  name the endpoint. I take it to be the alt text's (`POST /2/media/metadata`). The console will confirm it.
 - **Whether a post with a picture costs "Post: Create (with URL)".** The pricing page doesn't say. The card prices a
   post with a link at $0.20 and one without at $0.015, as before.
 
@@ -98,7 +100,8 @@ owner applies it. Tested on PGlite against main's migrations through 0064, in `n
 **The card**
 8. At its foot: "… · Card {n}"
 9. "Picture changed by {name}. Approvals start again." / "Picture taken off by {name}. Approvals start again."
-10. Beside the price: "the alt text adds $0.005" and "X's pricing page doesn't list the picture upload's price"
+10. Beside the price: "the alt text adds $0.005 ("Media Metadata" on X's pricing page)" and "X's pricing page doesn't
+    list the picture upload's price" (owner, 2026-12-09: say where it comes from)
 
 **The preview**
 11. Title: "Preview: how the post may look on X"

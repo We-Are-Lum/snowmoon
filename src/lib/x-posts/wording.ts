@@ -64,9 +64,13 @@ export const CARD = {
   pictureChanged: (name: string) => `Picture changed by ${name}. Approvals start again.`,
   pictureTakenOff: (name: string) => `Picture taken off by ${name}. Approvals start again.`,
   cardNumber: (id: number) => `Card ${id}`,
-  /** The picture's price, beside the post's: the alt text's, and the upload's, which X's pricing page doesn't list. */
+  /**
+   * The picture's price, beside the post's, each with where it comes from (owner, 2026-12-09): the alt text's, the row
+   * "Media Metadata", $0.005 per request, on docs.x.com/x-api/getting-started/pricing (read 2026-12-09); the upload's,
+   * which that page doesn't list (not listed until the owner reads the Developer Console).
+   */
   picturePrice: (altUsd: number | null, uploadUsd: number | null) =>
-    [altUsd ? `the alt text adds $${altUsd.toFixed(3)}` : null, uploadUsd === null ? 'X’s pricing page doesn’t list the picture upload’s price' : `the picture upload adds $${uploadUsd.toFixed(3)}`].filter(Boolean).join('; '),
+    [altUsd ? `the alt text adds $${altUsd.toFixed(3)} (“Media Metadata” on X’s pricing page)` : null, uploadUsd === null ? 'X’s pricing page doesn’t list the picture upload’s price' : `the picture upload adds $${uploadUsd.toFixed(3)}`].filter(Boolean).join('; '),
 } as const;
 
 export const BUTTON = {

@@ -228,9 +228,22 @@ commit;
 -- end $$;
 -- rollback;
 
--- D. UNDO, only if the release is withdrawn (after the code that reads these columns is gone). It deletes every card's
---    picture fields and puts back 0064's checks and freeze. Paste without the "-- ".
+-- D. UNDO, only if the release is withdrawn (after the code that reads these columns is gone), as postgres. Paste the
+--    lines below without their "-- ". It puts back 0064's checks and freeze, and only while nothing uses the new columns:
+--    once any card has a picture, or the log has a picture change or an upload, it refuses ("UNDO REFUSED", nothing is
+--    changed; export the rows first and ask the owner). Claude's test on Postgres 16, 2026-12-09: without this guard it
+--    failed partway, on a check.
 -- begin;
+-- do $$
+-- begin
+--   if exists (select 1 from studio.x_proposals where picture_key is not null or picture_alt is not null or x_media_id is not null) then
+--     raise exception 'UNDO REFUSED: a card has a picture; nothing is changed';
+--   end if;
+--   if exists (select 1 from studio.x_post_log where event in ('picture_changed', 'media_uploaded') or picture_sha256 is not null) then
+--     raise exception 'UNDO REFUSED: the log has a picture change or an upload; nothing is changed';
+--   end if;
+-- end;
+-- $$;
 -- alter table studio.x_post_log drop constraint if exists x_post_log_cost;
 -- alter table studio.x_post_log add constraint x_post_log_cost check (cost_usd is null or event in ('posted', 'post_unknown', 'deleted', 'auto_deleted'));
 -- alter table studio.x_post_log drop constraint if exists x_post_log_actor;
