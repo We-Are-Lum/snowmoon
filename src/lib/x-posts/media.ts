@@ -3,7 +3,7 @@ import { GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import sharp from 'sharp';
+import sharp, { type Metadata } from 'sharp';
 import { X_POSTS } from '../config';
 import type { Fetcher } from './remote';
 
@@ -28,7 +28,7 @@ export type PictureProblem = { problem: string };
 
 /** The picture as X will get it, or why it can't be used. Raster only (JPEG, PNG or WebP); never SVG, GIF for now. */
 export async function preparePicture(input: Buffer): Promise<Prepared | PictureProblem> {
-  let meta: sharp.Metadata;
+  let meta: Metadata;
   try {
     meta = await sharp(input, { limitInputPixels: 50_000_000 }).metadata();
   } catch {
@@ -36,7 +36,7 @@ export async function preparePicture(input: Buffer): Promise<Prepared | PictureP
   }
   if (!meta.format || !['jpeg', 'png', 'webp'].includes(meta.format)) return { problem: meta.format === 'gif' ? 'GIFs aren’t supported yet; use a JPEG, PNG or WebP' : 'use a JPEG, PNG or WebP' };
   if ((meta.pages ?? 1) > 1) return { problem: 'animated pictures aren’t supported yet' };
-  let side = X_POSTS.picture.maxSide;
+  let side: number = X_POSTS.picture.maxSide;
   for (let round = 0; round < 6; round++) {
     for (const quality of [88, 80, 70, 60]) {
       const { data, info } = await sharp(input, { limitInputPixels: 50_000_000 })

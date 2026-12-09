@@ -381,7 +381,7 @@ export async function siteTest(pg: PGlite, sql: postgres.Sql, check: Check, proo
 
     // The pictures Discord would serve, and the pages a link points at, through a stand-in that keeps the real address
     // checks (https, no addresses or internal names, the attachment hosts' allowlist) and the size cap.
-    const big = await sharp({ create: { width: 6000, height: 4000, channels: 3, noise: { type: 'gaussian', mean: 128, sigma: 60 } } }).jpeg({ quality: 95 }).toBuffer();
+    const big = await sharp({ create: { width: 6000, height: 4000, channels: 3, background: '#808080', noise: { type: 'gaussian', mean: 128, sigma: 60 } } }).jpeg({ quality: 95 }).toBuffer();
     const small = await sharp({ create: { width: 800, height: 600, channels: 3, background: '#3355aa' } }).jpeg().toBuffer();
     const gif = await sharp({ create: { width: 10, height: 10, channels: 3, background: '#000' } }).gif().toBuffer();
     const files: Record<string, { body: Buffer; type: string }> = {
