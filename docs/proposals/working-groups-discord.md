@@ -1,6 +1,6 @@
 # Working groups in Discord (DRAFT)
 
-**DRAFT, not approved.** (v2, 7 December: "Add as note" only on your own message; Nate's P4a yes.) Written by the coding agent (Claude, a closed model by Anthropic) on 7 December 2026, branch
+**DRAFT, not approved.** (v3, 8–9 December: each member connects their own Discord account, "Add as upload", the /upload fallback, Nate's yes to the amended P4a exemption. v2, 7 December: "Add as note" only on your own message; Nate's P4a yes.) Written by the coding agent (Claude, a closed model by Anthropic) on 7 December 2026, branch
 `groups-discord`, from Nate's request of 6 December ("Build the Discord side of working groups as in the brief (v5/v6):
 slash commands, members leaving Notes and 'Ask for a change' from Discord, reading open Notes. Use the same Discord app
 the X posting work uses; never a second bot. Put it behind a switch that stays off.") and the brief,
@@ -74,7 +74,7 @@ commands and to give and take away the groups' roles; replies go through each in
 ### Merged with X posts (#246)
 
 Done in this branch (8 December 2026): the one endpoint hands working groups' commands (`note`, `notes`, `show`,
-`link`, `unlink`, "Add as note", `connect`, `disconnect`) and ids starting `wg:` to
+`link`, `unlink`, "Add as note", "Add as upload", `upload`, `connect`, `disconnect`) and ids starting `wg:` to
 `src/lib/groups/discord/interactions.ts`, everything else to X posts' handler (`src/lib/discord/interactions.ts`); one
 P4a exemption covers both; both register their commands by name, never the bulk overwrite.
 
