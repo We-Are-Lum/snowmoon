@@ -29,6 +29,10 @@
 --     "Looks right" is a note to the lead, never counted or ranked (Nate, decision 10).
 --  6. Rights: studio_writer reads all of it; adds resolutions (only on asks) and looks; changes only a look's time;
 --     runs group_finish_run. anon and authenticated get nothing.
+--  7. studio.group_chosen (new, 9 December): the Designs the group's page shows first, "Chosen for this group" (the
+--     city, the drawing style, each character), marked by the lead; studio_writer reads, adds and removes them.
+--  8. studio.group_move_item (new, 9 December, security definer): the lead moves a Shot or Design to another Scene or
+--     Study of the same group (and may rename it), with all its Versions, notes and picks.
 
 -- A. DRY RUN: the migration below, ending in rollback; nothing is kept. Expect no error.
 begin;
@@ -115,6 +119,44 @@ grant select on studio.group_note_states to studio_writer;
 grant usage on sequence studio.group_note_resolutions_id_seq to studio_writer;
 revoke all on function studio.group_finish_run(text, bigint) from public, anon, authenticated;
 grant execute on function studio.group_finish_run(text, bigint) to studio_writer;
+-- 7. "Chosen for this group" (Nate, 2026-12-09): the Designs whose current pick the group's page shows first: the
+-- city, the drawing style, each character. The lead marks them. A group's picks are its own (studio.group_picks),
+-- never the site's (studio.picks): nothing here touches the site's character pages.
+create table if not exists studio.group_chosen (
+  item_id bigint primary key references studio.group_items(id) on delete cascade,
+  chosen_as text not null check (chosen_as in ('city', 'style', 'character')),
+  set_by bigint not null check (set_by <> 0),
+  set_at timestamptz not null default now()
+);
+alter table studio.group_chosen enable row level security;
+drop policy if exists writer_read on studio.group_chosen;
+create policy writer_read on studio.group_chosen for select to studio_writer using (true);
+drop policy if exists writer_insert on studio.group_chosen;
+create policy writer_insert on studio.group_chosen for insert to studio_writer
+  with check (exists (select 1 from studio.group_items i where i.id = item_id and i.kind = 'design'));
+drop policy if exists writer_delete on studio.group_chosen;
+create policy writer_delete on studio.group_chosen for delete to studio_writer using (true);
+revoke all on studio.group_chosen from public, anon, authenticated;
+revoke all on studio.group_chosen from studio_writer;
+grant select, insert, delete on studio.group_chosen to studio_writer;
+
+-- 8. Moving a Shot or Design to another Scene or Study of the same group (a Design to a Study, a Shot to a Scene),
+-- with every Version, note and pick it has, and renaming it (Nate, 2026-12-09: a Characters study and a Clothing study
+-- from the Designs already made). Security definer; the lead only (the site's check). It goes last in its new place.
+create or replace function studio.group_move_item(p_group text, p_item bigint, p_board bigint, p_label text) returns boolean
+language plpgsql security definer set search_path = studio, pg_temp as $fn$
+declare v_kind text; v_label text := nullif(btrim(coalesce(p_label, '')), '');
+begin
+  select i.board_kind into v_kind from studio.group_items i join studio.group_boards b on b.id = i.board_id where i.id = p_item and b.group_key = p_group;
+  if v_kind is null then return false; end if;
+  if not exists (select 1 from studio.group_boards nb where nb.id = p_board and nb.group_key = p_group and nb.kind = v_kind) then return false; end if;
+  update studio.group_items set board_id = p_board, label = coalesce(v_label, label),
+    position = case when board_id = p_board then position else (select coalesce(max(position), 0) + 1 from studio.group_items where board_id = p_board) end
+  where id = p_item;
+  return true;
+end $fn$;
+revoke all on function studio.group_move_item(text, bigint, bigint, text) from public, anon, authenticated;
+grant execute on function studio.group_move_item(text, bigint, bigint, text) to studio_writer;
 rollback;
 
 -- B. MIGRATION. Expect COMMIT.
@@ -202,12 +244,51 @@ grant select on studio.group_note_states to studio_writer;
 grant usage on sequence studio.group_note_resolutions_id_seq to studio_writer;
 revoke all on function studio.group_finish_run(text, bigint) from public, anon, authenticated;
 grant execute on function studio.group_finish_run(text, bigint) to studio_writer;
+-- 7. "Chosen for this group" (Nate, 2026-12-09): the Designs whose current pick the group's page shows first: the
+-- city, the drawing style, each character. The lead marks them. A group's picks are its own (studio.group_picks),
+-- never the site's (studio.picks): nothing here touches the site's character pages.
+create table if not exists studio.group_chosen (
+  item_id bigint primary key references studio.group_items(id) on delete cascade,
+  chosen_as text not null check (chosen_as in ('city', 'style', 'character')),
+  set_by bigint not null check (set_by <> 0),
+  set_at timestamptz not null default now()
+);
+alter table studio.group_chosen enable row level security;
+drop policy if exists writer_read on studio.group_chosen;
+create policy writer_read on studio.group_chosen for select to studio_writer using (true);
+drop policy if exists writer_insert on studio.group_chosen;
+create policy writer_insert on studio.group_chosen for insert to studio_writer
+  with check (exists (select 1 from studio.group_items i where i.id = item_id and i.kind = 'design'));
+drop policy if exists writer_delete on studio.group_chosen;
+create policy writer_delete on studio.group_chosen for delete to studio_writer using (true);
+revoke all on studio.group_chosen from public, anon, authenticated;
+revoke all on studio.group_chosen from studio_writer;
+grant select, insert, delete on studio.group_chosen to studio_writer;
+
+-- 8. Moving a Shot or Design to another Scene or Study of the same group (a Design to a Study, a Shot to a Scene),
+-- with every Version, note and pick it has, and renaming it (Nate, 2026-12-09: a Characters study and a Clothing study
+-- from the Designs already made). Security definer; the lead only (the site's check). It goes last in its new place.
+create or replace function studio.group_move_item(p_group text, p_item bigint, p_board bigint, p_label text) returns boolean
+language plpgsql security definer set search_path = studio, pg_temp as $fn$
+declare v_kind text; v_label text := nullif(btrim(coalesce(p_label, '')), '');
+begin
+  select i.board_kind into v_kind from studio.group_items i join studio.group_boards b on b.id = i.board_id where i.id = p_item and b.group_key = p_group;
+  if v_kind is null then return false; end if;
+  if not exists (select 1 from studio.group_boards nb where nb.id = p_board and nb.group_key = p_group and nb.kind = v_kind) then return false; end if;
+  update studio.group_items set board_id = p_board, label = coalesce(v_label, label),
+    position = case when board_id = p_board then position else (select coalesce(max(position), 0) + 1 from studio.group_items where board_id = p_board) end
+  where id = p_item;
+  return true;
+end $fn$;
+revoke all on function studio.group_move_item(text, bigint, bigint, text) from public, anon, authenticated;
+grant execute on function studio.group_move_item(text, bigint, bigint, text) to studio_writer;
 commit;
 
 -- C. READ-BACK (after B), as postgres. Expect "READ-BACK PASSED".
 begin;
 do $$
 declare b bigint; it bigint; r1 bigint; v record; v1 bigint; v2 bigint; ask bigint; ask2 bigint; sky bigint; q bigint; rep bigint; wd bigint; lr bigint; plain bigint; st text;
+  chars bigint; olds bigint; fin bigint; clash bigint;
 begin
   -- Rights: studio_writer reads, adds resolutions and looks, changes only a look's time, finishes Runs only through
   -- the function; never changes or deletes a resolution; anon and authenticated nothing.
@@ -285,6 +366,40 @@ begin
   insert into studio.group_item_seen (person, item_id) values (193912, it) on conflict (person, item_id) do update set seen_at = excluded.seen_at;
   if (select count(*) from studio.group_item_seen where item_id = it) <> 1 or (select seen_at from studio.group_item_seen where item_id = it) < now() - interval '1 minute' then
     raise exception 'READ-BACK FAILED: a second look was not one row with the later time'; end if;
+  -- Chosen for this group: a character Design, then marked as the drawing style instead; never a Shot.
+  if not (has_table_privilege('studio_writer', 'studio.group_chosen', 'select') and has_table_privilege('studio_writer', 'studio.group_chosen', 'insert')
+          and has_table_privilege('studio_writer', 'studio.group_chosen', 'delete') and has_function_privilege('studio_writer', 'studio.group_move_item(text, bigint, bigint, text)', 'execute'))
+     or has_table_privilege('studio_writer', 'studio.group_chosen', 'update') or has_table_privilege('anon', 'studio.group_chosen', 'select') or has_column_privilege('studio_writer', 'studio.group_items', 'board_id', 'update') then
+    raise exception 'READ-BACK FAILED: the rights on chosen Designs or moving are wrong'; end if;
+  insert into studio.group_boards (group_key, kind, title, created_by) values ('ep1', 'study', 'Characters (read-back)', 6786) returning id into chars;
+  insert into studio.group_boards (group_key, kind, title, created_by) values ('ep1', 'study', 'Cold open designs (read-back)', 6786) returning id into olds;
+  insert into studio.group_items (board_id, board_kind, kind, label, created_by) values (olds, 'study', 'design', 'D0-fin (read-back)', 6786) returning id into fin;
+  insert into studio.group_items (board_id, board_kind, kind, label, created_by) values (chars, 'study', 'design', 'Fin (read-back)', 6786) returning id into clash;
+  select * into v from studio.group_add_version(fin, r1, null, 'model', 'groups/versions/ep1/c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5.png', repeat('e', 64), 1024, 1024,
+    '{"model": "openai/gpt-image-2.5-sunburst", "model_version": "x", "prompt": "Fin, a sheet", "rerun": "a re-run gives a close match, not the same picture"}', 0.067, 6786, null, 'Claude', '[]', null);
+  insert into studio.group_picks (item_id, version_id, picked_by) values (fin, v.id, 6786);
+  insert into studio.group_chosen (item_id, chosen_as, set_by) values (fin, 'character', 6786);
+  delete from studio.group_chosen where item_id = fin;
+  insert into studio.group_chosen (item_id, chosen_as, set_by) values (fin, 'character', 6786);
+  begin
+    insert into studio.group_chosen (item_id, chosen_as, set_by) values (it, 'hero', 6786);
+    raise exception 'READ-BACK FAILED: a chosen role that isn''t the city, the style or a character was kept';
+  exception when check_violation then null; end;
+  -- Moving: a Design to another Study of the group, renamed, with its Version and pick; refused into a Scene, into
+  -- another group's Study, or onto a name already there.
+  if studio.group_move_item('ep1', fin, b, null) then raise exception 'READ-BACK FAILED: a Design was moved into a Scene'; end if;
+  if studio.group_move_item('other', fin, chars, null) then raise exception 'READ-BACK FAILED: another group moved the Design'; end if;
+  begin
+    perform studio.group_move_item('ep1', fin, chars, 'Fin (read-back)');
+    raise exception 'READ-BACK FAILED: a Design was moved onto a name already there';
+  exception when unique_violation then null; end;
+  if not studio.group_move_item('ep1', fin, chars, 'Fin, the sheet (read-back)') then raise exception 'READ-BACK FAILED: the Design did not move'; end if;
+  if (select board_id from studio.group_items where id = fin) <> chars or (select label from studio.group_items where id = fin) <> 'Fin, the sheet (read-back)'
+     or (select count(*) from studio.group_versions where item_id = fin) <> 1 or (select version_id from studio.group_current_picks where item_id = fin) <> v.id
+     or (select chosen_as from studio.group_chosen where item_id = fin) <> 'character' then
+    raise exception 'READ-BACK FAILED: the moved Design lost its name, Version, pick or place in "Chosen for this group"'; end if;
+  delete from studio.group_chosen where item_id = fin;
+  delete from studio.group_picks where item_id = fin;
   -- Realistic rows delete cleanly (as postgres).
   delete from studio.group_item_seen where item_id = it;
   delete from studio.group_note_resolutions where note_id in (ask, wd);
@@ -300,9 +415,12 @@ rollback;
 -- begin;
 -- do $$ begin
 --   if exists (select 1 from studio.group_note_resolutions) or exists (select 1 from studio.group_item_seen)
---      or exists (select 1 from studio.group_notes where follows_note_id is not null) or exists (select 1 from studio.group_runs where finished_at is not null) then
+--      or exists (select 1 from studio.group_notes where follows_note_id is not null) or exists (select 1 from studio.group_runs where finished_at is not null)
+--      or exists (select 1 from studio.group_chosen) then
 --     raise exception 'UNDO REFUSED: notes'' states, looks or a Run''s end have been used'; end if;
 -- end $$;
+-- drop function if exists studio.group_move_item(text, bigint, bigint, text);
+-- drop table if exists studio.group_chosen;
 -- drop view if exists studio.group_note_states;
 -- drop function if exists studio.group_finish_run(text, bigint);
 -- alter table studio.group_runs drop constraint if exists group_runs_finished;

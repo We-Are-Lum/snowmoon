@@ -66,16 +66,19 @@ check('M6 the dry run leaves nothing', (await has()) === 0);
 await pg.exec(M.mig);
 check('M7 B makes the two tables and the view, and applies twice', (await has()) === 3 && !(await throws(() => pg.exec(M.mig))));
 check('M8 C passes and keeps nothing', !(await throws(() => pg.exec(M.rb))) && Number((await pg.query<{ n: number }>(`select (select count(*) from studio.group_note_resolutions) + (select count(*) from studio.group_item_seen) + (select count(*) from studio.group_notes) as n`)).rows[0].n) === 0);
-for (const [label, from, to] of [
+for (const [label, from, to, re] of [
   ['a Won\'t do may go without a reason', "constraint group_note_resolutions_reason check ((action = 'wont_do') = (reason is not null))", "constraint group_note_resolutions_reason check (true)"],
   ['studio_writer may rewrite the resolving history', 'grant select, insert on studio.group_note_resolutions, studio.group_item_seen to studio_writer;', 'grant select, insert, update, delete on studio.group_note_resolutions, studio.group_item_seen to studio_writer;'],
   ['a "Looks right" gets a state like an ask', "when nt.kind not in ('change', 'question') then null", "when nt.kind not in ('change', 'question', 'keep') then null"],
   ['a Run that ended still counts as working on its asks', 'where r.finished_at is null and x #>>', 'where true and x #>>'],
   ['the site may end a Run by hand', 'grant update (seen_at) on studio.group_item_seen to studio_writer;', 'grant update (seen_at) on studio.group_item_seen to studio_writer; grant update (finished_at) on studio.group_runs to studio_writer;'],
-] as const) {
+  ['a Design may be "chosen" as anything', "chosen_as text not null check (chosen_as in ('city', 'style', 'character')),", 'chosen_as text not null,'],
+  // The table's own foreign key (board and kind) refuses it too: either way C fails.
+  ['a Design may be moved into a Scene', "and nb.kind = v_kind) then return false; end if;", ") then return false; end if;", /READ-BACK FAILED|foreign key/],
+] as [string, string, string, RegExp?][]) {
   const bad = await fresh();
   await bad.exec(M.mig.split(from).join(to));
-  proof(`C fails when ${label}`, await throws(() => bad.exec(M.rb), /READ-BACK FAILED/));
+  proof(`C fails when ${label}`, await throws(() => bad.exec(M.rb), re ?? /READ-BACK FAILED/));
   await bad.close();
 }
 await pg.exec(`do $$ declare b bigint; it bigint; begin
@@ -206,6 +209,56 @@ const lines = await S.activity(W, 'ep1');
 check('H5 "Lately": a Run\'s Versions on one day are one line; notes, resolving and Runs each their own', lines.some((l) => l.what === 'versions' && l.runId === run0 && l.count === 2)
   && lines.some((l) => l.what === 'resolution' && l.kind === 'wont_do') && lines.some((l) => l.what === 'run-finished' && l.runId === run0) && lines.length <= 60);
 
+// "Chosen for this group", arranging, and the picks' history (Nate, 2026-12-09).
+{
+  const chars = await S.createBoard(W, 'ep1', 'study', 'Characters', NATE);
+  const look = await S.createBoard(W, 'ep1', 'study', 'The look', NATE);
+  const olds = await S.createBoard(W, 'ep1', 'study', 'Cold open designs', NATE);
+  const zei = await S.createItem(W, 'ep1', chars, 'Zei', NATE), bai = await S.createItem(W, 'ep1', chars, 'Bai', NATE);
+  const city = await S.createItem(W, 'ep1', look, 'Dzego', NATE), style = await S.createItem(W, 'ep1', look, 'Comic book', NATE);
+  const fin = await S.createItem(W, 'ep1', olds, 'D0-fin', NATE);
+  const runC = await S.startRun(W, 'ep1', { changes: [{ change: 'sheets', notes: [] }], capUsd: 1, approvedBy: NATE, approvedWords: 'go', agentId: null, agentName: null });
+  const z1 = await addV(zei, '#a11', runC), z2 = await addV(zei, '#a22', runC);
+  await addV(bai, '#b11', runC); await addV(city, '#c11', runC); await addV(style, '#d11', runC); const f1 = await addV(fin, '#e11', runC);
+  await S.pickVersion(W, 'ep1', z1, NATE);
+  await S.pickVersion(W, 'ep1', z2, NATE);
+  await S.pickVersion(W, 'ep1', f1, NATE);
+  for (const [it, as] of [[bai, 'character'], [zei, 'character'], [style, 'style'], [city, 'city']] as const) await S.setChosen(W, 'ep1', it, as, NATE);
+  const ch = await S.chosen(W, 'ep1');
+  check('C1 "Chosen for this group": the city, the drawing style, then each character in their Study\'s order, each with its current pick (else its newest, marked not picked)',
+    JSON.stringify(ch.map((c) => [c.label, c.as])) === JSON.stringify([['Dzego', 'city'], ['Comic book', 'style'], ['Zei', 'character'], ['Bai', 'character']])
+    && ch[2].shown?.id === z2 && ch[2].picked && ch[3].picked === false && ch[3].shown?.n === 1);
+  const zv = (await S.itemView(W, 'ep1', zei))!;
+  check('C2 one current pick per character, the older ones kept: Zei\'s picks newest first (v2, then v1), marked a character', JSON.stringify(zv.picks.map((p) => p.n)) === '[2,1]' && zv.pick === z2 && zv.chosenAs === 'character');
+  check('C3 a Shot can\'t be chosen; another group can\'t choose this group\'s Design; "none" takes it off',
+    (await throws(() => S.setChosen(W, 'ep1', f21, 'character', NATE), /only a Design/)) && (await throws(() => S.setChosen(W, 'other', zei, 'character', OTHER_LEAD), /no such/))
+    && !(await throws(() => S.setChosen(W, 'ep1', bai, null, NATE))) && !(await S.chosen(W, 'ep1')).some((c) => c.label === 'Bai'));
+  await S.setChosen(W, 'ep1', bai, 'character', NATE);
+  check('C4 where a Design may move: the group\'s other Studies only (never its own, never a Scene)', JSON.stringify((await S.itemView(W, 'ep1', fin))!.moveTo.map((b) => b.title)) === JSON.stringify(['Characters', 'The look']));
+  await S.moveItem(W, 'ep1', fin, chars, 'Fin');
+  const fv = (await S.itemView(W, 'ep1', fin))!;
+  check('C5 the lead moves D0-fin into Characters as "Fin": its Version and pick go with it, last in its new place', fv.item.boardId === chars && fv.item.label === 'Fin' && fv.versions.length === 1 && fv.pick === f1
+    && (await S.overview(W, 'ep1')).boards.find((b) => b.id === chars)!.items.map((i) => i.label).join() === 'Zei,Bai,Fin');
+  check('C6 moving is refused into a Scene, from another group, or onto a name already there', (await throws(() => S.moveItem(W, 'ep1', fin, scene, null), /no such Scene or Study for it/))
+    && (await throws(() => S.moveItem(W, 'other', fin, chars, null), /no such Scene or Study for it/)) && (await throws(() => S.moveItem(W, 'ep1', zei, look, 'Dzego'), /already has one with that name/)));
+  // The routes: the lead only.
+  const chRoute = await import('../src/app/api/groups/[group]/items/[item]/chosen/route');
+  const mvRoute = await import('../src/app/api/groups/[group]/items/[item]/move/route');
+  const pp = (item: number) => ({ params: Promise.resolve({ group: 'ep1', item: String(item) }) });
+  const authP = (fid: number | null, url: string, payload: unknown) => new Request(`http://localhost${url}`, { method: 'POST', headers: { 'content-type': 'application/json', ...(fid ? { authorization: `Bearer ${signFarcasterSession(fid)}` } : {}) }, body: JSON.stringify(payload) });
+  const [c401, c403, c200] = [await chRoute.POST(authP(null, '/x', { as: 'city' }), pp(bai)), await chRoute.POST(authP(GARANCE, '/x', { as: 'city' }), pp(bai)), await chRoute.POST(authP(NATE, '/x', { as: 'character' }), pp(bai))];
+  const [m403, m409, m200] = [await mvRoute.POST(authP(GARANCE, '/x', { board: look }), pp(bai)), await mvRoute.POST(authP(NATE, '/x', { board: look, label: 'Dzego' }), pp(bai)), await mvRoute.POST(authP(NATE, '/x', { board: chars, label: 'Bai Jahen' }), pp(bai))];
+  check('C7 the routes: choosing and moving are the lead\'s (signed out 401, a member 403); a name clash 409', c401.status === 401 && c403.status === 403 && c200.status === 200 && m403.status === 403 && m409.status === 409 && m200.status === 200);
+  const page = (await (await (await import('../src/app/api/groups/[group]/route')).GET(new Request('http://localhost/api/groups/ep1', { headers: { authorization: `Bearer ${signFarcasterSession(GARANCE)}` } }), { params: Promise.resolve({ group: 'ep1' }) })).json()) as { chosen: { label: string }[] };
+  check('C8 every member sees the strip on the group\'s page', page.chosen.map((c) => c.label).join() === 'Dzego,Comic book,Zei,Bai Jahen');
+  // A group's picks are its own: no group code writes the site's picks or character pages.
+  const groupFiles = [...readdirSync(path.join(ROOT, 'src/lib/groups'), { recursive: true }).map(String).filter((f) => /\.tsx?$/.test(f)).map((f) => `src/lib/groups/${f}`),
+    ...readdirSync(path.join(ROOT, 'src/components/groups')).filter((f) => /\.tsx?$/.test(f)).map((f) => `src/components/groups/${f}`),
+    ...readdirSync(path.join(ROOT, 'src/app/api/groups'), { recursive: true }).map(String).filter((f) => /route\.ts$/.test(f)).map((f) => `src/app/api/groups/${f}`)];
+  const writesSite = groupFiles.filter((f) => /(insert into|update|delete from)\s+studio\.(picks|entities|elements|element_versions)\b/i.test(read(f)));
+  check('C9 a group\'s picks are its own: no working group code writes the site\'s picks, characters or sheets', writesSite.length === 0 && groupFiles.length > 20, writesSite.join(', '));
+}
+
 // --- The routes ------------------------------------------------------------------------------------------------------
 const auth = (fid: number | null) => (fid ? { authorization: `Bearer ${signFarcasterSession(fid)}` } : {}) as Record<string, string>;
 const post = (url: string, fid: number | null, payload: unknown) => new Request(`http://localhost${url}`, { method: 'POST', headers: { 'content-type': 'application/json', ...auth(fid) }, body: JSON.stringify(payload) });
@@ -229,7 +282,8 @@ check('RT2 a reply through the site, then Ask again on the answered Question', r
 const s1 = await seen.POST(post('/api/groups/ep1/seen', THIRD, { item: f22 }), { params: Promise.resolve({ group: 'ep1' }) });
 const s2 = await seen.POST(post('/api/groups/ep1/seen', OTHER_LEAD, { item: f22 }), { params: Promise.resolve({ group: 'ep1' }) });
 const s3 = await seen.POST(post('/api/groups/ep1/seen', THIRD, { all: true }), { params: Promise.resolve({ group: 'ep1' }) });
-check('RT3 a look through the site: a member\'s own; not in the group 404; "Mark all as seen"', s1.status === 200 && s2.status === 404 && s3.status === 200 && (await count('group_item_seen', `person = ${THIRD}`)) === 2);
+const ep1Items = Number((await sql`select count(*)::int as n from studio.group_items i join studio.group_boards b on b.id = i.board_id where b.group_key = 'ep1'`)[0].n);
+check('RT3 a look through the site: a member\'s own; not in the group 404; "Mark all as seen" (every Shot and Design of the group)', s1.status === 200 && s2.status === 404 && s3.status === 200 && (await count('group_item_seen', `person = ${THIRD}`)) === ep1Items);
 const page = (await (await grp.GET(new Request('http://localhost/api/groups/ep1', { headers: auth(GARANCE) }), { params: Promise.resolve({ group: 'ep1' }) })).json()) as { me: number; asks: { answeredForYou: unknown[] }; activity: unknown[]; boards: { items: { isNew?: boolean }[] }[] };
 check('RT4 the group\'s page brings the Home\'s parts for this member: who they are, their answered asks, "Lately", and what is new to them', page.me === GARANCE && Array.isArray(page.asks.answeredForYou) && page.activity.length > 0 && page.boards[0].items.every((i) => typeof i.isNew === 'boolean'));
 
