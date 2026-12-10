@@ -9,8 +9,8 @@
 --
 -- MUST RUN AS postgres (the role that owns the `studio` schema), in the Supabase SQL Editor. Four parts, in order:
 -- A. the dry run (the migration's own SQL, ending in `rollback;`: it changes nothing), B. the migration (ending in
--- `commit;`), C. the read-back (rights by has_*_privilege; a realistic code made, a wrong try, the code used, the
--- account connected, replaced and disconnected, inside a transaction that ends in `rollback;`; it ends
+-- `commit;`), C. the read-back (rights by has_*_privilege; a realistic code made, a wrong try, the code used and
+-- refused back to unused, the account connected, replaced, disconnected and refused live again, inside a transaction that ends in `rollback;`; it ends
 -- "READ-BACK PASSED"), and D. the undo, refused once any account has been connected. Safe to run twice.
 --
 -- What it changes (three new tables; nothing else):
@@ -21,8 +21,12 @@
 --     shown once and never stored), with when it stops working (at most 10 minutes) and which Discord account used it.
 --  3. studio.discord_connect_misses: each wrong code a Discord account typed, so the site can refuse more than 5 an
 --     hour. The site deletes codes and misses older than a day.
---  4. Rights: studio_writer reads and adds rows; it may change only when a connection ended (and why) and when a code
---     was used (and by whom); it may delete only codes and misses. anon and authenticated get nothing.
+--  4. Rights: studio_writer reads rows and adds them naming only their columns (so connected_at, made_at and at always
+--     take now(), a code is never made used nor a connection ended); it may change only when a connection ended (and
+--     why) and when a code was used (and by whom); it may delete only codes and misses. anon and authenticated get
+--     nothing.
+--  5. One way only (Nate, 2026-12-09), by trigger, for anyone: a used code stays used, by the same Discord account; an
+--     ended connection stays ended, for the same reason.
 
 -- A. DRY RUN: the migration below, ending in rollback; nothing is kept. Expect no error.
 begin;
@@ -86,11 +90,38 @@ drop policy if exists writer_delete on studio.discord_connect_misses;
 create policy writer_delete on studio.discord_connect_misses for delete to studio_writer using (true);
 revoke all on studio.discord_connections, studio.discord_connect_codes, studio.discord_connect_misses from public, anon, authenticated;
 revoke all on studio.discord_connections, studio.discord_connect_codes, studio.discord_connect_misses from studio_writer;
-grant select, insert on studio.discord_connections, studio.discord_connect_codes, studio.discord_connect_misses to studio_writer;
+grant select on studio.discord_connections, studio.discord_connect_codes, studio.discord_connect_misses to studio_writer;
+-- Inserts name their columns: connected_at, made_at and at always take now(); a code is never made already used, nor a
+-- connection already ended.
+grant insert (person, discord_user_id) on studio.discord_connections to studio_writer;
+grant insert (code_hash, person, expires_at) on studio.discord_connect_codes to studio_writer;
+grant insert (discord_user_id) on studio.discord_connect_misses to studio_writer;
 grant update (ended_at, ended_by) on studio.discord_connections to studio_writer;
 grant update (used_at, used_by) on studio.discord_connect_codes to studio_writer;
 grant delete on studio.discord_connect_codes, studio.discord_connect_misses to studio_writer;
 grant usage on sequence studio.discord_connections_id_seq, studio.discord_connect_misses_id_seq to studio_writer;
+
+-- 5. One way only (Nate, 2026-12-09): a used code stays used, by the same Discord account; an ended connection stays
+-- ended, for the same reason. Refused with check_violation, whoever tries (the site or anyone).
+create or replace function studio.discord_codes_one_way() returns trigger language plpgsql set search_path = studio, pg_temp as $fn$
+begin
+  if old.used_at is not null and (new.used_at is distinct from old.used_at or new.used_by is distinct from old.used_by) then
+    raise exception 'refused: a used code stays used' using errcode = 'check_violation';
+  end if;
+  return new;
+end $fn$;
+drop trigger if exists discord_codes_one_way on studio.discord_connect_codes;
+create trigger discord_codes_one_way before update on studio.discord_connect_codes for each row execute function studio.discord_codes_one_way();
+create or replace function studio.discord_connections_one_way() returns trigger language plpgsql set search_path = studio, pg_temp as $fn$
+begin
+  if old.ended_at is not null and (new.ended_at is distinct from old.ended_at or new.ended_by is distinct from old.ended_by) then
+    raise exception 'refused: an ended connection stays ended' using errcode = 'check_violation';
+  end if;
+  return new;
+end $fn$;
+drop trigger if exists discord_connections_one_way on studio.discord_connections;
+create trigger discord_connections_one_way before update on studio.discord_connections for each row execute function studio.discord_connections_one_way();
+revoke all on function studio.discord_codes_one_way(), studio.discord_connections_one_way() from public, anon, authenticated;
 rollback;
 
 -- B. MIGRATION. Expect COMMIT.
@@ -155,11 +186,38 @@ drop policy if exists writer_delete on studio.discord_connect_misses;
 create policy writer_delete on studio.discord_connect_misses for delete to studio_writer using (true);
 revoke all on studio.discord_connections, studio.discord_connect_codes, studio.discord_connect_misses from public, anon, authenticated;
 revoke all on studio.discord_connections, studio.discord_connect_codes, studio.discord_connect_misses from studio_writer;
-grant select, insert on studio.discord_connections, studio.discord_connect_codes, studio.discord_connect_misses to studio_writer;
+grant select on studio.discord_connections, studio.discord_connect_codes, studio.discord_connect_misses to studio_writer;
+-- Inserts name their columns: connected_at, made_at and at always take now(); a code is never made already used, nor a
+-- connection already ended.
+grant insert (person, discord_user_id) on studio.discord_connections to studio_writer;
+grant insert (code_hash, person, expires_at) on studio.discord_connect_codes to studio_writer;
+grant insert (discord_user_id) on studio.discord_connect_misses to studio_writer;
 grant update (ended_at, ended_by) on studio.discord_connections to studio_writer;
 grant update (used_at, used_by) on studio.discord_connect_codes to studio_writer;
 grant delete on studio.discord_connect_codes, studio.discord_connect_misses to studio_writer;
 grant usage on sequence studio.discord_connections_id_seq, studio.discord_connect_misses_id_seq to studio_writer;
+
+-- 5. One way only (Nate, 2026-12-09): a used code stays used, by the same Discord account; an ended connection stays
+-- ended, for the same reason. Refused with check_violation, whoever tries (the site or anyone).
+create or replace function studio.discord_codes_one_way() returns trigger language plpgsql set search_path = studio, pg_temp as $fn$
+begin
+  if old.used_at is not null and (new.used_at is distinct from old.used_at or new.used_by is distinct from old.used_by) then
+    raise exception 'refused: a used code stays used' using errcode = 'check_violation';
+  end if;
+  return new;
+end $fn$;
+drop trigger if exists discord_codes_one_way on studio.discord_connect_codes;
+create trigger discord_codes_one_way before update on studio.discord_connect_codes for each row execute function studio.discord_codes_one_way();
+create or replace function studio.discord_connections_one_way() returns trigger language plpgsql set search_path = studio, pg_temp as $fn$
+begin
+  if old.ended_at is not null and (new.ended_at is distinct from old.ended_at or new.ended_by is distinct from old.ended_by) then
+    raise exception 'refused: an ended connection stays ended' using errcode = 'check_violation';
+  end if;
+  return new;
+end $fn$;
+drop trigger if exists discord_connections_one_way on studio.discord_connections;
+create trigger discord_connections_one_way before update on studio.discord_connections for each row execute function studio.discord_connections_one_way();
+revoke all on function studio.discord_codes_one_way(), studio.discord_connections_one_way() from public, anon, authenticated;
 commit;
 
 -- C. READ-BACK (after B), as postgres. Expect "READ-BACK PASSED".
@@ -171,14 +229,21 @@ declare c1 bigint; c2 bigint; m1 bigint;
 begin
   -- Rights: studio_writer reads and adds; changes only when a connection ended and when a code was used; deletes only
   -- codes and misses; anon and authenticated nothing.
-  if not (has_table_privilege('studio_writer', 'studio.discord_connections', 'select') and has_table_privilege('studio_writer', 'studio.discord_connections', 'insert')
-          and has_table_privilege('studio_writer', 'studio.discord_connect_codes', 'select') and has_table_privilege('studio_writer', 'studio.discord_connect_codes', 'insert')
-          and has_table_privilege('studio_writer', 'studio.discord_connect_misses', 'select') and has_table_privilege('studio_writer', 'studio.discord_connect_misses', 'insert')
+  if not (has_table_privilege('studio_writer', 'studio.discord_connections', 'select') and has_column_privilege('studio_writer', 'studio.discord_connections', 'person', 'insert')
+          and has_column_privilege('studio_writer', 'studio.discord_connections', 'discord_user_id', 'insert')
+          and has_table_privilege('studio_writer', 'studio.discord_connect_codes', 'select') and has_column_privilege('studio_writer', 'studio.discord_connect_codes', 'code_hash', 'insert')
+          and has_column_privilege('studio_writer', 'studio.discord_connect_codes', 'person', 'insert')
+          and has_table_privilege('studio_writer', 'studio.discord_connect_misses', 'select') and has_column_privilege('studio_writer', 'studio.discord_connect_misses', 'discord_user_id', 'insert')
           and has_column_privilege('studio_writer', 'studio.discord_connections', 'ended_at', 'update') and has_column_privilege('studio_writer', 'studio.discord_connections', 'ended_by', 'update')
           and has_column_privilege('studio_writer', 'studio.discord_connect_codes', 'used_at', 'update') and has_column_privilege('studio_writer', 'studio.discord_connect_codes', 'used_by', 'update')
           and has_table_privilege('studio_writer', 'studio.discord_connect_codes', 'delete') and has_table_privilege('studio_writer', 'studio.discord_connect_misses', 'delete')
           and has_sequence_privilege('studio_writer', 'studio.discord_connections_id_seq', 'usage') and has_sequence_privilege('studio_writer', 'studio.discord_connect_misses_id_seq', 'usage')) then
     raise exception 'READ-BACK FAILED: studio_writer is missing a right it needs'; end if;
+  if has_column_privilege('studio_writer', 'studio.discord_connections', 'connected_at', 'insert') or has_column_privilege('studio_writer', 'studio.discord_connections', 'ended_at', 'insert')
+     or has_column_privilege('studio_writer', 'studio.discord_connect_codes', 'made_at', 'insert') or has_column_privilege('studio_writer', 'studio.discord_connect_codes', 'used_at', 'insert')
+     or has_column_privilege('studio_writer', 'studio.discord_connect_misses', 'at', 'insert')
+     or not has_column_privilege('studio_writer', 'studio.discord_connect_codes', 'expires_at', 'insert') then
+    raise exception 'READ-BACK FAILED: studio_writer can choose when a code, a connection or a miss was made, or make one already used or ended'; end if;
   if has_column_privilege('studio_writer', 'studio.discord_connections', 'person', 'update') or has_column_privilege('studio_writer', 'studio.discord_connections', 'discord_user_id', 'update')
      or has_column_privilege('studio_writer', 'studio.discord_connect_codes', 'person', 'update') or has_column_privilege('studio_writer', 'studio.discord_connect_codes', 'expires_at', 'update')
      or has_table_privilege('studio_writer', 'studio.discord_connections', 'delete') then
@@ -205,6 +270,14 @@ begin
     update studio.discord_connect_codes set used_at = now(), used_by = null where code_hash = code1;
     raise exception 'READ-BACK FAILED: a code marked used without by whom was kept';
   exception when check_violation then null; end;
+  begin
+    update studio.discord_connect_codes set used_at = null, used_by = null where code_hash = code1;
+    raise exception 'READ-BACK FAILED: a used code was set back to unused';
+  exception when check_violation then null; end;
+  begin
+    update studio.discord_connect_codes set used_by = '1312345678901234999' where code_hash = code1;
+    raise exception 'READ-BACK FAILED: a used code was given to another Discord account';
+  exception when check_violation then null; end;
   insert into studio.discord_connections (person, discord_user_id) values (6786, '1312345678901234567') returning id into c1;
   -- A second live connection for the same Discord account, or for the same person, is refused.
   begin
@@ -227,6 +300,14 @@ begin
     raise exception 'READ-BACK FAILED: a connection ended without saying why was kept';
   exception when check_violation then null; end;
   update studio.discord_connections set ended_at = now(), ended_by = 'person' where id = c2;
+  begin
+    update studio.discord_connections set ended_at = null, ended_by = null where id = c2;
+    raise exception 'READ-BACK FAILED: an ended connection was made live again';
+  exception when check_violation then null; end;
+  begin
+    update studio.discord_connections set ended_by = 'replaced' where id = c2;
+    raise exception 'READ-BACK FAILED: an ended connection''s reason was changed';
+  exception when check_violation then null; end;
   if exists (select 1 from studio.discord_connections where person = 6786 and ended_at is null) then
     raise exception 'READ-BACK FAILED: a disconnected account is still live'; end if;
   if (select count(*) from studio.discord_connections where person = 6786) <> 2 then
@@ -248,4 +329,6 @@ rollback;
 -- drop table if exists studio.discord_connect_misses;
 -- drop table if exists studio.discord_connect_codes;
 -- drop table if exists studio.discord_connections;
+-- drop function if exists studio.discord_codes_one_way();
+-- drop function if exists studio.discord_connections_one_way();
 -- commit;

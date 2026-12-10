@@ -27,8 +27,9 @@
 --  5. studio.group_note_states (new view): each note's state. Asks: Open, In a run, Answered (by a Version, or a reply
 --     to a Question), Asked again, Resolved, Won't do. Every other kind (a Note, a reply, a "Looks right") has none: a
 --     "Looks right" is a note to the lead, never counted or ranked (Nate, decision 10).
---  6. Rights: studio_writer reads all of it; adds resolutions (only on asks) and looks; changes only a look's time;
---     runs group_finish_run. anon and authenticated get nothing.
+--  6. Rights: studio_writer reads all of it; adds resolutions (only on asks), looks and chosen marks, naming their
+--     columns (so made_at, seen_at and set_at always take now()); changes only a look's time, never later than now (a
+--     trigger, for anyone); runs group_finish_run. anon and authenticated get nothing.
 --  7. studio.group_chosen (new, 9 December): the Designs the group's page shows first, "Chosen for this group" (the
 --     city, the drawing style, each character), marked by the lead; studio_writer reads, adds and removes them.
 --  8. studio.group_move_item (new, 9 December, security definer): the lead moves a Shot or Design to another Scene or
@@ -113,8 +114,22 @@ drop policy if exists writer_update on studio.group_item_seen;
 create policy writer_update on studio.group_item_seen for update to studio_writer using (true) with check (true);
 revoke all on studio.group_note_resolutions, studio.group_item_seen, studio.group_note_states from public, anon, authenticated;
 revoke all on studio.group_note_resolutions, studio.group_item_seen, studio.group_note_states from studio_writer;
-grant select, insert on studio.group_note_resolutions, studio.group_item_seen to studio_writer;
+grant select on studio.group_note_resolutions, studio.group_item_seen to studio_writer;
+-- Inserts name their columns (Nate, 2026-12-09): a resolution's made_at and a look's seen_at always take now().
+grant insert (note_id, action, person, reason) on studio.group_note_resolutions to studio_writer;
+grant insert (person, item_id) on studio.group_item_seen to studio_writer;
 grant update (seen_at) on studio.group_item_seen to studio_writer;
+-- A look is never later than now (Nate, 2026-12-09), for anyone.
+create or replace function studio.group_item_seen_not_ahead() returns trigger language plpgsql set search_path = studio, pg_temp as $fn$
+begin
+  if new.seen_at > now() then
+    raise exception 'refused: a look can''t be later than now' using errcode = 'check_violation';
+  end if;
+  return new;
+end $fn$;
+drop trigger if exists group_item_seen_not_ahead on studio.group_item_seen;
+create trigger group_item_seen_not_ahead before insert or update on studio.group_item_seen for each row execute function studio.group_item_seen_not_ahead();
+revoke all on function studio.group_item_seen_not_ahead() from public, anon, authenticated;
 grant select on studio.group_note_states to studio_writer;
 grant usage on sequence studio.group_note_resolutions_id_seq to studio_writer;
 revoke all on function studio.group_finish_run(text, bigint) from public, anon, authenticated;
@@ -138,7 +153,9 @@ drop policy if exists writer_delete on studio.group_chosen;
 create policy writer_delete on studio.group_chosen for delete to studio_writer using (true);
 revoke all on studio.group_chosen from public, anon, authenticated;
 revoke all on studio.group_chosen from studio_writer;
-grant select, insert, delete on studio.group_chosen to studio_writer;
+grant select, delete on studio.group_chosen to studio_writer;
+-- Inserts name their columns: set_at always takes now().
+grant insert (item_id, chosen_as, set_by) on studio.group_chosen to studio_writer;
 
 -- 8. Moving a Shot or Design to another Scene or Study of the same group (a Design to a Study, a Shot to a Scene),
 -- with every Version, note and pick it has, and renaming it (Nate, 2026-12-09: a Characters study and a Clothing study
@@ -238,8 +255,22 @@ drop policy if exists writer_update on studio.group_item_seen;
 create policy writer_update on studio.group_item_seen for update to studio_writer using (true) with check (true);
 revoke all on studio.group_note_resolutions, studio.group_item_seen, studio.group_note_states from public, anon, authenticated;
 revoke all on studio.group_note_resolutions, studio.group_item_seen, studio.group_note_states from studio_writer;
-grant select, insert on studio.group_note_resolutions, studio.group_item_seen to studio_writer;
+grant select on studio.group_note_resolutions, studio.group_item_seen to studio_writer;
+-- Inserts name their columns (Nate, 2026-12-09): a resolution's made_at and a look's seen_at always take now().
+grant insert (note_id, action, person, reason) on studio.group_note_resolutions to studio_writer;
+grant insert (person, item_id) on studio.group_item_seen to studio_writer;
 grant update (seen_at) on studio.group_item_seen to studio_writer;
+-- A look is never later than now (Nate, 2026-12-09), for anyone.
+create or replace function studio.group_item_seen_not_ahead() returns trigger language plpgsql set search_path = studio, pg_temp as $fn$
+begin
+  if new.seen_at > now() then
+    raise exception 'refused: a look can''t be later than now' using errcode = 'check_violation';
+  end if;
+  return new;
+end $fn$;
+drop trigger if exists group_item_seen_not_ahead on studio.group_item_seen;
+create trigger group_item_seen_not_ahead before insert or update on studio.group_item_seen for each row execute function studio.group_item_seen_not_ahead();
+revoke all on function studio.group_item_seen_not_ahead() from public, anon, authenticated;
 grant select on studio.group_note_states to studio_writer;
 grant usage on sequence studio.group_note_resolutions_id_seq to studio_writer;
 revoke all on function studio.group_finish_run(text, bigint) from public, anon, authenticated;
@@ -263,7 +294,9 @@ drop policy if exists writer_delete on studio.group_chosen;
 create policy writer_delete on studio.group_chosen for delete to studio_writer using (true);
 revoke all on studio.group_chosen from public, anon, authenticated;
 revoke all on studio.group_chosen from studio_writer;
-grant select, insert, delete on studio.group_chosen to studio_writer;
+grant select, delete on studio.group_chosen to studio_writer;
+-- Inserts name their columns: set_at always takes now().
+grant insert (item_id, chosen_as, set_by) on studio.group_chosen to studio_writer;
 
 -- 8. Moving a Shot or Design to another Scene or Study of the same group (a Design to a Study, a Shot to a Scene),
 -- with every Version, note and pick it has, and renaming it (Nate, 2026-12-09: a Characters study and a Clothing study
@@ -292,8 +325,11 @@ declare b bigint; it bigint; r1 bigint; v record; v1 bigint; v2 bigint; ask bigi
 begin
   -- Rights: studio_writer reads, adds resolutions and looks, changes only a look's time, finishes Runs only through
   -- the function; never changes or deletes a resolution; anon and authenticated nothing.
-  if not (has_table_privilege('studio_writer', 'studio.group_note_resolutions', 'select') and has_table_privilege('studio_writer', 'studio.group_note_resolutions', 'insert')
-          and has_table_privilege('studio_writer', 'studio.group_item_seen', 'select') and has_table_privilege('studio_writer', 'studio.group_item_seen', 'insert')
+  if has_column_privilege('studio_writer', 'studio.group_note_resolutions', 'made_at', 'insert') or has_column_privilege('studio_writer', 'studio.group_item_seen', 'seen_at', 'insert')
+     or has_column_privilege('studio_writer', 'studio.group_chosen', 'set_at', 'insert') then
+    raise exception 'READ-BACK FAILED: studio_writer can choose when a resolution, a look or a choice was made'; end if;
+  if not (has_table_privilege('studio_writer', 'studio.group_note_resolutions', 'select') and has_column_privilege('studio_writer', 'studio.group_note_resolutions', 'note_id', 'insert')
+          and has_table_privilege('studio_writer', 'studio.group_item_seen', 'select') and has_column_privilege('studio_writer', 'studio.group_item_seen', 'item_id', 'insert')
           and has_column_privilege('studio_writer', 'studio.group_item_seen', 'seen_at', 'update') and has_table_privilege('studio_writer', 'studio.group_note_states', 'select')
           and has_sequence_privilege('studio_writer', 'studio.group_note_resolutions_id_seq', 'usage') and has_function_privilege('studio_writer', 'studio.group_finish_run(text, bigint)', 'execute')) then
     raise exception 'READ-BACK FAILED: studio_writer is missing a right it needs'; end if;
@@ -366,8 +402,16 @@ begin
   insert into studio.group_item_seen (person, item_id) values (193912, it) on conflict (person, item_id) do update set seen_at = excluded.seen_at;
   if (select count(*) from studio.group_item_seen where item_id = it) <> 1 or (select seen_at from studio.group_item_seen where item_id = it) < now() - interval '1 minute' then
     raise exception 'READ-BACK FAILED: a second look was not one row with the later time'; end if;
+  begin
+    insert into studio.group_item_seen (person, item_id, seen_at) values (6786, it, now() + interval '1 day');
+    raise exception 'READ-BACK FAILED: a look dated tomorrow was kept';
+  exception when check_violation then null; end;
+  begin
+    update studio.group_item_seen set seen_at = now() + interval '1 hour' where item_id = it;
+    raise exception 'READ-BACK FAILED: a look was moved later than now';
+  exception when check_violation then null; end;
   -- Chosen for this group: a character Design, then marked as the drawing style instead; never a Shot.
-  if not (has_table_privilege('studio_writer', 'studio.group_chosen', 'select') and has_table_privilege('studio_writer', 'studio.group_chosen', 'insert')
+  if not (has_table_privilege('studio_writer', 'studio.group_chosen', 'select') and has_column_privilege('studio_writer', 'studio.group_chosen', 'chosen_as', 'insert')
           and has_table_privilege('studio_writer', 'studio.group_chosen', 'delete') and has_function_privilege('studio_writer', 'studio.group_move_item(text, bigint, bigint, text)', 'execute'))
      or has_table_privilege('studio_writer', 'studio.group_chosen', 'update') or has_table_privilege('anon', 'studio.group_chosen', 'select') or has_column_privilege('studio_writer', 'studio.group_items', 'board_id', 'update') then
     raise exception 'READ-BACK FAILED: the rights on chosen Designs or moving are wrong'; end if;
@@ -426,6 +470,7 @@ rollback;
 -- alter table studio.group_runs drop constraint if exists group_runs_finished;
 -- alter table studio.group_runs drop column if exists finished_at;
 -- drop table if exists studio.group_item_seen;
+-- drop function if exists studio.group_item_seen_not_ahead();
 -- alter table studio.group_notes drop constraint if exists group_notes_follows_not_self;
 -- alter table studio.group_notes drop constraint if exists group_notes_follows;
 -- drop index if exists studio.group_notes_follows;
