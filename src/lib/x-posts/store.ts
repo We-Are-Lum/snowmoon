@@ -51,7 +51,16 @@ export const approvalsOf = (sql: Sql | Tx, id: number) => sql<Approval[]>`select
 export const logOf = async (sql: Sql | Tx, id: number) => (await sql<LogRow[]>`select id, event, actor_discord_id, actor_name, other_proposal_id, detail, cost_usd::text, at from studio.x_post_log where proposal_id = ${id} order by id`).map((r) => ({ ...r, id: Number(r.id), other_proposal_id: r.other_proposal_id === null ? null : Number(r.other_proposal_id) }));
 
 /** 3 distinct people, at least one a lead. */
-export const isReady = (approvals: { discord_user_id: string }[], leads: string[]) => approvals.length >= X_POSTS.approvals && approvals.some((a) => leads.includes(a.discord_user_id));
+/** How many leads are among the approvals. */
+export const leadsAmong = (approvals: { discord_user_id: string }[], leads: string[]) => approvals.filter((a) => leads.includes(a.discord_user_id)).length;
+/**
+ * Ready to post: 3 distinct people, at least one of them a lead; or 2 leads, whoever else (owner, 2026-12-09). The
+ * proposer's own approval counts, so a lead's card needs one other lead. Cards, redrafts and site suggestions alike.
+ */
+export const isReady = (approvals: { discord_user_id: string }[], leads: string[]) => {
+  const l = leadsAmong(approvals, leads);
+  return (approvals.length >= X_POSTS.approvals && l >= 1) || l >= X_POSTS.leadApprovals;
+};
 
 /** What X charges for this post, as priced: a link (explicit, or a bare domain X links by itself) costs more. */
 export const priceOf = (body: string, link: string | null) => (linksIn(postText(body, link)).length ? X_POSTS.priceUsd.postWithLink : X_POSTS.priceUsd.post);

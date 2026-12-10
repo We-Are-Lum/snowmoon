@@ -1432,6 +1432,8 @@ export const X_POSTS = {
   suggest: false as boolean,
   /** 3 distinct people with the team role, at least one of them a lead; the proposer's own approval counts. */
   approvals: 3,
+  /** Or this many leads, whoever else has approved (owner, 2026-12-09: "a card is also ready when 2 of the leads have approved"). */
+  leadApprovals: 2,
   /** What the site lets X charge in a calendar month (UTC), as priced below; X's own console limit is $25. */
   monthlyUsd: 20,
   /** At most this many posts a day (Pacific). */

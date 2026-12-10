@@ -151,9 +151,38 @@ export async function siteTest(pg: PGlite, sql: postgres.Sql, check: Check, proo
   check('a third, but no lead: 3 of 3 and still open, no "would post"', said(await click('cara', 'approve', p1)) === W.REPLY.approved(3, 3) && (await status(p1)) === 'open' && !(await events(p1)).includes('would_post'));
   check('clicking again takes the approval back', said(await click('cara', 'approve', p1)) === W.REPLY.unapproved && (await approvalsN(p1)) === 2);
   const xBefore = xSeen().length;
-  check('a lead makes it ready: posting off, so it is logged "would post" and nothing goes to X', said(await click('nate', 'approve', p1)) === W.REPLY.approved(3, 3) && (await events(p1)).includes('would_post') && xSeen().length === xBefore && (await status(p1)) === 'open');
+  check('a lead makes it ready: posting off, so it is logged "would post" and nothing goes to X', said(await click('nate', 'approve', p1)) === W.REPLY.approvedReady && (await events(p1)).includes('would_post') && xSeen().length === xBefore && (await status(p1)) === 'open');
   check('the card says "Would post now (posting is off)"', cardText(lastCard(m1)).includes(W.CARD.wouldPost));
   check('Try again with posting off says so', said(await click('nate', 'retry', p1)) === W.REPLY.postOff);
+
+  // --- The two-leads rule (owner, 2026-12-09): ready with 3 people, one a lead, or with 2 leads ----------------------
+  const as = (...who: (keyof typeof ID)[]) => who.map((w) => ({ discord_user_id: ID[w] }));
+  for (const [what, who, want] of [
+    ['a lead alone', as('nate'), false],
+    ['a lead and a non-lead', as('nate', 'ana'), false],
+    ['two non-leads', as('ana', 'ben'), false],
+    ['three non-leads', as('ana', 'ben', 'cara'), false],
+    ['two leads', as('nate', 'garance'), true],
+    ['two non-leads and a lead', as('ana', 'ben', 'luis'), true],
+    ['three leads', as('nate', 'garance', 'luis'), true],
+  ] as const) check(`ready? ${what}: ${want ? 'yes' : 'no'}`, S.isReady(who as { discord_user_id: string }[], env.leads) === want);
+  await command('nate', 'A lead proposes; one other lead is enough.');
+  const pl = await lastId();
+  const ml = await messageOf(pl);
+  check("a lead's own card: 1 approval, the card says it needs another lead or 2 more people", cardText(lastCard(ml)).includes(W.CARD.needsLeadOrPeople(2)));
+  check('a lead proposing plus one other lead approving: ready ("Approved: ready to post."), logged "would post"', said(await click('garance', 'approve', pl)) === W.REPLY.approvedReady && (await events(pl)).includes('would_post') && (await approvalsN(pl)) === 2);
+  check('the card says "Would post now" with 2 approvals, both leads', cardText(lastCard(ml)).includes(W.CARD.wouldPost) && cardText(lastCard(ml)).includes('2 of 3'));
+  await command('ana', 'Two non-leads and one lead.');
+  const pn = await lastId();
+  const mn = await messageOf(pn);
+  check('two non-leads: not ready, the card asks for a lead', said(await click('ben', 'approve', pn)) === W.REPLY.approved(2, 3) && !(await events(pn)).includes('would_post') && cardText(lastCard(mn)).includes(W.CARD.needsLead));
+  check('two non-leads plus one lead: ready', said(await click('luis', 'approve', pn)) === W.REPLY.approvedReady && (await events(pn)).includes('would_post'));
+  await command('ana', 'A non-lead and a lead.');
+  const pm = await lastId();
+  const mm = await messageOf(pm);
+  check('a non-lead and a lead: not ready, the card says "Needs one more approval."', said(await click('nate', 'approve', pm)) === W.REPLY.approved(2, 3) && !(await events(pm)).includes('would_post') && cardText(lastCard(mm)).includes(W.CARD.needsLeadOrPeople(1)));
+  check('then a second lead: ready (3 people, two of them leads)', said(await click('garance', 'approve', pm)) === W.REPLY.approvedReady);
+  check('the footer states both ways', cardText(lastCard(mm)).length > 0 && (lastCard(mm)?.embeds[0] as unknown as { footer: { text: string } }).footer.text === W.CARD.footer('snowmoon_party', 3, 2));
 
   // --- Editing ------------------------------------------------------------------------------------------------------
   check("Edit by someone else on a team card: refused", said(await click('ben', 'edit', p1)) === W.REPLY.notProposer);
@@ -253,6 +282,12 @@ export async function siteTest(pg: PGlite, sql: postgres.Sql, check: Check, proo
   check('redraft: the new card is in the channel, saying what it redrafts; the old card links to it', !!m4 && cardText(lastCard(m4)).includes(`Redraft of https://discord.com/channels/${env.guildId}/${env.channelId}/${m3}`) && cardText(lastCard(m3)).includes(`and redrafted: https://discord.com/channels/${env.guildId}/${env.channelId}/${m4}`));
   check('redraft: the new card needs fresh approvals (Nate, a lead, redrafted it, so it doesn\'t ask for one)', cardText(lastCard(m4)).includes('1 of 3') && !cardText(lastCard(m4)).includes(W.CARD.needsLead) && buttons(lastCard(m4)).join() === 'approve,edit,withdraw');
   check('redraft: two more approvals from anyone on the team post it, as any card', (await click('ana', 'approve', p4), await click('ben', 'approve', p4), (await status(p4)) === 'posted'));
+  await click('nate', 'redraft-yes', p4);
+  const p4b = await lastId();
+  check("a lead's redraft plus one other lead approving: posted (the two-leads rule holds for redrafts)", p4b !== p4 && (await click('garance', 'approve', p4b), (await status(p4b)) === 'posted') && (await approvalsN(p4b)) === 2);
+  await pg.query(`insert into studio.x_proposals (source, body, link, subject_kind, subject_id, discord_message_id) values ('site', 'A site suggestion, two leads.', 'https://snowmoon.party/remix/77777777-7777-4777-8777-777777777777', 'challenge_entry', '77777777-7777-4777-8777-777777777777', '1300000000000000088')`);
+  const ps = await lastId();
+  check('a site suggestion: two leads approving post it (no proposer; the same rule)', (await click('luis', 'approve', ps), await click('garance', 'approve', ps), (await status(ps)) === 'posted') && (await approvalsN(ps)) === 2);
 
   // A site suggestion redrafted becomes a team card (a work has at most one suggestion), keeping its work.
   const entry = '76666666-6666-4666-8666-666666666666';
