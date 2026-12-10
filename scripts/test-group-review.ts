@@ -68,7 +68,9 @@ check('M7 B makes the two tables and the view, and applies twice', (await has())
 check('M8 C passes and keeps nothing', !(await throws(() => pg.exec(M.rb))) && Number((await pg.query<{ n: number }>(`select (select count(*) from studio.group_note_resolutions) + (select count(*) from studio.group_item_seen) + (select count(*) from studio.group_notes) as n`)).rows[0].n) === 0);
 for (const [label, from, to, re] of [
   ['a Won\'t do may go without a reason', "constraint group_note_resolutions_reason check ((action = 'wont_do') = (reason is not null))", "constraint group_note_resolutions_reason check (true)"],
-  ['studio_writer may rewrite the resolving history', 'grant select, insert on studio.group_note_resolutions, studio.group_item_seen to studio_writer;', 'grant select, insert, update, delete on studio.group_note_resolutions, studio.group_item_seen to studio_writer;'],
+  ['studio_writer may rewrite the resolving history', 'grant select on studio.group_note_resolutions, studio.group_item_seen to studio_writer;', 'grant select, update, delete on studio.group_note_resolutions, studio.group_item_seen to studio_writer;'],
+  ['a look may be later than now (no trigger)', 'create trigger group_item_seen_not_ahead before insert or update on studio.group_item_seen for each row execute function studio.group_item_seen_not_ahead();', ''],
+  ['studio_writer may choose a look\'s time on insert', 'grant insert (person, item_id) on studio.group_item_seen to studio_writer;', 'grant insert on studio.group_item_seen to studio_writer;'],
   ['a "Looks right" gets a state like an ask', "when nt.kind not in ('change', 'question') then null", "when nt.kind not in ('change', 'question', 'keep') then null"],
   ['a Run that ended still counts as working on its asks', 'where r.finished_at is null and x #>>', 'where true and x #>>'],
   ['the site may end a Run by hand', 'grant update (seen_at) on studio.group_item_seen to studio_writer;', 'grant update (seen_at) on studio.group_item_seen to studio_writer; grant update (finished_at) on studio.group_runs to studio_writer;'],
@@ -194,6 +196,9 @@ await addV(f21, '#667', run3, [again]);
 check('N3 a new Version after his look: new to him again', (await isNew(GARANCE, f21)) === true);
 const marked = await S.markAllSeen(W, 'ep1', GARANCE);
 check('N4 "Mark all as seen": every Shot and Design of the group, at once', marked === 2 && (await isNew(GARANCE, f21)) === false && (await isNew(GARANCE, f22)) === false);
+check('N4b a look can\'t be later than now, nor its time chosen when it is first recorded (as studio_writer)',
+  (await refusedAsWriter(`update studio.group_item_seen set seen_at = now() + interval '1 hour' where person = ${GARANCE}`)) && (await refusedAsWriter(`insert into studio.group_item_seen (person, item_id, seen_at) values (${THIRD}, ${f22}, now() - interval '1 day')`))
+  && (await refusedAsWriter(`insert into studio.group_note_resolutions (note_id, action, person, made_at) values (${ask}, 'resolved', ${GARANCE}, now() - interval '1 day')`)));
 check('N5 a look at another group\'s Shot is refused; a look is one row per member and Shot', (await throws(() => S.markSeen(W, 'other', f21, OTHER_LEAD), /no such Shot or Design/)) && (await count('group_item_seen', `person = ${GARANCE}`)) === 2);
 // The Home's lists.
 const asks = await S.asksFor(W, 'ep1', GARANCE);
