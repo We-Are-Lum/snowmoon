@@ -162,7 +162,7 @@ export async function handleInteraction(raw: string, headers: Headers, deps: Dep
       const r = await toggleApproval(sql, id, who, env.leads);
       if (!('approved' in r)) return only(movedReply(r));
       return {
-        ...only(r.approved ? REPLY.approved(r.count, X_POSTS.approvals) : REPLY.unapproved),
+        ...only(r.approved ? (r.ready ? REPLY.approvedReady : REPLY.approved(r.count, X_POSTS.approvals)) : REPLY.unapproved),
         later: () => (r.becameReady ? postWhenReady(sql, env, id, who) : refreshCard(sql, env, id)),
       };
     }
