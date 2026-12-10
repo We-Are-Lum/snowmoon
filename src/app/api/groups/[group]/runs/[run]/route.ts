@@ -19,5 +19,5 @@ export async function GET(request: Request, { params }: { params: Promise<{ grou
   if (!r) return notFound();
   const g = groupByKey(group)!;
   const members = [...new Set([g.lead, ...g.members])];
-  return json({ ...r, round: await runRound(sql, group, id, members) });
+  return json({ ...r, round: await runRound(sql, group, id, members, person) });
 }

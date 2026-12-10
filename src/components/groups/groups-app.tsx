@@ -41,7 +41,7 @@ type Version = {
 };
 type ItemData = { item: { id: number; kind: string; label: string; boardId: number; boardTitle: string; boardKind: string }; pick: number | null; versions: Version[]; thread: ThreadNote[]; lead: boolean; me: number;
   picks: { versionId: number; n: number; by: number; at: string }[]; chosenAs: string | null; moveTo: { id: number; title: string }[] };
-type Round = { members: { person: number; looked: number; of: number; noted: boolean }[]; feedback: number; needed: number; ready: boolean };
+type Round = { members: { person: number; through: boolean; noted: boolean; own?: { looked: number; of: number } }[]; feedback: number; needed: number; ready: boolean };
 type RunData = { id: number; changes: { change: string; notes: number[] }[]; capUsd: number; costUsd: number; overCap: boolean; calls: number; callsAdded: number; approvedWords: string; agentName: string | null; madeAt: string; versions: { id: number; n: number; itemId: number; label: string; width: number; height: number; costUsd: number }[]; round?: Round | null };
 
 export const who = (person: number) => (WORKING_GROUPS.handles[person] ? `@${WORKING_GROUPS.handles[person]}` : `person ${person}`);
@@ -554,7 +554,7 @@ function RunPage({ group, id, fallback }: { group: string; id: number; fallback:
       {r.round && r.versions.length > 0 && (
         <section className="gr-section" aria-labelledby="h-round">
           <h2 id="h-round">{ROUND_WORDS.heading}</h2>
-          <ul className="gr-list">{r.round.members.map((m) => <li key={m.person}><span>{ROUND_WORDS.line(who(m.person), m.looked, m.of, m.noted)}</span></li>)}</ul>
+          <ul className="gr-list">{r.round.members.map((m) => <li key={m.person}><span>{m.own ? ROUND_WORDS.self(who(m.person), m.through, m.own.looked, m.own.of, m.noted) : ROUND_WORDS.other(who(m.person), m.through, m.noted)}</span></li>)}</ul>
           <p className="gr-note">{r.round.ready ? ROUND_WORDS.ready(r.round.feedback) : ROUND_WORDS.notReady(r.round.feedback, r.round.needed)}</p>
           <p className="gr-note gr-muted">{ROUND_WORDS.leadOnly}</p>
         </section>

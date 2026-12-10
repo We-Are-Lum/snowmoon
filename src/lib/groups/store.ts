@@ -488,11 +488,13 @@ export async function moveItem(sql: Sql, group: string, itemId: unknown, boardId
 export const ROUND_FEEDBACK = 2;
 
 /**
- * Who has gone through a Run: for each member, how many of its Shots and Designs they have looked at since its
- * Versions landed ("last looked"), and whether they left a note on any of its Versions (feedback). Ready once
- * ROUND_FEEDBACK members have given feedback. Only shown: nothing ever starts a Run on its own.
+ * Who has gone through a Run: for each member, whether they have looked at all of its Shots and Designs since its
+ * Versions landed ("last looked"), and whether they left a note on any of its Versions (feedback). Only the viewer
+ * gets their own "looked at k of n" (Nate, 2026-12-09: the group sees only "went through it" or "not yet"; each
+ * person sees their own numbers). Ready once ROUND_FEEDBACK members have given feedback. Only shown: nothing ever
+ * starts a Run on its own.
  */
-export async function runRound(sql: Sql, group: string, runId: number, members: readonly number[]) {
+export async function runRound(sql: Sql, group: string, runId: number, members: readonly number[], viewer: number) {
   const [r] = await sql`select id from studio.group_runs where id = ${runId} and group_key = ${group}`;
   if (!r) return null;
   const rows = await sql<{ person: string; looked: number; of: number; noted: boolean }[]>`
@@ -502,7 +504,11 @@ export async function runRound(sql: Sql, group: string, runId: number, members: 
       (select count(*)::int from landed) as of,
       exists (select 1 from studio.group_notes nt join studio.group_versions v on v.id = nt.version_id where v.run_id = ${runId} and nt.person = m.person) as noted
     from unnest(${members as number[]}::bigint[]) as m(person)`;
-  const people = rows.map((x) => ({ person: n(x.person)!, looked: x.looked, of: x.of, noted: x.noted }));
+  const people = rows.map((x) => {
+    const person = n(x.person)!;
+    const through = x.of > 0 && x.looked >= x.of;
+    return person === viewer ? { person, through, noted: x.noted, own: { looked: x.looked, of: x.of } } : { person, through, noted: x.noted };
+  });
   const fed = people.filter((p) => p.noted).length;
   return { members: people, feedback: fed, needed: ROUND_FEEDBACK, ready: fed >= ROUND_FEEDBACK };
 }

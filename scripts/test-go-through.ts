@@ -81,28 +81,39 @@ check('G7 "before" is the Version it changes, else the one before it', (await S.
   await new Promise((r) => setTimeout(r, 20));
   const p3 = await addV(pod, '#567', run3, p2), m3 = await addV(map, '#678', run3, m2);
   const members = [NATE, GARANCE];
-  let r = (await S.runRound(W, 'ep1', run3, members))!;
-  check('O1 a Run that just landed: nobody has gone through it, no feedback, not ready', JSON.stringify(r.members.map((m) => [m.person, m.looked, m.of, m.noted])) === JSON.stringify([[NATE, 0, 2, false], [GARANCE, 0, 2, false]]) && r.feedback === 0 && !r.ready && r.needed === 2);
-  await S.markSeen(W, 'ep1', pod, GARANCE); await S.markSeen(W, 'ep1', map, GARANCE);
+  // Seen by Nate (the viewer): his own numbers; Garance's only as "went through it" or "not yet" (Nate, 2026-12-09).
+  let r = (await S.runRound(W, 'ep1', run3, members, NATE))!;
+  check('O1 a Run that just landed: nobody has gone through it, no feedback, not ready; the viewer gets his own "k of n", another member none',
+    JSON.stringify(r.members) === JSON.stringify([{ person: NATE, through: false, noted: false, own: { looked: 0, of: 2 } }, { person: GARANCE, through: false, noted: false }]) && r.feedback === 0 && !r.ready && r.needed === 2);
+  await S.markSeen(W, 'ep1', pod, GARANCE);
+  r = (await S.runRound(W, 'ep1', run3, members, GARANCE))!;
+  check('O1b Garance, half way: he sees his own "1 of 2"; for Nate he is only "not yet"', JSON.stringify(r.members[1]) === JSON.stringify({ person: GARANCE, through: false, noted: false, own: { looked: 1, of: 2 } })
+    && JSON.stringify((await S.runRound(W, 'ep1', run3, members, NATE))!.members[1]) === JSON.stringify({ person: GARANCE, through: false, noted: false }));
+  await S.markSeen(W, 'ep1', map, GARANCE);
   await S.addNote(W, 'ep1', p3, GARANCE, 'The pod is right now.', S.NOTE_KIND.looksRight);
-  r = (await S.runRound(W, 'ep1', run3, members))!;
-  check('O2 Garance went through it and left a note: one of two', r.members[1].looked === 2 && r.members[1].noted && r.feedback === 1 && !r.ready);
+  r = (await S.runRound(W, 'ep1', run3, members, NATE))!;
+  check('O2 Garance went through it and left a note: one of two', JSON.stringify(r.members[1]) === JSON.stringify({ person: GARANCE, through: true, noted: true }) && r.feedback === 1 && !r.ready);
   // A look from before the Run's Versions landed doesn't count.
   await S.markSeen(W, 'ep1', pod, NATE);
   await sql`reset role`;
   await sql`update studio.group_item_seen set seen_at = now() - interval '1 day' where person = ${NATE} and item_id = ${pod}`;
   await sql`set role studio_writer`;
-  r = (await S.runRound(W, 'ep1', run3, members))!;
-  check('O3 a look from before the Run landed doesn\'t count', r.members[0].looked === 0);
+  r = (await S.runRound(W, 'ep1', run3, members, NATE))!;
+  check('O3 a look from before the Run landed doesn\'t count', r.members[0].own?.looked === 0 && r.members[0].through === false);
   await S.addNote(W, 'ep1', m3, NATE, 'The map needs the lift.', 'change');
-  r = (await S.runRound(W, 'ep1', run3, members))!;
+  r = (await S.runRound(W, 'ep1', run3, members, NATE))!;
   check('O4 a second member\'s note: ready for the next Run (shown only)', r.feedback === 2 && r.ready && (await S.readyRuns(W, 'ep1', members)).has(run3));
-  check('O5 another group\'s Run: none', (await S.runRound(W, 'other', run3, [OTHER_LEAD])) === null);
+  check('O5 another group\'s Run: none', (await S.runRound(W, 'other', run3, [OTHER_LEAD], OTHER_LEAD)) === null);
   const runRoute = await import('../src/app/api/groups/[group]/runs/[run]/route');
   const rr = await runRoute.GET(new Request(`http://localhost/api/groups/ep1/runs/${run3}`, { headers: { authorization: `Bearer ${signFarcasterSession(GARANCE)}` } }), { params: Promise.resolve({ group: 'ep1', run: String(run3) }) });
-  const rj = (await rr.json()) as { round: { ready: boolean; members: { person: number }[] } };
+  const raw = await rr.text();
+  const rj = JSON.parse(raw) as { round: { ready: boolean; members: { person: number; own?: unknown }[] } };
   const ro = await runRoute.GET(new Request(`http://localhost/api/groups/ep1/runs/${run3}`, { headers: { authorization: `Bearer ${signFarcasterSession(OTHER_LEAD)}` } }), { params: Promise.resolve({ group: 'ep1', run: String(run3) }) });
-  check('O6 the Run\'s page brings who has gone through it, for every member (the lead included); not in the group 404', rr.status === 200 && rj.round.ready && rj.round.members.map((m) => m.person).sort().join() === [NATE, GARANCE].sort().join() && ro.status === 404);
+  check('O6 the Run\'s page brings every member (the lead included); only the viewer\'s own numbers reach the page; not in the group 404',
+    rr.status === 200 && rj.round.ready && rj.round.members.map((m) => m.person).sort().join() === [NATE, GARANCE].sort().join()
+    && rj.round.members.filter((m) => m.own).map((m) => m.person).join() === String(GARANCE) && !/"looked"[^}]*\}[^]*"person":6786/.test(raw) && rj.round.members.find((m) => m.person === NATE)!.own === undefined && ro.status === 404);
+  check('O6b the words: another member is "went through it" or "not yet"; only you see "looked at k of n"', /other: \(who: string, through: boolean, noted: boolean\) => `\$\{who\}: \$\{through \? 'went through it' : 'not yet'\}/.test(read('src/lib/groups/review-words.ts'))
+    && /m\.own \? ROUND_WORDS\.self\(/.test(read('src/components/groups/groups-app.tsx')) && !/ROUND_WORDS\.line/.test(read('src/components/groups/groups-app.tsx')));
   const site = [...readdirSync(path.join(ROOT, 'src/app/api/groups'), { recursive: true }).map(String).filter((f) => f.endsWith('route.ts')).map((f) => `src/app/api/groups/${f}`),
     ...readdirSync(path.join(ROOT, 'src/components/groups')).map((f) => `src/components/groups/${f}`)].map(read).join('\n');
   check('O7 nothing starts a Run on its own: no route or page of the group\'s starts one, and the Run page says the lead does', !/startRun|group_start_run/.test(site) && /ROUND_WORDS\.leadOnly/.test(read('src/components/groups/groups-app.tsx')) && /leadOnly: 'The lead starts the next Run; nothing starts on its own\.'/.test(read('src/lib/groups/review-words.ts')));
