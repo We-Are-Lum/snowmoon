@@ -69,8 +69,11 @@ export const REPLY = {
   approved: (n: number, of: number) => `Approved: ${n} of ${of}.`,
   approvedReady: 'Approved: ready to post.',
   unapproved: 'Your approval is taken back.',
-  notProposer: 'Only the person who proposed this can do that.',
-  notLead: `Only ${LEADS_TEXT} can withdraw a suggestion.`,
+  // Who can, and what to do instead (owner, 2026-12-09, after Garance found "Only the person who proposed this can do that"
+  // unclear). Reread by the owner on 2026-12-10 (items 7 to 9: "ok as written"). The proposer's name, never a pronoun.
+  notProposerEdit: (name: string) => `Only ${name} can edit this card: ${name} proposed it. To suggest a change, reply in the channel, or start your own card with /xpost.`,
+  notProposerWithdraw: (name: string) => `Only ${name} can withdraw this card: ${name} proposed it. To ask for it to come down, reply in the channel.`,
+  notLead: `Only ${LEADS_TEXT} can withdraw a suggestion from snowmoon.party. To ask for it to come down, reply in the channel.`,
   notDeleter: `Only someone who approved this post, or ${LEADS_TEXT}, can delete it.`,
   notRetrier: `Only someone who approved this post, or ${LEADS_TEXT}, can try again.`,
   tooLong: (count: number, max: number) => `This is ${count} characters on X; the most is ${max}.`,

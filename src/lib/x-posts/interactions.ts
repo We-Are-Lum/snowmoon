@@ -147,7 +147,7 @@ export async function handleInteraction(raw: string, headers: Headers, deps: Dep
     const v = validate(fields.post ?? '', fields.link ?? null, true);
     if ('error' in v) return only(v.error);
     const r = await edit(sql, c.id, who, v.body, v.link);
-    if ('notAllowed' in r) return only(REPLY.notProposer);
+    if ('notAllowed' in r) return only(REPLY.notProposerEdit(r.proposer));
     if (!('edited' in r)) return only(movedReply(r));
     return { ...only(REPLY.savedEdit), later: () => refreshCard(sql, env, c.id) };
   }
@@ -169,7 +169,7 @@ export async function handleInteraction(raw: string, headers: Headers, deps: Dep
     case 'edit': {
       const p = await getProposal(sql, id);
       if (!p || (p.status !== 'open' && p.status !== 'failed')) return only(movedReply(p ? { moved: p.status } : { gone: true }));
-      if (!mayEdit(p, who)) return only(REPLY.notProposer);
+      if (!mayEdit(p, who)) return only(REPLY.notProposerEdit(p.proposer_name ?? ''));
       return json({
         type: 9,
         data: {
@@ -185,12 +185,12 @@ export async function handleInteraction(raw: string, headers: Headers, deps: Dep
     case 'withdraw': {
       const p = await getProposal(sql, id);
       if (!p || (p.status !== 'open' && p.status !== 'failed')) return only(movedReply(p ? { moved: p.status } : { gone: true }));
-      if (!mayWithdraw(p, who, env.leads)) return only(p.source === 'site' ? REPLY.notLead : REPLY.notProposer);
+      if (!mayWithdraw(p, who, env.leads)) return only(p.source === 'site' ? REPLY.notLead : REPLY.notProposerWithdraw(p.proposer_name ?? ''));
       return only(CONFIRM.withdraw, confirmRow(BUTTON.withdraw, cid('withdraw-yes', id), 4));
     }
     case 'withdraw-yes': {
       const r = await withdraw(sql, id, who, env.leads);
-      if ('notAllowed' in r) return replace(REPLY.notProposer);
+      if ('notAllowed' in r) return replace(r.source === 'site' ? REPLY.notLead : REPLY.notProposerWithdraw(r.proposer));
       if (!('withdrawn' in r)) return replace(movedReply(r));
       return { ...replace(REPLY.withdrawnDone), later: () => refreshCard(sql, env, id) };
     }
