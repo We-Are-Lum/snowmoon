@@ -1,7 +1,7 @@
 import { X_POSTS } from '../config';
 import type { DiscordMessage, XEnv } from './apis';
 import { postText, xLength } from './count';
-import { isReady, priceOf, type Approval, type LogRow, type Proposal } from './store';
+import { isReady, leadsAmong, priceOf, type Approval, type LogRow, type Proposal } from './store';
 import { BUTTON, CARD } from './wording';
 
 /**
@@ -49,7 +49,11 @@ export function card(env: XEnv, { p, approvals, log, otherMessageId = null }: Ca
   fields.push({ name: '​', value: CARD.approvedBy(names, approvals.length, X_POSTS.approvals), inline: true });
 
   if (p.status === 'open' || p.status === 'failed' || p.status === 'unknown') {
-    if (!approvals.some((a) => env.leads.includes(a.discord_user_id))) fields.push({ name: '​', value: CARD.needsLead, inline: true });
+    const leadsIn = leadsAmong(approvals, env.leads);
+    if (!isReady(approvals, env.leads)) {
+      if (leadsIn === 0) fields.push({ name: '​', value: CARD.needsLead, inline: true });
+      else fields.push({ name: '​', value: CARD.needsLeadOrPeople(X_POSTS.approvals - approvals.length), inline: true });
+    }
     fields.push({ name: '​', value: CARD.length(xLength(text), X_POSTS.maxWeighted, priceOf(p.body, p.link)) });
     const edited = last(['edited', 'approved', 'unapproved', 'would_post', 'held']);
     if (edited?.event === 'edited') notes.push(CARD.edited(edited.actor_name ?? ''));
@@ -94,7 +98,7 @@ export function card(env: XEnv, { p, approvals, log, otherMessageId = null }: Ca
         description: [quote(text), ...notes].join('\n\n').slice(0, 4000),
         color,
         fields,
-        footer: { text: CARD.footer(env.account, X_POSTS.approvals) },
+        footer: { text: CARD.footer(env.account, X_POSTS.approvals, X_POSTS.leadApprovals) },
       },
     ],
     components,
