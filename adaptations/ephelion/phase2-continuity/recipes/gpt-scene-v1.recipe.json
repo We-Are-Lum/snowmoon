@@ -1,0 +1,134 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "model_sent": "openai/gpt-image-2.5-sunburst",
+ "model_version": "openai/gpt-image-2.5-sunburst, as sent on 2026-12-10",
+ "response_model": null,
+ "seed": null,
+ "rerun": "a re-run gives a close match, not the same picture",
+ "seed_basis": "OpenAI API reference, Create image (images.generate): the request takes no seed parameter (https://developers.openai.com/api/reference/resources/images/methods/generate, read 2026-12-06)",
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-10T18:44:11.972Z",
+ "purpose": "Continuity test for the storyboard scene (proposal section 7): words typed by the agent for the test, never published.",
+ "job": "gpt-scene",
+ "version": "v1",
+ "stage": "scene",
+ "frame": null,
+ "prompt": "A quiet broadcast room in the north: Lord Ephelion stands beside a long wooden table set with covered dishes and bread, a tall window behind him shows snowfields under a low, pale afternoon sun, and that window light falls warm across the room.\nCamera: a wide shot that shows the whole place.\nCharacters: Lord Ephelion, on camera: Lord Ephelion on camera: a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, clean-shaven with no moustache or stubble, and a perfect haircut: dark hair combed back precisely and greying at the temples, with no loose strands. For broadcasts he wears a light, high-collared ivory suit with soft curved lines, small warm gold details and a lilac flower at the collar.",
+ "why": null,
+ "assist": null,
+ "references": [
+  {
+   "file": "images-out/phase2-continuity/refs/look-front-7711f664.jpg",
+   "sha256": "7711f664ea3e06c07bdbec2d5b30f2250a36e824abd89785b088a0905313fe4d",
+   "what": "the look's front view: 'Lord Ephelion, on camera' (sheet 83322960-fde8-46ab-acab-4b83af9d1eb0), sha256 7711f664ea3e06c07bdbec2d5b30f2250a36e824abd89785b088a0905313fe4d"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-10T18:43:37.572Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M9GM98MZNTK64WDBPJ51J8NB",
+ "response_meta": {
+  "created": 1796928251,
+  "usage": {
+   "total_tokens": 3103,
+   "input_tokens": 1731,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 195,
+    "image_tokens": 1536
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 1536,
+      "textTokens": 195,
+      "created": 1796928251,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796928218330,
+         "endTime": 1796928251414,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.054423",
+    "marketCost": "0.054423",
+    "surchargeCost": "0",
+    "gatewayCost": "0.054423",
+    "inferenceCost": "0.054423",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.054423",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M9GM98MZNTK64WDBPJ51J8NB"
+   }
+  }
+ },
+ "cost_usd": 0.054423,
+ "output": {
+  "file": "images-out/phase2-continuity/raw/gpt-scene-v1.png",
+  "sha256": "012d61856a80d23efcf84feb243faf0a6ae2315fe8d77ea4ed0433a099cafbb5",
+  "bytes": 2497726
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": "The scene (establishing picture). The setting's words were typed by the agent for the test, never published. shotPrompt({ description: setting, angle: 'wide' }, null, [look]).",
+ "ms": 34582
+}
