@@ -1429,9 +1429,40 @@ export const X_POSTS = {
    * request (docs.x.com/x-api/getting-started/pricing, read 2026-11-25 and again 2026-12-07 before go-live, unchanged; the
    * page has no date and says prices may change; X's console is the authority).
    */
-  priceUsd: { post: 0.015, postWithLink: 0.2, delete: 0.01 },
+  priceUsd: {
+    post: 0.015,
+    postWithLink: 0.2,
+    delete: 0.01,
+    /** "Media Metadata" $0.005 per request: setting a picture's alt text (pricing page, 2026-12-09). */
+    mediaMetadata: 0.005,
+    /**
+     * The picture's upload (POST /2/media/upload): NOT listed on X's pricing page (2026-12-09), which says the Developer
+     * Console has every rate. Null until the owner reads it there; the card then says the price isn't listed, and the
+     * budget counts nothing for it.
+     */
+    mediaUpload: null as number | null,
+  },
   /** X's limit for a post, in its own weighted count. */
   maxWeighted: 280,
+  /**
+   * Pictures and the post's preview (release 3; owner, 2026-12-09). One picture a post for now, with optional alt text.
+   * The picture is copied when the card is made (Discord's attachment links expire in about a day) into the private
+   * bucket (R2_PRIVATE_BUCKET, under x-posts/), shrunk to fit X, and kept with its sha256. It reaches X only while
+   * `post` is on. Needs migration NEXT_x_posts_pictures.sql.
+   */
+  pictures: true as boolean,
+  picture: {
+    /** X's limit for an image post ("JPG, PNG, GIF or WEBP, up to 5 MB": docs.x.com/x-api/media/upload-media, 2026-12-09). */
+    maxBytes: 5 * 1024 * 1024,
+    /** The longest side kept; larger pictures are shrunk. */
+    maxSide: 4096,
+    /** The largest file read from Discord (its attachment limit is 25 MB without boosts). */
+    maxInputBytes: 25 * 1024 * 1024,
+    /** Alt text, X's limit (POST /2/media/metadata: alt_text.text maxLength 1000). */
+    maxAlt: 1000,
+  },
+  /** The account as the preview shows it. */
+  account: { name: 'Snowmoon', handle: 'snowmoon_party' },
   /** Only the owner registers the slash command (it uses the bot token, which no agent handles). */
   registerBy: [6786] as readonly number[],
 } as const;

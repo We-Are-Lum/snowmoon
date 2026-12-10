@@ -59,6 +59,8 @@ export async function siteTest(pg: PGlite, sql: postgres.Sql, check: Check, proo
         out = { status: 200, body: serverCommands };
       } else if (path.startsWith('/discord/') && req.method === 'PATCH') out = { status: 200, body: {} };
       else if (path === '/x/2/tweets' && req.method === 'POST') out = xCreate();
+      else if (path === '/x/2/media/upload' && req.method === 'POST') out = { status: 200, body: { data: { id: String(nextPost++) } } };
+      else if (path === '/x/2/media/metadata' && req.method === 'POST') out = { status: 200, body: { data: { associated_metadata: true } } };
       else if (path.startsWith('/x/2/tweets/') && req.method === 'DELETE') out = xDelete();
       res.writeHead(out.status, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify(out.body));
@@ -76,14 +78,21 @@ export async function siteTest(pg: PGlite, sql: postgres.Sql, check: Check, proo
   const env = {
     publicKey: rawHex(publicKey), applicationId: '110000000000000001', botToken: 'test-bot-token', guildId: '120000000000000001', channelId: '130000000000000001', roleId: '140000000000000001',
     leads: [ID.nate, ID.garance, ID.luis], x: { consumerKey: 'ck', consumerSecret: 'cs', token: 't', tokenSecret: 'ts' }, account: 'snowmoon_party',
-    discordApi: `http://127.0.0.1:${port}/discord`, xApi: `http://127.0.0.1:${port}/x`,
+    discordApi: `http://127.0.0.1:${port}/discord`, xApi: `http://127.0.0.1:${port}/x`, base: 'https://snowmoon.party',
   };
   const member = (who: keyof typeof ID, team = true) => ({ user: { id: ID[who], username: who, global_name: who[0].toUpperCase() + who.slice(1) }, roles: team ? [env.roleId] : ['150000000000000001'] });
   const headers = (body: string, key = privateKey, ts = String(Math.floor(Date.now() / 1000))) => new Headers({ 'x-signature-ed25519': sign(null, Buffer.from(ts + body), key).toString('hex'), 'x-signature-timestamp': ts });
   type Ans = { status: number; body: { type?: number; data?: { content?: string; flags?: number; components?: { components: { custom_id: string; value?: string }[] }[]; custom_id?: string } } };
+  /** The fetch every interaction here uses for links and pictures: a stand-in, never the network (it knows no page until a test gives it some). */
+  const fetched: string[] = [];
+  let stand: import('../../src/lib/x-posts/remote').Fetcher = async (raw) => {
+    fetched.push(raw);
+    throw new Error('no network in this test');
+  };
+  const testFetcher: import('../../src/lib/x-posts/remote').Fetcher = (raw, limits) => stand(raw, limits);
   const call = async (i: Record<string, unknown>, opts: { key?: typeof privateKey; ts?: string; raw?: string } = {}): Promise<Ans> => {
     const body = opts.raw ?? JSON.stringify(i);
-    const a = await I.handleInteraction(body, headers(opts.raw ? JSON.stringify(i) : body, opts.key, opts.ts), { sql, env });
+    const a = await I.handleInteraction(body, headers(opts.raw ? JSON.stringify(i) : body, opts.key, opts.ts), { sql, env, fetcher: testFetcher });
     if (a.later) await a.later();
     return a as Ans;
   };
@@ -182,7 +191,7 @@ export async function siteTest(pg: PGlite, sql: postgres.Sql, check: Check, proo
   const mm = await messageOf(pm);
   check('a non-lead and a lead: not ready, the card says "Needs one more approval."', said(await click('nate', 'approve', pm)) === W.REPLY.approved(2, 3) && !(await events(pm)).includes('would_post') && cardText(lastCard(mm)).includes(W.CARD.needsLeadOrPeople(1)));
   check('then a second lead: ready (3 people, two of them leads)', said(await click('garance', 'approve', pm)) === W.REPLY.approvedReady);
-  check('the footer states both ways', cardText(lastCard(mm)).length > 0 && (lastCard(mm)?.embeds[0] as unknown as { footer: { text: string } }).footer.text === W.CARD.footer('snowmoon_party', 3, 2));
+  check('the footer states both ways', cardText(lastCard(mm)).length > 0 && (lastCard(mm)?.embeds[0] as unknown as { footer: { text: string } }).footer.text.startsWith(W.CARD.footer('snowmoon_party', 3, 2)));
 
   // --- Editing ------------------------------------------------------------------------------------------------------
   check("Edit by someone else on a team card: refused, naming who can and what to do instead", said(await click('ben', 'edit', p1)) === W.REPLY.notProposerEdit('Ana') && said(await click('ben', 'edit', p1)) === 'Only Ana can edit this card: Ana proposed it. To suggest a change, reply in the channel, or start your own card with /xpost.');
@@ -356,6 +365,190 @@ export async function siteTest(pg: PGlite, sql: postgres.Sql, check: Check, proo
   check('the 11th post today: held for the day', said(await click('nate', 'retry', p10)) === W.REPLY.tryingAgain && (await status(p10)) === 'open' && cardText(lastCard(await messageOf(p10))).includes(W.CARD.heldDay(10)));
   sw.post = false;
 
+  // --- Release 3: pictures and the preview (owner, 2026-12-09) -------------------------------------------------------
+  {
+    const sharp = (await import('sharp')).default;
+    const { mkdtempSync } = await import('node:fs');
+    const os = await import('node:os');
+    const nodePath = await import('node:path');
+    const { createHash } = await import('node:crypto');
+    const M = await import('../../src/lib/x-posts/media');
+    const R = await import('../../src/lib/x-posts/remote');
+    const LC = await import('../../src/lib/x-posts/linkcard');
+    const SV = await import('../../src/lib/x-posts/serve');
+    process.env.X_POSTS_TEST_STORE = mkdtempSync(nodePath.join(os.tmpdir(), 'x-posts-pictures-'));
+    const sha = (b: Buffer) => createHash('sha256').update(b).digest('hex');
+
+    // The pictures Discord would serve, and the pages a link points at, through a stand-in that keeps the real address
+    // checks (https, no addresses or internal names, the attachment hosts' allowlist) and the size cap.
+    const big = await sharp({ create: { width: 6000, height: 4000, channels: 3, background: '#808080', noise: { type: 'gaussian', mean: 128, sigma: 60 } } }).jpeg({ quality: 95 }).toBuffer();
+    const small = await sharp({ create: { width: 800, height: 600, channels: 3, background: '#3355aa' } }).jpeg().toBuffer();
+    const gif = await sharp({ create: { width: 10, height: 10, channels: 3, background: '#000' } }).gif().toBuffer();
+    const files: Record<string, { body: Buffer; type: string }> = {
+      'https://cdn.discordapp.com/attachments/1/2/big.png': { body: big, type: 'image/jpeg' },
+      'https://cdn.discordapp.com/attachments/1/3/small.jpg': { body: small, type: 'image/jpeg' },
+      'https://cdn.discordapp.com/attachments/1/4/anim.gif': { body: gif, type: 'image/gif' },
+      'https://cdn.discordapp.com/attachments/1/5/notes.txt': { body: Buffer.from('not a picture'), type: 'text/plain' },
+      'https://evil.example/attachments/1/2/big.png': { body: big, type: 'image/png' },
+      'https://snowmoon.party/chapter/1': { body: Buffer.from('<html><head><title>Chapter 1</title><meta property="og:title" content="Snowmoon, chapter 1"><meta name="twitter:card" content="summary_large_image"><meta property="og:description" content="Zei on the sky bridge &amp; the city."><meta name="twitter:image" content="/api/card/1.png"></head><body></body></html>'), type: 'text/html; charset=utf-8' },
+    };
+    const asked: string[] = [];
+    const fetcher: import('../../src/lib/x-posts/remote').Fetcher = async (raw, limits) => {
+      asked.push(raw);
+      if (!R.allowedUrl(raw, undefined, limits.hosts)) throw new Error('address not allowed');
+      const f = files[raw];
+      if (!f) throw new Error('answered 404');
+      if (f.body.length > limits.maxBytes) throw new Error('too large');
+      return { url: raw, contentType: f.type, body: f.body };
+    };
+    stand = fetcher;
+    const callP = (i: Record<string, unknown>) => call(i);
+    const xpost = (who: keyof typeof ID, text: string, o: { link?: string; picture?: string; alt?: string } = {}) =>
+      callP({ type: 2, ...base(who), data: { name: 'xpost', options: [{ name: 'text', value: text }, ...(o.link ? [{ name: 'link', value: o.link }] : []), ...(o.picture ? [{ name: 'picture', value: 'att1' }] : []), ...(o.alt !== undefined ? [{ name: 'alt', value: o.alt }] : [])], resolved: o.picture ? { attachments: { att1: { url: o.picture, content_type: 'image/png', size: 1 } } } : undefined } });
+    const xpicture = (who: keyof typeof ID, card: number, o: { picture?: string; alt?: string; takeOff?: boolean } = {}) =>
+      callP({ type: 2, ...base(who), data: { name: 'xpicture', options: [{ name: 'card', value: card }, ...(o.picture ? [{ name: 'picture', value: 'att2' }] : []), ...(o.alt !== undefined ? [{ name: 'alt', value: o.alt }] : []), ...(o.takeOff ? [{ name: 'take-off', value: true }] : [])], resolved: o.picture ? { attachments: { att2: { url: o.picture } } } : undefined } });
+    const lastReply = () => [...seen].reverse().find((x) => x.method === 'PATCH' && x.path.includes('/webhooks/'))?.body as { content?: string } | undefined;
+    const prow = async (id: number) => (await pg.query<{ picture_key: string | null; picture_sha256: string | null; picture_alt: string | null; picture_width: number | null; picture_height: number | null; picture_bytes: number | null; link_card: { ok: boolean; title?: string; image?: string } | null; x_media_id: string | null; status: string }>(`select picture_key, picture_sha256, picture_alt, picture_width, picture_height, picture_bytes, link_card, x_media_id, status from studio.x_proposals where id = ${id}`)).rows[0];
+    type Embed = { title?: string; description?: string; author?: { name: string }; image?: { url: string }; thumbnail?: { url: string }; footer?: { text: string }; fields?: { value: string }[]; url?: string };
+    const embedsOf = (m: string) => ((lastCard(m) as unknown as { embeds: Embed[] }).embeds ?? []);
+
+    // The picture itself.
+    const pb = await M.preparePicture(big);
+    check(`a 6000 × 4000 picture of ${(big.length / 1048576).toFixed(1)} MB is shrunk to fit X: at most 4096 px on its longest side and 5 MB, kept as a JPEG with its sha256`, !('problem' in pb) && Math.max(pb.width, pb.height) <= 4096 && pb.bytes.length <= 5 * 1024 * 1024 && pb.sha256 === sha(pb.bytes) && (await sharp(pb.bytes).metadata()).format === 'jpeg');
+    check('a GIF is refused for now, and so is something that isn\'t a picture', 'problem' in (await M.preparePicture(gif)) && 'problem' in (await M.preparePicture(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>'))) && 'problem' in (await M.preparePicture(Buffer.from('hello'))));
+
+    // The guarded fetch.
+    check('the fetch refuses http, an address, localhost, an internal name and another port', [
+      'http://snowmoon.party/', 'https://127.0.0.1/', 'https://localhost/', 'https://printer.local/', 'https://snowmoon.party:8443/', 'https://user:pw@snowmoon.party/',
+    ].every((u) => R.allowedUrl(u) === null) && R.allowedUrl('https://snowmoon.party/chapter/1') !== null);
+    check('a picture is read only from Discord\'s own attachment hosts', R.allowedUrl('https://cdn.discordapp.com/a.png', undefined, M.ATTACHMENT_HOSTS) !== null && R.allowedUrl('https://evil.example/a.png', undefined, M.ATTACHMENT_HOSTS) === null);
+    check('private, loopback and link-local addresses are refused', ['10.0.0.1', '127.0.0.1', '169.254.169.254', '192.168.1.1', '172.16.0.1', '::1', 'fd00::1', 'fe80::1', '::ffff:10.0.0.1'].every(R.privateAddress) && !R.privateAddress('104.16.1.1'));
+    const rebinding: import('../../src/lib/x-posts/remote').Resolve = async () => ['10.0.0.5'];
+    const viaRebind = await R.guardedFetcher({ resolve: rebinding })('https://snowmoon.party/chapter/1', { maxBytes: 1000, timeoutMs: 2000 }).then(() => 'fetched', (e) => String(e));
+    check('a host that resolves to a private address is refused in the connection itself (DNS rebinding)', /not allowed|EHOSTNOTALLOWED/.test(viaRebind), viaRebind);
+    const getter = (status: number, location: string | null, body: Buffer): import('../../src/lib/x-posts/remote').Getter => async () => ({ status, location, contentType: 'text/html', body: (async function* () { yield body; })(), cancel: () => {} });
+    const toPrivate = await R.guardedFetcher({ getter: getter(302, 'https://192.168.0.1/', Buffer.alloc(0)) })('https://snowmoon.party/', { maxBytes: 1000, timeoutMs: 2000 }).then(() => 'fetched', (e) => String(e));
+    check('a redirect to a private address is refused', /not allowed/.test(toPrivate), toPrivate);
+    const tooBig = await R.guardedFetcher({ getter: getter(200, null, Buffer.alloc(600 * 1024)) })('https://snowmoon.party/', { maxBytes: 512 * 1024, timeoutMs: 2000 }).then(() => 'fetched', (e) => String(e));
+    check('a page over the size cap is dropped', /too large/.test(tooBig), tooBig);
+
+    // The link's card.
+    const lc = await LC.readLinkCard(fetcher, 'https://snowmoon.party/chapter/1');
+    check("a link's card: the page's own tags (og/twitter), the image made absolute, entities decoded", lc.ok && lc.title === 'Snowmoon, chapter 1' && lc.description === 'Zei on the sky bridge & the city.' && lc.image === 'https://snowmoon.party/api/card/1.png' && lc.large);
+    check("a link that can't be read: no card, so the preview says X will make its own", !(await LC.readLinkCard(fetcher, 'https://elsewhere.example/page')).ok);
+    check('the link X makes its card for: the card\'s link, else the last link in the words, with https:// added', LC.cardLink('Read snowmoon.party', null) === 'https://snowmoon.party' && LC.cardLink('a', 'https://x.example/b') === 'https://x.example/b' && LC.cardLink('no link', null) === null);
+
+    // /xpost with a picture: copied now, "thinking…" first, then the card.
+    const xBefore = xSeen().length;
+    const a1 = await xpost('ana', 'Zei on the sky bridge.', { picture: 'https://cdn.discordapp.com/attachments/1/2/big.png', alt: 'Zei crossing a narrow bridge above the city.' });
+    const q1 = await lastId();
+    const r1 = await prow(q1);
+    check('/xpost with a picture answers "thinking…" only the proposer sees (type 5, ephemeral), then says the card is in', a1.body.type === 5 && a1.body.data?.flags === 64 && lastReply()?.content === W.REPLY.proposed);
+    check('the picture is copied into the private store as x-posts/<sha256>.jpg, shrunk, with its size and alt text', r1.picture_key === `x-posts/${r1.picture_sha256}.jpg` && (r1.picture_width ?? 0) <= 4096 && (r1.picture_bytes ?? 0) <= 5 * 1024 * 1024 && r1.picture_alt === 'Zei crossing a narrow bridge above the city.' && (await M.getPicture(r1.picture_key!))?.length === r1.picture_bytes && sha((await M.getPicture(r1.picture_key!))!) === r1.picture_sha256);
+    check('the picture is read from Discord only once, when the card is made', asked.filter((u) => u.endsWith('big.png')).length === 1);
+    check('the log keeps the picture\'s sha256 with the proposal', (await pg.query(`select 1 from studio.x_post_log where proposal_id = ${q1} and event = 'proposed' and picture_sha256 = '${r1.picture_sha256}'`)).rows.length === 1);
+    const m1 = await messageOf(q1);
+    const e1 = embedsOf(m1);
+    check('the card has a preview: titled as one, the account\'s name and handle, the words, the picture, and "X has the final say"', e1.length === 2 && e1[1].title === 'Preview: how the post may look on X' && e1[1].author?.name === 'Snowmoon · @snowmoon_party' && (e1[1].description ?? '').startsWith('Zei on the sky bridge.') && /^https:\/\/snowmoon\.party\/api\/x-posts\/picture\/\d+\?v=[0-9a-f]{16}&s=[A-Za-z0-9_-]{32}$/.test(e1[1].image?.url ?? '') && e1[1].footer?.text === W.PREVIEW.footer);
+    check('the card shows the picture\'s price beside the post\'s: $0.005 for the alt text, and that X doesn\'t list the upload\'s', cardText(lastCard(m1)).includes('$0.015 to post; the alt text adds $0.005 (“Media Metadata” on X’s pricing page); X’s pricing page doesn’t list the picture upload’s price'));
+    check('the card gives its number, for /xpicture', (e1[0].footer?.text ?? '').endsWith(`Card ${q1}`));
+    check('posting off: nothing went to X', xSeen().length === xBefore);
+
+    // The signed link the preview loads the picture from.
+    const link1 = new URL(e1[1].image!.url);
+    const served = await SV.pictureFor(sql, env.botToken, String(q1), link1.searchParams.get('s'));
+    check('the signed link serves the card\'s picture, byte for byte', served.status === 200 && 'bytes' in served && sha(served.bytes) === r1.picture_sha256);
+    check('a wrong signature, another card\'s, or none: 404', (await SV.pictureFor(sql, env.botToken, String(q1), 'A'.repeat(32))).status === 404 && (await SV.pictureFor(sql, env.botToken, String(q1 - 1), link1.searchParams.get('s'))).status === 404 && (await SV.pictureFor(sql, env.botToken, String(q1), null)).status === 404);
+    check('another bot token (a reset one) makes old links stop working', (await SV.pictureFor(sql, 'another-token', String(q1), link1.searchParams.get('s'))).status === 404);
+
+    // Refused pictures.
+    for (const [what, url, want] of [
+      ['a GIF', 'https://cdn.discordapp.com/attachments/1/4/anim.gif', 'GIFs aren’t supported yet; use a JPEG, PNG or WebP'],
+      ['a text file', 'https://cdn.discordapp.com/attachments/1/5/notes.txt', 'it isn’t a picture the site can read'],
+      ['a picture from anywhere but Discord', 'https://evil.example/attachments/1/2/big.png', 'Discord’s copy couldn’t be read'],
+    ] as const) {
+      const before = await allCounts();
+      await xpost('ana', `With ${what}.`, { picture: url });
+      check(`/xpost with ${what}: refused, saying why, and no card made`, lastReply()?.content === W.REPLY.pictureProblem(want) && (await allCounts()) === before);
+    }
+    check('alt text over 1000 characters, or alt text with no picture: refused at once', said(await xpost('ana', 'Long alt.', { picture: 'https://cdn.discordapp.com/attachments/1/3/small.jpg', alt: 'a'.repeat(1001) })) === W.REPLY.altTooLong(1000) && said(await xpost('ana', 'Alt alone.', { alt: 'something' })) === W.REPLY.altWithoutPicture);
+    const keepStore = process.env.X_POSTS_TEST_STORE;
+    delete process.env.X_POSTS_TEST_STORE;
+    const R2 = ['R2_ACCOUNT_ID', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'R2_PRIVATE_BUCKET'].map((k) => [k, process.env[k]] as const);
+    for (const [k] of R2) delete process.env[k];
+    check('with no private storage, a picture is refused at once and nothing is made', said(await xpost('ana', 'No store.', { picture: 'https://cdn.discordapp.com/attachments/1/3/small.jpg' })) === W.REPLY.pictureStoreOff);
+    for (const [k, v] of R2) if (v !== undefined) process.env[k] = v;
+    process.env.X_POSTS_TEST_STORE = keepStore;
+
+    // The link's card in the preview.
+    await xpost('ana', 'Chapter 1 is narrated now.', { link: 'https://snowmoon.party/chapter/1' });
+    const q2 = await lastId();
+    const e2 = embedsOf(await messageOf(q2));
+    check('no picture, a link: the preview shows the link\'s card from the page\'s own tags', (await prow(q2)).link_card?.ok === true && e2.length === 3 && e2[2].title === 'Snowmoon, chapter 1' && e2[2].image?.url === 'https://snowmoon.party/api/card/1.png' && e2[2].footer?.text === 'snowmoon.party');
+    await xpost('ana', 'An outside page.', { link: 'https://elsewhere.example/page' });
+    const e3 = embedsOf(await messageOf(await lastId()));
+    check("a link that can't be read: no card drawn, and the preview says X will make its own", e3.length === 2 && (e3[1].description ?? '').includes(W.PREVIEW.noCard));
+    await xpost('ana', 'A picture and a link.', { link: 'https://snowmoon.party/chapter/1', picture: 'https://cdn.discordapp.com/attachments/1/3/small.jpg' });
+    const q4 = await lastId();
+    const e4 = embedsOf(await messageOf(q4));
+    check('a picture and a link: the preview shows the picture, not the link\'s card, and says so', e4.length === 2 && Boolean(e4[1].image?.url) && (e4[1].description ?? '').includes(W.PREVIEW.pictureAndLink));
+
+    // Changing the picture resets the approvals, like an edit.
+    await click('ben', 'approve', q1);
+    check('two approvals before the picture changes', (await approvalsN(q1)) === 2);
+    check('/xpicture by someone who didn\'t propose it: refused, naming who can', said(await xpicture('ben', q1, { picture: 'https://cdn.discordapp.com/attachments/1/3/small.jpg' })) === W.REPLY.notProposerPicture('Ana'));
+    const oldSha = (await prow(q1)).picture_sha256!;
+    await xpicture('ana', q1, { picture: 'https://cdn.discordapp.com/attachments/1/3/small.jpg', alt: 'A plain blue picture.' });
+    const r1b = await prow(q1);
+    check('/xpicture by the proposer: the new picture is kept, approvals start again from the proposer, logged', lastReply()?.content === W.REPLY.pictureChangedDone && r1b.picture_sha256 !== oldSha && r1b.picture_alt === 'A plain blue picture.' && (await approvalsN(q1)) === 1 && (await events(q1)).at(-1) === 'picture_changed');
+    check('the card says the picture changed and approvals start again', cardText(lastCard(m1)).includes(W.CARD.pictureChanged('Ana')));
+    check("the old picture's link stops working once the picture changes", (await SV.pictureFor(sql, env.botToken, String(q1), link1.searchParams.get('s'))).status === 404);
+    check('/xpicture with no picture and no take-off: says what to do', said(await xpicture('ana', q1)) === W.REPLY.noPictureGiven);
+    check('/xpicture for a card that doesn\'t exist', said(await xpicture('ana', 999999, { takeOff: true })) === W.REPLY.noSuchCard(999999));
+
+    // The alt text in the edit box.
+    const box = await click('ana', 'edit', q1);
+    check('the edit box has the alt text when there is a picture', box.body.type === 9 && box.body.data?.components?.[2]?.components[0].custom_id === 'alt' && box.body.data?.components?.[2]?.components[0].value === 'A plain blue picture.');
+    await click('ben', 'approve', q1);
+    const saveAlt = await call({ type: 5, ...base('ana'), data: { custom_id: `xp:edit-save:${q1}`, components: [{ components: [{ custom_id: 'post', value: 'Zei on the sky bridge.' }] }, { components: [{ custom_id: 'link', value: '' }] }, { components: [{ custom_id: 'alt', value: 'Blue.' }] }] } });
+    check('saving new alt text: kept, and approvals start again', said(saveAlt) === W.REPLY.savedEdit && (await prow(q1)).picture_alt === 'Blue.' && (await approvalsN(q1)) === 1);
+    const plainBox = await click('ana', 'edit', q2);
+    check('no picture: no alt text box', plainBox.body.data?.components?.length === 2);
+
+    // Taking the picture off.
+    await xpicture('ana', q4, { takeOff: true });
+    check('/xpicture take-off: the picture is off the card, approvals start again, logged', said(await xpicture('ana', q4, { takeOff: true })) === W.REPLY.pictureTakenOffDone && (await prow(q4)).picture_key === null && (await prow(q4)).picture_alt === null && (await events(q4)).filter((e) => e === 'picture_changed').length === 2);
+
+    // Posting on: the picture goes up to X first, then the post with it. (Today's planted posts, from the day's limit
+    // test above, are cleared first so the card isn't held for the day.)
+    await asOwner(`delete from studio.x_post_log where x_post_id like '19930000000000009%'`);
+    sw.post = true;
+    const xAt = seen.length;
+    await click('ben', 'approve', q1);
+    await click('nate', 'approve', q1);
+    const toX = seen.slice(xAt).filter((x) => x.path.startsWith('/x/'));
+    const upload = toX.find((x) => x.path === '/x/2/media/upload');
+    const meta = toX.find((x) => x.path === '/x/2/media/metadata');
+    const tweet = toX.find((x) => x.path === '/x/2/tweets' && x.method === 'POST');
+    const stored = (await M.getPicture((await prow(q1)).picture_key!))!;
+    const r1c = await prow(q1);
+    check('posting on: the stored picture goes up to X (tweet_image, base64, signed with OAuth 1.0a)', Boolean(upload) && (upload!.body as { media: string; media_category: string }).media_category === 'tweet_image' && (upload!.body as { media: string }).media === stored.toString('base64') && /^OAuth /.test(upload!.auth));
+    check('then its alt text, then the post with the picture attached', Boolean(meta) && JSON.stringify((meta!.body as { metadata: unknown }).metadata) === JSON.stringify({ alt_text: { text: 'Blue.' } }) && JSON.stringify((tweet?.body as { media?: unknown })?.media) === JSON.stringify({ media_ids: [(meta!.body as { id: string }).id] }) && toX.indexOf(upload!) < toX.indexOf(meta!) && toX.indexOf(meta!) < toX.indexOf(tweet!));
+    check('posted, with X\'s media id kept; the upload logged with its cost as priced ($0.005 for the alt text) and that the upload\'s price isn\'t listed', r1c.status === 'posted' && r1c.x_media_id === (meta!.body as { id: string }).id && (await pg.query<{ c: string; d: string }>(`select cost_usd::text as c, detail as d from studio.x_post_log where proposal_id = ${q1} and event = 'media_uploaded'`)).rows[0]?.c === '0.0050' && (await pg.query<{ d: string }>(`select detail as d from studio.x_post_log where proposal_id = ${q1} and event = 'media_uploaded'`)).rows[0]?.d === 'upload price not listed');
+
+    // A posted card's picture is frozen.
+    const frozenRow = await row(q1);
+    check('a posted card: /xpicture is told it\'s already posted, nothing changes', said(await xpicture('ana', q1, { takeOff: true })) === W.REPLY.already.posted && (await row(q1)) === frozenRow);
+    check('the database itself refuses a change to a posted card\'s picture or alt text', await pg.query(`update studio.x_proposals set picture_alt = 'x' where id = ${q1}`).then(() => false, () => true));
+
+    // Delete and redraft keeps the picture.
+    await click('nate', 'redraft-yes', q1);
+    const q5 = await lastId();
+    const r5 = await prow(q5);
+    check('Delete and redraft carries the picture and its alt text to the new card', q5 !== q1 && r5.picture_sha256 === r1c.picture_sha256 && r5.picture_alt === 'Blue.' && r5.status === 'open' && r5.x_media_id === null);
+    sw.post = false;
+  }
+
   // --- The admin page and the command -------------------------------------------------------------------------------
   check('/admin/x-posts: signed out and a non-admin get 404', (await A.xPostsView(sql, null)).status === 404 && (await A.xPostsView(sql, 6852)).status === 404);
   const v = await A.xPostsView(sql, 193912);
@@ -364,17 +557,17 @@ export async function siteTest(pg: PGlite, sql: postgres.Sql, check: Check, proo
   const reg = await A.registerFor(6786, env);
   const added = seen.filter((s) => s.path === `/discord/applications/${env.applicationId}/guilds/${env.guildId}/commands`);
   const xpost = serverCommands.find((c) => c.name === 'xpost');
-  check('Register commands by the owner: /xpost is added to the Snowmoon server, with its three options', reg.status === 200 && JSON.stringify(xpost?.options?.map((o) => o.name)) === '["text","link","confirm"]');
-  check('Register commands adds by name (one POST per command), never replaces the list (no PUT)', added.length === 1 && added.every((s) => s.method === 'POST') && !seen.some((s) => s.method === 'PUT'));
-  check("the working groups' commands are all still there afterwards (PR #297)", GROUP_COMMANDS.every((n) => serverCommands.some((c) => c.name === n)) && serverCommands.length === GROUP_COMMANDS.length + 1);
+  check('Register commands by the owner: /xpost and /xpicture are added to the Snowmoon server, /xpost with its options', reg.status === 200 && JSON.stringify(xpost?.options?.map((o) => o.name)) === '["text","link","confirm","picture","alt"]' && serverCommands.some((c) => c.name === 'xpicture'));
+  check('Register commands adds by name (one POST per command), never replaces the list (no PUT)', added.length === I.COMMANDS.length && added.every((s) => s.method === 'POST') && !seen.some((s) => s.method === 'PUT'));
+  check("the working groups' commands are all still there afterwards (PR #297)", GROUP_COMMANDS.every((n) => serverCommands.some((c) => c.name === n)) && serverCommands.length === GROUP_COMMANDS.length + I.COMMANDS.length);
   const again = await A.registerFor(6786, env);
-  check('registering again updates /xpost in place: still one /xpost, the groups\' commands untouched', again.status === 200 && serverCommands.filter((c) => c.name === 'xpost').length === 1 && serverCommands.length === GROUP_COMMANDS.length + 1);
+  check('registering again updates /xpost in place: still one /xpost, the groups\' commands untouched', again.status === 200 && serverCommands.filter((c) => c.name === 'xpost').length === 1 && serverCommands.length === GROUP_COMMANDS.length + I.COMMANDS.length);
   const apisSrc = read('src/lib/x-posts/apis.ts').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
   check("X posts' code never sends Discord's bulk overwrite (no PUT anywhere in src/lib/x-posts)", !/'PUT'/.test(apisSrc) && !walk('src/lib/x-posts').some((f) => /method:\s*'PUT'|'PUT'/.test(read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, ''))));
   // Proof: the bulk overwrite, as #246 first had it, would have wiped the groups' commands.
   const before = serverCommands.length;
   await fetch(`${env.discordApi}/applications/${env.applicationId}/guilds/${env.guildId}/commands`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(I.COMMANDS) });
-  proof('the old bulk overwrite would have removed the working groups\' commands', before === GROUP_COMMANDS.length + 1 && serverCommands.length === 1 && !serverCommands.some((c) => c.name === 'note'));
+  proof('the old bulk overwrite would have removed the working groups\' commands', before === GROUP_COMMANDS.length + I.COMMANDS.length && serverCommands.length === I.COMMANDS.length && !serverCommands.some((c) => c.name === 'note'));
 
   // --- P4a and who reads the tables ---------------------------------------------------------------------------------
   const route = { file: 'src/app/api/discord/interactions/route.ts', src: read('src/app/api/discord/interactions/route.ts') };
