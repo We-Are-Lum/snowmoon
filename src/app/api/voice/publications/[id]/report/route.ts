@@ -4,7 +4,7 @@ import { db } from '~/lib/db';
 import { alertReports } from '~/lib/images/alert';
 import { ownStoryboard, reportStoryboard } from '~/lib/voice/moderation';
 import { moderationDeps, publishOn, takesOn } from '~/lib/voice/publish-deps';
-import { voiceTestPerson } from '~/lib/voice/flag';
+import { voiceAllowed, voiceTestPerson } from '~/lib/voice/flag';
 
 // Anyone signed in (a Farcaster sign-in; the local tests' stand-in sign-in off Vercel only).
 // Any signed-in person may report a take (a Farcaster ID, or a wallet, Lens or Bluesky person: 0059_voice_every_signin.sql).
@@ -48,6 +48,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const sql = db();
   if (!sql) return NextResponse.json({ mine: false });
   const { id } = await params;
-  const r = await ownStoryboard(sql, fid, id);
-  return NextResponse.json(r, { headers: { 'Cache-Control': 'no-store' } });
+  const { kind, draftId, ...r } = await ownStoryboard(sql, fid, id);
+  // Phase 2 (Nate, 2026-12-10): the maker of a live Part A take, if the storyboard is open to them, gets its board.
+  const board = r.mine && kind === 'take' && draftId && voiceAllowed(fid) ? `/storyboard/board/${draftId}` : undefined;
+  return NextResponse.json(board ? { ...r, board } : r, { headers: { 'Cache-Control': 'no-store' } });
 }

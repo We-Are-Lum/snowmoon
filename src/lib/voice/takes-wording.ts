@@ -52,6 +52,8 @@ export const TAKES_WORDING = {
   shareIt: 'Share it',
   back: 'Back to the challenge',
   takeDown: 'Take it down',
+  // Phase 2 (2026-12-10), DRAFT for Nate's reread: the take's maker opens a storyboard over it.
+  storyboardIt: 'Storyboard this take',
   takeDownAsk: 'Take it down? It leaves the challenge and its page goes. Your draft stays.',
   // The take's page.
   kicker: 'Challenge · Lord Ephelion · a take',

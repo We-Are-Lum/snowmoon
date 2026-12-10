@@ -22,7 +22,8 @@ export async function GET(request: Request) {
   // A live publication of this person's board on this draft comes first (rehearsal, 2026-11-23): a board on a shared
   // ready-made reading still finds its draft after it is published, so the preview alone never said "published" and
   // the board page showed "not found", with no way to take it down.
-  const live = (await ownPublications(sql, who.fid)).find((x) => x.draftId === draftId);
+  // A Part A take on the draft isn't its storyboard's publication (Phase 2, 2026-12-10).
+  const live = (await ownPublications(sql, who.fid)).find((x) => x.draftId === draftId && x.kind !== 'take');
   if (live) return NextResponse.json({ published: { id: live.id, url: `/storyboard/spoken/${live.id}` } }, { headers: noStore });
   const p = await publishPreview(sql, who.fid, draftId, deps, performer);
   if (!p) return NextResponse.json({ error: 'Not found' }, { status: 404 });

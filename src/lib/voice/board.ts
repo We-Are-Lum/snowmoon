@@ -84,6 +84,34 @@ export function proposeCuts(t: Timeline, target: number = Math.max(SHOT.target, 
 }
 
 /** Snap a time to the nearest word end (where a cut can sit without cutting a word), or keep it if there are no words. */
+/**
+ * Move a shot along the take (Phase 2, Nate 2026-12-10: "move, swap and retime"): shot i and shot j trade places. Each
+ * keeps everything it is (its words, camera, kept picture and tries, which follow its key) and takes the other's stretch
+ * of the take (start and end). The cuts don't move.
+ */
+export function swapShots(shots: Shot[], i: number, j: number): Shot[] {
+  if (i === j || i < 0 || j < 0 || i >= shots.length || j >= shots.length) return shots;
+  const out = shots.slice();
+  out[i] = { ...shots[j], start: shots[i].start, end: shots[i].end };
+  out[j] = { ...shots[i], start: shots[j].start, end: shots[j].end };
+  return out;
+}
+
+/**
+ * Move cut i one word earlier (-1) or later (+1): to the end of the word before or after it, never closer than 0.3 s to
+ * the cuts around it or the take's ends (as dragging allows). Null when it can't move that way.
+ */
+export function stepCut(t: Timeline, cuts: number[], i: number, dir: -1 | 1): number[] | null {
+  if (i < 0 || i >= cuts.length) return null;
+  const at = cuts[i];
+  const lo = i > 0 ? cuts[i - 1] + 0.3 : 0.3;
+  const hi = i < cuts.length - 1 ? cuts[i + 1] - 0.3 : t.seconds - 0.3;
+  const ends = [...new Set(t.words.map((w) => w.end))].sort((a, b) => a - b);
+  const next = dir === 1 ? ends.find((e) => e > at + 0.05) : [...ends].reverse().find((e) => e < at - 0.05);
+  if (next === undefined || next <= lo || next >= hi) return null;
+  return cuts.map((c, k) => (k === i ? next : c));
+}
+
 export function snapToWordEnd(t: Timeline, at: number): number {
   let best = at;
   let d = Infinity;
@@ -359,6 +387,16 @@ export function sentenceAt(t: Timeline, at: number): number | null {
 export const sentenceBoundaries = (t: Timeline) => t.sentences.slice(0, -1).map((x, i) => ({ after: x.n, before: t.sentences[i + 1].n, at: round(x.end) }));
 /** The cut at a boundary, if there is one (a cut moved on the desktop strip counts when it is within a third of a second). */
 export const cutNear = (cuts: number[], at: number) => cuts.find((c) => Math.abs(c - at) < 0.35) ?? null;
+/**
+ * The cuts that aren't at a sentence end (moved a word at a time, or dragged on the strip), each with the sentence it
+ * falls in, so the phone's list of sentences can show them (Phase 2, 2026-12-10).
+ */
+export function midCuts(t: Timeline, cuts: number[]): { at: number; n: number }[] {
+  const ends = sentenceBoundaries(t);
+  return cuts
+    .filter((c) => !ends.some((b) => Math.abs(c - b.at) < 0.35))
+    .map((c) => ({ at: c, n: (t.sentences.find((s) => c < s.end) ?? t.sentences[t.sentences.length - 1])?.n ?? 0 }));
+}
 
 /** Why "Make the picture" can't be pressed, in one line (Nate, 2026-11-21), or null when it can. */
 export function pictureBlocked(o: { real: boolean; standIn: boolean; description: string; angle: string; tries: number; maxTries: number; insert?: boolean; sceneKept?: boolean }): string | null {

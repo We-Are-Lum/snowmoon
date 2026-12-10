@@ -38,6 +38,7 @@ export function TakePlayer({ picture, audio, alt }: { picture: string | null; au
 export function TakeActions({ id, title }: { id: string; title: string }) {
   const auth = useAnySignIn();
   const [mine, setMine] = useState(false);
+  const [board, setBoard] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const done = useRef(false);
@@ -45,7 +46,10 @@ export function TakeActions({ id, title }: { id: string; title: string }) {
     if (auth.kind !== 'signed-in') return;
     void authFetch(`/api/voice/publications/${id}/report`, { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : { mine: false }))
-      .then((j: { mine?: boolean }) => setMine(Boolean(j.mine)), () => setMine(false));
+      .then((j: { mine?: boolean; board?: string }) => {
+        setMine(Boolean(j.mine));
+        setBoard(j.mine && typeof j.board === 'string' && j.board.startsWith('/storyboard/board/') ? j.board : null);
+      }, () => setMine(false));
   }, [auth.kind, id]);
   const share = async () => {
     const url = window.location.href;
@@ -60,6 +64,8 @@ export function TakeActions({ id, title }: { id: string; title: string }) {
   return (
     <>
       <button type="button" className="eph-btn eph-btn-quiet" onClick={() => void share()}>{W.share}</button>
+      {/* Phase 2 (2026-12-10): its maker storyboards the take, while the storyboard is open to them. */}
+      {mine && board && <a className="eph-btn" href={board}>{W.storyboardIt}</a>}
       {mine && !asking && <button type="button" className="eph-btn eph-btn-quiet" onClick={() => setAsking(true)}>{W.takeDown}</button>}
       {mine && asking && (
         <span className="eph-take-ask">

@@ -1694,6 +1694,61 @@ for (const id of Object.values(VOICE.models)) {
   }
 }
 
+// P2. Phase 2 (Nate, 2026-12-10): a storyboard over one's own Part A take; move, swap and retime.
+{
+  const B = await import('../src/lib/voice/board');
+  const tl = { seconds: 12, words: [{ text: 'a', start: 0, end: 1 }, { text: 'b.', start: 1, end: 2.5 }, { text: 'c', start: 2.6, end: 4 }, { text: 'd.', start: 4, end: 6 }, { text: 'e', start: 6.2, end: 8 }, { text: 'f.', start: 8, end: 11.5 }], sentences: [] } as never;
+  const cuts = [2.5, 6];
+  const sh = B.shotsFromCuts(tl, cuts).map((x, i) => ({ ...x, description: `(test) shot ${i}`, kept: i === 0 ? 'a'.repeat(64) : null }));
+  const sw = B.swapShots(sh, 0, 1);
+  check('P2. swap: two shots trade places with everything they are (key, words, kept picture); each spot keeps its time', sw[0].key === sh[1].key && sw[1].key === sh[0].key && sw[1].kept === 'a'.repeat(64) && sw[0].description === '(test) shot 1' && sw[0].start === sh[0].start && sw[0].end === sh[0].end && sw[1].start === sh[1].start && sw[1].end === sh[1].end && sw[2] === sh[2]);
+  check('P2. ... and the cuts re-read it the same way (the swap survives a save)', JSON.stringify(B.shotsFromCuts(tl, cuts, sw).map((x) => x.key)) === JSON.stringify(sw.map((x) => x.key)));
+  check('P2. ... a swap off the ends changes nothing', B.swapShots(sh, 0, -1) === sh && B.swapShots(sh, 2, 3) === sh);
+  check('P2. retime: a cut moves to the next word\'s end, or the one before', JSON.stringify(B.stepCut(tl, cuts, 0, 1)) === JSON.stringify([4, 6]) && JSON.stringify(B.stepCut(tl, cuts, 1, -1)) === JSON.stringify([2.5, 4]) && JSON.stringify(B.stepCut(tl, cuts, 1, 1)) === JSON.stringify([2.5, 8]));
+  {
+    const tls = { seconds: 12, words: [], sentences: [{ n: 0, start: 0, end: 2.5 }, { n: 1, start: 2.6, end: 6 }, { n: 2, start: 6.2, end: 11.5 }] } as never;
+    check('P2. the phone\'s sentence list finds a cut moved inside a sentence (and leaves one at a sentence end alone)', JSON.stringify(B.midCuts(tls, [2.5, 4])) === JSON.stringify([{ at: 4, n: 1 }]) && B.midCuts(tls, [2.6, 6]).length === 0);
+  }
+  check('P2. ... never onto or past its neighbour, nor within 0.3 s of the take\'s ends', B.stepCut(tl, [2.5, 4], 0, 1) === null && B.stepCut(tl, [1, 6], 0, -1) === null && B.stepCut(tl, [2.5, 11.5], 1, 1) === null);
+
+  // A draft of Nate's published as his Part A take (the take's row as 0054 shapes it), and one of Garance's.
+  const tlT = { seconds: speech.sentences.length * 3, words: speech.sentences.flatMap((x, i) => x.words.map((w, k) => ({ text: w, start: i * 3 + (k * 3) / x.words.length, end: i * 3 + ((k + 0.8) * 3) / x.words.length }))), sentences: speech.sentences.map((x, i) => ({ n: x.n, start: i * 3, end: i * 3 + 2.4 })) };
+  const recipe = { provider: 'ElevenLabs', model: 'eleven_multilingual_sts_v2', takes: [{ role: 'take', takeSha256: 'a'.repeat(64), convertedSha256: 'e'.repeat(64) }], speech: { id: speech.id, title: speech.title, label: speech.label, source: speech.source }, timeline: tlT, check: { sentences: speech.sentences.length, matched: speech.sentences.length, unmatched: [] }, preset: { name: 'Warm' } };
+  const takeRow = async (fid: number) => {
+    const [{ id: d }] = await sql`insert into studio.voice_drafts (fid, kind, speech_id, preset_id, recipe, published_at) values (${fid}, 'performance', ${speech.id}, 'ephelion-warm-lecturer', ${sql.json(recipe as never)}, now()) returning id`;
+    const [{ id: t }] = await sql`insert into studio.voice_publications (draft_id, fid, kind, speech_id, named, recipe, files, picture) values (${d}, ${fid}, 'take', 'phase2-test', true,
+      ${sql.json({ voice: {}, speech: {}, spoken: {} })}, ${sql.json(['takes/x/a', 'takes/x/b'])},
+      ${sql.json({ source: 'own-scene', key: `takes/${randomUUID()}/scene-${'b'.repeat(64)}.png`, sha256: 'b'.repeat(64) })}) returning id`;
+    return { d: d as string, t: t as string };
+  };
+  const mine = await takeRow(NATE);
+  const his = await takeRow(GARANCE);
+  const reportRoute = await route('publications/[id]/report');
+  const rget = async (fid: number, id: string) => (await (await reportRoute.GET(as(fid, {}), { params: Promise.resolve({ id }) })).json()) as { mine: boolean; board?: string; kind?: string; draftId?: string };
+  const r0 = await rget(NATE, mine.t);
+  check('P2. the take\'s page offers its maker the storyboard over it, and says no more than that', r0.mine && r0.board === `/storyboard/board/${mine.d}` && r0.kind === undefined && r0.draftId === undefined, JSON.stringify(r0));
+  check('P2. ... to no one else (not even an admin), and never names the draft', JSON.stringify(await rget(GARANCE, mine.t)) === JSON.stringify({ mine: false }));
+  let r = await boards.GET(as(NATE, {}, `http://localhost/api/voice/boards?draft=${mine.d}`));
+  const b0 = (await r.json()) as { board: { cuts: number[]; shots: Shot[] }; draft: { audio: unknown[] } };
+  check('P2. its maker opens the board on the published take: the automatic cuts at sentence ends', r.status === 200 && b0.board.cuts.length > 1 && b0.board.shots.length === b0.board.cuts.length + 1, String(r.status));
+  check('P2. ... someone else\'s take reads as missing (404), even for an admin', (await boards.GET(as(NATE, {}, `http://localhost/api/voice/boards?draft=${his.d}`))).status === 404);
+  const swapped = B.swapShots(b0.board.shots, 0, 1);
+  const moved = B.stepCut(tlT as never, b0.board.cuts, 0, 1)!;
+  r = await boards.POST(as(NATE, { method: 'POST', body: JSON.stringify({ draftId: mine.d, cuts: moved, shots: B.shotsFromCuts(tlT as never, moved, swapped) }) }));
+  const s1 = (await r.json()) as { version: number; cuts: number[]; shots: Shot[] };
+  check('P2. a moved, swapped and retimed board saves as version 1', r.status === 200 && s1.version === 1 && s1.cuts[0] === moved[0] && s1.shots[0].key === b0.board.shots[1].key && s1.shots[1].key === b0.board.shots[0].key, JSON.stringify({ s: r.status, c: s1.cuts?.[0], m: moved[0] }));
+  check('P2. ... and the take is untouched: still live, its draft still published', (await sql`select count(*)::int n from studio.voice_publications where id = ${mine.t} and taken_down_at is null`)[0].n === 1 && (await sql`select published_at is not null as p from studio.voice_drafts where id = ${mine.d}`)[0].p === true);
+  const publishRoute = await route('publish');
+  r = await publishRoute.GET(as(NATE, {}, `http://localhost/api/voice/publish?draft=${mine.d}&named=no`));
+  const pv = (await r.json()) as { published?: unknown; problems?: string[] };
+  check('P2. the take isn\'t read as the storyboard\'s publication, and publishing it is held, in words', r.status === 200 && !pv.published && (pv.problems ?? [])[0] === 'A storyboard on your Part A take can’t be published yet.', JSON.stringify(pv).slice(0, 200));
+  await sql`update studio.voice_publications set taken_down_at = now() where id = ${mine.t}`;
+  check('P2. once the take is taken down (draft still marked published), the board is closed again', (await boards.GET(as(NATE, {}, `http://localhost/api/voice/boards?draft=${mine.d}`))).status === 404);
+  await sql`update studio.voice_publications set taken_down_at = null, hidden_at = now(), hidden_by = ${GARANCE}, hidden_role = 'moderator' where id = ${mine.t}`;
+  check('P2. ... and while it is hidden', (await boards.GET(as(NATE, {}, `http://localhost/api/voice/boards?draft=${mine.d}`))).status === 404);
+  await sql`update studio.voice_publications set taken_down_at = now() where id in (${mine.t}, ${his.t})`;
+}
+
 check('T. every transcript made in this run was deleted at ElevenLabs (none left)', stub.kept().length === 0 && stub.deletedTranscripts.length >= 2, `kept ${stub.kept().length}`);
 // P. P1h.
 const proof = await voiceProof(ROOT);

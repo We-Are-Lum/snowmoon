@@ -95,6 +95,8 @@ export async function publishPreview(sql: Sql, fid: number, draftId: string, dep
     oldScene: oldSceneShots(shots, scene, madeWithScene(shots, pictures as unknown as { shotKey: string; sha256: string; recipe: unknown }[])),
   });
   if (!board) problems.unshift('Save the storyboard first.');
+  // Phase 2 (2026-12-10, DRAFT wording): a storyboard over a published Part A take is for trying out only, for now.
+  if (draft.takeId) problems.unshift('A storyboard on your Part A take can’t be published yet.');
   const credits = closingCredits({
     speech: {
       title: r.speech?.title ?? 'A speech',
@@ -245,5 +247,5 @@ export async function publication(sql: Sql, id: string) {
 
 /** A person's own live publication of a draft, if any (the draft page links to it). */
 export async function ownPublications(sql: Sql, fid: number) {
-  return sql`select id, draft_id as "draftId", published_at as "publishedAt" from studio.voice_publications where fid = ${fid} and taken_down_at is null order by published_at desc limit 50`;
+  return sql`select id, kind, draft_id as "draftId", published_at as "publishedAt" from studio.voice_publications where fid = ${fid} and taken_down_at is null order by published_at desc limit 50`;
 }

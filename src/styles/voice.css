@@ -189,3 +189,7 @@
 .vr-correct-list { padding-left: 1.4em; display: flex; flex-direction: column; gap: var(--space-2); max-width: 100%; }
 .vr-correct-list textarea { width: 100%; box-sizing: border-box; }
 .vr-word-check > summary { cursor: pointer; }
+
+/* Phase 2 (2026-12-10): a shot's move and retime buttons, wrapping on a phone. */
+.vb-move { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+.vb-cutlist-mid { display: block; margin-top: 6px; font-size: var(--text-small); }

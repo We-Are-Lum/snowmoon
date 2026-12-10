@@ -63,13 +63,13 @@ export async function reportStoryboard(sql: Sql, fid: number, id: string, raw: u
 }
 
 /** Whether a publication is this person's own, and if it is hidden, why (for its maker only). */
-export async function ownStoryboard(sql: Sql, fid: number, id: string): Promise<{ mine: boolean; hiddenReason?: string | null }> {
+export async function ownStoryboard(sql: Sql, fid: number, id: string): Promise<{ mine: boolean; hiddenReason?: string | null; kind?: string; draftId?: string }> {
   if (!UUID.test(id)) return { mine: false };
-  const [p] = await sql`select hidden_at,
+  const [p] = await sql`select hidden_at, kind, draft_id,
       (select reason from studio.voice_publication_log h where h.publication_id = p.id and h.step = 'hidden' order by h.at desc limit 1) as reason
     from studio.voice_publications p where id = ${id} and fid = ${fid} and taken_down_at is null`;
   if (!p) return { mine: false };
-  return p.hidden_at ? { mine: true, hiddenReason: (p.reason ?? null) as string | null } : { mine: true };
+  return p.hidden_at ? { mine: true, hiddenReason: (p.reason ?? null) as string | null } : { mine: true, kind: String(p.kind), draftId: String(p.draft_id) };
 }
 
 /** Hide: mark it, then move each public file to the private bucket. Nothing happens if it is already hidden. */
