@@ -34,7 +34,7 @@ type Version = {
   costUsd: number; directedBy: number; agentName: string | null; createdAt: string; refs: Ref[];
   earlierPicks: { refVersionId: number; refItemId: number; currentVersionId: number; currentN: number }[]; notes: Note[]; answers: { noteId: number; body: string }[];
 };
-type ItemData = { item: { id: number; kind: string; label: string; boardId: number; boardTitle: string; boardKind: string }; pick: number | null; versions: Version[]; lead: boolean; me: number };
+type ItemData = { item: { id: number; kind: string; label: string; boardId: number; boardTitle: string; boardKind: string }; pick: number | null; versions: Version[]; lead: boolean; me: number; uploads?: { open: boolean } };
 type RunData = { id: number; changes: { change: string; notes: number[] }[]; capUsd: number; costUsd: number; overCap: boolean; calls: number; callsAdded: number; approvedWords: string; agentName: string | null; madeAt: string; versions: { id: number; n: number; itemId: number; label: string; width: number; height: number; costUsd: number }[] };
 
 export const who = (person: number) => (WORKING_GROUPS.handles[person] ? `@${WORKING_GROUPS.handles[person]}` : `person ${person}`);
@@ -263,6 +263,7 @@ function GroupPage({ group, fallback }: { group: string; fallback: ReactNode }) 
       <h1>{d.group.name}</h1>
       <p className="gr-note gr-muted">Lead {who(d.group.lead)} · members {d.group.members.map(who).join(', ')} · you are the {d.role}</p>
       <Private />
+      <UploadTop group={group} open={d.uploads.open} />
       {[['Scenes', scenes, 'scene'], ['Studies', studies, 'study']].map(([title, list, kind]) => (
         <section className="gr-section" key={kind as string} aria-labelledby={`h-${kind}`}>
           <h2 id={`h-${kind}`}>{title as string}</h2>
@@ -384,6 +385,16 @@ function ReviewLinkButton({ group, kind, id, links, onChange }: { group: string;
   );
 }
 
+/**
+ * "Upload a picture" near the top of the group's page and of every Shot and Design (Nate, 2026-12-09, after the call
+ * with Garance: "Upload is hard to find: Garance only found it at the bottom"). Only while the group takes Uploads; the
+ * Uploads section further down still explains what an Upload is, or why they're off.
+ */
+function UploadTop({ group, open }: { group: string; open: boolean }) {
+  if (!open) return null;
+  return <div className="gr-row gr-upload-top"><Link className="gr-btn" data-strong="true" href={`/groups/${group}/upload`}>Upload a picture</Link></div>;
+}
+
 function Uploads({ group, data, onChange }: { group: string; data: GroupData; onChange: () => void }) {
   const lead = data.role === 'lead';
   return (
@@ -444,6 +455,7 @@ function ItemPage({ group, id, fallback }: { group: string; id: number; fallback
       <p className="gr-kicker">{kind} · {BOARD[d.item.boardKind as 'scene' | 'study']} “{d.item.boardTitle}”</p>
       <h1>{d.item.label}</h1>
       <Private />
+      <UploadTop group={group} open={d.uploads?.open === true} />
       {d.versions.length === 0 && <p className="gr-note gr-muted">No Version yet. Versions come from a Run.</p>}
       {shown && (
         <div className="gr-versions">
