@@ -131,6 +131,12 @@ check('U9 the line is word for word: "a re-run gives a close match, not the same
 
 // --- The site, as studio_writer -----------------------------------------------------------------------------------
 const gate = gatePglite(pg);
+// The store reads notes' states (NEXT_group_review.sql, branch group-review): its migration (B) too.
+{
+  const t = read('supabase/migrations/NEXT_group_review.sql');
+  const at = (h: string) => t.indexOf(`\n-- ${h}`);
+  await pg.exec(t.slice(t.indexOf('\n', at('B. MIGRATION') + 1) + 1, at('C. READ-BACK')));
+}
 const server = new PGLiteSocketServer({ db: pg, port: 0, host: '127.0.0.1' });
 await server.start();
 const PORT = (server as unknown as { port: number }).port;

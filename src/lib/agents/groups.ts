@@ -5,7 +5,7 @@ import { sql, type Agent } from './core';
 import type { AgentTool } from './tools';
 import { groupsOf, isLead, isMember } from '../groups/access';
 import { saveVersionImage } from '../groups/files';
-import { addVersion, CLOSE_MATCH, GroupError, openNotes, overview, recipeProblem, recordCall, startRun, type RefIn } from '../groups/store';
+import { addVersion, CLOSE_MATCH, finishRun, GroupError, openNotes, overview, recipeProblem, recordCall, startRun, type RefIn } from '../groups/store';
 
 /**
  * Working groups' agent tools (docs/proposals/working-groups-studio.md, phase 1; Nate, 2026-12-03): an agent reads its
@@ -44,7 +44,7 @@ const wrap = async <T>(f: () => Promise<T>) => {
 export const GROUP_TOOLS: AgentTool[] = [
   {
     name: 'group_read_notes', title: 'Read a working group\'s open notes', scope: 'read', writes: false, listed: inGroup,
-    description: 'Your person\'s working groups, and for one group: its Scenes and Studies with their Shots and Designs (ids, labels, the Version shown) and every note not yet answered by a Version, oldest first. Work from these notes; when you add a Version, say which notes it answers. Private to the group.',
+    description: 'Your person\'s working groups, and for one group: its Scenes and Studies with their Shots and Designs (ids, labels, the Version shown) and every ask still waiting (an "Ask for a change" or a Question that is open, or listed in an unfinished Run), oldest first, each with its state. Answered, resolved, Won\'t do and asked-again asks are not listed (an ask asked again is listed as its new note); Notes, replies and "Looks right" never are. Work from these asks; when you add a Version, say which asks it answers. Private to the group.',
     inputSchema: { type: 'object', properties: { group: { type: 'string', description: 'The group\'s key, e.g. "ep1". Leave out to list your person\'s groups.' } }, additionalProperties: false },
     run: async (agent, args) => {
       only(args, ['group']);
@@ -81,6 +81,17 @@ export const GROUP_TOOLS: AgentTool[] = [
       if (cap === null) throw new ToolInputError('cap_usd: more than 0 and at most 100');
       const run = await wrap(() => startRun(db(), group, { changes, capUsd: cap, approvedBy: agent.person, approvedWords: text(args.approved_words, 'approved_words', 500), agentId: agent.id, agentName: agent.name }));
       return { run, shown: 'to the group only' };
+    },
+  },
+  {
+    name: 'group_finish_run', title: 'End a Run of a working group', scope: 'drafts', writes: true, counts: 'drafts', listed: inGroup,
+    description: 'When a Run has made all its Versions (or stops), end it: its asks that no Version answered are no longer "In a run", and the group\'s Home stops showing it as running. Spends nothing. Lead\'s agent only.',
+    inputSchema: { type: 'object', properties: { group: { type: 'string' }, run: { type: 'number' } }, required: ['group', 'run'], additionalProperties: false },
+    run: async (agent, args) => {
+      only(args, ['group', 'run']);
+      const group = groupArg(agent, args.group, true);
+      await wrap(() => finishRun(db(), group, id(args.run, 'run')));
+      return { ended: true, shown: 'to the group only' };
     },
   },
   {

@@ -94,4 +94,24 @@ a.gr-btn[data-strong='true'] { color: var(--btn-ink); }
 /* A one-time code to type in Discord (/connect): large, easy to read on a phone. */
 .gr-code { margin: 8px 0; }
 .gr-code code { font-size: 26px; letter-spacing: 0.08em; padding: 6px 10px; border: 1px solid var(--line, currentColor); border-radius: 8px; user-select: all; }
+/* The group as a review tool (Nate, 2026-12-08/09): status chips, the Home's strips, the notes thread, "Lately", filters. */
+.gr-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.gr-chip { display: inline-block; font-family: var(--label); font-size: 12px; line-height: 1.4; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; }
+.gr-chip[data-kind='review'] { font-weight: 600; }
+.gr-chip[data-kind='done'] { color: var(--muted); }
+.gr-strip h3 { margin: 14px 0 6px; font-size: 16px; }
+.gr-grid-strip { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.gr-thread { list-style: none; padding: 0; }
+.gr-thread-item { padding: 10px 0; border-top: 1px solid var(--line, rgba(127, 127, 127, 0.3)); }
+.gr-thread-item[data-state='resolved'] > p, .gr-thread-item[data-state='wont_do'] > p, .gr-thread-item[data-state='asked_again'] > p { color: var(--muted); }
+.gr-thread-item .gr-note-by { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.gr-replies { margin: 6px 0 0 16px; }
+.gr-actions { margin-top: 6px; }
+.gr-inline { margin-top: 8px; }
+.gr-activity { list-style: none; padding: 0; margin: 0; }
+.gr-activity li { padding: 6px 0; min-height: 32px; }
+.gr-activity a { display: inline-block; min-height: 44px; line-height: 44px; }
+.gr-filters { margin: 8px 0 12px; }
+.gr-filter[aria-pressed='true'] { background: var(--btn); color: var(--btn-ink); }
+.gr-strip h3 a { display: inline-block; min-height: 44px; line-height: 44px; }
 .gr-upload-top { margin: 8px 0 4px; }

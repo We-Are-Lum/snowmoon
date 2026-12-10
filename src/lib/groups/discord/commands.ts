@@ -16,6 +16,8 @@ export const ASK = 'wg:ask:';
 export const ASK_SAVE = 'wg:ask-save:';
 /** The upload form's id: "wg:upload:<held picture id>". */
 export const UPLOAD_SAVE = 'wg:upload:';
+/** The "Looks right" button under a shown Version: "wg:right:<Version id>". */
+export const LOOKS_RIGHT = 'wg:right:';
 export const MAX_NOTE = 2000;
 /** Whether a Discord interaction is the working groups' (one of their commands, or a "wg:" button or box), for the shared endpoint. */
 export function isGroupsInteraction(i: unknown): boolean {
@@ -30,8 +32,10 @@ const base = { type: 1, contexts: [0], default_member_permissions: '0' };
 
 export const COMMANDS = [
   { ...base, name: NAMES.note, description: 'Leave a note on a Shot or Design (its shown Version), for your working group.',
-    options: [{ type: 3, name: 'text', description: 'Your note', required: true, max_length: MAX_NOTE }, shot(false, 'Which Shot or Design (not needed in its own thread)')] },
-  { ...base, name: NAMES.notes, description: 'Read the open notes: this thread\'s Shot or Design, the one you choose, or all.',
+    options: [{ type: 3, name: 'text', description: 'Your note', required: true, max_length: MAX_NOTE }, shot(false, 'Which Shot or Design (not needed in its own thread)'),
+      { type: 3, name: 'kind', description: 'A Note (the default), an Ask for a change, or a Question', required: false,
+        choices: [{ name: 'Note', value: 'note' }, { name: 'Ask for a change', value: 'change' }, { name: 'Question', value: 'question' }] }] },
+  { ...base, name: NAMES.notes, description: 'Read the asks still waiting: this thread\'s Shot or Design, the one you choose, or all.',
     options: [shot(false, 'Which Shot or Design (default: this thread\'s, else all)')] },
   { ...base, name: NAMES.show, description: 'Show this thread\'s Shot or Design: its shown Version, with "Ask for a change".' },
   { ...base, name: NAMES.link, description: 'Lead: link this thread to a Shot or Design.', options: [shot(true, 'The Shot or Design')] },
@@ -71,8 +75,8 @@ export const WORDS = {
   tooLong: `A note is at most ${MAX_NOTE.toLocaleString('en-US')} characters.`,
   noted: (label: string, n: number, url: string) => `Noted on ${label} v${n}. It's on the site: ${url}`,
   asked: (label: string, n: number, url: string) => `Your change for ${label} v${n} is noted. It's on the site: ${url}`,
-  noOpen: 'No open notes.',
-  openHead: (where: string) => `Open notes, ${where}:`,
+  noOpen: 'No asks waiting.',
+  openHead: (where: string) => `Asks waiting, ${where}:`,
   more: (k: number) => `…and ${k} more on the site.`,
   notLead: 'Only the group\'s lead can do this.',
   linked: (label: string, board: string) => `This thread is now ${label} (${board}). \`/note\` here adds to its shown Version; \`/show\` shows it.`,
@@ -84,6 +88,11 @@ export const WORDS = {
   messageNoText: 'That message has no text to add.',
   addedAsNote: (label: string, n: number, url: string) => `Added as a note on ${label} v${n}. It's on the site: ${url}`,
   askButton: 'Ask for a change',
+  looksRightButton: 'Looks right',
+  looksRightBody: 'Looks right.',
+  looksRightNoted: (label: string, n: number, url: string) => `Noted for the lead: ${label} v${n} looks right to you. It's on the site: ${url}`,
+  askKind: { change: 'Ask for a change', question: 'Question' } as Record<string, string>,
+  inRun: 'a Run is on it',
   openButton: 'Open on snowmoon.party',
   askBox: (label: string, n: number) => `A change for ${label} v${n}`.slice(0, 45),
   askField: 'What should change?',

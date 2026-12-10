@@ -193,6 +193,12 @@ await new Promise<void>((r) => stub.listen(0, '127.0.0.1', r));
 const STUB = `http://127.0.0.1:${(stub.address() as { port: number }).port}`;
 
 // --- The site, as studio_writer -----------------------------------------------------------------------------------
+// The store reads notes' states (NEXT_group_review.sql, branch group-review): its migration (B) too.
+{
+  const t = read('supabase/migrations/NEXT_group_review.sql');
+  const at = (h: string) => t.indexOf(`\n-- ${h}`);
+  await pg.exec(t.slice(t.indexOf('\n', at('B. MIGRATION') + 1) + 1, at('C. READ-BACK')));
+}
 const server = new PGLiteSocketServer({ db: pg, port: 0, host: '127.0.0.1' });
 await server.start();
 const PORT = (server as unknown as { port: number }).port;
@@ -450,18 +456,27 @@ const otherV = await addV(otherItem, '#900', [], 'other', otherRun);
   check('N7 empty or over 2,000 characters: refused, nothing kept', content(long) === C.WORDS.tooLong && content(empty) === C.WORDS.empty && (await count('group_notes', `length(body) > 2000`)) === 0);
 }
 
-// /notes.
+// /notes: the asks still waiting (Nate, 2026-12-08/09: notes with a life; a Note or "Looks right" is never one).
 {
+  const ask = await cmd(D.garance, THREAD, 'note', [{ name: 'text', value: 'The desks look too clean.' }, { name: 'kind', value: 'change' }]);
+  const q = await cmd(D.nate, THREAD, 'note', [{ name: 'text', value: 'Is the light from the lamps?' }, { name: 'kind', value: 'question' }]);
+  const odd = await cmd(D.nate, THREAD, 'note', [{ name: 'text', value: 'an odd kind' }, { name: 'kind', value: 'keep' }]);
+  const kinds = await sql<{ body: string; kind: string }[]>`select body, kind from studio.group_notes where body in ('The desks look too clean.', 'Is the light from the lamps?', 'an odd kind')`;
+  const kindOf = (b: string) => kinds.find((k) => k.body === b)?.kind;
+  check('O0 /note takes a kind (a Note, an Ask for a change, a Question); anything else is a Note', ephemeral(ask) && ephemeral(q) && ephemeral(odd) && kindOf('The desks look too clean.') === 'change' && kindOf('Is the light from the lamps?') === 'question' && kindOf('an odd kind') === 'note');
   const here = await cmd(D.nate, THREAD, 'notes');
-  check('O1 /notes in a linked thread: that Shot\'s open notes, privately, with who and what kind', ephemeral(here) && /Open notes, F21 \(Cold open\):/.test(content(here)) && /@garance \(note\): The desks look too clean\./.test(content(here)) && /@naaate \(note\): Keep this one\./.test(content(here)));
-  const [first] = await sql<{ id: string }[]>`select id from studio.group_notes where body like 'The desks%'`;
+  check('O1 /notes in a linked thread: that Shot\'s asks waiting, privately, with who and what kind; plain Notes are not asks', ephemeral(here) && /Asks waiting, F21 \(Cold open\):/.test(content(here))
+    && /@garance \(Ask for a change\): The desks look too clean\./.test(content(here)) && /@naaate \(Question\): Is the light from the lamps\?/.test(content(here)) && !/an odd kind|Keep this one/.test(content(here)));
+  const [first] = await sql<{ id: string }[]>`select id from studio.group_notes where body = 'The desks look too clean.'`;
   await addV(f21, '#778', [Number(first.id)]);
   const after = await cmd(D.nate, THREAD, 'notes');
-  check('O2 a note a later Version answered is no longer open', !/The desks/.test(content(after)) && /Keep this one/.test(content(after)));
+  check('O2 an ask a later Version answered no longer waits', !/The desks/.test(content(after)) && /Is the light/.test(content(after)));
   const other = await cmd(D.other, LOOSE, 'notes');
   check('O3 another group\'s member never sees these', content(other) === C.WORDS.noOpen);
-  const many = H.notesMessage(Array.from({ length: 40 }, (_, k) => ({ item: 'F21', versionN: 1, person: NATE, body: `note ${k} `.repeat(30), kind: 'note' })), 'F21', 'https://snowmoon.party/groups/ep1');
+  const many = H.notesMessage(Array.from({ length: 40 }, (_, k) => ({ item: 'F21', versionN: 1, person: NATE, body: `note ${k} `.repeat(30), kind: 'change' })), 'F21', 'https://snowmoon.party/groups/ep1');
   check('O4 a long list fits Discord\'s 2,000 characters and says how many more are on the site', many.length <= 2000 && /…and \d+ more on the site\./.test(many));
+  const inRun = H.notesMessage([{ item: 'F21', versionN: 2, person: GARANCE, body: 'turn the pods', kind: 'change', state: 'in_run' }], 'F21', 'https://snowmoon.party/groups/ep1');
+  check('O5 an ask a Run is working on says so', /\(Ask for a change, a Run is on it\): turn the pods/.test(inRun));
 }
 
 // /show and "Ask for a change".
@@ -480,7 +495,15 @@ const otherV = await addV(otherItem, '#900', [], 'other', otherRun);
   check('SH3 the picture follows by editing that reply through the interaction\'s own token (no bot token)', got.length === 1 && g.method === 'PATCH' && g.url === `/webhooks/${APP}/token-${n}/messages/@original` && !g.headers.authorization);
   check('SH4 it is the shown Version (the pick), byte for byte, named after the Shot', !!file && !!stored && Buffer.from(await file.arrayBuffer()).equals(stored.bytes) && /^F21-v1\.png$/.test(file.name) && payload?.content === 'F21 v1 (Cold open)');
   const buttons = payload?.components[0]?.components ?? [];
-  check('SH5 with "Ask for a change" (this Version) and a link to it on the site, pinging nobody', buttons[0]?.custom_id === `${C.ASK}${v1}` && buttons[0]?.label === 'Ask for a change' && /\/groups\/ep1\/item\/\d+$/.test(buttons[1]?.url ?? '') && JSON.stringify(payload?.allowed_mentions) === '{"parse":[]}');
+  check('SH5 with "Ask for a change" and "Looks right" (this Version) and a link to it on the site, pinging nobody', buttons[0]?.custom_id === `${C.ASK}${v1}` && buttons[0]?.label === 'Ask for a change'
+    && buttons[1]?.custom_id === `${C.LOOKS_RIGHT}${v1}` && buttons[1]?.label === 'Looks right' && /\/groups\/ep1\/item\/\d+$/.test(buttons[2]?.url ?? '') && JSON.stringify(payload?.allowed_mentions) === '{"parse":[]}');
+  const right = await call({ ...base(D.garance, THREAD), type: 3, data: { custom_id: `${C.LOOKS_RIGHT}${v1}`, component_type: 2 } });
+  const [lr] = await sql<{ version_id: string; person: string; kind: string; body: string; via: string; discord: Record<string, unknown> }[]>`select version_id, person, kind, body, via, discord from studio.group_notes order by id desc limit 1`;
+  const waiting = content(await cmd(D.nate, THREAD, 'notes'));
+  const forgedRight = await call({ ...base(D.nate, THREAD), type: 3, data: { custom_id: `${C.LOOKS_RIGHT}${otherV}` } });
+  check('SH6 "Looks right": a note to the lead on that Version, from Discord, said privately; never listed as waiting; never on another group\'s Version',
+    ephemeral(right) && /looks right to you/.test(content(right)) && Number(lr.version_id) === v1 && Number(lr.person) === GARANCE && lr.kind === 'keep' && lr.body === 'Looks right.' && lr.via === 'discord' && lr.discord.from === 'right'
+    && !/Looks right/.test(waiting) && content(forgedRight) === C.WORDS.gone);
   const box = await call({ ...base(D.garance, THREAD), type: 3, data: { custom_id: `${C.ASK}${v1}`, component_type: 2 } });
   check('A1 the button opens a box for that Version', body(box).type === 9 && body(box).data?.custom_id === `${C.ASK_SAVE}${v1}` && /F21 v1/.test(body(box).data?.title ?? ''));
   const saved = await call({ ...base(D.garance, THREAD), type: 5, data: { custom_id: `${C.ASK_SAVE}${v1}`, components: [{ components: [{ custom_id: 'change', value: 'Animals on the posters, not people.' }] }] } });
@@ -627,9 +650,9 @@ const otherV = await addV(otherItem, '#900', [], 'other', otherRun);
 // The site shows where a note came from.
 {
   const view = await S.itemView(W, 'ep1', f21);
-  const notes = view!.versions.flatMap((v) => v.notes);
+  const notes = view!.thread;
   check('W1 the Shot\'s page marks notes from Discord', notes.some((x) => x.via === 'discord') && notes.length > 0);
-  check('W2 the page says "from Discord" beside such a note', /n\.via === 'discord' && <> · from Discord<\/>/.test(read('src/components/groups/groups-app.tsx')));
+  check('W2 the page says "from Discord" beside such a note', /n\.via === 'discord' && <> · \{THREAD_WORDS\.fromDiscord\}<\/>/.test(read('src/components/groups/review-parts.tsx')) && /fromDiscord: 'from Discord'/.test(read('src/lib/groups/review-words.ts')));
 }
 
 // Unlinking.
@@ -698,7 +721,7 @@ const otherV = await addV(otherItem, '#900', [], 'other', otherRun);
   const xenv = { ...(await import('../src/lib/x-posts/apis')).xEnv({} as NodeJS.ProcessEnv), publicKey: PUB, guildId: GUILD, roleId: '1800000000000000001', discordApi: STUB };
   const via = async (i: object, h?: Headers) => { const raw = JSON.stringify(i); return DSP.handleInteraction(raw, h ?? signed(raw), { sql: sql as never, groupsEnv: env, xPostsEnv: xenv }); };
   const g = await via({ ...base(D.nate, THREAD), type: 2, data: { name: 'notes', type: 1 } });
-  check('D1 through the shared endpoint, a working group command reaches the groups\' handler', ephemeral(g) && /Open notes, F21/.test(content(g)));
+  check('D1 through the shared endpoint, a working group command reaches the groups\' handler', ephemeral(g) && /Asks waiting, F21/.test(content(g)));
   const btn = await via({ ...base(D.garance, THREAD), type: 3, data: { custom_id: `${C.ASK}${v1}` } });
   check('D2 a "wg:" button reaches the groups\' handler', body(btn).type === 9);
   const xp = await via({ ...base(D.nate, THREAD), type: 2, data: { name: 'xpost', type: 1, options: [{ name: 'text', value: 'hello' }] } });
