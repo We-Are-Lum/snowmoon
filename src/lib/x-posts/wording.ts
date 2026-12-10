@@ -70,7 +70,7 @@ export const REPLY = {
   approvedReady: 'Approved: ready to post.',
   unapproved: 'Your approval is taken back.',
   // Who can, and what to do instead (owner, 2026-12-09, after Garance found "Only the person who proposed this can do that"
-  // unclear). DRAFT, for the owner's reread. The proposer's name, never a pronoun.
+  // unclear). Reread by the owner on 2026-12-10 (items 7 to 9: "ok as written"). The proposer's name, never a pronoun.
   notProposerEdit: (name: string) => `Only ${name} can edit this card: ${name} proposed it. To suggest a change, reply in the channel, or start your own card with /xpost.`,
   notProposerWithdraw: (name: string) => `Only ${name} can withdraw this card: ${name} proposed it. To ask for it to come down, reply in the channel.`,
   notLead: `Only ${LEADS_TEXT} can withdraw a suggestion from snowmoon.party. To ask for it to come down, reply in the channel.`,
