@@ -1,5 +1,5 @@
 import { getPerson } from '~/lib/auth';
-import { isLead, isMember } from '~/lib/groups/access';
+import { isLead, isMember, uploadsOpen } from '~/lib/groups/access';
 import { groupDb, idParam, json, noDb, notFound } from '~/lib/groups/http';
 import { uploadUrl } from '~/lib/groups/files';
 import { itemView } from '~/lib/groups/store';
@@ -17,6 +17,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ grou
   if (!v) return notFound();
   return json({
     ...v, lead: isLead(group, person), me: person,
+    // "Upload a picture" on the Shot's or Design's page too (Nate, 2026-12-09), while the group takes Uploads.
+    uploads: { open: uploadsOpen(group).open },
     versions: v.versions.map((x) => ({ ...x, refs: x.refs.map((r) => ({ ...r, upload: r.upload ? { ...r.upload, url: r.upload.status === 'live' ? uploadUrl(r.upload.key) : null } : null })) })),
   });
 }
