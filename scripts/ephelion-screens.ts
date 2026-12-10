@@ -22,6 +22,7 @@ const out = arg('out');
 // --only=passage: only the passage flow (2026-11-27), so its two conversions fit the day's limit.
 // --only=paid: only the paid flow (Nate, 2026-12-04), with paying switched on for this local copy (VOICE_TEST_PAID).
 // --only=topup: the top-up's states at phone width (2026-12-06), paying on for this local copy too.
+// --only=phase2: a take recorded and entered, then the storyboard over it (Phase 2, 2026-12-10).
 const only = arg('only');
 const SIZES = [[390, 844], [1440, 900]] as const;
 if (!url || !out || !/^http:\/\/127\.0\.0\.1:\d+$/.test(url)) throw new Error('--url=http://127.0.0.1:<port> and --out are required');
@@ -250,7 +251,8 @@ try {
   }
 
   // The four-step recorder (PR 2): every step, phone and desktop (the site's menus and the assistant are hidden there).
-  for (const [w, h] of (only ? [] : SIZES)) {
+  // Also the way to Phase 2's storyboard (--only=phase2): a take entered here, then its board.
+  for (const [w, h] of (only && only !== 'phase2' ? [] : SIZES)) {
     const ctx = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: w, height: h }, permissions: ['microphone'] });
     await ctx.addInitScript((fid) => {
       localStorage.setItem('snowmoon.signin', JSON.stringify({ token: `voice-test-${fid}`, fid, username: 'naaate', exp: Math.floor(Date.now() / 1000) + 86400 }));
@@ -337,6 +339,57 @@ try {
     await page.goto(`${url}${href}`);
     await page.locator('.eph-take').waitFor({ timeout: 20_000 });
     await shot('27-take-page', w === 390);
+    // Phase 2 (2026-12-10, --only=phase2): the take's maker storyboards it: the link, the board, move, retime, play.
+    if (only === 'phase2') {
+      const sb = page.getByRole('link', { name: 'Storyboard this take' });
+      await sb.waitFor({ timeout: 15_000 });
+      await sb.scrollIntoViewIfNeeded();
+      await shot('p2-01-take-storyboard-link');
+      await sb.click();
+      await page.locator('.vb-move').waitFor({ timeout: 60_000 });
+      // The stub's take is one short sentence (one shot): two cuts at word ends, saved as the person would, so there
+      // are shots to move and a cut to retime.
+      {
+        const draftId = new URL(page.url()).pathname.split('/').pop()!;
+        const auth = { authorization: `Bearer voice-test-${NATE}` };
+        const g = (await (await fetch(`${url}/api/voice/boards?draft=${draftId}`, { headers: auth })).json()) as { draft: { timeline: { seconds: number; words: { end: number }[] } }; board: { shots: unknown[] } };
+        const ends = g.draft.timeline.words.map((x) => x.end).filter((e) => e > 0.4 && e < g.draft.timeline.seconds - 0.4);
+        const cuts = [ends[Math.floor(ends.length / 3)], ends[Math.floor((2 * ends.length) / 3)]].filter((c, i, a) => c !== undefined && a.indexOf(c) === i);
+        const r = await fetch(`${url}/api/voice/boards`, { method: 'POST', headers: { ...auth, 'content-type': 'application/json' }, body: JSON.stringify({ draftId, cuts, shots: g.board.shots }) });
+        console.log(w, 'phase2: cuts', JSON.stringify(cuts), 'saved', r.status, 'words', g.draft.timeline.words.length);
+        await page.reload();
+        await page.locator('.vb-move').waitFor({ timeout: 60_000 });
+      }
+      await shot('p2-02-board-top');
+      await page.locator('#vb-strip-h').scrollIntoViewIfNeeded();
+      await shot('p2-03-cuts');
+      const head = async () => (await page.locator('.vb-shot-head').innerText()).replace(/\s+/g, ' ');
+      await page.locator('.vb-move').scrollIntoViewIfNeeded();
+      const before = await head();
+      await shot('p2-04-shot-1');
+      await page.getByRole('button', { name: 'Move later' }).click();
+      const moved = await head();
+      await shot('p2-05-moved-later');
+      await page.getByRole('button', { name: 'End a word later' }).click();
+      const later = await head();
+      await shot('p2-06-ended-a-word-later');
+      console.log(w, 'phase2:', JSON.stringify({ before, moved, later }));
+      if (w === 390) {
+        await page.locator('.vb-cutlist-mid').first().scrollIntoViewIfNeeded().catch(() => console.log(w, 'phase2: no mid-sentence cut shown'));
+        await shot('p2-07-phone-mid-cut');
+      }
+      await page.getByRole('button', { name: /^Save/ }).first().click();
+      await page.getByRole('button', { name: /Saved \(version 1\)/ }).first().waitFor({ timeout: 15_000 }).catch(() => console.log(w, 'phase2: no "Saved (version 1)"'));
+      await page.locator('#vb-play-h').scrollIntoViewIfNeeded();
+      await page.locator('audio.vr-audio').waitFor({ timeout: 30_000 });
+      await page.evaluate(`(async () => { const a = document.querySelector('audio.vr-audio'); a.muted = true; a.currentTime = Math.min(5, a.duration || 5); await a.play().catch(() => {}); })()`);
+      await page.waitForTimeout(1200);
+      await shot('p2-08-play-through');
+      console.log(w, 'phase2 playing:', await page.locator('.vb-playing').innerText());
+      console.log(w, 'phase2', errors.length ? `page errors: ${errors.join(' | ')}` : 'no page errors');
+      await ctx.close();
+      continue;
+    }
     console.log(w, 'take page Record your own:', await page.getByRole('link', { name: 'Record your own' }).first().getAttribute('href').catch(() => null));
     const embed = await page.locator('meta[name="fc:miniapp"]').getAttribute('content');
     if (w === 1440 && embed) {

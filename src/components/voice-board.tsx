@@ -265,6 +265,14 @@ export function VoiceBoard({ fallback }: { fallback: React.ReactNode }) {
     setCurrent(j);
     setDirty(true);
   };
+  // A shot that starts inside a sentence (a cut moved a word at a time) holds no sentence's start: the editor shows the
+  // sentence it falls in, after "…", so its words are never blank (Phase 2). The speech's own text, as everywhere.
+  const shotWords = (s: Shot) => {
+    const own = sentencesIn(t, s);
+    if (own.length) return own.map(sentenceText).join(' ');
+    const n = sentenceAt(t, s.start + 0.05);
+    return n === null ? '' : `… ${sentenceText(n)}`;
+  };
   const nudgeEnd = (dir: -1 | 1) => {
     const next = stepCut(t, cuts, current, dir);
     if (next) setAll(next);
@@ -644,7 +652,7 @@ export function VoiceBoard({ fallback }: { fallback: React.ReactNode }) {
               </>
             )}
           </div>
-          <blockquote className="vb-words"><span className="vr-tag">{d.draft.take?.improvised ? 'Your words' : (d.draft.speech?.label?.text ?? 'Book')}</span> {sentencesIn(t, shot).map(sentenceText).join(' ')}</blockquote>
+          <blockquote className="vb-words"><span className="vr-tag">{d.draft.take?.improvised ? 'Your words' : (d.draft.speech?.label?.text ?? 'Book')}</span> {shotWords(shot)}</blockquote>
           <PublishedTextField id={`vb-desc-${shot.key}`} label="What the shot shows (your words)" value={shot.description} onChange={(v) => edit({ description: v })} rows={3} maxLength={600} />
           {/* In the scene or an insert (Nate, 2026-11-22): only the person makes an insert; a shot starts in the scene. */}
           <fieldset className="vb-insert">
