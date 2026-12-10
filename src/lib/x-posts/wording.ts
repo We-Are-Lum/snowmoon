@@ -24,8 +24,12 @@ export const CARD = {
   redraftOf: (link: string, name: string) => `Redraft of ${link}, by ${name}.`,
   approvedBy: (names: string[], n: number, of: number) => (names.length ? `Approved by ${names.join(', ')} · ${n} of ${of}` : `${n} of ${of} approvals`),
   needsLead: `Needs ${LEADS_TEXT}`,
-  /** What a card still needs, with one lead in: another lead, or enough people to make 3 (owner, 2026-12-09). */
-  needsLeadOrPeople: (people: number) => (people === 1 ? `Needs one more person, or another of ${LEADS_LIST}` : `Needs another of ${LEADS_LIST}, or ${people} more people`),
+  /**
+   * What a card still needs, with one lead in (owner, 2026-12-09). With one lead and one other person, any approval makes
+   * it ready: "Needs one more approval." (the owner's reread, 2026-12-09, item 1). With the lead alone: another lead, or 2
+   * more people (reread ok, item 2).
+   */
+  needsLeadOrPeople: (people: number) => (people === 1 ? 'Needs one more approval.' : `Needs another of ${LEADS_LIST}, or ${people} more people`),
   length: (count: number, max: number, usd: number) => `${count} of ${max} characters · costs about $${usd < 0.1 ? usd.toFixed(3) : usd.toFixed(2)} to post`,
   footer: (account: string, of: number, leads: number) => `Posts to @${account} once ${of} people approve, one of them ${LEADS_TEXT}, or once ${leads} of ${LEADS_LIST} approve.`,
   wouldPost: 'Would post now (posting is off).',

@@ -116,7 +116,8 @@ post's ID and what X charged. The card shows the latest state; the full log is o
 - "Proposed by {name}"
 - "Approved by {names} · {n} of 3"
 - When no lead has approved yet: "Needs Nate, Garance or Luis"
-- With one lead, and one person short of 3: "Needs one more person, or another of Nate, Garance and Luis" (2026-12-09)
+- With one lead, and one person short of 3: "Needs one more approval." (2026-12-09; the owner's reread changed it from
+  "Needs one more person, or another of Nate, Garance and Luis")
 - With one lead alone: "Needs another of Nate, Garance and Luis, or 2 more people" (2026-12-09)
 - "{count} of 280 characters · costs about {$0.015 or $0.20} to post"
 - Footer: "Posts to @{account} once 3 people approve, one of them Nate, Garance or Luis, or once 2 of Nate, Garance and
