@@ -39,7 +39,7 @@ type Version = {
   earlierPicks: { refVersionId: number; refItemId: number; currentVersionId: number; currentN: number }[]; answers: { noteId: number; body: string }[];
 };
 type ItemData = { item: { id: number; kind: string; label: string; boardId: number; boardTitle: string; boardKind: string }; pick: number | null; versions: Version[]; thread: ThreadNote[]; lead: boolean; me: number;
-  picks: { versionId: number; n: number; by: number; at: string }[]; chosenAs: string | null; moveTo: { id: number; title: string }[] };
+  picks: { versionId: number; n: number; by: number; at: string }[]; chosenAs: string | null; moveTo: { id: number; title: string }[]; uploads?: { open: boolean } };
 type RunData = { id: number; changes: { change: string; notes: number[] }[]; capUsd: number; costUsd: number; overCap: boolean; calls: number; callsAdded: number; approvedWords: string; agentName: string | null; madeAt: string; versions: { id: number; n: number; itemId: number; label: string; width: number; height: number; costUsd: number }[] };
 
 export const who = (person: number) => (WORKING_GROUPS.handles[person] ? `@${WORKING_GROUPS.handles[person]}` : `person ${person}`);
@@ -274,6 +274,7 @@ function GroupPage({ group, fallback }: { group: string; fallback: ReactNode }) 
       <h1>{d.group.name}</h1>
       <p className="gr-note gr-muted">Lead {who(d.group.lead)} · members {d.group.members.map(who).join(', ')} · you are the {d.role}</p>
       <Private />
+      <UploadTop group={group} open={d.uploads.open} />
       <ChosenStrip group={group} tiles={d.chosen ?? []} lead={lead} />
       <Home group={group} d={d} onChange={g.reload} />
       {[['Scenes', scenes, 'scene'], ['Studies', studies, 'study']].map(([title, list, kind]) => (
@@ -386,6 +387,16 @@ function ReviewLinkButton({ group, kind, id, links, onChange }: { group: string;
   );
 }
 
+/**
+ * "Upload a picture" near the top of the group's page and of every Shot and Design (Nate, 2026-12-09, after the call
+ * with Garance: "Upload is hard to find: Garance only found it at the bottom"). Only while the group takes Uploads; the
+ * Uploads section further down still explains what an Upload is, or why they're off.
+ */
+function UploadTop({ group, open }: { group: string; open: boolean }) {
+  if (!open) return null;
+  return <div className="gr-row gr-upload-top"><Link className="gr-btn" data-strong="true" href={`/groups/${group}/upload`}>Upload a picture</Link></div>;
+}
+
 function Uploads({ group, data, onChange }: { group: string; data: GroupData; onChange: () => void }) {
   const lead = data.role === 'lead';
   return (
@@ -452,6 +463,7 @@ function ItemPage({ group, id, fallback }: { group: string; id: number; fallback
         picked: d.pick !== null, marked: !!shown && shown.earlierPicks.length > 0, answeredForYou: d.thread.filter((t) => t.state === 'answered' && t.person === d.me).length,
       })} />
       <Private />
+      <UploadTop group={group} open={d.uploads?.open === true} />
       {d.versions.length === 0 && <p className="gr-note gr-muted">No Version yet. Versions come from a Run.</p>}
       <PickHistory picks={d.picks} />
       {d.lead && <Arrange group={group} itemId={d.item.id} kind={d.item.kind} boardKind={d.item.boardKind} label={d.item.label} chosenAs={d.chosenAs} moveTo={d.moveTo} onChange={g.reload} />}
