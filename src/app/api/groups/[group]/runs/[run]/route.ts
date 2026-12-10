@@ -1,9 +1,12 @@
 import { getPerson } from '~/lib/auth';
-import { isMember } from '~/lib/groups/access';
+import { groupByKey, isMember } from '~/lib/groups/access';
 import { groupDb, idParam, json, noDb, notFound } from '~/lib/groups/http';
-import { runView } from '~/lib/groups/store';
+import { runRound, runView } from '~/lib/groups/store';
 
-/** One Run: its changes, the cap and the lead's words, its cost, and the Versions it made. Members only. */
+/**
+ * One Run: its changes, the cap and the lead's words, its cost, the Versions it made, and who has gone through it (Nate,
+ * 2026-12-09: rounds; ready once two members have given feedback; never started on its own). Members only.
+ */
 export async function GET(request: Request, { params }: { params: Promise<{ group: string; run: string }> }) {
   const { group, run } = await params;
   const person = await getPerson(request);
@@ -13,5 +16,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ grou
   const sql = groupDb();
   if (!sql) return noDb();
   const r = await runView(sql, group, id);
-  return r ? json(r) : notFound();
+  if (!r) return notFound();
+  const g = groupByKey(group)!;
+  const members = [...new Set([g.lead, ...g.members])];
+  return json({ ...r, round: await runRound(sql, group, id, members, person) });
 }

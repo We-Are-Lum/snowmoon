@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ACTIVITY_WORDS, ARRANGE_WORDS, CHIP_WORDS, CHOSEN_WORDS, FILTER_WORDS, HOME_WORDS, KIND_WORDS, STATE_WORDS, THREAD_WORDS } from '~/lib/groups/review-words';
+import { ACTIVITY_WORDS, ARRANGE_WORDS, CHIP_WORDS, CHOSEN_WORDS, FILTER_WORDS, GO_WORDS, HOME_WORDS, KIND_WORDS, ROUND_WORDS, STATE_WORDS, THREAD_WORDS } from '~/lib/groups/review-words';
 import { GroupTextField } from './group-text-field';
 import { send, useGet, VersionPicture, who, type Board, type GroupData, type Item } from './groups-app';
 
@@ -218,6 +218,7 @@ export function Home({ group, d, onChange }: { group: string; d: GroupData; onCh
             <h3>{HOME_WORDS.newSince(fresh.length)}</h3>
             <div className="gr-grid gr-grid-strip">{fresh.slice(0, SHOW).map((i) => <ItemCard key={i.id} group={group} i={i} />)}</div>
             <div className="gr-row">
+              <Link className="gr-btn" data-strong="true" href={`/groups/${group}/go-through/new`}>{GO_WORDS.goNew}</Link>
               {fresh.length > SHOW && <span className="gr-note gr-muted">{HOME_WORDS.andMore(fresh.length - SHOW)}</span>}
               <button className="gr-btn" onClick={async () => { await send(`/api/groups/${group}/seen`, 'POST', { all: true }); onChange(); }}>{HOME_WORDS.markAllSeen}</button>
             </div>
@@ -250,7 +251,7 @@ export function Home({ group, d, onChange }: { group: string; d: GroupData; onCh
         )}
         <h3>{HOME_WORDS.runsRunning}</h3>
         {running.length === 0 ? <p className="gr-note gr-muted">{HOME_WORDS.noRuns}</p> : (
-          <ul className="gr-list">{running.map((r) => <li key={r.id}><Link href={`/groups/${group}/run/${r.id}`}>Run {r.id}</Link><span>{HOME_WORDS.runLine(r.changes.length, usd(r.costUsd), usd(r.capUsd))}</span></li>)}</ul>
+          <ul className="gr-list">{running.map((r) => <li key={r.id}><Link href={`/groups/${group}/run/${r.id}`}>Run {r.id}</Link><span>{HOME_WORDS.runLine(r.changes.length, usd(r.costUsd), usd(r.capUsd))}</span>{r.ready && <span className="gr-chip" data-kind="review">{ROUND_WORDS.chip}</span>}</li>)}</ul>
         )}
       </Strip>
       <Strip id="h-current" title={HOME_WORDS.current}>
@@ -318,6 +319,7 @@ export function BoardPage({ group, id, fallback, crumbs }: { group: string; id: 
       {crumbs(b)}
       <p className="gr-kicker">{b.kind === 'scene' ? 'Scene' : 'Study'}</p>
       <h1>{b.title}</h1>
+      {b.items.length > 0 && <div className="gr-row"><Link className="gr-btn" data-strong="true" href={`/groups/${group}/go-through/board/${b.id}`}>{GO_WORDS.goBoard(b.kind)}</Link></div>}
       <div className="gr-row gr-filters" role="group" aria-label="Show">
         {FILTERS.map((f) => {
           const k = b.items.filter((i) => keep(f, i)).length;

@@ -95,6 +95,46 @@ export const THREAD_WORDS = {
   looksRightHint: (n: number) => `Tells the lead Version ${n} looks right to you. Never counted.`,
 } as const;
 
+/** "Go through" (Review mode, named so on screen: Nate, 2026-12-09) and Compare. */
+export const GO_WORDS = {
+  title: 'Go through',
+  setNew: 'New since you last looked',
+  setRun: (id: number) => `Run ${id}`,
+  of: (k: number, n: number) => `${k} of ${n}`,
+  versionLine: (item: string, n: number) => `${item} · Version ${n}`,
+  answers: (who: string, body: string) => `Answers ${who}: “${body}”`,
+  before: (n: number) => `Before: Version ${n}`,
+  showingBefore: (n: number) => `Showing Version ${n}, the one before`,
+  hint: 'Swipe, or use the arrow keys.',
+  looksRight: 'Looks right',
+  askForChange: 'Ask for a change',
+  question: 'Question',
+  skip: 'Skip',
+  previous: 'Previous',
+  send: 'Send and go on',
+  cancel: 'Cancel',
+  askLabel: 'What should change?',
+  questionLabel: 'Your question',
+  summary: (looked: number, asks: number, questions: number) => `${looked} looked at, ${asks} ask${asks === 1 ? '' : 's'} for a change, ${questions} question${questions === 1 ? '' : 's'}.`,
+  done: 'All done.',
+  back: 'Back to the group',
+  empty: 'Nothing to go through here.',
+  goNew: 'Go through these',
+  goBoard: (kind: string) => `Go through this ${kind === 'scene' ? 'Scene' : 'Study'}`,
+  goRun: 'Go through this Run',
+  open: 'Open its page',
+} as const;
+
+export const COMPARE_WORDS = {
+  heading: 'Compare',
+  first: 'First',
+  second: 'Second',
+  version: (n: number) => `Version ${n}`,
+  show: (n: number) => `Show Version ${n}`,
+  showing: (n: number) => `Showing Version ${n}`,
+  same: 'Choose two different Versions.',
+} as const;
+
 /** "Chosen for this group" (Nate, 2026-12-09): the city, the drawing style and each character, with their current picks. */
 export const CHOSEN_WORDS = {
   heading: 'Chosen for this group',
@@ -118,4 +158,18 @@ export const ARRANGE_WORDS = {
   nowhere: (kind: string) => `This group has no other ${kind === 'scene' ? 'Scene' : 'Study'} yet.`,
   picked: (n: number, date: string) => `Picked: v${n}, since ${date}.`,
   before: (list: string) => `Picked before: ${list}.`,
+} as const;
+
+/** Rounds (Nate, 2026-12-09): who has gone through a Run, and whether it is ready for the next. */
+export const ROUND_WORDS = {
+  heading: 'Who has gone through it',
+  /** Another member: only whether they went through it and left notes (Nate, 2026-12-09), never how many. */
+  other: (who: string, through: boolean, noted: boolean) => `${who}: ${through ? 'went through it' : 'not yet'}, ${noted ? 'left notes' : 'no notes yet'}`,
+  /** You: your own numbers too. */
+  self: (who: string, through: boolean, looked: number, of: number, noted: boolean) =>
+    `${who} (you): ${through ? 'went through it' : `looked at ${looked} of ${of}`}, ${noted ? 'left notes' : 'no notes yet'}`,
+  ready: (k: number) => `Ready for the next Run: ${k} members have given feedback.`,
+  notReady: (k: number, need: number) => `Not ready yet: ${k} of the ${need} needed have given feedback.`,
+  leadOnly: 'The lead starts the next Run; nothing starts on its own.',
+  chip: 'Ready for the next Run',
 } as const;

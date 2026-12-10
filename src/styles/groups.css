@@ -115,3 +115,11 @@ a.gr-btn[data-strong='true'] { color: var(--btn-ink); }
 .gr-filter[aria-pressed='true'] { background: var(--btn); color: var(--btn-ink); }
 .gr-strip h3 a { display: inline-block; min-height: 44px; line-height: 44px; }
 .gr-upload-top { margin: 8px 0 4px; }
+/* Go through and Compare (Nate, 2026-12-09). */
+.gr-go-pic { touch-action: pan-y; margin: 8px 0; }
+.gr-go-pic img { width: 100%; height: auto; }
+.gr-go-actions .gr-btn { flex: 1 1 auto; }
+.gr-compare-side { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.gr-compare-pic { margin: 8px 0; }
+.gr-compare-pic figcaption { font-family: var(--label); font-size: 13px; color: var(--muted); margin-top: 4px; }
+.gr-go-item h2 a { display: inline-flex; align-items: center; min-height: 44px; }
