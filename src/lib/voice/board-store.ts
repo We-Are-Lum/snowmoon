@@ -17,8 +17,16 @@ export async function boardSource(sql: postgres.Sql, fid: number, draftId: strin
   const [d] = await sql`select id, fid, kind, preset_id, recipe, made_at, published_at from studio.voice_drafts where id = ${draftId}`;
   if (!d) return null;
   const kind = d.kind as 'performance' | 'reading';
-  // A performance is its person's alone, and only while unpublished; a reading is shared.
-  if (kind === 'performance' && (Number(d.fid) !== fid || d.published_at)) return null;
+  // A performance is its person's alone, and only while unpublished; a reading is shared. Phase 2 (Nate, 2026-12-10):
+  // its maker may also storyboard it while it is published as their Part A take (the take itself never changes: only
+  // the storyboard's own versions and pictures are saved, and such a storyboard can't be published).
+  if (kind === 'performance' && Number(d.fid) !== fid) return null;
+  let takeId: string | null = null;
+  if (kind === 'performance' && d.published_at) {
+    const [tk] = await sql`select id from studio.voice_publications where draft_id = ${draftId} and fid = ${fid} and kind = 'take' and taken_down_at is null and hidden_at is null`;
+    if (!tk) return null;
+    takeId = tk.id as string;
+  }
   const audio = await sql`select n, role, sentence, replaces_start::float8 as "replacesStart", replaces_end::float8 as "replacesEnd", seconds::float8 as seconds, bytes from studio.voice_draft_audio where draft_id = ${draftId} order by n`;
   const recipe = d.recipe as { timeline?: Timeline; preset?: { name?: string }; speech?: { id: string; title: string } };
   let timing: ReadingTiming | null = null;
@@ -26,12 +34,12 @@ export async function boardSource(sql: postgres.Sql, fid: number, draftId: strin
     const [t] = await sql`select model, timeline, check_result, credits, transcript_deleted from studio.voice_reading_timings where draft_id = ${draftId}`;
     if (t) timing = { model: t.model as string, timeline: t.timeline as Timeline, check: t.check_result as ReadingTiming['check'], credits: (t.credits as number | null) ?? null, transcriptDeleted: Boolean(t.transcript_deleted) };
   }
-  return { id: d.id as string, kind, owner: Number(d.fid), presetId: d.preset_id as string, recipe, timeline: kind === 'reading' ? (timing?.timeline ?? null) : (recipe.timeline ?? null), timing, audio };
+  return { id: d.id as string, kind, takeId, owner: Number(d.fid), presetId: d.preset_id as string, recipe, timeline: kind === 'reading' ? (timing?.timeline ?? null) : (recipe.timeline ?? null), timing, audio };
 }
 
-/** This person's live publication of a board on this draft, if any. */
+/** This person's live publication of a board on this draft, if any (a Part A take on it isn't one: Phase 2). */
 export async function livePublication(sql: postgres.Sql, fid: number, draftId: string) {
-  const [p] = await sql`select id from studio.voice_publications where draft_id = ${draftId} and fid = ${fid} and taken_down_at is null`;
+  const [p] = await sql`select id from studio.voice_publications where draft_id = ${draftId} and fid = ${fid} and kind = 'storyboard' and taken_down_at is null`;
   return p ? (p.id as string) : null;
 }
 

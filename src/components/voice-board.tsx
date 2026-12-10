@@ -10,7 +10,7 @@ import { VoiceAllowance, nextAllowance, type Allowance } from '~/components/voic
 import { withReset } from '~/lib/challenge/model-wording';
 import { useChallengeModel } from '~/components/challenge-model-row';
 import type { ModelRowEntry } from '~/lib/challenge/models';
-import { applyCoverage, boardNotes, cutNear, emptyScene, pictureBlocked, SCENE, sentenceAt, sentenceBoundaries, sentencesIn, shotAt, shotReferences, shotsFromCuts, snapToWordEnd, type Note, type Scene, type Shot, type Timeline } from '~/lib/voice/board';
+import { applyCoverage, boardNotes, cutNear, emptyScene, midCuts, pictureBlocked, SCENE, sentenceAt, sentenceBoundaries, sentencesIn, shotAt, shotReferences, shotsFromCuts, snapToWordEnd, stepCut, swapShots, type Note, type Scene, type Shot, type Timeline } from '~/lib/voice/board';
 import { joinAudio } from '~/lib/voice/join-audio';
 import { CLOSING, emptyClosing, type Closing, type CreditLine } from '~/lib/voice/closing';
 import { saveVideo, videoType } from '~/lib/voice/video';
@@ -256,6 +256,27 @@ export function VoiceBoard({ fallback }: { fallback: React.ReactNode }) {
   const endDrag = () => setTimeout(() => (drag.current = null), 0);
 
   const shot = shots[current];
+  // Phase 2 (Nate, 2026-12-10): move a shot earlier or later (it trades places with its neighbour and keeps its words,
+  // camera and pictures), and move its end a word at a time, for retiming on a phone where dragging is coarse.
+  const moveShot = (dir: -1 | 1) => {
+    const j = current + dir;
+    if (j < 0 || j >= shots.length) return;
+    setShots(applyCoverage(swapShots(shots, current, j)));
+    setCurrent(j);
+    setDirty(true);
+  };
+  // A shot that starts inside a sentence (a cut moved a word at a time) holds no sentence's start: the editor shows the
+  // sentence it falls in, after "…", so its words are never blank (Phase 2). The speech's own text, as everywhere.
+  const shotWords = (s: Shot) => {
+    const own = sentencesIn(t, s);
+    if (own.length) return own.map(sentenceText).join(' ');
+    const n = sentenceAt(t, s.start + 0.05);
+    return n === null ? '' : `… ${sentenceText(n)}`;
+  };
+  const nudgeEnd = (dir: -1 | 1) => {
+    const next = stepCut(t, cuts, current, dir);
+    if (next) setAll(next);
+  };
   // Every change re-runs the camera rule over the shots whose camera the person hasn't picked (inserts are skipped).
   const edit = (patch: Partial<Shot>) => {
     setShots(applyCoverage(shots.map((s, i) => (i === current ? { ...s, ...patch } : s))));
@@ -398,6 +419,7 @@ export function VoiceBoard({ fallback }: { fallback: React.ReactNode }) {
   // The speech's own words (never the transcription's), by sentence.
   const sentenceText = (n: number | null) => (n === null ? '' : (d.draft.sentences.find((x) => x.n === n)?.text ?? ''));
   const boundaries = sentenceBoundaries(t);
+  const mids = midCuts(t, cuts);
   // Ephelion's look: his published sheets (Nate, 2026-11-21: "one published Ephelion picture or sheet").
   const looks = d.sheets.characters.filter((c) => /ephelion/i.test(`${c.title} ${c.entity}`));
   const blocked = shot ? pictureBlocked({ real: d.making.real, standIn: d.making.standIn, description: shot.description, angle: shot.angle, tries: triesMade[shot.key] ?? 0, maxTries: d.making.limits.maxTriesPerShot, insert: shot.insert, sceneKept: Boolean(scene.kept) }) : null;
@@ -531,12 +553,21 @@ export function VoiceBoard({ fallback }: { fallback: React.ReactNode }) {
             const b = boundaries[i];
             const cut = b ? cutNear(cuts, b.at) : null;
             const startsShot = i === 0 || (boundaries[i - 1] && cutNear(cuts, boundaries[i - 1].at) !== null);
-            // Counted from the toggles themselves, so the label always agrees with what is ticked.
-            const shotNo = 1 + boundaries.slice(0, i).filter((bb) => cutNear(cuts, bb.at) !== null).length;
+            // Counted from the cuts themselves (a cut moved inside a sentence counts too: Phase 2), so the label always
+            // agrees with the strip and the shot editor.
+            const shotNo = i === 0 ? 1 : 1 + cuts.filter((c) => c < boundaries[i - 1].at + 0.35).length;
+            const inside = mids.filter((m) => m.n === x.n);
             return (
               <li key={x.n}>
                 {startsShot && shotNo > 0 && <span className="vb-cutlist-shot">Shot {shotNo}</span>}
                 <span className="vb-cutlist-text">{sentenceText(x.n)}</span>
+                {/* DRAFT wording (Phase 2, 2026-12-10), for Nate's reread. */}
+                {inside.map((m) => (
+                  <span key={m.at} className="vb-cutlist-mid">
+                    Shot {1 + cuts.filter((c) => c <= m.at).length} starts inside this sentence, at {fmt(m.at)}.{' '}
+                    <button type="button" className="vb-link" onClick={() => setAll(cuts.filter((c) => c !== m.at))}>Remove this cut</button>
+                  </span>
+                ))}
                 {b && (
                   <label className="vb-toggle">
                     <input type="checkbox" checked={cut !== null} disabled={cut === null && shots.length >= d.making.limits.maxShots} onChange={() => setAll(cut !== null ? cuts.filter((c) => c !== cut) : [...cuts, b.at])} />
@@ -610,7 +641,18 @@ export function VoiceBoard({ fallback }: { fallback: React.ReactNode }) {
             <h2 id="vb-shot-h">3. Shot {current + 1} of {shots.length}{shot.insert ? ' · Insert, outside the scene' : ''}</h2>
             <span className="vr-small">{fmt(shot.start)} – {fmt(shot.end)} · {(shot.end - shot.start).toFixed(1)} s</span>
           </div>
-          <blockquote className="vb-words"><span className="vr-tag">{d.draft.take?.improvised ? 'Your words' : (d.draft.speech?.label?.text ?? 'Book')}</span> {sentencesIn(t, shot).map(sentenceText).join(' ')}</blockquote>
+          {/* Move and retime (Phase 2, 2026-12-10). DRAFT wording, for Nate's reread. */}
+          <div className="vb-move" role="group" aria-label="Move and retime this shot">
+            <button type="button" className="vr-btn vr-quiet vr-small-btn" onClick={() => moveShot(-1)} disabled={current === 0}>Move earlier</button>
+            <button type="button" className="vr-btn vr-quiet vr-small-btn" onClick={() => moveShot(1)} disabled={current === shots.length - 1}>Move later</button>
+            {current < cuts.length && (
+              <>
+                <button type="button" className="vr-btn vr-quiet vr-small-btn" onClick={() => nudgeEnd(-1)} disabled={!stepCut(t, cuts, current, -1)}>End a word sooner</button>
+                <button type="button" className="vr-btn vr-quiet vr-small-btn" onClick={() => nudgeEnd(1)} disabled={!stepCut(t, cuts, current, 1)}>End a word later</button>
+              </>
+            )}
+          </div>
+          <blockquote className="vb-words"><span className="vr-tag">{d.draft.take?.improvised ? 'Your words' : (d.draft.speech?.label?.text ?? 'Book')}</span> {shotWords(shot)}</blockquote>
           <PublishedTextField id={`vb-desc-${shot.key}`} label="What the shot shows (your words)" value={shot.description} onChange={(v) => edit({ description: v })} rows={3} maxLength={600} />
           {/* In the scene or an insert (Nate, 2026-11-22): only the person makes an insert; a shot starts in the scene. */}
           <fieldset className="vb-insert">
