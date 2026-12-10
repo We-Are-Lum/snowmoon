@@ -180,7 +180,7 @@ export async function siteTest(pg: PGlite, sql: postgres.Sql, check: Check, proo
   await command('ana', 'A non-lead and a lead.');
   const pm = await lastId();
   const mm = await messageOf(pm);
-  check('a non-lead and a lead: not ready, the card says one more person or another lead', said(await click('nate', 'approve', pm)) === W.REPLY.approved(2, 3) && !(await events(pm)).includes('would_post') && cardText(lastCard(mm)).includes(W.CARD.needsLeadOrPeople(1)));
+  check('a non-lead and a lead: not ready, the card says "Needs one more approval."', said(await click('nate', 'approve', pm)) === W.REPLY.approved(2, 3) && !(await events(pm)).includes('would_post') && cardText(lastCard(mm)).includes(W.CARD.needsLeadOrPeople(1)));
   check('then a second lead: ready (3 people, two of them leads)', said(await click('garance', 'approve', pm)) === W.REPLY.approvedReady);
   check('the footer states both ways', cardText(lastCard(mm)).length > 0 && (lastCard(mm)?.embeds[0] as unknown as { footer: { text: string } }).footer.text === W.CARD.footer('snowmoon_party', 3, 2));
 
