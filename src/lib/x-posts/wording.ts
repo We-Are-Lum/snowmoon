@@ -6,6 +6,8 @@
  */
 
 export const LEADS_TEXT = 'Nate, Garance or Luis';
+/** The leads as a group: "2 of Nate, Garance and Luis". */
+export const LEADS_LIST = 'Nate, Garance and Luis';
 
 export const COMMAND = {
   name: 'xpost',
@@ -22,8 +24,14 @@ export const CARD = {
   redraftOf: (link: string, name: string) => `Redraft of ${link}, by ${name}.`,
   approvedBy: (names: string[], n: number, of: number) => (names.length ? `Approved by ${names.join(', ')} · ${n} of ${of}` : `${n} of ${of} approvals`),
   needsLead: `Needs ${LEADS_TEXT}`,
+  /**
+   * What a card still needs, with one lead in (owner, 2026-12-09). With one lead and one other person, any approval makes
+   * it ready: "Needs one more approval." (the owner's reread, 2026-12-09, item 1). With the lead alone: another lead, or 2
+   * more people (reread ok, item 2).
+   */
+  needsLeadOrPeople: (people: number) => (people === 1 ? 'Needs one more approval.' : `Needs another of ${LEADS_LIST}, or ${people} more people`),
   length: (count: number, max: number, usd: number) => `${count} of ${max} characters · costs about $${usd < 0.1 ? usd.toFixed(3) : usd.toFixed(2)} to post`,
-  footer: (account: string, of: number) => `Posts to @${account} once ${of} people approve, one of them ${LEADS_TEXT}.`,
+  footer: (account: string, of: number, leads: number) => `Posts to @${account} once ${of} people approve, one of them ${LEADS_TEXT}, or once ${leads} of ${LEADS_LIST} approve.`,
   wouldPost: 'Would post now (posting is off).',
   posting: 'Posting to X…',
   withdrawn: (name: string, date: string) => `Withdrawn by ${name}, ${date}.`,
@@ -50,7 +58,7 @@ export const BUTTON = {
 export const CONFIRM = {
   withdraw: "Withdraw this proposal? It can't be undone.",
   delete: "Delete this post from X? It can't be undone.",
-  redraft: 'Delete this post from X and start a new card with its text? The new card needs 3 approvals again.',
+  redraft: 'Delete this post from X and start a new card with its text? The new card needs approving again, like any new card.',
 } as const;
 
 export const EDIT_BOX = { title: 'Edit the post', post: 'Post', link: 'Link (optional)' } as const;
@@ -59,6 +67,7 @@ export const EDIT_BOX = { title: 'Edit the post', post: 'Post', link: 'Link (opt
 export const REPLY = {
   notTeam: `Only the X posts team can do this. Ask ${LEADS_TEXT} for the role.`,
   approved: (n: number, of: number) => `Approved: ${n} of ${of}.`,
+  approvedReady: 'Approved: ready to post.',
   unapproved: 'Your approval is taken back.',
   notProposer: 'Only the person who proposed this can do that.',
   notLead: `Only ${LEADS_TEXT} can withdraw a suggestion.`,
@@ -90,6 +99,6 @@ export const REPLY = {
   off: 'X posts are switched off on the site.',
   postOff: 'Posting is off on the site, so nothing goes to X yet.',
   deleting: 'Deleting from X…',
-  notReady: 'This needs 3 approvals, one of them from Nate, Garance or Luis, before it can post.',
+  notReady: `This needs 3 approvals, one of them from ${LEADS_TEXT}, or 2 from ${LEADS_LIST}, before it can post.`,
   wrongServer: 'This only works in the Snowmoon server.',
 } as const;
