@@ -1,7 +1,7 @@
 {
  "about": "DRAFT. Every model call of this pass (adaptations/ephelion/part-b-libraries) and its reported cost (studio kit, 2026-12-11).",
  "cap_usd": 6,
- "spent_usd": 3.032081,
+ "spent_usd": 3.30238,
  "calls": [
   {
    "id": "study-eyes-v1",
@@ -359,6 +359,34 @@
    "cost_usd": 0.067246,
    "at": "2026-12-11T19:31:34.510Z",
    "request_id": "gen_01M9K9CPJ37XMQNP8TXDEQQFSV"
+  },
+  {
+   "id": "world-glasscrown-warm-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.067416,
+   "at": "2026-12-11T22:38:18.877Z",
+   "request_id": "gen_01M9KM2F2E9MP8FMV3A31Q845F"
+  },
+  {
+   "id": "cut-natural-way-dishes-v4",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.067631,
+   "at": "2026-12-11T22:39:33.892Z",
+   "request_id": "gen_01M9KM4WG78BQSHW12GYYAKGCH"
+  },
+  {
+   "id": "cut-natural-way-north-v3",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.067586,
+   "at": "2026-12-11T22:39:34.297Z",
+   "request_id": "gen_01M9KM4WFVK7HJ1E5V3CRRA183"
+  },
+  {
+   "id": "cut-natural-way-clinic-v4",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.067666,
+   "at": "2026-12-11T22:39:37.288Z",
+   "request_id": "gen_01M9KM4ZD04PM2KC1V7XVSKF6M"
   }
  ],
  "reservations": []

@@ -17,7 +17,9 @@
 -- select, insert, and update withdrawn_at only; never delete. (Version 2, 2026-12-11: version 1 left the schema's default
 -- privileges in place, so studio_writer could rewrite an entry's board_version; caught on a real Postgres 17. Version 3,
 -- 2026-12-11, after an independent test: service_role is revoked too (production's default privileges give it every
--- right, as 0032 notes), and the read-back uses its own speech id, so it can be run again once real entries exist.) Private: no policy or grant for anon or authenticated.
+-- right, as 0032 notes), and the read-back uses its own speech id, so it can be run again once real entries exist.
+-- Version 4, 2026-12-11, after Claude's test on Postgres 16: insert on the named columns only (an entry was back-dated a
+-- week as studio_writer), a withdrawal can't be dated in the future, and D refuses once any entry exists.) Private: no policy or grant for anon or authenticated.
 -- Whether, when and how entries are shown in public is not decided here (Part B's rules and Terms come with the release).
 
 -- ===================================================================================================== A. dry run
@@ -41,11 +43,13 @@ drop policy if exists writer_insert on studio.part_b_entries;
 drop policy if exists writer_withdraw on studio.part_b_entries;
 create policy writer_read on studio.part_b_entries for select to studio_writer using (true);
 create policy writer_insert on studio.part_b_entries for insert to studio_writer with check (withdrawn_at is null);
-create policy writer_withdraw on studio.part_b_entries for update to studio_writer using (withdrawn_at is null) with check (withdrawn_at is not null);
+create policy writer_withdraw on studio.part_b_entries for update to studio_writer using (withdrawn_at is null) with check (withdrawn_at is not null and withdrawn_at <= now());
 -- The schema's default privileges give studio_writer more on a new table: all of it is taken back first, then only
 -- what is written here is granted.
 revoke all on studio.part_b_entries from public, anon, authenticated, studio_writer, service_role;
-grant select, insert on studio.part_b_entries to studio_writer;
+grant select on studio.part_b_entries to studio_writer;
+-- Insert on the entry's own columns only: id, entered_at and withdrawn_at always take their defaults (v4).
+grant insert (fid, speech_id, scene, draft_id, board_version) on studio.part_b_entries to studio_writer;
 grant update (withdrawn_at) on studio.part_b_entries to studio_writer;
 rollback;
 
@@ -70,11 +74,13 @@ drop policy if exists writer_insert on studio.part_b_entries;
 drop policy if exists writer_withdraw on studio.part_b_entries;
 create policy writer_read on studio.part_b_entries for select to studio_writer using (true);
 create policy writer_insert on studio.part_b_entries for insert to studio_writer with check (withdrawn_at is null);
-create policy writer_withdraw on studio.part_b_entries for update to studio_writer using (withdrawn_at is null) with check (withdrawn_at is not null);
+create policy writer_withdraw on studio.part_b_entries for update to studio_writer using (withdrawn_at is null) with check (withdrawn_at is not null and withdrawn_at <= now());
 -- The schema's default privileges give studio_writer more on a new table: all of it is taken back first, then only
 -- what is written here is granted.
 revoke all on studio.part_b_entries from public, anon, authenticated, studio_writer, service_role;
-grant select, insert on studio.part_b_entries to studio_writer;
+grant select on studio.part_b_entries to studio_writer;
+-- Insert on the entry's own columns only: id, entered_at and withdrawn_at always take their defaults (v4).
+grant insert (fid, speech_id, scene, draft_id, board_version) on studio.part_b_entries to studio_writer;
 grant update (withdrawn_at) on studio.part_b_entries to studio_writer;
 commit;
 
@@ -83,12 +89,17 @@ commit;
 -- do $$
 -- declare d uuid; f bigint; v int; e uuid; n int;
 -- begin
---   if not has_table_privilege('studio_writer', 'studio.part_b_entries', 'select') or not has_table_privilege('studio_writer', 'studio.part_b_entries', 'insert')
+--   if not has_table_privilege('studio_writer', 'studio.part_b_entries', 'select') or has_table_privilege('studio_writer', 'studio.part_b_entries', 'insert')
 --      or has_table_privilege('studio_writer', 'studio.part_b_entries', 'delete') or has_table_privilege('studio_writer', 'studio.part_b_entries', 'truncate')
 --      or has_table_privilege('anon', 'studio.part_b_entries', 'select') or has_table_privilege('authenticated', 'studio.part_b_entries', 'select')
 --      or has_table_privilege('service_role', 'studio.part_b_entries', 'delete') or has_table_privilege('service_role', 'studio.part_b_entries', 'select')
 --      or not has_column_privilege('studio_writer', 'studio.part_b_entries', 'withdrawn_at', 'update') or has_column_privilege('studio_writer', 'studio.part_b_entries', 'board_version', 'update') then
 --     raise exception 'READ-BACK FAILED: the rights are not as written'; end if;
+--   if has_column_privilege('studio_writer', 'studio.part_b_entries', 'entered_at', 'insert') or has_column_privilege('studio_writer', 'studio.part_b_entries', 'withdrawn_at', 'insert')
+--      or has_column_privilege('studio_writer', 'studio.part_b_entries', 'id', 'insert') or not has_column_privilege('studio_writer', 'studio.part_b_entries', 'board_version', 'insert') then
+--     raise exception 'READ-BACK FAILED: studio_writer can set an entry''s id or dates, or can''t write its board'; end if;
+--   if not exists (select 1 from pg_policies where schemaname = 'studio' and tablename = 'part_b_entries' and policyname = 'writer_withdraw' and with_check ~ 'withdrawn_at <= now\(\)') then
+--     raise exception 'READ-BACK FAILED: a withdrawal could be dated in the future'; end if;
 --   -- A realistic entry: a saved board as the site saves one (a Part B board is a voice_boards row marked scene.partB),
 --   -- written here inside this transaction on an existing draft, then entered, entered again, withdrawn.
 --   select draft_id, fid into d, f from studio.voice_boards order by made_at desc limit 1;
@@ -114,7 +125,12 @@ commit;
 -- rollback;
 
 -- ===================================================================================================== D. undo
--- Only if the release is withdrawn (it deletes every entry):
+-- Only if the release is withdrawn, and only while nobody has entered: it refuses ("UNDO REFUSED") once any entry
+-- exists, so the kept entries are never dropped with the table.
 -- begin;
+-- do $$ begin
+--   if to_regclass('studio.part_b_entries') is not null and exists (select 1 from studio.part_b_entries) then
+--     raise exception 'UNDO REFUSED: entries exist, and an entry is kept even when withdrawn'; end if;
+-- end $$;
 -- drop table if exists studio.part_b_entries;
 -- commit;

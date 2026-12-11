@@ -76,11 +76,13 @@ export const PART_B = {
   /** Cutaways (world shots) per speech, shared by every scene (Nate, 2026-12-10). */
   cutaways: {
     // Remade 2026-12-11 from the world references Nate's notes picked (Meldan B, Glasscrown C), in the study's ink style.
-    // The neighbours with dishes (v3) is held: its man at the door looks like Lord Ephelion (dishes 72cc249a…).
+    // The neighbours (v4: the person at the door no longer looks like him), the clinic (v4) and Glasscrown (v3) remade
+    // warm and lived in (Nate, 2026-12-11: "a utopia for those privileged enough to benefit from it"). (Held dishes v3: 72cc249a…).
     'natural-way-v2': [
+      { id: 'cut-natural-way-dishes', label: 'Neighbours bring food', kind: 'cutaway', src: priv('cut-natural-way-dishes', '974778aa9c05cba29ada5f4ed8813ce3e95ccec13098e12544787beca9d1f695') },
       { id: 'cut-natural-way-table', label: 'The untouched table', kind: 'cutaway', src: priv('cut-natural-way-table', '01762e255fef1f5080b6287f66fffb8447ef9f4f31f57fc84187804ccc199aea') },
-      { id: 'cut-natural-way-clinic', label: 'A clinic in the north', kind: 'cutaway', invented: true, src: priv('cut-natural-way-clinic', 'ac267b05adf5f885b3fe1c1adca793bcb8748a2a97624065e24ff6d64ff430d7') },
-      { id: 'cut-natural-way-north', label: 'Glasscrown', kind: 'cutaway', invented: true, src: priv('cut-natural-way-north', 'b104cb72603cbf1258784bb13663188a51784b0315d4f434a3fb4aba67a117da') },
+      { id: 'cut-natural-way-clinic', label: 'A clinic in the north', kind: 'cutaway', invented: true, src: priv('cut-natural-way-clinic', '7146de85cca1aa656377c6443abdb23e9439c723b3ee4e9454fb9f5740c2024e') },
+      { id: 'cut-natural-way-north', label: 'Glasscrown', kind: 'cutaway', invented: true, src: priv('cut-natural-way-north', '4537fbedd16f841aa37884d9a2699a529a8ece775ae0b2a78b4776feb9df68b7') },
     ],
   } as Readonly<Record<string, readonly LibraryPicture[]>>,
   /**

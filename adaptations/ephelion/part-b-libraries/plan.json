@@ -339,6 +339,21 @@
       }
      ],
      "why": "Nate, 2026-12-11: too much our world (old Spain or France, familiar clothes, crock pots, purses): otherworldly, from Meldan B, in the study's ink style."
+    },
+    "v4": {
+     "refs": [
+      {
+       "job": "world-meldan-b",
+       "version": "v1",
+       "what": "W1, Meldan B (from the sky bridge), picked 2026-12-11: the world's buildings, materials and light"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (ede704e0): its drawing style only"
+      }
+     ],
+     "why": "Nate, 2026-12-11: the man at the door looked like Lord Ephelion: the person at the door described, unlike him.",
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a street-level shot at the front door of a stone-brick house, the neighbours seen from behind and to one side, the castle-tower apartments on the mountain beyond.\nNeighbours at a door with covered dishes.\nThis is Meldan in Veridia, not our world: clean stone with clean joints, trimmed plants, castle-tower apartments on the wooded mountain behind. The people wear Veridia's own clothes: plain matte robes and wraps of soft cloth, nothing of our time (no coats, caps, handbags or purses). Their dishes are Veridia's own: smooth pale stone and ceramic vessels with fitted lids, not pots or crocks of our world.\nThe first reference picture is the world: use it for its buildings, materials and light, not its framing or camera position. The second reference picture is the drawing style only.\nColours from the approved Veridia palette: canopy green, moss, new-leaf green, limestone, stone shadow and a soft blue-grey; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No Lord Ephelion and no faces close up. The person who opens the door is a young woman with long dark hair, no glasses, in a plain robe: nothing like a distinguished man with round gold-rimmed glasses and greying hair.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D."
     }
    }
   },
@@ -404,6 +419,21 @@
       }
      ],
      "why": "Nate, 2026-12-11: background buildings good, but don't reuse W2's exact view; the window's perspective looked wrong; it looked old: clean, white, modern, from Glasscrown C."
+    },
+    "v4": {
+     "refs": [
+      {
+       "job": "world-glasscrown-warm",
+       "version": "v1",
+       "what": "Glasscrown, warm and lived in (2026-12-11): the world's buildings, light and people"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (ede704e0): its drawing style only"
+      }
+     ],
+     "why": "Nate, 2026-12-11: warm and inviting, with people in the clinic too.",
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a view inside a bright clinic room at eye level, a tall window on one wall looking straight out, level, at the crystal towers across the street.\nA bright clinic in the snowy north.\nGlasscrown, the capital of the Arctic Empire, as a utopia for those who live in it: still clean, modern and crystalline, with sharp-edged buildings of frosted glass and brushed steel like a giant ice crystal, but warm and inviting: golden light glowing from inside the buildings, gardens and trees under glass, sunlit terraces. Its people are well-dressed, healthy and happy, living their lives in it. Nothing old, worn or shabby anywhere.\nThe clinic is luminous and calm, with warm light: an attentive doctor and a nurse in clean white with a patient who looks well and smiles, an older visitor beside them, frosted-glass partitions, steel instruments, plants by the window; nothing old.\nThe first reference picture is the world: use it for its buildings, light and the look of its people, not its framing or camera position. The second reference picture is the drawing style only.\nColours: white, ice and glacier blue outside, with warm gold and amber light from the windows and the gardens' greens; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No faces close up.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D."
     }
    },
    "invented": true
@@ -499,6 +529,21 @@
       }
      ],
      "why": "Nate, 2026-12-11: drop the horse-drawn cart and anything old: from Glasscrown C."
+    },
+    "v3": {
+     "refs": [
+      {
+       "job": "world-glasscrown-warm",
+       "version": "v1",
+       "what": "Glasscrown, warm and lived in (2026-12-11): the world's buildings, light and people"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (ede704e0): its drawing style only"
+      }
+     ],
+     "why": "Nate, 2026-12-11: too cold, harsh and empty: a utopia for those who benefit from it, warm and inviting, with people.",
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a traveller's view arriving on a broad, clean approach that leads into the city, the crystal towers ahead and the kilometre-tall tower behind them, snowfields on either side.\nThe north, a bright city in the snow.\nGlasscrown, the capital of the Arctic Empire, as a utopia for those who live in it: still clean, modern and crystalline, with sharp-edged buildings of frosted glass and brushed steel like a giant ice crystal, but warm and inviting: golden light glowing from inside the buildings, gardens and trees under glass, sunlit terraces. Its people are well-dressed, healthy and happy, living their lives in it. Nothing old, worn or shabby anywhere.\nPeople on the approach: arriving travellers greeted warmly, families walking toward the city, a sleek, sharp-edged transit pod gliding past.\nThe first reference picture is the world: use it for its buildings, light and the look of its people, not its framing or camera position. The second reference picture is the drawing style only.\nColours: white, ice and glacier blue outside, with warm gold and amber light from the windows and the gardens' greens; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No faces close up.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D."
     }
    }
   },
@@ -828,6 +873,27 @@
     "c31-b42"
    ],
    "prompt": "A wide establishing picture. Looking up from a wide, empty street of ice-white paving: severe faceted towers rise on both sides, icicles hanging from their sharp edges, the kilometre-tall tower at the far end.\nGlasscrown, the capital of the Arctic Empire: cold, ranked and faceted, like living inside a giant ice crystal. Clean, white, modern and cutting-edge: sharp-edged faceted towers of frosted glass and brushed steel in ranked rows, imposing and severe, icicles along their edges, the tallest tower rising a kilometre into the sky. Nothing old or rounded anywhere, no ordinary construction cranes, nothing of our world's cities.\nNear-monochrome colours from the approved Arctic palette: Glasscrown white, ice, glacier blue, crown silver, steel, polar navy and black ice; no warm colour at all.\nNo words, letters, numbers or logos anywhere in the picture (any shop sign is a blank shape). No globes, maps, atlases or charts anywhere, and no flags or emblems. No people close up.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the reference picture: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D. Use the reference picture for its drawing style only, not its place, its people or its framing."
+  },
+  {
+   "id": "world-glasscrown-warm",
+   "stage": "world reference",
+   "refs": [
+    {
+     "job": "world-glasscrown-c",
+     "version": "v1",
+     "what": "Glasscrown C (picked 2026-12-11): its architecture only, not its cold light or its emptiness"
+    },
+    {
+     "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+     "what": "the study's ready wide picture (ede704e0): its drawing style only"
+    }
+   ],
+   "words": "Glasscrown, warm and lived in",
+   "words_by": "the coding agent, from Nate's note of 2026-12-11 ('a utopia for those privileged enough to benefit from it')",
+   "book": [
+    "c31-b42"
+   ],
+   "prompt": "A wide establishing picture at street level, by day: a broad plaza among the crystal towers, the kilometre-tall tower rising behind.\nGlasscrown, the capital of the Arctic Empire, as a utopia for those who live in it: still clean, modern and crystalline, with sharp-edged buildings of frosted glass and brushed steel like a giant ice crystal, but warm and inviting: golden light glowing from inside the buildings, gardens and trees under glass, sunlit terraces. Its people are well-dressed, healthy and happy, living their lives in it. Nothing old, worn or shabby anywhere.\nMany people in the plaza: couples strolling, friends talking at a café terrace under glass, children playing, all in fine, clean winter clothes of this world's own design.\nThe first reference picture is Glasscrown's architecture: use its buildings, not its cold light, its emptiness or its framing. The second reference picture is the drawing style only.\nColours: white, ice and glacier blue outside, with warm gold and amber light from the windows and the gardens' greens; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D."
   }
  ]
 }

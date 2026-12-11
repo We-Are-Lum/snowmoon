@@ -1753,7 +1753,7 @@ for (const id of Object.values(VOICE.models)) {
 {
   const P = await import('../src/lib/voice/part-b');
   const lib = P.libraryFor('study', 'natural-way-v2');
-  check('PB. the study\'s library: 12 shots of him (the 3 published first), then The natural way of things\' 3 world shots (the two in Glasscrown marked Invented); the commercial\'s 12 (no monitor) and the same 3', lib.length === 15 && lib.slice(0, 3).every((x) => 'public' in x.src) && lib.slice(12).every((x) => x.kind === 'cutaway') && lib.filter((x) => x.invented).length === 2 && P.libraryFor('study', 'doing-fine-v2').length === 12 && P.libraryFor('commercial', 'natural-way-v2').length === 15 && !P.libraryFor('commercial', 'natural-way-v2').some((x) => x.id === 'commercial-monitor'));
+  check('PB. the study\'s library: 12 shots of him (the 3 published first), then The natural way of things\' 4 world shots (the two in Glasscrown marked Invented); the commercial\'s 12 (no monitor) and the same 4', lib.length === 16 && lib.slice(0, 3).every((x) => 'public' in x.src) && lib.slice(12).every((x) => x.kind === 'cutaway') && lib.filter((x) => x.invented).length === 2 && P.libraryFor('study', 'doing-fine-v2').length === 12 && P.libraryFor('commercial', 'natural-way-v2').length === 16 && !P.libraryFor('commercial', 'natural-way-v2').some((x) => x.id === 'commercial-monitor'));
   check('PB. every private library picture has its key under voice-library/part-b/ with its own sha256', lib.filter((x) => 'key' in x.src).every((x) => 'key' in x.src && x.src.key === `voice-library/part-b/${x.id}-${x.src.sha256}.jpg`));
   const sec = 20;
   let b = { cuts: [] as number[], shots: P.placementsFromCuts(sec, [], [], 'study-wide') };
@@ -1788,10 +1788,10 @@ for (const id of Object.values(VOICE.models)) {
   r = await get(GARANCE, '?speech=natural-way-v2');
   const g = (await r.json()) as { take: { audio: string; sentences: unknown[]; timeline: { seconds: number; words: unknown[] } }; scene: string; library: { id: string; url: string }[]; board: { version: number; shots: { pick: string }[] } };
   check('PB. anyone it is open to (here an admin who isn\'t the performer) opens the take: its public audio, its spoken sentences, its timed words', r.status === 200 && /takes\/.+\/audio-0-c+\.mp3$/.test(g.take.audio) && g.take.sentences.length === 2 && g.take.timeline.seconds === 20 && g.take.timeline.words.length === 20, String(r.status));
-  check('PB. ... the study\'s library (published pictures by their public address, the others through the signed-in route) and a first board on its wide', g.scene === 'study' && g.library.length === 15 && g.library[0].url.startsWith('https://pictures.snowmoon.party/') && g.library[3].url === '/api/voice/part-b/library/study-ecu' && g.board.version === 0 && g.board.shots[0].pick === 'study-wide');
+  check('PB. ... the study\'s library (published pictures by their public address, the others through the signed-in route) and a first board on its wide', g.scene === 'study' && g.library.length === 16 && g.library[0].url.startsWith('https://pictures.snowmoon.party/') && g.library[3].url === '/api/voice/part-b/library/study-ecu' && g.board.version === 0 && g.board.shots[0].pick === 'study-wide');
   {
     const c = (await (await get(GARANCE, '?speech=natural-way-v2&scene=commercial')).json()) as { scene: string; library: { id: string }[]; board: { version: number; shots: { pick: string }[] } };
-    check('PB. choosing the commercial: its 12 shots and the speech\'s 3 world shots, a first board on its wide', c.scene === 'commercial' && c.library.length === 15 && c.board.version === 0 && c.board.shots[0].pick === 'commercial-wide');
+    check('PB. choosing the commercial: its 12 shots and the speech\'s 4 world shots, a first board on its wide', c.scene === 'commercial' && c.library.length === 16 && c.board.version === 0 && c.board.shots[0].pick === 'commercial-wide');
   }
   check('PB. someone it isn\'t open to gets not-found', (await get(901, '?speech=natural-way-v2')).status === 404 || (await get(901, '?speech=natural-way-v2')).status === 401);
   check('PB. a speech with no chosen take is not found', (await get(NATE, '?speech=doing-fine-v2')).status === 404);

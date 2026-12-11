@@ -93,8 +93,30 @@ try {
   let rewriteRefused = false;
   try { await sql`update studio.part_b_entries set board_version = 1`; } catch { rewriteRefused = true; }
   check('... nor change one, other than withdrawing it', rewriteRefused);
+  let backdated = false;
+  try { await sql`insert into studio.part_b_entries (fid, speech_id, scene, draft_id, board_version, entered_at) values (6852, 'doing-fine-v2', 'study', ${dr}, 1, now() - interval '7 days')`; backdated = true; } catch { /* refused */ }
+  check('studio_writer can\'t back-date an entry (insert on the named columns only)', !backdated);
+  await S.enterPartB(sql, 6852, { speech: 'natural-way-v2', version: 1 });
+  let future = false;
+  try { future = (await sql`update studio.part_b_entries set withdrawn_at = now() + interval '1 day' where fid = 6852 and withdrawn_at is null returning id`).length > 0; } catch { /* refused */ }
+  check('... nor date a withdrawal in the future', !future);
+  const undo = text.split('-- ===================================================================================================== D. undo')[1].split('\n').filter((l) => l.startsWith('-- ') && !/^-- (Only|exists)/.test(l)).map((l) => l.replace(/^-- ?/, '')).join('\n');
+  const d1 = spawnSync(psql, ['-X', '-v', 'ON_ERROR_STOP=1', `${PG}/${DBN}`], { input: undo });
+  check('D refuses while entries exist ("UNDO REFUSED"), and the table stays', d1.status !== 0 && /UNDO REFUSED/.test(`${d1.stderr}`) && (await su`select to_regclass('studio.part_b_entries') is not null as x`)[0].x, `${d1.stderr}`.slice(0, 200));
   await sql.end();
   await su.end();
+  {
+    // D on a database with no entries: it drops the table.
+    const su2 = postgres(`${PG}/${DBN}`, { max: 1, onnotice: () => {} });
+    await su2`delete from studio.part_b_entries`;
+    await su2.end();
+    const text = readFileSync(path.join(ROOT, 'supabase/migrations/NEXT_part_b_entries.sql'), 'utf8');
+    const undo = text.split('-- ===================================================================================================== D. undo')[1].split('\n').filter((l) => l.startsWith('-- ') && !/^-- (Only|exists)/.test(l)).map((l) => l.replace(/^-- ?/, '')).join('\n');
+    const d2 = spawnSync(psql, ['-X', '-v', 'ON_ERROR_STOP=1', `${PG}/${DBN}`], { input: undo });
+    const su3 = postgres(`${PG}/${DBN}`, { max: 1, onnotice: () => {} });
+    check('... and with no entries, D drops the table', d2.status === 0 && !(await su3`select to_regclass('studio.part_b_entries') is not null as x`)[0].x, `${d2.stderr}`.slice(0, 200));
+    await su3.end();
+  }
 } finally {
   await admin.unsafe(`drop database if exists ${DBN} with (force)`).catch(() => {});
   await admin.end();
