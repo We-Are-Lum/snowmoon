@@ -324,6 +324,21 @@
       }
      ],
      "why": "Nate, 2026-12-11: world shots made from their world reference (W1, Meldan) and the study's style."
+    },
+    "v3": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a street-level shot at the front door of a stone-brick house, the neighbours seen from behind and to one side, the castle-tower apartments on the mountain beyond.\nNeighbours at a door with covered dishes.\nThis is Meldan in Veridia, not our world: clean stone with clean joints, trimmed plants, castle-tower apartments on the wooded mountain behind. The people wear Veridia's own clothes: plain matte robes and wraps of soft cloth, nothing of our time (no coats, caps, handbags or purses). Their dishes are Veridia's own: smooth pale stone and ceramic vessels with fitted lids, not pots or crocks of our world.\nThe first reference picture is the world: use it for its buildings, materials and light, not its framing or camera position. The second reference picture is the drawing style only.\nColours from the approved Veridia palette: canopy green, moss, new-leaf green, limestone, stone shadow and a soft blue-grey; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No Lord Ephelion and no faces close up.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D.",
+     "refs": [
+      {
+       "job": "world-meldan-b",
+       "version": "v1",
+       "what": "W1, Meldan B (from the sky bridge), picked 2026-12-11: the world's buildings, materials and light"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (ede704e0): its drawing style only"
+      }
+     ],
+     "why": "Nate, 2026-12-11: too much our world (old Spain or France, familiar clothes, crock pots, purses): otherworldly, from Meldan B, in the study's ink style."
     }
    }
   },
@@ -333,7 +348,24 @@
    "refs": [],
    "words": "a quiet kitchen table of untouched food",
    "words_by": "the shot list approved by Nate, 2026-12-10 (drafted by the coding agent)",
-   "prompt": "A wide establishing picture: a quiet kitchen table of untouched food.\nNo people's faces close up and no Lord Ephelion. No words, letters, numbers or logos anywhere in the picture. A muted, natural colour palette of warm neutrals, slate blues and soft daylight; no purple, violet or magenta. A raw, scratchy ink graphic-novel style: textured hatching and bold line work."
+   "prompt": "A wide establishing picture: a quiet kitchen table of untouched food.\nNo people's faces close up and no Lord Ephelion. No words, letters, numbers or logos anywhere in the picture. A muted, natural colour palette of warm neutrals, slate blues and soft daylight; no purple, violet or magenta. A raw, scratchy ink graphic-novel style: textured hatching and bold line work.",
+   "versions": {
+    "v2": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a medium shot across a kitchen table inside a stone-brick house in Meldan, a tall window showing trimmed trees.\nA quiet kitchen table of untouched food.\nThis is a home in Veridia, not our world: clean pale stone walls with clean joints, trimmed plants on the sill. The food sits untouched in Veridia's own smooth pale stone and ceramic dishes with fitted lids; nothing of our world's kitchens (no jugs, crocks, checked cloths or rustic wood).\nThe first reference picture is the world: use it for its buildings, materials and light, not its framing or camera position. The second reference picture is the drawing style only.\nColours from the approved Veridia palette: canopy green, moss, new-leaf green, limestone, stone shadow and a soft blue-grey; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No Lord Ephelion and no faces close up.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D.",
+     "refs": [
+      {
+       "job": "world-meldan-b",
+       "version": "v1",
+       "what": "W1, Meldan B (from the sky bridge), picked 2026-12-11: the world's buildings, materials and light"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (ede704e0): its drawing style only"
+      }
+     ],
+     "why": "Nate, 2026-12-11: too realistic and painterly, out of style, not otherworldly: remade in the ink style, from Meldan B."
+    }
+   }
   },
   {
    "id": "cut-natural-way-clinic",
@@ -357,6 +389,21 @@
       }
      ],
      "why": "Nate, 2026-12-11: from W2 (the north, Invented) and the study's style."
+    },
+    "v3": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a view inside a bright clinic room at eye level, a tall window on one wall looking straight out, level, at faceted towers across the street; not the reference picture's view.\nA bright clinic in the snowy north.\nThis is Glasscrown in the Arctic Empire: clean, white, modern and cutting-edge, sharp-edged faceted forms of frosted glass and brushed steel, icicles along the edges. Nothing old, worn, wooden or rounded anywhere. The clinic is white and spotless: smooth white surfaces, frosted-glass partitions, steel instruments, a single clean bed; nothing old.\nThe first reference picture is the world: use it for its buildings, materials and light, not its framing or camera position. The second reference picture is the drawing style only.\nNear-monochrome colours from the approved Arctic palette: white, ice, glacier blue, silver, steel and polar navy; no warm colour at all.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No Lord Ephelion and no faces close up.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D.",
+     "refs": [
+      {
+       "job": "world-glasscrown-c",
+       "version": "v1",
+       "what": "W2, Glasscrown C (street level, by day), picked 2026-12-11: the world's buildings, materials and light"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (ede704e0): its drawing style only"
+      }
+     ],
+     "why": "Nate, 2026-12-11: background buildings good, but don't reuse W2's exact view; the window's perspective looked wrong; it looked old: clean, white, modern, from Glasscrown C."
     }
    },
    "invented": true
@@ -436,7 +483,24 @@
    "words": "the north, a bright city in the snow",
    "words_by": "the Part B list approved by Nate, 2026-12-10/11 (drafted by the coding agent)",
    "prompt": "Camera, a new position, not the framing of the reference pictures: a traveller's view from the road arriving at the city, the buildings ahead and the snowfields on either side.\nThe north, a bright city in the snow.\nThe first reference picture is the place: use it for its buildings, landscape and light, not its framing or camera position. The second reference picture is the drawing style only.\nNo Lord Ephelion and no faces close up.\nA muted, natural colour palette of warm neutrals, slate blues and soft daylight; no purple, violet or magenta in the light, the rim light or the shadows.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems.\nSame raw, scratchy ink graphic-novel style as the style reference: textured hatching and bold line work.",
-   "invented": true
+   "invented": true,
+   "versions": {
+    "v2": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a traveller's view arriving on a broad, clean approach of ice-white paving that leads to the city, the faceted towers ahead and the kilometre-tall tower behind them, snowfields on either side.\nThe north, a bright city in the snow.\nThis is Glasscrown in the Arctic Empire: clean, white, modern and cutting-edge, sharp-edged faceted forms of frosted glass and brushed steel, icicles along the edges. Nothing old, worn, wooden or rounded anywhere. No carts, animals or vehicles of our world; at most a sleek, sharp-edged transit pod gliding on the approach.\nThe first reference picture is the world: use it for its buildings, materials and light, not its framing or camera position. The second reference picture is the drawing style only.\nNear-monochrome colours from the approved Arctic palette: white, ice, glacier blue, silver, steel and polar navy; no warm colour at all.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No Lord Ephelion and no faces close up.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D.",
+     "refs": [
+      {
+       "job": "world-glasscrown-c",
+       "version": "v1",
+       "what": "W2, Glasscrown C (street level, by day), picked 2026-12-11: the world's buildings, materials and light"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (ede704e0): its drawing style only"
+      }
+     ],
+     "why": "Nate, 2026-12-11: drop the horse-drawn cart and anything old: from Glasscrown C."
+    }
+   }
   },
   {
    "id": "commercial-wide",

@@ -75,10 +75,13 @@ export const PART_B = {
   ] as readonly PartBScene[],
   /** Cutaways (world shots) per speech, shared by every scene (Nate, 2026-12-10). */
   cutaways: {
-    // Nate, 2026-12-11: the four world shots are being remade from new world references (Meldan and Glasscrown) he
-    // picks; until then none is offered (he: "launch with the study and commercial shots of him only, and add the
-    // world shots later"). The pictures made so far stay in adaptations/ephelion/part-b-libraries/.
-    'natural-way-v2': [],
+    // Remade 2026-12-11 from the world references Nate's notes picked (Meldan B, Glasscrown C), in the study's ink style.
+    // The neighbours with dishes (v3) is held: its man at the door looks like Lord Ephelion (dishes 72cc249a…).
+    'natural-way-v2': [
+      { id: 'cut-natural-way-table', label: 'The untouched table', kind: 'cutaway', src: priv('cut-natural-way-table', '01762e255fef1f5080b6287f66fffb8447ef9f4f31f57fc84187804ccc199aea') },
+      { id: 'cut-natural-way-clinic', label: 'A clinic in the north', kind: 'cutaway', invented: true, src: priv('cut-natural-way-clinic', 'ac267b05adf5f885b3fe1c1adca793bcb8748a2a97624065e24ff6d64ff430d7') },
+      { id: 'cut-natural-way-north', label: 'Glasscrown', kind: 'cutaway', invented: true, src: priv('cut-natural-way-north', 'b104cb72603cbf1258784bb13663188a51784b0315d4f434a3fb4aba67a117da') },
+    ],
   } as Readonly<Record<string, readonly LibraryPicture[]>>,
   /**
    * Entering a saved board (studio.part_b_entries, supabase/migrations/NEXT_part_b_entries.sql): off on the site until
