@@ -1,7 +1,7 @@
 {
  "about": "DRAFT. Every model call of this pass (adaptations/ephelion/part-b-libraries) and its reported cost (studio kit, 2026-12-11).",
  "cap_usd": 6,
- "spent_usd": 0.655652,
+ "spent_usd": 1.188554,
  "calls": [
   {
    "id": "study-eyes-v1",
@@ -86,6 +86,69 @@
    "cost_usd": 0.0416,
    "at": "2026-12-11T00:11:49.670Z",
    "request_id": "gen_01M9H71727QJ10TASWKZXJFK1V"
+  },
+  {
+   "id": "study-ecu-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.059188,
+   "at": "2026-12-11T16:29:42.872Z",
+   "request_id": "gen_01M9JYZWW1GMQK70JV49K3CGJ4"
+  },
+  {
+   "id": "study-mouth-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.059213,
+   "at": "2026-12-11T16:29:43.496Z",
+   "request_id": "gen_01M9JYZWWY8YD55EHE78XTS7VG"
+  },
+  {
+   "id": "study-eyes-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.059258,
+   "at": "2026-12-11T16:29:44.394Z",
+   "request_id": "gen_01M9JYZWWKRH7W9F8K1B42PAVM"
+  },
+  {
+   "id": "study-profile-medium-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.059218,
+   "at": "2026-12-11T16:30:16.183Z",
+   "request_id": "gen_01M9JZ0V114S1V75EXR9TZ7TJ5"
+  },
+  {
+   "id": "study-34-left-medium-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.059173,
+   "at": "2026-12-11T16:30:16.208Z",
+   "request_id": "gen_01M9JZ0V0KN5HES17BEMM4N2DA"
+  },
+  {
+   "id": "study-profile-close-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.059183,
+   "at": "2026-12-11T16:30:16.886Z",
+   "request_id": "gen_01M9JZ0V1MJHC3C73JD5YCDGG8"
+  },
+  {
+   "id": "study-low-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.059318,
+   "at": "2026-12-11T16:30:47.885Z",
+   "request_id": "gen_01M9JZ1TVQVHFSMNVTP5VHWYHF"
+  },
+  {
+   "id": "study-high-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.059188,
+   "at": "2026-12-11T16:30:49.113Z",
+   "request_id": "gen_01M9JZ1TTK6049X9WXAWRHRWK3"
+  },
+  {
+   "id": "study-34-right-close-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.059163,
+   "at": "2026-12-11T16:30:49.211Z",
+   "request_id": "gen_01M9JZ1TJTKK7A1P7ZTDDY7B7Q"
   }
  ],
  "reservations": []

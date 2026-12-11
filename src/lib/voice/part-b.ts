@@ -11,7 +11,7 @@
  * The library's new pictures are kept private (the private bucket, key `voice-library/part-b/<id>-<sha256>.jpg`) and
  * served only to the people Part B is open to, until Nate publishes them. The three study pictures already published
  * are read from the public picture host. Made with GPT Image 2.5 Sunburst (OpenAI, closed model); recipes in
- * adaptations/ephelion/part-b-libraries/. Shot words: Nate's approved list (2026-12-10). Coding agent (Claude, Anthropic).
+ * adaptations/ephelion/part-b-libraries/. Shot words: Nate's approved list (2026-12-10). The study's shots are v2 (2026-12-11): the same younger Ephelion as the ready scenes. Coding agent (Claude, Anthropic).
  */
 
 export type LibraryPicture = {
@@ -40,15 +40,15 @@ export const PART_B = {
         { id: 'study-wide', label: 'Wide', kind: 'him', src: pub('e88a11cd3b74084e39c9825c095c930c') },
         { id: 'study-medium', label: 'Medium', kind: 'him', src: pub('3bd1688e62cf6433c763e84955e0d791') },
         { id: 'study-close', label: 'Close-up', kind: 'him', src: pub('b2a641ab16acd023b13b6a575903ec86') },
-        { id: 'study-ecu', label: 'Extreme close-up', kind: 'him', src: priv('study-ecu', '59de760d83f8db641e8b792830499f823a720d7fada14a7abcf03fb5ae9216db') },
-        { id: 'study-eyes', label: 'Eyes', kind: 'him', src: priv('study-eyes', '74657f0d78160376ae26d987f076ffc3d85936d414d0e7e4dcc0f33337984fc5') },
-        { id: 'study-mouth', label: 'Mouth', kind: 'him', src: priv('study-mouth', '0afdb97dd7ed80cc42a2e97716e5fd3b5fdb6ee79141d1294702f110d6f99eb3') },
-        { id: 'study-profile-medium', label: 'Profile, medium', kind: 'him', src: priv('study-profile-medium', '61439e8a5531f3ddf75ecb0c56cfb607d8ead526e80abf1d17fa489fcc79e017') },
-        { id: 'study-profile-close', label: 'Profile, close-up', kind: 'him', src: priv('study-profile-close', '73ca7b6855a31d35407e82824ff9c65cbf17c11dc55b817e90050bb287d146ed') },
-        { id: 'study-34-left-medium', label: 'From his left, medium', kind: 'him', src: priv('study-34-left-medium', '7ebfd1e9b98b2dccf2a8575d8d1c40555883accd7617fe62afa292db4d91b724') },
-        { id: 'study-34-right-close', label: 'From his right, close-up', kind: 'him', src: priv('study-34-right-close', '94d995a5fe8b50f83177e20a1c5ae03069ad1e2b0a9eff120e3cf0f964d7a12c') },
-        { id: 'study-low', label: 'Low angle', kind: 'him', src: priv('study-low', '83eb52fd534f40d27c3d52a627b27bb479ee12f92a96261fc9f804258bcb1c47') },
-        { id: 'study-high', label: 'High angle', kind: 'him', src: priv('study-high', '31b98fb1e453453f2c36a1732b7a47c6e6d37c303cfdf2543a8c0c00d7152a81') },
+        { id: 'study-ecu', label: 'Extreme close-up', kind: 'him', src: priv('study-ecu', '6deb6116d17f6634c688c8e8c8eeafa1b7a29f2f376eee9e1e8abfa226678e50') },
+        { id: 'study-eyes', label: 'Eyes', kind: 'him', src: priv('study-eyes', 'e82fcb137e85941b176b026aa701ed71f0275b9650a286d102218dbb14046f51') },
+        { id: 'study-mouth', label: 'Mouth', kind: 'him', src: priv('study-mouth', '9814c6167e700dcab00bae4a2e76c21470a082aa35e8a6d820e01531ca100ec5') },
+        { id: 'study-profile-medium', label: 'Profile, medium', kind: 'him', src: priv('study-profile-medium', '07881e1a68b05ac0ba6c1ffdef47e14f3677d3461d2fefe64f9a4c5f3c27fcac') },
+        { id: 'study-profile-close', label: 'Profile, close-up', kind: 'him', src: priv('study-profile-close', '200eee59e62f1643c584b4e69e81f694428ddd38ab144b35adbe802ea821e77f') },
+        { id: 'study-34-left-medium', label: 'From his left, medium', kind: 'him', src: priv('study-34-left-medium', 'eaeb0a692299144820dc35f7fe60eb364d447de52342052e2923afc9abc99704') },
+        { id: 'study-34-right-close', label: 'From his right, close-up', kind: 'him', src: priv('study-34-right-close', '0d8dd9501c72d0021ea437aa0839a5ce00c96fa4e71ed8d1180f9f9ed43a0adc') },
+        { id: 'study-low', label: 'Low angle', kind: 'him', src: priv('study-low', 'b6191a9f73447eae62f29f7bfca8144bdc24ce278ba66d386588fde99c8feefc') },
+        { id: 'study-high', label: 'High angle', kind: 'him', src: priv('study-high', '2158f4a9b3310c923148e04e0c7556022b569e774796bcdc470ebbd0e69bba42') },
       ],
     },
   ] as readonly PartBScene[],
