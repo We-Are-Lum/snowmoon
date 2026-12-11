@@ -1,0 +1,40 @@
+import { NextResponse } from 'next/server';
+import { db } from '~/lib/db';
+import { noStore, voicePerson } from '~/lib/voice/server';
+import { PART_B, partBScene } from '~/lib/voice/part-b';
+import { latestPartB, libraryOut, partBSource, savePartB, scenesOut, startingBoard } from '~/lib/voice/part-b-server';
+import { speechById } from '~/lib/voice/speech';
+
+/**
+ * Part B (Nate, 2026-12-10, DRAFT): set the library's pictures to a chosen take. Open to whom the voice pages are open
+ * (admins and testers while VOICE.open is off). GET: the chosen takes; with ?speech=<id>, that take (public audio, its
+ * spoken sentences, its timed words), the scenes, the library for ?scene= (or the saved board's scene, or the first),
+ * and this person's latest saved board (or a first one: the whole take on the scene's wide). POST {speech, scene, cuts,
+ * shots}: save a new version.
+ */
+export async function GET(request: Request) {
+  const who = await voicePerson(request);
+  if (who instanceof NextResponse) return who;
+  const sql = db();
+  if (!sql) return NextResponse.json({ error: 'Not available right now' }, { status: 503 });
+  const q = new URL(request.url).searchParams;
+  const speechId = q.get('speech');
+  if (!speechId) return NextResponse.json({ takes: PART_B.takes.map((t) => ({ speechId: t.speechId, title: speechById(t.speechId)?.title ?? t.speechId })) }, { headers: noStore });
+  const src = await partBSource(sql, speechId);
+  if (!src) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+  const saved = await latestPartB(sql, src.draftId, who.fid);
+  const asked = q.get('scene');
+  const sceneId = asked && partBScene(asked) ? asked : (saved?.sceneId ?? PART_B.scenes[0].id);
+  const board = saved && saved.sceneId === sceneId ? saved : { version: 0, ...startingBoard(src.take.timeline.seconds, sceneId) };
+  return NextResponse.json({ speechId, take: src.take, scenes: scenesOut(), scene: sceneId, library: libraryOut(sceneId, speechId), board, limits: { maxShots: PART_B.maxShots, minShot: PART_B.minShot } }, { headers: noStore });
+}
+
+export async function POST(request: Request) {
+  const who = await voicePerson(request);
+  if (who instanceof NextResponse) return who;
+  const sql = db();
+  if (!sql) return NextResponse.json({ error: 'Not available right now' }, { status: 503 });
+  const body = (await request.json().catch(() => ({}))) as { speech?: unknown; scene?: unknown; cuts?: unknown; shots?: unknown };
+  const r = await savePartB(sql, who.fid, String(body.speech ?? ''), body);
+  return NextResponse.json(r.json, { status: r.status, headers: noStore });
+}

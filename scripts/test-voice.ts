@@ -1749,6 +1749,74 @@ for (const id of Object.values(VOICE.models)) {
   await sql`update studio.voice_publications set taken_down_at = now() where id in (${mine.t}, ${his.t})`;
 }
 
+// PB. Part B (Nate, 2026-12-10): set the library's pictures to a chosen take.
+{
+  const P = await import('../src/lib/voice/part-b');
+  const lib = P.libraryFor('study', 'natural-way-v2');
+  check('PB. the study\'s library: 12 shots of him (the 3 published first), then The natural way of things\' 3 cutaways', lib.length === 15 && lib.slice(0, 3).every((x) => 'public' in x.src) && lib.slice(12).every((x) => x.kind === 'cutaway') && P.libraryFor('study', 'doing-fine-v2').length === 12);
+  check('PB. every private library picture has its key under voice-library/part-b/ with its own sha256', lib.filter((x) => 'key' in x.src).every((x) => 'key' in x.src && x.src.key === `voice-library/part-b/${x.id}-${x.src.sha256}.jpg`));
+  const sec = 20;
+  let b = { cuts: [] as number[], shots: P.placementsFromCuts(sec, [], [], 'study-wide') };
+  check('PB. a first board is the whole take on the wide', b.shots.length === 1 && b.shots[0].start === 0 && b.shots[0].end === 20 && b.shots[0].pick === 'study-wide');
+  let a = P.addAt(sec, b.cuts, b.shots, 8, 'study-eyes');
+  check('PB. adding a picture at 8 s starts a new shot there that runs to the next (no gap, no sentence end needed)', JSON.stringify(a.cuts) === '[8]' && a.shots.length === 2 && a.shots[1].pick === 'study-eyes' && a.shots[1].start === 8 && a.shots[1].end === 20 && a.shots[0].end === 8 && a.index === 1);
+  a = P.addAt(sec, a.cuts, a.shots, 14, 'cut-natural-way-clinic');
+  const a2 = P.addAt(sec, a.cuts, a.shots, 8.1, 'study-low');
+  check('PB. ... too close to a cut, the shot already there takes the picture instead', JSON.stringify(a2.cuts) === JSON.stringify(a.cuts) && a2.shots[1].pick === 'study-low');
+  const sw = P.swapPicks(a.shots, 1, 2);
+  check('PB. swap: two shots trade pictures and keys, each keeps its time', sw[1].pick === 'cut-natural-way-clinic' && sw[2].pick === 'study-eyes' && sw[1].start === 8 && sw[2].start === 14);
+  const rm = P.removeAt(a.cuts, a.shots, 1);
+  check('PB. remove: the shot before runs on over its time; removing the first, the next starts at 0', JSON.stringify(rm.cuts) === '[14]' && rm.shots.length === 2 && rm.shots[0].end === 14 && rm.shots[0].pick === 'study-wide' && P.removeAt(a.cuts, a.shots, 0).shots[0].start === 0 && P.removeAt(rm.cuts, P.removeAt(rm.cuts, rm.shots, 1).shots, 0).shots.length === 1);
+  const ok = P.checkBoard(sec, 'study', 'natural-way-v2', { cuts: a.cuts, shots: a.shots });
+  check('PB. a board as sent is checked and rebuilt from its cuts', !('error' in ok) && ok.shots.length === 3 && ok.shots[2].pick === 'cut-natural-way-clinic');
+  check('PB. ... refused: a picture from outside this library (another speech\'s or a made-up one), cuts too close or outside the take', 'error' in P.checkBoard(sec, 'study', 'doing-fine-v2', { cuts: a.cuts, shots: a.shots }) && 'error' in P.checkBoard(sec, 'study', 'natural-way-v2', { cuts: [8, 8.1], shots: [...a.shots] }) && 'error' in P.checkBoard(sec, 'study', 'natural-way-v2', { cuts: [25], shots: a.shots.slice(0, 2) }) && 'error' in P.checkBoard(sec, 'nowhere', 'natural-way-v2', { cuts: [], shots: [] }));
+
+  // The chosen take: a draft of Nate's published as his take under the id the config names, with one audio file.
+  const tl = { seconds: 20, words: Array.from({ length: 20 }, (_, i) => ({ text: `w${i}`, start: i, end: i + 0.8 })), sentences: [{ n: 0, start: 0, end: 9.8 }, { n: 1, start: 10, end: 19.8 }] };
+  const [{ id: dr }] = await sql`insert into studio.voice_drafts (fid, kind, speech_id, preset_id, recipe, published_at) values (${NATE}, 'performance', 'natural-way-v2', 'ephelion-warm-lecturer', ${sql.json({ provider: 'ElevenLabs', model: 'eleven_multilingual_sts_v2', takes: [{ role: 'take', takeSha256: 'a'.repeat(64), convertedSha256: 'e'.repeat(64) }], speech: { id: 'natural-way-v2', title: 'The natural way of things' }, timeline: tl, check: { sentences: 2, matched: 2, unmatched: [] }, preset: { name: 'Warm' } } as never)}, now()) returning id`;
+  const takeId = P.PART_B.takes[0].publicationId;
+  await sql`update studio.voice_publications set taken_down_at = now() where fid = ${NATE} and kind = 'take' and speech_id = 'natural-way-v2' and taken_down_at is null`;
+  await sql`insert into studio.voice_publications (id, draft_id, fid, kind, speech_id, named, recipe, files, picture) values (${takeId}, ${dr}, ${NATE}, 'take', 'natural-way-v2', true,
+    ${sql.json({ voice: { preset: { name: 'Warm, measured' } }, speech: { title: 'The natural way of things' }, spoken: { kind: 'improvised', sentences: [{ n: 0, text: '(test) first.' }, { n: 1, text: '(test) second.' }] }, performer: { name: 'naaate' } })},
+    ${sql.json([{ n: 0, key: `takes/${takeId}/audio-0-${'c'.repeat(64)}.mp3`, role: 'audio', sha256: 'c'.repeat(64), seconds: 20 }, { key: `takes/${takeId}/picture-${'d'.repeat(64)}.jpg`, role: 'picture', sha256: 'd'.repeat(64) }])},
+    ${sql.json({ source: 'own-scene', key: `takes/${takeId}/picture-${'d'.repeat(64)}.jpg`, sha256: 'd'.repeat(64) })})`;
+  const pb = await route('part-b');
+  const lr = await route('part-b/library/[id]');
+  const get = (fid: number, q = '') => pb.GET(as(fid, {}, `http://localhost/api/voice/part-b${q}`));
+  let r = await get(NATE);
+  check('PB. the chosen takes are listed', r.status === 200 && JSON.stringify(((await r.json()) as { takes: { speechId: string }[] }).takes.map((x) => x.speechId)) === '["natural-way-v2"]');
+  r = await get(GARANCE, '?speech=natural-way-v2');
+  const g = (await r.json()) as { take: { audio: string; sentences: unknown[]; timeline: { seconds: number; words: unknown[] } }; scene: string; library: { id: string; url: string }[]; board: { version: number; shots: { pick: string }[] } };
+  check('PB. anyone it is open to (here an admin who isn\'t the performer) opens the take: its public audio, its spoken sentences, its timed words', r.status === 200 && /takes\/.+\/audio-0-c+\.mp3$/.test(g.take.audio) && g.take.sentences.length === 2 && g.take.timeline.seconds === 20 && g.take.timeline.words.length === 20, String(r.status));
+  check('PB. ... the study\'s library (published pictures by their public address, the others through the signed-in route) and a first board on its wide', g.scene === 'study' && g.library.length === 15 && g.library[0].url.startsWith('https://pictures.snowmoon.party/') && g.library[3].url === '/api/voice/part-b/library/study-ecu' && g.board.version === 0 && g.board.shots[0].pick === 'study-wide');
+  check('PB. someone it isn\'t open to gets not-found', (await get(901, '?speech=natural-way-v2')).status === 404 || (await get(901, '?speech=natural-way-v2')).status === 401);
+  check('PB. a speech with no chosen take is not found', (await get(NATE, '?speech=doing-fine-v2')).status === 404);
+  const save = (fid: number, body: Record<string, unknown>) => pb.POST(as(fid, { method: 'POST', body: JSON.stringify({ speech: 'natural-way-v2', scene: 'study', ...body }) }));
+  const placed = P.addAt(20, [], g.board.shots as never, 10, 'cut-natural-way-table');
+  r = await save(GARANCE, { cuts: placed.cuts, shots: placed.shots });
+  const s1 = (await r.json()) as { version: number; shots: { pick: string }[] };
+  check('PB. a board saves as the person\'s version 1, on the take\'s draft, marked Part B', r.status === 200 && s1.version === 1 && s1.shots[1].pick === 'cut-natural-way-table' && (await sql`select count(*)::int n from studio.voice_boards where draft_id = ${dr} and fid = ${GARANCE} and scene->>'partB' = 'study'`)[0].n === 1);
+  r = await save(NATE, { cuts: [], shots: [{ key: 'p1', pick: 'study-high', start: 0, end: 20 }] });
+  check('PB. two people\'s boards on one take are each their own version 1', ((await r.json()) as { version: number }).version === 1);
+  check('PB. a saved board comes back for its person only', ((await (await get(GARANCE, '?speech=natural-way-v2')).json()) as { board: { version: number } }).board.version === 1 && ((await (await get(NATE, '?speech=natural-way-v2')).json()) as { board: { shots: { pick: string }[] } }).board.shots[0].pick === 'study-high');
+  check('PB. refused: a picture from outside the library, a scene that isn\'t Part B\'s', (await save(NATE, { cuts: [], shots: [{ key: 'p1', pick: 'not-a-picture', start: 0, end: 20 }] })).status === 400 && (await save(NATE, { scene: 'moon', cuts: [], shots: [] })).status === 400);
+  const B = await import('../src/lib/voice/board-store');
+  check('PB. a Part B board never shows up as the take\'s Phase 2 storyboard (latestBoard skips it)', (await B.latestBoard(sql, dr, NATE)) === null);
+  check('PB. the take is untouched: still live and published', (await sql`select count(*)::int n from studio.voice_publications where id = ${takeId} and taken_down_at is null and hidden_at is null`)[0].n === 1);
+  // The private library picture, from the local store (as the private bucket on Vercel).
+  const ecu = P.libraryPicture('study-ecu')!;
+  const key = 'key' in ecu.src ? ecu.src.key : '';
+  const { putAudio } = await import('../src/lib/voice/store');
+  await putAudio(key, new Uint8Array([0xff, 0xd8, 0xff, 1, 2, 3]));
+  r = await lr.GET(as(GARANCE, {}, 'http://localhost/api/voice/part-b/library/study-ecu'), { params: Promise.resolve({ id: 'study-ecu' }) });
+  check('PB. a private library picture is served, with the sign-in, to whom Part B is open', r.status === 200 && r.headers.get('content-type') === 'image/jpeg' && /private/.test(r.headers.get('cache-control') ?? ''));
+  const r901 = await lr.GET(as(901, {}, 'http://localhost/api/voice/part-b/library/study-ecu'), { params: Promise.resolve({ id: 'study-ecu' }) });
+  check('PB. ... to no one else, and a published one or an unknown id isn\'t served here', r901.status !== 200 && (await lr.GET(as(NATE, {}, 'http://localhost/api/voice/part-b/library/study-wide'), { params: Promise.resolve({ id: 'study-wide' }) })).status === 404 && (await lr.GET(as(NATE, {}, 'http://localhost/api/voice/part-b/library/x'), { params: Promise.resolve({ id: 'x' }) })).status === 404);
+  await sql`update studio.voice_publications set hidden_at = now(), hidden_by = ${GARANCE}, hidden_role = 'moderator' where id = ${takeId}`;
+  check('PB. a hidden take closes Part B on it', (await get(NATE, '?speech=natural-way-v2')).status === 404);
+  await sql`update studio.voice_publications set taken_down_at = now() where id = ${takeId}`;
+}
+
 check('T. every transcript made in this run was deleted at ElevenLabs (none left)', stub.kept().length === 0 && stub.deletedTranscripts.length >= 2, `kept ${stub.kept().length}`);
 // P. P1h.
 const proof = await voiceProof(ROOT);
