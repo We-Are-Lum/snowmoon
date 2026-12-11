@@ -39,3 +39,5 @@
 .pb-tile-label { font-size: 13px; padding: 0 4px 4px; }
 .pb-save { position: sticky; bottom: 0; background: var(--paper, #f4f2ed); padding: 10px 0; border-top: 1px solid var(--rule, #dad6cc); z-index: 5; }
 @media (max-width: 600px) { .pb-tiles { grid-template-columns: repeat(2, 1fr); } }
+.pb-scenes { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 6px; }
+.pb-tag-small { font-size: 10px; margin: 0 0 0 6px; padding: 0 4px; }

@@ -64,7 +64,7 @@ export async function savePartB(sql: Sql, fid: number, speechId: string, raw: { 
 }
 
 export const libraryOut = (sceneId: string, speechId: string) =>
-  libraryFor(sceneId, speechId).map((p) => ({ id: p.id, label: p.label, kind: p.kind, url: 'public' in p.src ? p.src.public : `/api/voice/part-b/library/${p.id}` }));
+  libraryFor(sceneId, speechId).map((p) => ({ id: p.id, label: p.label, kind: p.kind, invented: p.invented === true, url: 'public' in p.src ? p.src.public : `/api/voice/part-b/library/${p.id}` }));
 
 export const scenesOut = () => PART_B.scenes.map((s) => ({ id: s.id, title: s.title, cover: libraryOut(s.id, '')[0]?.url ?? null }));
 

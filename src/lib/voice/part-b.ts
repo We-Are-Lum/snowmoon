@@ -19,6 +19,8 @@ export type LibraryPicture = {
   /** The label on its tile (DRAFT wording, for Nate's reread). */
   label: string;
   kind: 'him' | 'cutaway';
+  /** This edition's invention, not the book's (Nate, 2026-12-11: W2, the north, is labelled Invented). */
+  invented?: true;
   /** Where its bytes are: a published picture's public address, or the private bucket's key (with its sha256). */
   src: { public: string } | { key: string; sha256: string };
 };
@@ -31,7 +33,7 @@ const pub = (hex: string): LibraryPicture['src'] => ({ public: `https://pictures
 export const PART_B = {
   /** The team's chosen take per speech (Nate, 2026-12-10). Only Nate's own so far, so no performer's yes is needed. */
   takes: [{ speechId: 'natural-way-v2', publicationId: '9e5f7952-c825-4945-bd75-cc1017c57677' }] as readonly PartBTake[],
-  /** The study first (Nate: "one scene first"); the commercial and the speech follow once he has tried it. */
+  /** The study and the commercial (Nate, 2026-12-11); the speech to a crowd is left out (its style isn't the study's ink). The eyes and mouth shots go last (Nate: "weird to me, but could still be worth having"). */
   scenes: [
     {
       id: 'study',
@@ -41,23 +43,44 @@ export const PART_B = {
         { id: 'study-medium', label: 'Medium', kind: 'him', src: pub('3bd1688e62cf6433c763e84955e0d791') },
         { id: 'study-close', label: 'Close-up', kind: 'him', src: pub('b2a641ab16acd023b13b6a575903ec86') },
         { id: 'study-ecu', label: 'Extreme close-up', kind: 'him', src: priv('study-ecu', '6deb6116d17f6634c688c8e8c8eeafa1b7a29f2f376eee9e1e8abfa226678e50') },
-        { id: 'study-eyes', label: 'Eyes', kind: 'him', src: priv('study-eyes', 'e82fcb137e85941b176b026aa701ed71f0275b9650a286d102218dbb14046f51') },
-        { id: 'study-mouth', label: 'Mouth', kind: 'him', src: priv('study-mouth', '9814c6167e700dcab00bae4a2e76c21470a082aa35e8a6d820e01531ca100ec5') },
+
         { id: 'study-profile-medium', label: 'Profile, medium', kind: 'him', src: priv('study-profile-medium', '07881e1a68b05ac0ba6c1ffdef47e14f3677d3461d2fefe64f9a4c5f3c27fcac') },
         { id: 'study-profile-close', label: 'Profile, close-up', kind: 'him', src: priv('study-profile-close', '200eee59e62f1643c584b4e69e81f694428ddd38ab144b35adbe802ea821e77f') },
         { id: 'study-34-left-medium', label: 'From his left, medium', kind: 'him', src: priv('study-34-left-medium', 'eaeb0a692299144820dc35f7fe60eb364d447de52342052e2923afc9abc99704') },
         { id: 'study-34-right-close', label: 'From his right, close-up', kind: 'him', src: priv('study-34-right-close', '0d8dd9501c72d0021ea437aa0839a5ce00c96fa4e71ed8d1180f9f9ed43a0adc') },
         { id: 'study-low', label: 'Low angle', kind: 'him', src: priv('study-low', 'b6191a9f73447eae62f29f7bfca8144bdc24ce278ba66d386588fde99c8feefc') },
         { id: 'study-high', label: 'High angle', kind: 'him', src: priv('study-high', '2158f4a9b3310c923148e04e0c7556022b569e774796bcdc470ebbd0e69bba42') },
+        { id: 'study-eyes', label: 'Eyes', kind: 'him', src: priv('study-eyes', 'e82fcb137e85941b176b026aa701ed71f0275b9650a286d102218dbb14046f51') },
+        { id: 'study-mouth', label: 'Mouth', kind: 'him', src: priv('study-mouth', '9814c6167e700dcab00bae4a2e76c21470a082aa35e8a6d820e01531ca100ec5') },
+      ],
+    },
+    {
+      id: 'commercial',
+      title: 'On a TV commercial',
+      pictures: [
+        { id: 'commercial-wide', label: 'Wide', kind: 'him', src: priv('commercial-wide', '1048209c5d58b1468fb701a8dd782fda6361c8c839559f0e471f1fe78ab099ee') },
+        { id: 'commercial-medium', label: 'Medium', kind: 'him', src: pub('9b6aedcafaf9fbc8cd3a24c2e2864c83') },
+        { id: 'commercial-close', label: 'Close-up', kind: 'him', src: pub('6560767b1c5c3735558d80902b8b3425') },
+        { id: 'commercial-ecu', label: 'Extreme close-up', kind: 'him', src: priv('commercial-ecu', 'ea2b7530a1d4af2f82c86d0cc3cf937f2a8009d82dc0e448ec7d046a0a75c4f4') },
+        { id: 'commercial-profile-medium', label: 'Profile, medium', kind: 'him', src: priv('commercial-profile-medium', '11ebce21afb755569f6ab787bfbc014199916b645a5e9003195995f670fc7454') },
+        { id: 'commercial-profile-close', label: 'Profile, close-up', kind: 'him', src: priv('commercial-profile-close', '7ed152d4d30681709f49888ab20bdae00ce035f54aec15a59f7f61ec9f277e3f') },
+        { id: 'commercial-34-left-medium', label: 'From his left, medium', kind: 'him', src: priv('commercial-34-left-medium', '70c1aa8657d36901ef9786f2721c98d7e78b20f73000ccf5d4e255fb1ec40108') },
+        { id: 'commercial-34-right-close', label: 'From his right, close-up', kind: 'him', src: priv('commercial-34-right-close', '6838648b63bd24297b3ce6d0e3eedf3ee244b3e5c2e7628809005195068cd5ce') },
+        { id: 'commercial-low', label: 'Low angle', kind: 'him', src: priv('commercial-low', '8835fd7c34aa3f287d0be798d06e950a4e47227e132862adde234fc516220b96') },
+        { id: 'commercial-high', label: 'High angle', kind: 'him', src: priv('commercial-high', 'd3358a5c6901e2e025c20cc053f1f815cb0c8a5202b0e9122473865d4e82e78a') },
+        { id: 'commercial-monitor', label: 'On the studio monitor', kind: 'him', src: priv('commercial-monitor', 'f9de028f3cfc59fb74a5e044b2d969826a829c25271ac0b6dac34b55b2562072') },
+        { id: 'commercial-eyes', label: 'Eyes', kind: 'him', src: priv('commercial-eyes', '406e939cb738b051638ebff0929d7554da738270e013b4585accb0e4af94efe3') },
+        { id: 'commercial-mouth', label: 'Mouth', kind: 'him', src: priv('commercial-mouth', '2964371c7eeab1cda9384f265b75e2cdced6e15d529e5c02b8459c1ebf42bb61') },
       ],
     },
   ] as readonly PartBScene[],
   /** Cutaways per speech, shared by every scene (Nate, 2026-12-10). */
   cutaways: {
     'natural-way-v2': [
-      { id: 'cut-natural-way-dishes', label: 'Neighbours bring food', kind: 'cutaway', src: priv('cut-natural-way-dishes', '3cdd2522ed1f68b653c3733e6c3027484df5f87bf2919e652871800cb5034290') },
+      { id: 'cut-natural-way-dishes', label: 'Neighbours bring food', kind: 'cutaway', src: priv('cut-natural-way-dishes', '511ccaedc525c327fe943d45dfacbc07d7d37fd1be0c21adb598708ecca29e5c') },
       { id: 'cut-natural-way-table', label: 'The untouched table', kind: 'cutaway', src: priv('cut-natural-way-table', 'b6fc792336c6e0f973ac3c9054fbd25d6a2d24b449b6a077be38825da16fed0d') },
-      { id: 'cut-natural-way-clinic', label: 'A clinic in the north', kind: 'cutaway', src: priv('cut-natural-way-clinic', 'f59123c707abcee7be30bb173b500102738ee49acfa99d7dfd5f5f9f4153ad9b') },
+      { id: 'cut-natural-way-clinic', label: 'A clinic in the north', kind: 'cutaway', invented: true, src: priv('cut-natural-way-clinic', '38e260ebc73532be804be2fdb077ad270ae6c64478d3bf16293f250daf16f06d') },
+      { id: 'cut-natural-way-north', label: 'The north', kind: 'cutaway', invented: true, src: priv('cut-natural-way-north', '434cc9f1aa3e9266afb94d30555f53a2e0c8c3ff311fa075f48621428a9341d9') },
     ],
   } as Readonly<Record<string, readonly LibraryPicture[]>>,
   /**

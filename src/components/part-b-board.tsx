@@ -14,7 +14,7 @@ import '../styles/part-b.css';
  * Who may use it is the server's to say: its routes answer 404 to anyone it doesn't let in, and the page then shows the
  * site's usual not-found. Every line on screen is a DRAFT for Nate's reread.
  */
-type Pic = { id: string; label: string; kind: 'him' | 'cutaway'; url: string };
+type Pic = { id: string; label: string; kind: 'him' | 'cutaway'; invented: boolean; url: string };
 type Data = {
   speechId: string;
   take: { id: string; href: string; title: string; performer: string | null; voice: string | null; improvised: boolean; audio: string; sentences: { n: number; text: string }[]; timeline: Timeline };
@@ -197,7 +197,7 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
       aria-pressed={pick === p.id}
     >
       {urls[p.id] ? <img src={urls[p.id]} alt="" /> : <span className="pb-tile-empty" />}
-      <span className="pb-tile-label">{p.label}</span>
+      <span className="pb-tile-label">{p.label}{p.invented ? <span className="pb-tag pb-tag-small">Invented</span> : null}</span>
     </button>
   );
 
@@ -210,6 +210,23 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
         {d.take.performer ? `, performed by ${d.take.performer}` : ''}
         {d.take.voice ? ` · in ${d.take.voice}` : ''} · {fmt(t.seconds)}
       </p>
+      <div className="pb-scenes" role="group" aria-label="The scene">
+        {d.scenes.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            className={`pb-btn${s.id === d.scene ? '' : ' pb-quiet'}`}
+            aria-pressed={s.id === d.scene}
+            onClick={() => {
+              if (s.id === d.scene) return;
+              if ((dirty || shots.length > 1) && !window.confirm('Change the scene? Your shots start again from the new scene’s wide shot.')) return;
+              void load(d.speechId, s.id);
+            }}
+          >
+            {s.title}
+          </button>
+        ))}
+      </div>
       <p className="pb-meta">Scene: {scene?.title ?? d.scene}. The pictures are ready-made by AI (GPT Image, OpenAI); you choose them and their timing.</p>
 
       <section className="pb-player" aria-label="Play it through">
