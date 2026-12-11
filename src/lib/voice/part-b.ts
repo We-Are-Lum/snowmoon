@@ -90,6 +90,11 @@ export const PART_B = {
    * Nate has applied that migration; the local tests turn it on with the voice test switch.
    */
   entries: false,
+  /**
+   * Who Part B is open to: off, the voice pages' own people (admins and testers, while VOICE.open is off); on, everyone
+   * signed in. On only on Nate's word, after Part A closes (2026-12-11, 11:59 pm Pacific).
+   */
+  open: false,
   /** At most this many shots on one board. */
   maxShots: 40,
   /** No shot shorter than this (seconds), as the board's drag allows. */
@@ -172,6 +177,18 @@ export function swapPicks(shots: Placement[], i: number, j: number): Placement[]
   out[i] = { ...shots[j], start: shots[i].start, end: shots[i].end };
   out[j] = { ...shots[i], start: shots[j].start, end: shots[j].end };
   return out;
+}
+
+/**
+ * Reorder (Nate, 2026-12-11: "drag shots to reorder"): the picture of shot `from` moves to place `to`, the pictures
+ * between shift along, and every shot keeps its time, so the cuts stay where they were. Keys travel with their pictures.
+ */
+export function movePick(shots: Placement[], from: number, to: number): Placement[] {
+  if (from === to || from < 0 || to < 0 || from >= shots.length || to >= shots.length) return shots;
+  const order = shots.map((s) => ({ key: s.key, pick: s.pick }));
+  const [moved] = order.splice(from, 1);
+  order.splice(to, 0, moved);
+  return shots.map((s, i) => ({ ...s, key: order[i].key, pick: order[i].pick }));
 }
 
 /** The shot showing at a time. */

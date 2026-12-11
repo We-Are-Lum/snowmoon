@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { authFetch, useAuth } from '~/lib/client-auth';
 import { sentenceAt, snapToWordEnd, stepCut, type Timeline } from '~/lib/voice/board';
-import { addAt, placementAt, removeAt, swapPicks, type Placement } from '~/lib/voice/part-b';
+import { addAt, movePick, placementAt, removeAt, swapPicks, type Placement } from '~/lib/voice/part-b';
 import '../styles/part-b.css';
 
 /**
@@ -28,7 +28,8 @@ type Data = {
 };
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
-const PX_PER_SECOND = 28;
+// Wide enough that each word along the strip can be read and chosen with a finger (Nate, 2026-12-11).
+const PX_PER_SECOND = 64;
 
 export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
   const auth = useAuth();
@@ -37,7 +38,10 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
   const [cuts, setCuts] = useState<number[]>([]);
   const [shots, setShots] = useState<Placement[]>([]);
   const [current, setCurrent] = useState(0);
-  const [pick, setPick] = useState<string | null>(null);
+  // Tapping a picture adds it after the chosen shot; after "Change this shot's picture", it replaces it instead.
+  const [replacing, setReplacing] = useState(false);
+  const [bandDrag, setBandDrag] = useState<{ from: number; x0: number; moved: boolean; to: number } | null>(null);
+  const [cutDrag, setCutDrag] = useState<number | null>(null);
   const [dirty, setDirty] = useState(false);
   const [saved, setSaved] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -129,6 +133,18 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
     if (j < 0 || j >= shots.length) return;
     set(cuts, swapPicks(shots, current, j), j);
   };
+  // Tap a picture: it goes after the chosen shot (the chosen shot is split at its middle word), and becomes the chosen
+  // shot, so tapping pictures one after another lays them down in order.
+  const tapPick = (id: string) => {
+    const s = shots[current];
+    if (!s) return;
+    if (replacing) {
+      set(cuts, shots.map((x, k) => (k === current ? { ...x, pick: id } : x)));
+      setReplacing(false);
+      return;
+    }
+    addPick(id, (s.start + s.end) / 2);
+  };
   const remove = () => {
     const r = removeAt(cuts, shots, current);
     set(r.cuts, r.shots, Math.max(0, current - 1));
@@ -169,6 +185,7 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
   const onDrag = (e: React.PointerEvent) => {
     if (drag.current === null) return;
     const i = drag.current;
+    setCutDrag(i);
     const at = snapToWordEnd(t, xToTime(e.clientX));
     const lo = i > 0 ? cuts[i - 1] + d.limits.minShot : d.limits.minShot;
     const hi = i < cuts.length - 1 ? cuts[i + 1] - d.limits.minShot : t.seconds - d.limits.minShot;
@@ -186,15 +203,17 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
   const scene = d.scenes.find((s) => s.id === d.scene);
   const him = d.library.filter((p) => p.kind === 'him');
   const cutaways = d.library.filter((p) => p.kind === 'cutaway');
+  // The word just before a cut: shown while the cut is dragged, so the person sees which word it follows.
+  const wordBefore = (at: number) => [...t.words].reverse().find((w) => w.end <= at + 0.05)?.text ?? '';
   const tile = (p: Pic) => (
     <button
       key={p.id}
       type="button"
-      className={`pb-tile${pick === p.id ? ' pb-on' : ''}`}
-      onClick={() => setPick(pick === p.id ? null : p.id)}
+      className="pb-tile"
+      onClick={() => tapPick(p.id)}
       draggable
       onDragStart={(e) => e.dataTransfer.setData('text/plain', p.id)}
-      aria-pressed={pick === p.id}
+      aria-label={replacing ? `Use ${p.label} for shot ${current + 1}` : `Add ${p.label} after shot ${current + 1}`}
     >
       {urls[p.id] ? <img src={urls[p.id]} alt="" /> : <span className="pb-tile-empty" />}
       <span className="pb-tile-label">{p.label}{p.invented ? <span className="pb-tag pb-tag-small">Invented</span> : null}</span>
@@ -241,14 +260,14 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
 
       <section aria-labelledby="pb-strip-h">
         <h2 id="pb-strip-h">The take</h2>
-        <p className="pb-small">Tap a shot to choose it. On a wide screen, drag a picture from the library onto the take, or drag the line between two shots.</p>
+        <p className="pb-small">Tap a shot to choose it. Drag the line between two shots to move the cut to another word; drag a shot onto another to reorder them. Swipe the words to scroll.</p>
         <div className="pb-strip-wrap">
           <div
             className="pb-strip"
             ref={strip}
             style={{ minWidth: `${Math.round(t.seconds * PX_PER_SECOND)}px` }}
             onPointerMove={onDrag}
-            onPointerUp={() => setTimeout(() => (drag.current = null), 0)}
+            onPointerUp={() => setTimeout(() => ((drag.current = null), setCutDrag(null)), 0)}
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               e.preventDefault();
@@ -262,9 +281,28 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
               <button
                 key={s.key}
                 type="button"
-                className={`pb-band${i === current ? ' pb-on' : ''}`}
+                className={`pb-band${i === current ? ' pb-on' : ''}${bandDrag?.moved && bandDrag.from === i ? ' pb-lift' : ''}${bandDrag?.moved && bandDrag.to === i && bandDrag.from !== i ? ' pb-target' : ''}`}
                 style={{ left: `${(s.start / t.seconds) * 100}%`, width: `${((s.end - s.start) / t.seconds) * 100}%`, backgroundImage: urls[s.pick] ? `url(${urls[s.pick]})` : undefined }}
-                onClick={() => select(i)}
+                // Tap to choose; drag onto another shot to reorder (by touch too: the band takes the pointer).
+                onPointerDown={(e) => {
+                  (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+                  setBandDrag({ from: i, x0: e.clientX, moved: false, to: i });
+                }}
+                onPointerMove={(e) => {
+                  if (!bandDrag || bandDrag.from !== i) return;
+                  const moved = bandDrag.moved || Math.abs(e.clientX - bandDrag.x0) > 12;
+                  const at = xToTime(e.clientX);
+                  const to = Math.max(0, shots.findIndex((x) => at >= x.start && at < x.end));
+                  if (moved !== bandDrag.moved || to !== bandDrag.to) setBandDrag({ ...bandDrag, moved, to });
+                }}
+                onPointerUp={() => {
+                  const b = bandDrag;
+                  setBandDrag(null);
+                  if (b && b.moved && b.to !== b.from) set(cuts, movePick(shots, b.from, b.to), b.to);
+                  else select(i);
+                }}
+                onPointerCancel={() => setBandDrag(null)}
+                onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && select(i)}
                 aria-label={`Shot ${i + 1}, ${labels[s.pick] ?? ''}, ${fmt(s.start)} to ${fmt(s.end)}`}
               >
                 <span>{i + 1}</span>
@@ -278,10 +316,24 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
                 onPointerDown={(e) => {
                   e.stopPropagation();
                   drag.current = i;
-                  (e.target as HTMLElement).setPointerCapture(e.pointerId);
+                  (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
                 }}
-              />
+                onPointerMove={onDrag}
+                onPointerUp={() => ((drag.current = null), setCutDrag(null))}
+                role="slider"
+                aria-label={`The cut after "${wordBefore(c)}"`}
+                aria-valuenow={c}
+              >
+                {cutDrag === i && <span className="pb-cut-word">after &ldquo;{wordBefore(c)}&rdquo;</span>}
+              </span>
             ))}
+            <div className="pb-words-row" aria-hidden>
+              {t.words.map((w, k) => (
+                <span key={k} className={`pb-word${cutDrag !== null && Math.abs(w.end - cuts[cutDrag]) < 0.05 ? ' pb-word-on' : ''}`} style={{ left: `${(w.start / t.seconds) * 100}%` }}>
+                  {w.text}
+                </span>
+              ))}
+            </div>
             <span className="pb-playhead" style={{ left: `${(now / t.seconds) * 100}%` }} />
           </div>
         </div>
@@ -292,6 +344,10 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
           <div className="pb-shot-head">
             <h2 id="pb-shot-h">Shot {current + 1} of {shots.length}: {labels[shot.pick] ?? ''}</h2>
             <span className="pb-small">{fmt(shot.start)} – {fmt(shot.end)} · {(shot.end - shot.start).toFixed(1)} s</span>
+          </div>
+          <div className="pb-row">
+            <button type="button" className="pb-btn" onClick={() => { seek(Math.max(0, shot.start - 0.8)); void audio.current?.play(); }}>Play this shot</button>
+            <button type="button" className={`pb-btn${replacing ? '' : ' pb-quiet'}`} onClick={() => setReplacing(!replacing)} aria-pressed={replacing}>{replacing ? 'Now tap a picture in the library' : 'Change this shot’s picture'}</button>
           </div>
           <div className="pb-row" role="group" aria-label="Move this shot">
             <button type="button" className="pb-btn pb-quiet" onClick={() => move(-1)} disabled={current === 0}>Move earlier</button>
@@ -309,11 +365,7 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
 
       <section className="pb-card" aria-labelledby="pb-lib-h">
         <h2 id="pb-lib-h">The library</h2>
-        <p className="pb-small">Choose a picture, then add it where the take is playing, or use it for the chosen shot.</p>
-        <div className="pb-row pb-sticky">
-          <button type="button" className="pb-btn" disabled={!pick} onClick={() => pick && addPick(pick, now)}>Add at the playhead ({fmt(now)})</button>
-          <button type="button" className="pb-btn pb-quiet" disabled={!pick || !shot} onClick={() => pick && set(cuts, shots.map((s, k) => (k === current ? { ...s, pick } : s)))}>Use for shot {current + 1}</button>
-        </div>
+        <p className="pb-small">{replacing ? `Tap a picture to use it for shot ${current + 1}.` : `Tap pictures in the order you want: each one goes after the chosen shot (now shot ${current + 1}). On a wide screen you can also drag a picture onto the take.`}</p>
         <h3>Lord Ephelion</h3>
         <div className="pb-tiles">{him.map(tile)}</div>
         {cutaways.length > 0 && (

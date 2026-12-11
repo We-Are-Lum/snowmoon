@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { db } from '~/lib/db';
-import { noStore, voicePerson } from '~/lib/voice/server';
+import { noStore } from '~/lib/voice/server';
 import { PART_B, partBScene } from '~/lib/voice/part-b';
-import { entriesOn, entryFor, latestPartB, libraryOut, partBSource, savePartB, scenesOut, startingBoard } from '~/lib/voice/part-b-server';
+import { entriesOn, entryFor, latestPartB, libraryOut, partBSource, savePartB, scenesOut, startingBoard, partBPerson } from '~/lib/voice/part-b-server';
 import { speechById } from '~/lib/voice/speech';
 
 /**
@@ -13,7 +13,7 @@ import { speechById } from '~/lib/voice/speech';
  * shots}: save a new version.
  */
 export async function GET(request: Request) {
-  const who = await voicePerson(request);
+  const who = await partBPerson(request);
   if (who instanceof NextResponse) return who;
   const sql = db();
   if (!sql) return NextResponse.json({ error: 'Not available right now' }, { status: 503 });
@@ -30,7 +30,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const who = await voicePerson(request);
+  const who = await partBPerson(request);
   if (who instanceof NextResponse) return who;
   const sql = db();
   if (!sql) return NextResponse.json({ error: 'Not available right now' }, { status: 503 });

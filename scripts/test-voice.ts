@@ -1765,6 +1765,8 @@ for (const id of Object.values(VOICE.models)) {
   check('PB. ... too close to a cut, the shot already there takes the picture instead', JSON.stringify(a2.cuts) === JSON.stringify(a.cuts) && a2.shots[1].pick === 'study-low');
   const sw = P.swapPicks(a.shots, 1, 2);
   check('PB. swap: two shots trade pictures and keys, each keeps its time', sw[1].pick === 'study-high' && sw[2].pick === 'study-eyes' && sw[1].start === 8 && sw[2].start === 14);
+  const mv = P.movePick(a.shots, 0, 2);
+  check('PB. reorder: dragging shot 1 onto shot 3 moves its picture there, the others shift along, and every cut stays', mv.map((x) => x.pick).join() === 'study-eyes,study-high,study-wide' && mv.every((x, k) => x.start === a.shots[k].start && x.end === a.shots[k].end) && P.movePick(a.shots, 1, 1) === a.shots);
   const rm = P.removeAt(a.cuts, a.shots, 1);
   check('PB. remove: the shot before runs on over its time; removing the first, the next starts at 0', JSON.stringify(rm.cuts) === '[14]' && rm.shots.length === 2 && rm.shots[0].end === 14 && rm.shots[0].pick === 'study-wide' && P.removeAt(a.cuts, a.shots, 0).shots[0].start === 0 && P.removeAt(rm.cuts, P.removeAt(rm.cuts, rm.shots, 1).shots, 0).shots.length === 1);
   const ok = P.checkBoard(sec, 'study', 'natural-way-v2', { cuts: a.cuts, shots: a.shots });

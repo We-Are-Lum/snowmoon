@@ -4,7 +4,10 @@ import { saveBoard } from './board-store';
 import type { Timeline } from './board';
 import { libraryFor, PART_B, partBScene, partBTake, checkBoard, placementsFromCuts, type Placement } from './part-b';
 import { takePublication } from './takes';
-import { voiceTestOn } from './flag';
+import { voiceTestOn, voiceTestPerson } from './flag';
+import { NextResponse } from 'next/server';
+import { getPerson } from '../auth';
+import { voicePerson } from './server';
 
 type Sql = postgres.Sql;
 
@@ -35,7 +38,8 @@ export async function partBSource(sql: Sql, speechId: string) {
       improvised: r.spoken?.kind === 'improvised',
       audio: audio[0].url,
       sentences: (r.spoken?.sentences ?? []).map((x) => ({ n: x.n, text: x.text })),
-      timeline: { seconds: timeline.seconds, words: timeline.words.map((w) => ({ start: w.start, end: w.end })), sentences: timeline.sentences },
+      // The words along the strip, where the cuts snap (Nate, 2026-12-11): the take's own timed words.
+      timeline: { seconds: timeline.seconds, words: timeline.words.map((w) => ({ text: w.text, start: w.start, end: w.end })), sentences: timeline.sentences },
     },
   };
 }
@@ -102,4 +106,11 @@ export async function withdrawPartB(sql: Sql, fid: number, speechId: string) {
   if (!entriesOn()) return { status: 403, json: { error: 'Entering isn’t open yet.' } };
   const r = await sql`update studio.part_b_entries set withdrawn_at = now() where fid = ${fid} and speech_id = ${speechId} and withdrawn_at is null returning id`;
   return r.length ? { status: 200, json: { withdrawn: true } } : { status: 404, json: { error: 'Not entered' } };
+}
+
+/** The person Part B is for: anyone signed in once PART_B.open is on; before that, whom the voice pages are open to. */
+export async function partBPerson(request: Request): Promise<{ fid: number } | NextResponse> {
+  if (!PART_B.open) return voicePerson(request);
+  const fid = voiceTestPerson(request) ?? (await getPerson(request));
+  return fid === null ? NextResponse.json({ error: 'Sign in' }, { status: 401 }) : { fid };
 }

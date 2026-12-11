@@ -1,10 +1,10 @@
-# Part B: the Terms and Privacy lines (DRAFT, for Nate's reread)
+# Part B: the Terms and Privacy lines (reread by Nate, 2026-12-11)
 
 Drafted by the coding agent (Claude, a closed model by Anthropic), 2026-12-11, on branch `part-b`. They describe only what
 Part B does on the day it goes live: storyboards are saved and entered, and entries are not shown in public. If entries
 are later shown, or extras are generated, those releases bring their own lines.
 
-## Terms: a new §6g, after §6f
+## Terms: a new §6h, after §6g (Working groups)
 
 **Part B: storyboards.** In Part B of the Ephelion challenge you set ready-made pictures to a take the team has chosen:
 you choose the pictures, their order and when each starts and ends. The pictures are made with AI for this edition; the

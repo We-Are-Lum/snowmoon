@@ -19,7 +19,7 @@
 .pb-tag { font-family: var(--font-mono, monospace); font-size: 12px; text-transform: uppercase; border: 1px solid var(--rule, #dad6cc); border-radius: 4px; padding: 1px 6px; margin-right: 6px; }
 .pb-audio { width: 100%; }
 .pb-strip-wrap { overflow-x: auto; padding: 6px 0 10px; -webkit-overflow-scrolling: touch; }
-.pb-strip { position: relative; height: 64px; background: var(--paper, #f4f2ed); border: 1px solid var(--rule, #dad6cc); border-radius: 8px; }
+.pb-strip { position: relative; height: 96px; background: var(--paper, #f4f2ed); border: 1px solid var(--rule, #dad6cc); border-radius: 8px; }
 .pb-band { position: absolute; top: 0; bottom: 0; border: 0; border-right: 1px solid rgba(0, 0, 0, 0.35); background: #2a2a2e center / cover no-repeat; padding: 0; cursor: pointer; }
 .pb-band span { position: absolute; left: 4px; top: 4px; background: rgba(6, 6, 8, 0.7); color: #fff; font-size: 12px; padding: 0 5px; border-radius: 3px; }
 .pb-band.pb-on { outline: 3px solid var(--accent, #2f6b3f); outline-offset: -3px; z-index: 1; }
@@ -41,3 +41,16 @@
 @media (max-width: 600px) { .pb-tiles { grid-template-columns: repeat(2, 1fr); } }
 .pb-scenes { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 6px; }
 .pb-tag-small { font-size: 10px; margin: 0 0 0 6px; padding: 0 4px; }
+/* The arranging flow (2026-12-11): bands are 64 px tall, the take's words run under them; a band and a cut take the
+   finger (touch-action none), the words row scrolls the strip. */
+.pb-band { height: 64px; bottom: auto; touch-action: none; }
+.pb-band.pb-lift { opacity: 0.55; }
+.pb-band.pb-target { outline: 3px dashed var(--accent, #2f6b3f); outline-offset: -3px; z-index: 1; }
+.pb-cut { top: -6px; bottom: auto; height: 76px; width: 28px; margin-left: -14px; }
+.pb-cut::after { left: 12px; }
+.pb-cut-word { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); white-space: nowrap; background: var(--ink, #1c1c1c); color: var(--card, #fff); font-size: 12px; padding: 2px 6px; border-radius: 4px; }
+.pb-words-row { position: absolute; left: 0; right: 0; top: 68px; height: 26px; touch-action: pan-x; }
+.pb-word { position: absolute; top: 4px; font-size: 12px; white-space: nowrap; color: var(--ink, #1c1c1c); opacity: 0.75; pointer-events: none; }
+.pb-word-on { opacity: 1; font-weight: bold; color: var(--accent, #2f6b3f); }
+.pb-playhead { bottom: auto; height: 72px; }
+.pb-strip-wrap { padding-top: 28px; }
