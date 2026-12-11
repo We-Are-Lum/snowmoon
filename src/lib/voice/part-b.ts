@@ -60,6 +60,11 @@ export const PART_B = {
       { id: 'cut-natural-way-clinic', label: 'A clinic in the north', kind: 'cutaway', src: priv('cut-natural-way-clinic', 'f59123c707abcee7be30bb173b500102738ee49acfa99d7dfd5f5f9f4153ad9b') },
     ],
   } as Readonly<Record<string, readonly LibraryPicture[]>>,
+  /**
+   * Entering a saved board (studio.part_b_entries, supabase/migrations/NEXT_part_b_entries.sql): off on the site until
+   * Nate has applied that migration; the local tests turn it on with the voice test switch.
+   */
+  entries: false,
   /** At most this many shots on one board. */
   maxShots: 40,
   /** No shot shorter than this (seconds), as the board's drag allows. */

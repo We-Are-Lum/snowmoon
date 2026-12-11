@@ -22,6 +22,8 @@ type Data = {
   scene: string;
   library: Pic[];
   board: { version: number; cuts: number[]; shots: Placement[] };
+  entries: boolean;
+  entered: { version: number; scene: string; at: string } | null;
   limits: { maxShots: number; minShot: number };
 };
 
@@ -40,6 +42,7 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
   const [saved, setSaved] = useState(0);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [entered, setEntered] = useState<Data['entered']>(null);
   const [now, setNow] = useState(0);
   const audio = useRef<HTMLAudioElement | null>(null);
   const strip = useRef<HTMLDivElement | null>(null);
@@ -60,6 +63,7 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
     setCuts(d.board.cuts);
     setShots(d.board.shots);
     setSaved(d.board.version);
+    setEntered(d.entered);
     setCurrent(0);
     setDirty(false);
   }, []);
@@ -138,6 +142,23 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
       setSaved(j.version);
       setDirty(false);
     } else setMessage(j.error ?? 'It could not be saved. Try again in a moment.');
+  };
+
+  // Entering (once the entries migration is applied): the saved version; entering again replaces it.
+  const enter = async () => {
+    setBusy(true);
+    const r = await authFetch('/api/voice/part-b/enter', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ speech: d.speechId, version: saved }) }).catch(() => null);
+    const j = r ? ((await r.json().catch(() => ({}))) as { entered?: Data['entered']; error?: string }) : {};
+    setBusy(false);
+    if (r?.ok && j.entered) setEntered(j.entered);
+    else setMessage(j.error ?? 'It could not be entered. Try again in a moment.');
+  };
+  const withdraw = async () => {
+    setBusy(true);
+    const r = await authFetch(`/api/voice/part-b/enter?speech=${encodeURIComponent(d.speechId)}`, { method: 'DELETE' }).catch(() => null);
+    setBusy(false);
+    if (r?.ok) setEntered(null);
+    else setMessage('It could not be withdrawn. Try again in a moment.');
   };
 
   const xToTime = (clientX: number) => {
@@ -291,6 +312,20 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
         <button type="button" className="pb-btn pb-quiet" onClick={() => { seek(0); void audio.current?.play(); }}>Play from the start</button>
         <span className="pb-small">{shots.length} of at most {d.limits.maxShots} shots</span>
       </div>
+      {d.entries && (
+        <section className="pb-card" aria-labelledby="pb-enter-h">
+          <h2 id="pb-enter-h">Enter it</h2>
+          {entered ? (
+            <p className="pb-note">Version {entered.version} is entered.{entered.version !== saved && saved ? ` Your newest is version ${saved}: enter it to replace it.` : ''}</p>
+          ) : (
+            <p className="pb-small">Entering sends your saved storyboard to Part B. You can enter a newer version later; it replaces the one before.</p>
+          )}
+          <div className="pb-row">
+            <button type="button" className="pb-btn" onClick={enter} disabled={busy || dirty || !saved || entered?.version === saved}>{dirty ? 'Save first' : entered?.version === saved ? 'Entered' : `Enter version ${saved || ''}`.trim()}</button>
+            {entered && <button type="button" className="pb-btn pb-quiet" onClick={withdraw} disabled={busy}>Withdraw it</button>}
+          </div>
+        </section>
+      )}
       {message && <p className="pb-note" role="status">{message}</p>}
     </main>
   );

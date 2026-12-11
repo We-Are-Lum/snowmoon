@@ -1812,6 +1812,20 @@ for (const id of Object.values(VOICE.models)) {
   check('PB. a private library picture is served, with the sign-in, to whom Part B is open', r.status === 200 && r.headers.get('content-type') === 'image/jpeg' && /private/.test(r.headers.get('cache-control') ?? ''));
   const r901 = await lr.GET(as(901, {}, 'http://localhost/api/voice/part-b/library/study-ecu'), { params: Promise.resolve({ id: 'study-ecu' }) });
   check('PB. ... to no one else, and a published one or an unknown id isn\'t served here', r901.status !== 200 && (await lr.GET(as(NATE, {}, 'http://localhost/api/voice/part-b/library/study-wide'), { params: Promise.resolve({ id: 'study-wide' }) })).status === 404 && (await lr.GET(as(NATE, {}, 'http://localhost/api/voice/part-b/library/x'), { params: Promise.resolve({ id: 'x' }) })).status === 404);
+  // Entering (the NEXT_part_b_entries migration; on here through the voice test switch).
+  const en = await route('part-b/enter');
+  const enter = (fid: number, version: unknown) => en.POST(as(fid, { method: 'POST', body: JSON.stringify({ speech: 'natural-way-v2', version }) }));
+  r = await enter(GARANCE, 1);
+  check('PB. entering a saved version records it as the person\'s entry', r.status === 200 && ((await r.json()) as { entered: { version: number } }).entered.version === 1 && ((await (await get(GARANCE, '?speech=natural-way-v2')).json()) as { entries: boolean; entered: { version: number } | null }).entered?.version === 1);
+  check('PB. ... refused: a version never saved, or someone else\'s (here Nate has no version 2)', (await enter(GARANCE, 9)).status === 400 && (await enter(NATE, 2)).status === 400);
+  await save(GARANCE, { cuts: [], shots: [{ key: 'p1', pick: 'study-low', start: 0, end: 20 }] });
+  r = await enter(GARANCE, 2);
+  check('PB. entering again replaces the entry; the one before is kept, withdrawn', r.status === 200 && (await sql`select count(*)::int n from studio.part_b_entries where fid = ${GARANCE} and withdrawn_at is null`)[0].n === 1 && (await sql`select count(*)::int n from studio.part_b_entries where fid = ${GARANCE}`)[0].n === 2);
+  // The database's own refusals (a second live entry, a rewrite, a delete) are tested on a real Postgres:
+  // scripts/test-part-b-entries.ts (in-memory PGlite shares one session between connections, so a refused insert here
+  // upsets the next statements).
+  r = await en.DELETE(as(GARANCE, { method: 'DELETE' }, 'http://localhost/api/voice/part-b/enter?speech=natural-way-v2'));
+  check('PB. withdrawing leaves no live entry', r.status === 200 && (await sql`select count(*)::int n from studio.part_b_entries where fid = ${GARANCE} and withdrawn_at is null`)[0].n === 0, `${r.status} ${await r.clone().text().catch(() => '')}`);
   await sql`update studio.voice_publications set hidden_at = now(), hidden_by = ${GARANCE}, hidden_role = 'moderator' where id = ${takeId}`;
   check('PB. a hidden take closes Part B on it', (await get(NATE, '?speech=natural-way-v2')).status === 404);
   await sql`update studio.voice_publications set taken_down_at = now() where id = ${takeId}`;

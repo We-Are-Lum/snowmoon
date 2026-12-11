@@ -4,6 +4,7 @@ import { saveBoard } from './board-store';
 import type { Timeline } from './board';
 import { libraryFor, PART_B, partBScene, partBTake, checkBoard, placementsFromCuts, type Placement } from './part-b';
 import { takePublication } from './takes';
+import { voiceTestOn } from './flag';
 
 type Sql = postgres.Sql;
 
@@ -66,3 +67,34 @@ export const libraryOut = (sceneId: string, speechId: string) =>
   libraryFor(sceneId, speechId).map((p) => ({ id: p.id, label: p.label, kind: p.kind, url: 'public' in p.src ? p.src.public : `/api/voice/part-b/library/${p.id}` }));
 
 export const scenesOut = () => PART_B.scenes.map((s) => ({ id: s.id, title: s.title, cover: libraryOut(s.id, '')[0]?.url ?? null }));
+
+/** Whether entering is on: PART_B.entries (after the migration), or the local voice test switch. */
+export const entriesOn = () => PART_B.entries || voiceTestOn();
+
+export async function entryFor(sql: Sql, fid: number, speechId: string) {
+  if (!entriesOn()) return null;
+  const [e] = await sql`select board_version as version, scene, entered_at::text as at from studio.part_b_entries where fid = ${fid} and speech_id = ${speechId} and withdrawn_at is null`;
+  return e ? { version: Number(e.version), scene: String(e.scene), at: String(e.at) } : null;
+}
+
+/** Enter one of this person's saved Part B board versions on this speech's take, withdrawing the one before. */
+export async function enterPartB(sql: Sql, fid: number, raw: { speech?: unknown; version?: unknown }) {
+  if (!entriesOn()) return { status: 403, json: { error: 'Entering isn’t open yet.' } };
+  const speechId = String(raw.speech ?? '');
+  const src = await partBSource(sql, speechId);
+  if (!src) return { status: 404, json: { error: 'Not found' } };
+  const version = Number(raw.version);
+  const [b] = Number.isInteger(version) ? await sql`select scene->>'partB' as scene from studio.voice_boards where draft_id = ${src.draftId} and fid = ${fid} and version = ${version} and scene->>'partB' is not null` : [];
+  if (!b) return { status: 400, json: { error: 'Save the storyboard first, then enter it.' } };
+  await sql.begin(async (tx) => {
+    await tx`update studio.part_b_entries set withdrawn_at = now() where fid = ${fid} and speech_id = ${speechId} and withdrawn_at is null`;
+    await tx`insert into studio.part_b_entries (fid, speech_id, scene, draft_id, board_version) values (${fid}, ${speechId}, ${String(b.scene)}, ${src.draftId}, ${version})`;
+  });
+  return { status: 200, json: { entered: await entryFor(sql, fid, speechId) } };
+}
+
+export async function withdrawPartB(sql: Sql, fid: number, speechId: string) {
+  if (!entriesOn()) return { status: 403, json: { error: 'Entering isn’t open yet.' } };
+  const r = await sql`update studio.part_b_entries set withdrawn_at = now() where fid = ${fid} and speech_id = ${speechId} and withdrawn_at is null returning id`;
+  return r.length ? { status: 200, json: { withdrawn: true } } : { status: 404, json: { error: 'Not entered' } };
+}

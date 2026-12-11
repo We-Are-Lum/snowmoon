@@ -88,6 +88,7 @@
     "check:modal-vc": "tsx scripts/check-modal-vc.ts",
     "check:voice-proof": "tsx scripts/check-voice-proof.ts",
     "test:voice": "tsx --conditions=react-server scripts/test-voice.ts",
+    "test:part-b-entries": "tsx --conditions=react-server scripts/test-part-b-entries.ts",
     "test:voice-leave": "tsx scripts/test-voice-leave.ts",
     "test:takes-hide-owner-sql": "tsx scripts/test-takes-hide-owner-sql.ts",
     "test:voice-every-signin-sql": "tsx scripts/test-voice-every-signin-sql.ts",

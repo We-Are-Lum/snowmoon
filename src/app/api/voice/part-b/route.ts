@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { db } from '~/lib/db';
 import { noStore, voicePerson } from '~/lib/voice/server';
 import { PART_B, partBScene } from '~/lib/voice/part-b';
-import { latestPartB, libraryOut, partBSource, savePartB, scenesOut, startingBoard } from '~/lib/voice/part-b-server';
+import { entriesOn, entryFor, latestPartB, libraryOut, partBSource, savePartB, scenesOut, startingBoard } from '~/lib/voice/part-b-server';
 import { speechById } from '~/lib/voice/speech';
 
 /**
@@ -26,7 +26,7 @@ export async function GET(request: Request) {
   const asked = q.get('scene');
   const sceneId = asked && partBScene(asked) ? asked : (saved?.sceneId ?? PART_B.scenes[0].id);
   const board = saved && saved.sceneId === sceneId ? saved : { version: 0, ...startingBoard(src.take.timeline.seconds, sceneId) };
-  return NextResponse.json({ speechId, take: src.take, scenes: scenesOut(), scene: sceneId, library: libraryOut(sceneId, speechId), board, limits: { maxShots: PART_B.maxShots, minShot: PART_B.minShot } }, { headers: noStore });
+  return NextResponse.json({ speechId, take: src.take, scenes: scenesOut(), scene: sceneId, library: libraryOut(sceneId, speechId), board, entries: entriesOn(), entered: await entryFor(sql, who.fid, speechId), limits: { maxShots: PART_B.maxShots, minShot: PART_B.minShot } }, { headers: noStore });
 }
 
 export async function POST(request: Request) {
