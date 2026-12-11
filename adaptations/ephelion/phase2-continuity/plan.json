@@ -1,5 +1,5 @@
 {
- "about": "DRAFT. Phase 2 continuity test (docs/proposals/storyboard-scene.md section 7, branch storyboard-scene), approved by Nate 2026-12-10, cap $1.50. Does a storyboard keep the same place, light, clothes and Lord Ephelion from shot to shot? Two closed models through the Vercel AI Gateway: GPT Image 2.5 Sunburst (OpenAI, closed model; jobs gpt-*) and Gemini 3.1 Flash Image (Google, closed model; jobs gem-*), each run with --model. Same words for both. The setting and every shot description were typed by the agent for the test, never published (Nate allowed agent-typed words for this test only; P2). FLUX not tested: the gateway's bfl route lists no no-training / zero-retention promise. Prompts built by shotPrompt in src/lib/voice/board.ts (origin/main fb758235), style none. Coding agent (Claude, a closed model by Anthropic), 2026-12-10.",
+ "about": "DRAFT. Phase 2 continuity test (docs/proposals/storyboard-scene.md section 7, branch storyboard-scene), approved by Nate 2026-12-10, cap $1.50. Does a storyboard keep the same place, light, clothes and Lord Ephelion from shot to shot? Two closed models through the Vercel AI Gateway: GPT Image 2.5 Sunburst (OpenAI, closed model; jobs gpt-*) and Gemini 3.1 Flash Image (Google, closed model; jobs gem-*), each run with --model. Same words for both. The setting and every shot description were typed by the agent for the test, never published (Nate allowed agent-typed words for this test only; P2). FLUX not tested: the gateway's bfl route lists no no-training / zero-retention promise. Prompts built by shotPrompt in src/lib/voice/board.ts (origin/main fb758235), style none. Coding agent (Claude, a closed model by Anthropic), 2026-12-10. v2 (2026-12-10, Nate's go for a $0.35 test): the framing fix on shots 2–6, same words; cap raised to cover it within the approved $1.50.",
  "purpose": "Continuity test for the storyboard scene (proposal section 7): words typed by the agent for the test, never published.",
  "take": "natural-way-v2 (config/voice-speeches.json), \"The natural way of things\", Nate",
  "look": {
@@ -74,7 +74,24 @@
    "notes": "Shot 2, camera medium (Medium shot), following the speech's paragraph 2 ('natural-way-v2'). The description was typed by the agent for the test, never published. shotPrompt({ description, angle }, null, [look], true).",
    "words_by": "typed by the agent for the test, never published",
    "description": "He rests one hand on the back of an empty chair at the table, his face gentle and sympathetic.",
-   "angle": "medium"
+   "angle": "medium",
+   "versions": {
+    "v2": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a medium shot. The camera is much closer to him than in the first reference picture: he is cut at the waist and fills about half of the frame's height, and only part of the room shows behind him.\nHe rests one hand on the back of an empty chair at the table, his face gentle and sympathetic.\nThe first reference picture is the room: use it for the place, the light, the objects and his clothes only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nCharacters: Lord Ephelion, on camera: Lord Ephelion on camera: a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, clean-shaven with no moustache or stubble, and a perfect haircut: dark hair combed back precisely and greying at the temples, with no loose strands. For broadcasts he wears a light, high-collared ivory suit with soft curved lines, small warm gold details and a lilac flower at the collar.",
+     "refs": [
+      {
+       "job": "gpt-scene",
+       "version": "v1",
+       "what": "the kept scene (same model): the place and light only"
+      },
+      {
+       "file": "images-out/phase2-continuity/refs/look-face-a6d1e5fb.png",
+       "what": "a crop of the look's face only (from the front view 7711f664…, box left 460 top 0 width 620 height 660 of 1536x1024; the site's head-crop rule is for whole-figure sheets and would cut this one's face), sha256 a6d1e5fb01ae71dfcf0173a268d856d3b5ecb76bcf2eb34f5c790ff98d747bc8"
+      }
+     ],
+     "why": "Framing fix (Nate, 2026-12-10): the camera first, concrete and named a new position; each reference's job named; the face only from the look; no previous shot. Same words."
+    }
+   }
   },
   {
    "id": "gpt-s3",
@@ -100,7 +117,24 @@
    "notes": "Shot 3, camera close (Close-up), following the speech's paragraph 3 ('natural-way-v2'). The description was typed by the agent for the test, never published. shotPrompt({ description, angle }, null, [look], true).",
    "words_by": "typed by the agent for the test, never published",
    "description": "His face, a slight frown of doubt, his eyes lowered.",
-   "angle": "close"
+   "angle": "close",
+   "versions": {
+    "v2": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a close-up. His head and shoulders fill the frame; the camera is a little to his right of straight-on, so his face is turned about twenty degrees from the lens; the room is soft and out of focus behind him.\nHis face, a slight frown of doubt, his eyes lowered.\nThe first reference picture is the room: use it for the place, the light, the objects and his clothes only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nCharacters: Lord Ephelion, on camera: Lord Ephelion on camera: a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, clean-shaven with no moustache or stubble, and a perfect haircut: dark hair combed back precisely and greying at the temples, with no loose strands. For broadcasts he wears a light, high-collared ivory suit with soft curved lines, small warm gold details and a lilac flower at the collar.",
+     "refs": [
+      {
+       "job": "gpt-scene",
+       "version": "v1",
+       "what": "the kept scene (same model): the place and light only"
+      },
+      {
+       "file": "images-out/phase2-continuity/refs/look-face-a6d1e5fb.png",
+       "what": "a crop of the look's face only (from the front view 7711f664…, box left 460 top 0 width 620 height 660 of 1536x1024; the site's head-crop rule is for whole-figure sheets and would cut this one's face), sha256 a6d1e5fb01ae71dfcf0173a268d856d3b5ecb76bcf2eb34f5c790ff98d747bc8"
+      }
+     ],
+     "why": "Framing fix (Nate, 2026-12-10): the camera first, concrete and named a new position; each reference's job named; the face only from the look; no previous shot. Same words."
+    }
+   }
   },
   {
    "id": "gpt-s4",
@@ -126,7 +160,24 @@
    "notes": "Shot 4, camera left (Medium, from his left), following the speech's paragraph 4 ('natural-way-v2'). The description was typed by the agent for the test, never published. shotPrompt({ description, angle }, null, [look], true).",
    "words_by": "typed by the agent for the test, never published",
    "description": "He turns from the table and raises one open hand, speaking firmly.",
-   "angle": "left"
+   "angle": "left",
+   "versions": {
+    "v2": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a medium shot from thirty degrees to his left. He is cut at the waist and seen three-quarter on, the window now to one side of the frame, not behind him.\nHe turns from the table and raises one open hand, speaking firmly.\nThe first reference picture is the room: use it for the place, the light, the objects and his clothes only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nCharacters: Lord Ephelion, on camera: Lord Ephelion on camera: a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, clean-shaven with no moustache or stubble, and a perfect haircut: dark hair combed back precisely and greying at the temples, with no loose strands. For broadcasts he wears a light, high-collared ivory suit with soft curved lines, small warm gold details and a lilac flower at the collar.",
+     "refs": [
+      {
+       "job": "gpt-scene",
+       "version": "v1",
+       "what": "the kept scene (same model): the place and light only"
+      },
+      {
+       "file": "images-out/phase2-continuity/refs/look-face-a6d1e5fb.png",
+       "what": "a crop of the look's face only (from the front view 7711f664…, box left 460 top 0 width 620 height 660 of 1536x1024; the site's head-crop rule is for whole-figure sheets and would cut this one's face), sha256 a6d1e5fb01ae71dfcf0173a268d856d3b5ecb76bcf2eb34f5c790ff98d747bc8"
+      }
+     ],
+     "why": "Framing fix (Nate, 2026-12-10): the camera first, concrete and named a new position; each reference's job named; the face only from the look; no previous shot. Same words."
+    }
+   }
   },
   {
    "id": "gpt-s5",
@@ -152,7 +203,24 @@
    "notes": "Shot 5, camera close (Close-up), following the speech's paragraph 5 ('natural-way-v2'). The description was typed by the agent for the test, never published. shotPrompt({ description, angle }, null, [look], true).",
    "words_by": "typed by the agent for the test, never published",
    "description": "His face, a calm, confident half-smile, looking straight into the camera.",
-   "angle": "close"
+   "angle": "close",
+   "versions": {
+    "v2": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a close-up. His head and shoulders fill the frame; the camera is a little to his left of straight-on, so his face is turned slightly the other way; the window light falls on one side of his face; the room is soft and out of focus behind him.\nHis face, a calm, confident half-smile, looking straight into the camera.\nThe first reference picture is the room: use it for the place, the light, the objects and his clothes only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nCharacters: Lord Ephelion, on camera: Lord Ephelion on camera: a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, clean-shaven with no moustache or stubble, and a perfect haircut: dark hair combed back precisely and greying at the temples, with no loose strands. For broadcasts he wears a light, high-collared ivory suit with soft curved lines, small warm gold details and a lilac flower at the collar.",
+     "refs": [
+      {
+       "job": "gpt-scene",
+       "version": "v1",
+       "what": "the kept scene (same model): the place and light only"
+      },
+      {
+       "file": "images-out/phase2-continuity/refs/look-face-a6d1e5fb.png",
+       "what": "a crop of the look's face only (from the front view 7711f664…, box left 460 top 0 width 620 height 660 of 1536x1024; the site's head-crop rule is for whole-figure sheets and would cut this one's face), sha256 a6d1e5fb01ae71dfcf0173a268d856d3b5ecb76bcf2eb34f5c790ff98d747bc8"
+      }
+     ],
+     "why": "Framing fix (Nate, 2026-12-10): the camera first, concrete and named a new position; each reference's job named; the face only from the look; no previous shot. Same words."
+    }
+   }
   },
   {
    "id": "gpt-s6",
@@ -178,7 +246,24 @@
    "notes": "Shot 6, camera low (Low angle), following the speech's paragraph 6 and 7 ('natural-way-v2'). The description was typed by the agent for the test, never published. shotPrompt({ description, angle }, null, [look], true).",
    "words_by": "typed by the agent for the test, never published",
    "description": "He stands tall in front of the window and the snowfields, one hand lifted in farewell.",
-   "angle": "low"
+   "angle": "low",
+   "versions": {
+    "v2": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a low-angle shot. The camera is near the floor a few steps in front of him, looking up; he fills most of the frame's height and the ceiling shows above him.\nHe stands tall in front of the window and the snowfields, one hand lifted in farewell.\nThe first reference picture is the room: use it for the place, the light, the objects and his clothes only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nCharacters: Lord Ephelion, on camera: Lord Ephelion on camera: a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, clean-shaven with no moustache or stubble, and a perfect haircut: dark hair combed back precisely and greying at the temples, with no loose strands. For broadcasts he wears a light, high-collared ivory suit with soft curved lines, small warm gold details and a lilac flower at the collar.",
+     "refs": [
+      {
+       "job": "gpt-scene",
+       "version": "v1",
+       "what": "the kept scene (same model): the place and light only"
+      },
+      {
+       "file": "images-out/phase2-continuity/refs/look-face-a6d1e5fb.png",
+       "what": "a crop of the look's face only (from the front view 7711f664…, box left 460 top 0 width 620 height 660 of 1536x1024; the site's head-crop rule is for whole-figure sheets and would cut this one's face), sha256 a6d1e5fb01ae71dfcf0173a268d856d3b5ecb76bcf2eb34f5c790ff98d747bc8"
+      }
+     ],
+     "why": "Framing fix (Nate, 2026-12-10): the camera first, concrete and named a new position; each reference's job named; the face only from the look; no previous shot. Same words."
+    }
+   }
   },
   {
    "id": "gem-scene",

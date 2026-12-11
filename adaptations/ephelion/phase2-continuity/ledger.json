@@ -1,7 +1,7 @@
 {
  "about": "DRAFT. Every model call of this pass (adaptations/ephelion/phase2-continuity) and its reported cost (studio kit, 2026-12-10).",
  "cap_usd": 1.5,
- "spent_usd": 0.516144,
+ "spent_usd": 0.830139,
  "calls": [
   {
    "id": "gpt-scene-v1",
@@ -51,6 +51,41 @@
    "cost_usd": 0.079004,
    "at": "2026-12-10T18:48:03.885Z",
    "request_id": "gen_01M9GMG6NYC821Z1TY96KKT6GD"
+  },
+  {
+   "id": "gpt-s3-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.062799,
+   "at": "2026-12-11T00:07:35.865Z",
+   "request_id": "gen_01M9H6SK0H8BCBYWGNAWRV8XHC"
+  },
+  {
+   "id": "gpt-s4-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.062744,
+   "at": "2026-12-11T00:07:37.313Z",
+   "request_id": "gen_01M9H6SJX1SQ84CFABJSW4EJP5"
+  },
+  {
+   "id": "gpt-s2-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.062819,
+   "at": "2026-12-11T00:07:37.915Z",
+   "request_id": "gen_01M9H6SJXFWD27ZM24GJ0XNH85"
+  },
+  {
+   "id": "gpt-s5-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.062859,
+   "at": "2026-12-11T00:08:10.158Z",
+   "request_id": "gen_01M9H6TK3G547KWERC3A6XHHE4"
+  },
+  {
+   "id": "gpt-s6-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.062774,
+   "at": "2026-12-11T00:08:12.866Z",
+   "request_id": "gen_01M9H6TK0HRDK883RWNGEJM81M"
   }
  ],
  "reservations": []

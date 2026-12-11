@@ -1,0 +1,139 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "model_sent": "openai/gpt-image-2.5-sunburst",
+ "model_version": "openai/gpt-image-2.5-sunburst, as sent on 2026-12-11",
+ "response_model": null,
+ "seed": null,
+ "rerun": "a re-run gives a close match, not the same picture",
+ "seed_basis": "OpenAI API reference, Create image (images.generate): the request takes no seed parameter (https://developers.openai.com/api/reference/resources/images/methods/generate, read 2026-12-06)",
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-11T00:07:35.867Z",
+ "purpose": "Continuity test for the storyboard scene (proposal section 7): words typed by the agent for the test, never published.",
+ "job": "gpt-s3",
+ "version": "v2",
+ "stage": "shot",
+ "frame": 3,
+ "prompt": "Camera, a new position, not the framing of the reference pictures: a close-up. His head and shoulders fill the frame; the camera is a little to his right of straight-on, so his face is turned about twenty degrees from the lens; the room is soft and out of focus behind him.\nHis face, a slight frown of doubt, his eyes lowered.\nThe first reference picture is the room: use it for the place, the light, the objects and his clothes only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nCharacters: Lord Ephelion, on camera: Lord Ephelion on camera: a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, clean-shaven with no moustache or stubble, and a perfect haircut: dark hair combed back precisely and greying at the temples, with no loose strands. For broadcasts he wears a light, high-collared ivory suit with soft curved lines, small warm gold details and a lilac flower at the collar.",
+ "why": "Framing fix (Nate, 2026-12-10): the camera first, concrete and named a new position; each reference's job named; the face only from the look; no previous shot. Same words.",
+ "assist": null,
+ "references": [
+  {
+   "file": "images-out/phase2-continuity/raw/gpt-scene-v1.png",
+   "sha256": "012d61856a80d23efcf84feb243faf0a6ae2315fe8d77ea4ed0433a099cafbb5",
+   "what": "the kept scene (same model): the place and light only"
+  },
+  {
+   "file": "images-out/phase2-continuity/refs/look-face-a6d1e5fb.png",
+   "sha256": "a6d1e5fb01ae71dfcf0173a268d856d3b5ecb76bcf2eb34f5c790ff98d747bc8",
+   "what": "a crop of the look's face only (from the front view 7711f664…, box left 460 top 0 width 620 height 660 of 1536x1024; the site's head-crop rule is for whole-figure sheets and would cut this one's face), sha256 a6d1e5fb01ae71dfcf0173a268d856d3b5ecb76bcf2eb34f5c790ff98d747bc8"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-11T00:07:05.700Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M9H6SK0H8BCBYWGNAWRV8XHC",
+ "response_meta": {
+  "created": 1796947655,
+  "usage": {
+   "total_tokens": 4183,
+   "input_tokens": 2811,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 283,
+    "image_tokens": 2528
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 2528,
+      "textTokens": 283,
+      "created": 1796947655,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796947627459,
+         "endTime": 1796947655323,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.062799",
+    "marketCost": "0.062799",
+    "surchargeCost": "0",
+    "gatewayCost": "0.062799",
+    "inferenceCost": "0.062799",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.062799",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M9H6SK0H8BCBYWGNAWRV8XHC"
+   }
+  }
+ },
+ "cost_usd": 0.062799,
+ "output": {
+  "file": "images-out/phase2-continuity/raw/gpt-s3-v2.png",
+  "sha256": "59af95c0dad3a3e6b0c1c5e7616efb4077b71b0a592a68fb3a427290f998613e",
+  "bytes": 2373496
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": "Shot 3, camera close (Close-up), following the speech's paragraph 3 ('natural-way-v2'). The description was typed by the agent for the test, never published. shotPrompt({ description, angle }, null, [look], true).",
+ "ms": 30462
+}
