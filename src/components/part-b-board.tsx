@@ -265,7 +265,8 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
           <div
             className="pb-strip"
             ref={strip}
-            style={{ minWidth: `${Math.round(t.seconds * PX_PER_SECOND)}px` }}
+            // As wide as the words need: at least 64 px a second, more when the take speaks fast (each word about 46 px).
+            style={{ minWidth: `${Math.round(t.seconds * Math.max(PX_PER_SECOND, (t.words.length / Math.max(1, t.seconds)) * 46))}px` }}
             onPointerMove={onDrag}
             onPointerUp={() => setTimeout(() => ((drag.current = null), setCutDrag(null)), 0)}
             onDragOver={(e) => e.preventDefault()}
@@ -311,7 +312,7 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
             {cuts.map((c, i) => (
               <span
                 key={`${i}-${c}`}
-                className="pb-cut"
+                className={`pb-cut${cutDrag === i ? ' pb-cut-on' : ''}`}
                 style={{ left: `${(c / t.seconds) * 100}%` }}
                 onPointerDown={(e) => {
                   e.stopPropagation();
@@ -329,7 +330,7 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
             ))}
             <div className="pb-words-row" aria-hidden>
               {t.words.map((w, k) => (
-                <span key={k} className={`pb-word${cutDrag !== null && Math.abs(w.end - cuts[cutDrag]) < 0.05 ? ' pb-word-on' : ''}`} style={{ left: `${(w.start / t.seconds) * 100}%` }}>
+                <span key={k} className={`pb-word${k % 2 ? ' pb-word-low' : ''}${cutDrag !== null && Math.abs(w.end - cuts[cutDrag]) < 0.05 ? ' pb-word-on' : ''}`} style={{ left: `${(w.start / t.seconds) * 100}%` }}>
                   {w.text}
                 </span>
               ))}

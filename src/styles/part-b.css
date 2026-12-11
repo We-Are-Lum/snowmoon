@@ -19,7 +19,7 @@
 .pb-tag { font-family: var(--font-mono, monospace); font-size: 12px; text-transform: uppercase; border: 1px solid var(--rule, #dad6cc); border-radius: 4px; padding: 1px 6px; margin-right: 6px; }
 .pb-audio { width: 100%; }
 .pb-strip-wrap { overflow-x: auto; padding: 6px 0 10px; -webkit-overflow-scrolling: touch; }
-.pb-strip { position: relative; height: 96px; background: var(--paper, #f4f2ed); border: 1px solid var(--rule, #dad6cc); border-radius: 8px; }
+.pb-strip { position: relative; height: 112px; background: var(--paper, #f4f2ed); border: 1px solid var(--rule, #dad6cc); border-radius: 8px; }
 .pb-band { position: absolute; top: 0; bottom: 0; border: 0; border-right: 1px solid rgba(0, 0, 0, 0.35); background: #2a2a2e center / cover no-repeat; padding: 0; cursor: pointer; }
 .pb-band span { position: absolute; left: 4px; top: 4px; background: rgba(6, 6, 8, 0.7); color: #fff; font-size: 12px; padding: 0 5px; border-radius: 3px; }
 .pb-band.pb-on { outline: 3px solid var(--accent, #2f6b3f); outline-offset: -3px; z-index: 1; }
@@ -54,3 +54,7 @@
 .pb-word-on { opacity: 1; font-weight: bold; color: var(--accent, #2f6b3f); }
 .pb-playhead { bottom: auto; height: 72px; }
 .pb-strip-wrap { padding-top: 28px; }
+.pb-words-row { height: 42px; }
+.pb-word-low { top: 22px; }
+.pb-cut-on { z-index: 6; }
+.pb-cut-on .pb-cut-word { z-index: 7; }

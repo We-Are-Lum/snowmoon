@@ -19,7 +19,14 @@ type Sql = postgres.Sql;
 export async function partBSource(sql: Sql, speechId: string) {
   const choice = partBTake(speechId);
   if (!choice) return null;
-  const p = await takePublication(sql, choice.publicationId);
+  // The local screenshots only (the voice test switch, never on Vercel; VOICE_TEST_PART_B_LATEST=1): the newest live take
+  // of the speech stands in for the team's chosen one, which only exists in production.
+  let publicationId = choice.publicationId;
+  if (voiceTestOn() && process.env.VOICE_TEST_PART_B_LATEST === '1') {
+    const [t] = await sql`select id from studio.voice_publications where kind = 'take' and speech_id = ${speechId} and taken_down_at is null order by published_at desc limit 1`;
+    if (t) publicationId = String(t.id);
+  }
+  const p = await takePublication(sql, publicationId);
   if (!p || p.hidden || p.speechId !== speechId) return null;
   const [row] = await sql`select draft_id from studio.voice_publications where id = ${p.id}`;
   const [d] = await sql`select recipe->'timeline' as timeline from studio.voice_drafts where id = ${row.draft_id}`;
@@ -112,5 +119,6 @@ export async function withdrawPartB(sql: Sql, fid: number, speechId: string) {
 export async function partBPerson(request: Request): Promise<{ fid: number } | NextResponse> {
   if (!PART_B.open) return voicePerson(request);
   const fid = voiceTestPerson(request) ?? (await getPerson(request));
-  return fid === null ? NextResponse.json({ error: 'Sign in' }, { status: 401 }) : { fid };
+  if (fid === null) return NextResponse.json({ error: 'Sign in' }, { status: 401 });
+  return { fid };
 }
