@@ -62,26 +62,23 @@ export const PART_B = {
         { id: 'commercial-medium', label: 'Medium', kind: 'him', src: pub('9b6aedcafaf9fbc8cd3a24c2e2864c83') },
         { id: 'commercial-close', label: 'Close-up', kind: 'him', src: pub('6560767b1c5c3735558d80902b8b3425') },
         { id: 'commercial-ecu', label: 'Extreme close-up', kind: 'him', src: priv('commercial-ecu', 'ea2b7530a1d4af2f82c86d0cc3cf937f2a8009d82dc0e448ec7d046a0a75c4f4') },
-        { id: 'commercial-profile-medium', label: 'Profile, medium', kind: 'him', src: priv('commercial-profile-medium', '11ebce21afb755569f6ab787bfbc014199916b645a5e9003195995f670fc7454') },
-        { id: 'commercial-profile-close', label: 'Profile, close-up', kind: 'him', src: priv('commercial-profile-close', '7ed152d4d30681709f49888ab20bdae00ce035f54aec15a59f7f61ec9f277e3f') },
+        { id: 'commercial-profile-medium', label: 'Profile, medium', kind: 'him', src: priv('commercial-profile-medium', '7231c4cd105b21731cda510af168873a08faa13fa54bedd380e0cf365cf4f8dc') },
+        { id: 'commercial-profile-close', label: 'Profile, close-up', kind: 'him', src: priv('commercial-profile-close', '5b4165454e75838209c058f39eb7e51bc80e42a861d73a9db80f7afcadc46f65') },
         { id: 'commercial-34-left-medium', label: 'From his left, medium', kind: 'him', src: priv('commercial-34-left-medium', '70c1aa8657d36901ef9786f2721c98d7e78b20f73000ccf5d4e255fb1ec40108') },
         { id: 'commercial-34-right-close', label: 'From his right, close-up', kind: 'him', src: priv('commercial-34-right-close', '6838648b63bd24297b3ce6d0e3eedf3ee244b3e5c2e7628809005195068cd5ce') },
         { id: 'commercial-low', label: 'Low angle', kind: 'him', src: priv('commercial-low', '8835fd7c34aa3f287d0be798d06e950a4e47227e132862adde234fc516220b96') },
         { id: 'commercial-high', label: 'High angle', kind: 'him', src: priv('commercial-high', 'd3358a5c6901e2e025c20cc053f1f815cb0c8a5202b0e9122473865d4e82e78a') },
-        { id: 'commercial-monitor', label: 'On the studio monitor', kind: 'him', src: priv('commercial-monitor', 'f9de028f3cfc59fb74a5e044b2d969826a829c25271ac0b6dac34b55b2562072') },
         { id: 'commercial-eyes', label: 'Eyes', kind: 'him', src: priv('commercial-eyes', '406e939cb738b051638ebff0929d7554da738270e013b4585accb0e4af94efe3') },
         { id: 'commercial-mouth', label: 'Mouth', kind: 'him', src: priv('commercial-mouth', '2964371c7eeab1cda9384f265b75e2cdced6e15d529e5c02b8459c1ebf42bb61') },
       ],
     },
   ] as readonly PartBScene[],
-  /** Cutaways per speech, shared by every scene (Nate, 2026-12-10). */
+  /** Cutaways (world shots) per speech, shared by every scene (Nate, 2026-12-10). */
   cutaways: {
-    'natural-way-v2': [
-      { id: 'cut-natural-way-dishes', label: 'Neighbours bring food', kind: 'cutaway', src: priv('cut-natural-way-dishes', '511ccaedc525c327fe943d45dfacbc07d7d37fd1be0c21adb598708ecca29e5c') },
-      { id: 'cut-natural-way-table', label: 'The untouched table', kind: 'cutaway', src: priv('cut-natural-way-table', 'b6fc792336c6e0f973ac3c9054fbd25d6a2d24b449b6a077be38825da16fed0d') },
-      { id: 'cut-natural-way-clinic', label: 'A clinic in the north', kind: 'cutaway', invented: true, src: priv('cut-natural-way-clinic', '38e260ebc73532be804be2fdb077ad270ae6c64478d3bf16293f250daf16f06d') },
-      { id: 'cut-natural-way-north', label: 'The north', kind: 'cutaway', invented: true, src: priv('cut-natural-way-north', '434cc9f1aa3e9266afb94d30555f53a2e0c8c3ff311fa075f48621428a9341d9') },
-    ],
+    // Nate, 2026-12-11: the four world shots are being remade from new world references (Meldan and Glasscrown) he
+    // picks; until then none is offered (he: "launch with the study and commercial shots of him only, and add the
+    // world shots later"). The pictures made so far stay in adaptations/ephelion/part-b-libraries/.
+    'natural-way-v2': [],
   } as Readonly<Record<string, readonly LibraryPicture[]>>,
   /**
    * Entering a saved board (studio.part_b_entries, supabase/migrations/NEXT_part_b_entries.sql): off on the site until

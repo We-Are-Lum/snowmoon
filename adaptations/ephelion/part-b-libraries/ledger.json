@@ -1,7 +1,7 @@
 {
  "about": "DRAFT. Every model call of this pass (adaptations/ephelion/part-b-libraries) and its reported cost (studio kit, 2026-12-11).",
  "cap_usd": 6,
- "spent_usd": 2.284277,
+ "spent_usd": 2.762682,
  "calls": [
   {
    "id": "study-eyes-v1",
@@ -275,6 +275,62 @@
    "cost_usd": 0.061543,
    "at": "2026-12-11T17:21:31.826Z",
    "request_id": "gen_01M9K1YKC5Q1E5NK259R9E280E"
+  },
+  {
+   "id": "world-meldan-a-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.055128,
+   "at": "2026-12-11T18:26:23.155Z",
+   "request_id": "gen_01M9K5NDCB0MS83C69B276M6Y3"
+  },
+  {
+   "id": "commercial-profile-medium-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.074096,
+   "at": "2026-12-11T18:26:23.965Z",
+   "request_id": "gen_01M9K5NE8Y336JJN7P5YPAK3A6"
+  },
+  {
+   "id": "world-meldan-b-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.055178,
+   "at": "2026-12-11T18:26:26.308Z",
+   "request_id": "gen_01M9K5NDBGRR2W8FVW9VSERWJ2"
+  },
+  {
+   "id": "world-meldan-c-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.055113,
+   "at": "2026-12-11T18:26:27.523Z",
+   "request_id": "gen_01M9K5NDBWXW4176HCBSTJKXQJ"
+  },
+  {
+   "id": "commercial-profile-close-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.074036,
+   "at": "2026-12-11T18:26:28.322Z",
+   "request_id": "gen_01M9K5NE9WND9DNPGYV91329Z8"
+  },
+  {
+   "id": "world-glasscrown-c-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054978,
+   "at": "2026-12-11T18:27:00.453Z",
+   "request_id": "gen_01M9K5PHT5NXNTDA855M0J0316"
+  },
+  {
+   "id": "world-glasscrown-a-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054953,
+   "at": "2026-12-11T18:27:03.298Z",
+   "request_id": "gen_01M9K5PJ2RH5K22ER3T9J8D85W"
+  },
+  {
+   "id": "world-glasscrown-b-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054923,
+   "at": "2026-12-11T18:27:03.403Z",
+   "request_id": "gen_01M9K5PHRVSHGWKQ7WANKB7628"
   }
  ],
  "reservations": []
