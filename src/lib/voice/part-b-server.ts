@@ -86,10 +86,15 @@ export async function enterPartB(sql: Sql, fid: number, raw: { speech?: unknown;
   const version = Number(raw.version);
   const [b] = Number.isInteger(version) ? await sql`select scene->>'partB' as scene from studio.voice_boards where draft_id = ${src.draftId} and fid = ${fid} and version = ${version} and scene->>'partB' is not null` : [];
   if (!b) return { status: 400, json: { error: 'Save the storyboard first, then enter it.' } };
-  await sql.begin(async (tx) => {
-    await tx`update studio.part_b_entries set withdrawn_at = now() where fid = ${fid} and speech_id = ${speechId} and withdrawn_at is null`;
-    await tx`insert into studio.part_b_entries (fid, speech_id, scene, draft_id, board_version) values (${fid}, ${speechId}, ${String(b.scene)}, ${src.draftId}, ${version})`;
-  });
+  try {
+    await sql.begin(async (tx) => {
+      await tx`update studio.part_b_entries set withdrawn_at = now() where fid = ${fid} and speech_id = ${speechId} and withdrawn_at is null`;
+      await tx`insert into studio.part_b_entries (fid, speech_id, scene, draft_id, board_version) values (${fid}, ${speechId}, ${String(b.scene)}, ${src.draftId}, ${version})`;
+    });
+  } catch (e) {
+    // Two taps at once: the other one entered first (the database allows one live entry). Its entry stands.
+    if ((e as { code?: string }).code !== '23505') throw e;
+  }
   return { status: 200, json: { entered: await entryFor(sql, fid, speechId) } };
 }
 

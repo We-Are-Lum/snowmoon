@@ -1828,6 +1828,8 @@ for (const id of Object.values(VOICE.models)) {
   // The database's own refusals (a second live entry, a rewrite, a delete) are tested on a real Postgres:
   // scripts/test-part-b-entries.ts (in-memory PGlite shares one session between connections, so a refused insert here
   // upsets the next statements).
+  r = await boards.DELETE(as(GARANCE, { method: 'DELETE' }, `http://localhost/api/voice/boards?draft=${dr}`));
+  check('PB. a storyboard someone has entered in Part B can\'t be removed (409, in words), and nothing is deleted', r.status === 409 && (await sql`select count(*)::int n from studio.voice_boards where draft_id = ${dr} and fid = ${GARANCE}`)[0].n === 2);
   r = await en.DELETE(as(GARANCE, { method: 'DELETE' }, 'http://localhost/api/voice/part-b/enter?speech=natural-way-v2'));
   check('PB. withdrawing leaves no live entry', r.status === 200 && (await sql`select count(*)::int n from studio.part_b_entries where fid = ${GARANCE} and withdrawn_at is null`)[0].n === 0, `${r.status} ${await r.clone().text().catch(() => '')}`);
   await sql`update studio.voice_publications set hidden_at = now(), hidden_by = ${GARANCE}, hidden_role = 'moderator' where id = ${takeId}`;

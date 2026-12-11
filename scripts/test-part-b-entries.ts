@@ -32,7 +32,11 @@ const check = (what: string, ok: boolean, detail = '') => {
 try {
   run(['-c', 'create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;']);
   const files = readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => /^(\d{4}|NEXT)_.*\.sql$/.test(f)).sort();
-  for (const f of files) run(['-f', path.join(ROOT, 'supabase/migrations', f)]);
+  // Production's default privileges also give service_role every right on a new studio table (0032 notes it): as there.
+  for (const f of files) {
+    if (f.startsWith('NEXT_')) run(['-c', 'alter default privileges in schema studio grant all on tables to service_role;']);
+    run(['-f', path.join(ROOT, 'supabase/migrations', f)]);
+  }
   run(['-c', 'alter role studio_writer login;']);
   const su = postgres(`${PG}/${DBN}`, { max: 1, onnotice: () => {} });
   // A take as the site publishes one, under the id Part B's config names, and two people's saved Part B boards.
@@ -56,6 +60,7 @@ try {
   const readBack = `${rb.stdout}${rb.stderr}`;
   check('the migration\'s read-back (part C) passes as written', rb.status === 0 && /READ-BACK PASSED/.test(readBack), readBack.slice(0, 400));
   check('... and leaves nothing behind (it ends in rollback)', (await su`select count(*)::int n from studio.part_b_entries`)[0].n === 0);
+  check('service_role, which production\'s default privileges would give every right, has none on the table', !(await su`select has_table_privilege('service_role', 'studio.part_b_entries', 'delete') or has_table_privilege('service_role', 'studio.part_b_entries', 'select') as x`)[0].x);
 
   // The site's own functions, through a pool of four, as the site connects.
   const sql = postgres(`${PG.replace(/\/\/[^@]+@/, '//studio_writer@')}/${DBN}`, { prepare: false, max: 4, onnotice: () => {} });
@@ -77,6 +82,11 @@ try {
   check(`enter, enter again, withdraw: ${ROUNDS * PEOPLE.length} rounds through a pool of four, every one as expected`, bad === 0, `${bad} bad`);
   const total = (await su`select count(*)::int n from studio.part_b_entries`)[0].n;
   check('every entry is kept (withdrawn, never deleted): two per round', total === ROUNDS * PEOPLE.length * 2, String(total));
+  const both = await Promise.all([S.enterPartB(sql, 193912, { speech: 'natural-way-v2', version: 1 }), S.enterPartB(sql, 193912, { speech: 'natural-way-v2', version: 2 })]);
+  const live = (await su`select count(*)::int n from studio.part_b_entries where fid = 193912 and withdrawn_at is null`)[0].n;
+  check('two enters at the same moment (a double tap): both answered, one live entry', both.every((r) => r.status === 200) && live === 1, JSON.stringify(both.map((r) => r.status)) + ` live ${live}`);
+  const rb2 = spawnSync(psql, ['-X', '-v', 'ON_ERROR_STOP=1', `${PG}/${DBN}`], { input: block });
+  check('the read-back runs again once real entries exist (it uses its own speech id)', rb2.status === 0 && /READ-BACK PASSED/.test(`${rb2.stdout}${rb2.stderr}`), `${rb2.stderr}`.slice(0, 300));
   let deleteRefused = false;
   try { await sql`delete from studio.part_b_entries`; } catch { deleteRefused = true; }
   check('studio_writer can\'t delete an entry', deleteRefused);
