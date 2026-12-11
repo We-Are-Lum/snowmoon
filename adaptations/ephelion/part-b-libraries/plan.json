@@ -1,0 +1,186 @@
+{
+ "about": "DRAFT. Part B libraries (Nate, 2026-12-10): ready shots of Lord Ephelion per scene, and cutaways per speech shared by all three scenes. GPT Image 2.5 Sunburst (OpenAI, closed model) through the Vercel AI Gateway. Shot words: the list in the Part B plan, approved by Nate as written (optional hands and behind-the-camera shots skipped). The camera line, the reference roles, and 'He is in the middle of speaking' are the site's words (the framing fix, tested on phase2-continuity v2). Identity, clothes and style lines word for word from the study's ready pictures' recipes (y-study-*). Coding agent (Claude, a closed model by Anthropic), 2026-12-10.",
+ "purpose": "Part B: a ready library per scene, so people set pictures to the words.",
+ "model": "gpt-image-2.5-sunburst",
+ "images_out": "images-out/part-b-libraries",
+ "cap_usd": 6,
+ "jobs": [
+  {
+   "id": "study-ecu",
+   "stage": "study",
+   "refs": [
+    {
+     "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+     "what": "the study's ready wide picture (published version ede704e0-9d1e-44bc-b51b-fbb78740cae7, @naaate): the room, light, clothes and style only"
+    },
+    {
+     "file": "images-out/part-b-study/refs/study-face-003d779d.png",
+     "what": "his face only: a crop of that wide picture (left 480 top 30 width 310 height 340 of 1536x1024), sha256 003d779d634c9f7380f665395896abc77c2e9afb3ddd0d2e5d3c59100cfb5f5e"
+    }
+   ],
+   "words": "Extreme close-up: his face fills the frame, lamp light on one side.",
+   "words_by": "the shot list approved by Nate, 2026-12-10 (drafted by the coding agent)",
+   "prompt": "Camera, a new position, not the framing of the reference pictures: an extreme close-up: his face from brow to chin fills the frame edge to edge, nothing of the room but a warm blur at the edges.\nExtreme close-up: his face fills the frame, lamp light on one side.\nThe first reference picture is his study: use it for the room, the lamp light, the snowy window, the furniture, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He wears a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt. He is in the middle of speaking.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work."
+  },
+  {
+   "id": "study-eyes",
+   "stage": "study",
+   "refs": [
+    {
+     "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+     "what": "the study's ready wide picture (published version ede704e0-9d1e-44bc-b51b-fbb78740cae7, @naaate): the room, light, clothes and style only"
+    },
+    {
+     "file": "images-out/part-b-study/refs/study-face-003d779d.png",
+     "what": "his face only: a crop of that wide picture (left 480 top 30 width 310 height 340 of 1536x1024), sha256 003d779d634c9f7380f665395896abc77c2e9afb3ddd0d2e5d3c59100cfb5f5e"
+    }
+   ],
+   "words": "Eyes: a band across his eyes and glasses, looking just past the lens.",
+   "words_by": "the shot list approved by Nate, 2026-12-10 (drafted by the coding agent)",
+   "prompt": "Camera, a new position, not the framing of the reference pictures: an extreme close-up framed on his eyes only: a narrow band from his eyebrows to the bridge of his nose fills the frame.\nEyes: a band across his eyes and glasses, looking just past the lens.\nThe first reference picture is his study: use it for the room, the lamp light, the snowy window, the furniture, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He wears a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt. He is in the middle of speaking.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work."
+  },
+  {
+   "id": "study-mouth",
+   "stage": "study",
+   "refs": [
+    {
+     "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+     "what": "the study's ready wide picture (published version ede704e0-9d1e-44bc-b51b-fbb78740cae7, @naaate): the room, light, clothes and style only"
+    },
+    {
+     "file": "images-out/part-b-study/refs/study-face-003d779d.png",
+     "what": "his face only: a crop of that wide picture (left 480 top 30 width 310 height 340 of 1536x1024), sha256 003d779d634c9f7380f665395896abc77c2e9afb3ddd0d2e5d3c59100cfb5f5e"
+    }
+   ],
+   "words": "Mouth: his lips mid-word, the cup's rim at the edge of the frame.",
+   "words_by": "the shot list approved by Nate, 2026-12-10 (drafted by the coding agent)",
+   "prompt": "Camera, a new position, not the framing of the reference pictures: an extreme close-up framed on his mouth only: from just under his nose to his chin, nothing above.\nMouth: his lips mid-word, the cup's rim at the edge of the frame.\nThe first reference picture is his study: use it for the room, the lamp light, the snowy window, the furniture, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He wears a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt. He is in the middle of speaking.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work."
+  },
+  {
+   "id": "study-profile-medium",
+   "stage": "study",
+   "refs": [
+    {
+     "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+     "what": "the study's ready wide picture (published version ede704e0-9d1e-44bc-b51b-fbb78740cae7, @naaate): the room, light, clothes and style only"
+    },
+    {
+     "file": "images-out/part-b-study/refs/study-face-003d779d.png",
+     "what": "his face only: a crop of that wide picture (left 480 top 30 width 310 height 340 of 1536x1024), sha256 003d779d634c9f7380f665395896abc77c2e9afb3ddd0d2e5d3c59100cfb5f5e"
+    }
+   ],
+   "words": "Profile, medium: seen side-on from his right in the armchair, the window behind.",
+   "words_by": "the shot list approved by Nate, 2026-12-10 (drafted by the coding agent)",
+   "prompt": "Camera, a new position, not the framing of the reference pictures: a medium shot from his right side, at ninety degrees: he is seen in profile, cut at the waist, facing across the frame, not toward the lens.\nProfile, medium: seen side-on from his right in the armchair, the window behind.\nThe first reference picture is his study: use it for the room, the lamp light, the snowy window, the furniture, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He wears a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt. He is in the middle of speaking.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work."
+  },
+  {
+   "id": "study-profile-close",
+   "stage": "study",
+   "refs": [
+    {
+     "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+     "what": "the study's ready wide picture (published version ede704e0-9d1e-44bc-b51b-fbb78740cae7, @naaate): the room, light, clothes and style only"
+    },
+    {
+     "file": "images-out/part-b-study/refs/study-face-003d779d.png",
+     "what": "his face only: a crop of that wide picture (left 480 top 30 width 310 height 340 of 1536x1024), sha256 003d779d634c9f7380f665395896abc77c2e9afb3ddd0d2e5d3c59100cfb5f5e"
+    }
+   ],
+   "words": "Profile, close-up: his face side-on, steam from the cup.",
+   "words_by": "the shot list approved by Nate, 2026-12-10 (drafted by the coding agent)",
+   "prompt": "Camera, a new position, not the framing of the reference pictures: a close-up from his side, at ninety degrees: his head and shoulders in profile fill the frame, facing across it, not toward the lens.\nProfile, close-up: his face side-on, steam from the cup.\nThe first reference picture is his study: use it for the room, the lamp light, the snowy window, the furniture, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He wears a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt. He is in the middle of speaking.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work."
+  },
+  {
+   "id": "study-34-left-medium",
+   "stage": "study",
+   "refs": [
+    {
+     "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+     "what": "the study's ready wide picture (published version ede704e0-9d1e-44bc-b51b-fbb78740cae7, @naaate): the room, light, clothes and style only"
+    },
+    {
+     "file": "images-out/part-b-study/refs/study-face-003d779d.png",
+     "what": "his face only: a crop of that wide picture (left 480 top 30 width 310 height 340 of 1536x1024), sha256 003d779d634c9f7380f665395896abc77c2e9afb3ddd0d2e5d3c59100cfb5f5e"
+    }
+   ],
+   "words": "Three-quarter from his left, medium: leaning forward and speaking, the cup on the side table.",
+   "words_by": "the shot list approved by Nate, 2026-12-10 (drafted by the coding agent)",
+   "prompt": "Camera, a new position, not the framing of the reference pictures: a medium shot from forty-five degrees to his left: he is cut at the waist and seen three-quarter on.\nThree-quarter from his left, medium: leaning forward and speaking, the cup on the side table.\nThe first reference picture is his study: use it for the room, the lamp light, the snowy window, the furniture, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He wears a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt. He is in the middle of speaking.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work."
+  },
+  {
+   "id": "study-34-right-close",
+   "stage": "study",
+   "refs": [
+    {
+     "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+     "what": "the study's ready wide picture (published version ede704e0-9d1e-44bc-b51b-fbb78740cae7, @naaate): the room, light, clothes and style only"
+    },
+    {
+     "file": "images-out/part-b-study/refs/study-face-003d779d.png",
+     "what": "his face only: a crop of that wide picture (left 480 top 30 width 310 height 340 of 1536x1024), sha256 003d779d634c9f7380f665395896abc77c2e9afb3ddd0d2e5d3c59100cfb5f5e"
+    }
+   ],
+   "words": "Three-quarter from his right, close-up: half-turned to the lens.",
+   "words_by": "the shot list approved by Nate, 2026-12-10 (drafted by the coding agent)",
+   "prompt": "Camera, a new position, not the framing of the reference pictures: a close-up from forty-five degrees to his right: his head and shoulders fill the frame, his face three-quarter on.\nThree-quarter from his right, close-up: half-turned to the lens.\nThe first reference picture is his study: use it for the room, the lamp light, the snowy window, the furniture, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He wears a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt. He is in the middle of speaking.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work."
+  },
+  {
+   "id": "study-low",
+   "stage": "study",
+   "refs": [
+    {
+     "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+     "what": "the study's ready wide picture (published version ede704e0-9d1e-44bc-b51b-fbb78740cae7, @naaate): the room, light, clothes and style only"
+    },
+    {
+     "file": "images-out/part-b-study/refs/study-face-003d779d.png",
+     "what": "his face only: a crop of that wide picture (left 480 top 30 width 310 height 340 of 1536x1024), sha256 003d779d634c9f7380f665395896abc77c2e9afb3ddd0d2e5d3c59100cfb5f5e"
+    }
+   ],
+   "words": "Low angle: from the floor beside the armchair, the bookshelves above him.",
+   "words_by": "the shot list approved by Nate, 2026-12-10 (drafted by the coding agent)",
+   "prompt": "Camera, a new position, not the framing of the reference pictures: a low-angle shot: the camera near the floor beside the armchair, looking up at him; the bookshelves rise above him to the top of the frame.\nLow angle: from the floor beside the armchair, the bookshelves above him.\nThe first reference picture is his study: use it for the room, the lamp light, the snowy window, the furniture, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He wears a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt. He is in the middle of speaking.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work."
+  },
+  {
+   "id": "study-high",
+   "stage": "study",
+   "refs": [
+    {
+     "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+     "what": "the study's ready wide picture (published version ede704e0-9d1e-44bc-b51b-fbb78740cae7, @naaate): the room, light, clothes and style only"
+    },
+    {
+     "file": "images-out/part-b-study/refs/study-face-003d779d.png",
+     "what": "his face only: a crop of that wide picture (left 480 top 30 width 310 height 340 of 1536x1024), sha256 003d779d634c9f7380f665395896abc77c2e9afb3ddd0d2e5d3c59100cfb5f5e"
+    }
+   ],
+   "words": "High angle: from above the desk, looking down on him in the armchair.",
+   "words_by": "the shot list approved by Nate, 2026-12-10 (drafted by the coding agent)",
+   "prompt": "Camera, a new position, not the framing of the reference pictures: a high-angle shot: the camera high above the desk, looking down on him in the armchair, the floor and the rug around him.\nHigh angle: from above the desk, looking down on him in the armchair.\nThe first reference picture is his study: use it for the room, the lamp light, the snowy window, the furniture, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He wears a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt. He is in the middle of speaking.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work."
+  },
+  {
+   "id": "cut-natural-way-dishes",
+   "stage": "cutaway natural-way-v2",
+   "refs": [],
+   "words": "neighbours at a door with covered dishes",
+   "words_by": "the shot list approved by Nate, 2026-12-10 (drafted by the coding agent)",
+   "prompt": "A wide establishing picture: neighbours at a door with covered dishes.\nNo people's faces close up and no Lord Ephelion. No words, letters, numbers or logos anywhere in the picture. A muted, natural colour palette of warm neutrals, slate blues and soft daylight; no purple, violet or magenta. A raw, scratchy ink graphic-novel style: textured hatching and bold line work."
+  },
+  {
+   "id": "cut-natural-way-table",
+   "stage": "cutaway natural-way-v2",
+   "refs": [],
+   "words": "a quiet kitchen table of untouched food",
+   "words_by": "the shot list approved by Nate, 2026-12-10 (drafted by the coding agent)",
+   "prompt": "A wide establishing picture: a quiet kitchen table of untouched food.\nNo people's faces close up and no Lord Ephelion. No words, letters, numbers or logos anywhere in the picture. A muted, natural colour palette of warm neutrals, slate blues and soft daylight; no purple, violet or magenta. A raw, scratchy ink graphic-novel style: textured hatching and bold line work."
+  },
+  {
+   "id": "cut-natural-way-clinic",
+   "stage": "cutaway natural-way-v2",
+   "refs": [],
+   "words": "a bright clinic in the snowy north",
+   "words_by": "the shot list approved by Nate, 2026-12-10 (drafted by the coding agent)",
+   "prompt": "A wide establishing picture: a bright clinic in the snowy north.\nNo people's faces close up and no Lord Ephelion. No words, letters, numbers or logos anywhere in the picture. A muted, natural colour palette of warm neutrals, slate blues and soft daylight; no purple, violet or magenta. A raw, scratchy ink graphic-novel style: textured hatching and bold line work."
+  }
+ ]
+}

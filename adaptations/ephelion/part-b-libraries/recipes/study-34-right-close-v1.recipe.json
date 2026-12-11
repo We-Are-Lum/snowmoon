@@ -1,0 +1,139 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "model_sent": "openai/gpt-image-2.5-sunburst",
+ "model_version": "openai/gpt-image-2.5-sunburst, as sent on 2026-12-11",
+ "response_model": null,
+ "seed": null,
+ "rerun": "a re-run gives a close match, not the same picture",
+ "seed_basis": "OpenAI API reference, Create image (images.generate): the request takes no seed parameter (https://developers.openai.com/api/reference/resources/images/methods/generate, read 2026-12-06)",
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-11T00:11:13.853Z",
+ "purpose": "Part B: a ready library per scene, so people set pictures to the words.",
+ "job": "study-34-right-close",
+ "version": "v1",
+ "stage": "study",
+ "frame": null,
+ "prompt": "Camera, a new position, not the framing of the reference pictures: a close-up from forty-five degrees to his right: his head and shoulders fill the frame, his face three-quarter on.\nThree-quarter from his right, close-up: half-turned to the lens.\nThe first reference picture is his study: use it for the room, the lamp light, the snowy window, the furniture, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He wears a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt. He is in the middle of speaking.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work.",
+ "why": null,
+ "assist": null,
+ "references": [
+  {
+   "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+   "sha256": "e88a11cd3b74084e39c9825c095c930c60376acf0acdf74399ce7f00ec384082",
+   "what": "the study's ready wide picture (published version ede704e0-9d1e-44bc-b51b-fbb78740cae7, @naaate): the room, light, clothes and style only"
+  },
+  {
+   "file": "images-out/part-b-study/refs/study-face-003d779d.png",
+   "sha256": "003d779d634c9f7380f665395896abc77c2e9afb3ddd0d2e5d3c59100cfb5f5e",
+   "what": "his face only: a crop of that wide picture (left 480 top 30 width 310 height 340 of 1536x1024), sha256 003d779d634c9f7380f665395896abc77c2e9afb3ddd0d2e5d3c59100cfb5f5e"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-11T00:10:44.350Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M9H707M34YYRHNTKXHPNSNHD",
+ "response_meta": {
+  "created": 1796947873,
+  "usage": {
+   "total_tokens": 3747,
+   "input_tokens": 2375,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 399,
+    "image_tokens": 1976
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 1976,
+      "textTokens": 399,
+      "created": 1796947873,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796947845019,
+         "endTime": 1796947873258,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.058963",
+    "marketCost": "0.058963",
+    "surchargeCost": "0",
+    "gatewayCost": "0.058963",
+    "inferenceCost": "0.058963",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.058963",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M9H707M34YYRHNTKXHPNSNHD"
+   }
+  }
+ },
+ "cost_usd": 0.058963,
+ "output": {
+  "file": "images-out/part-b-libraries/raw/study-34-right-close-v1.png",
+  "sha256": "cbe26550da607964faee9e9fbc3373fc16d4dd65236bd677c97fbc95fac5fc20",
+  "bytes": 2801563
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": null,
+ "ms": 29558
+}
