@@ -35,7 +35,7 @@ const priv = (id: string, sha256: string): LibraryPicture['src'] => ({ key: `voi
  */
 const lib = (id: string, sha256: string): LibraryPicture['src'] => ({ public: `https://media.snowmoon.party/library/part-b/${id}-${sha256}.jpg` });
 /** Each library picture's recipe, as made (prompt, references, model, cost): the file in the public repository. */
-const VERSIONS: Record<string, string> = { 'study-ecu': 'v2', 'study-profile-medium': 'v2', 'study-profile-close': 'v2', 'study-34-left-medium': 'v2', 'study-34-right-close': 'v2', 'study-low': 'v2', 'study-high': 'v2', 'study-eyes': 'v2', 'study-mouth': 'v2', 'commercial-wide': 'v1', 'commercial-ecu': 'v1', 'commercial-profile-medium': 'v2', 'commercial-profile-close': 'v2', 'commercial-34-left-medium': 'v1', 'commercial-34-right-close': 'v1', 'commercial-low': 'v1', 'commercial-high': 'v1', 'commercial-eyes': 'v1', 'commercial-mouth': 'v1', 'cut-natural-way-dishes': 'v4', 'cut-natural-way-table': 'v2', 'cut-natural-way-clinic': 'v5', 'cut-natural-way-north': 'v4' };
+const VERSIONS: Record<string, string> = { 'study-ecu': 'v2', 'study-profile-medium': 'v2', 'study-profile-close': 'v2', 'study-34-left-medium': 'v2', 'study-34-right-close': 'v2', 'study-low': 'v2', 'study-high': 'v2', 'study-eyes': 'v2', 'study-mouth': 'v2', 'commercial-wide': 'v1', 'commercial-ecu': 'v1', 'commercial-profile-medium': 'v2', 'commercial-profile-close': 'v2', 'commercial-34-left-medium': 'v1', 'commercial-34-right-close': 'v1', 'commercial-low': 'v1', 'commercial-high': 'v1', 'commercial-eyes': 'v1', 'commercial-mouth': 'v1', 'cut-natural-way-dishes': 'v4', 'cut-natural-way-table': 'v2', 'cut-natural-way-clinic': 'v5', 'cut-natural-way-north': 'v4' , 'cut-doing-fine-friend': 'v1', 'cut-doing-fine-desk': 'v1', 'cut-doing-fine-winner': 'v1', 'cut-last-five-years-tower': 'v1', 'cut-last-five-years-rocket': 'v1', 'cut-last-five-years-gardens': 'v1', 'cut-last-five-years-build': 'v1' };
 export const recipeUrl = (id: string): string | null => {
   const ready: Record<string, string> = { 'study-wide': 'ede704e0-9d1e-44bc-b51b-fbb78740cae7', 'study-medium': '6e971900-b014-4a3b-9d3b-91a4609f4935', 'study-close': '4c6ef8cf-4322-4447-9edf-e8e557d0f33c', 'commercial-medium': '0c840caa-c9ae-488d-aebd-f8b31624e027', 'commercial-close': '7e62ff23-f601-42a4-a3c6-fd0ccae18761' };
   if (ready[id]) return `/image/${ready[id]}`;
@@ -45,7 +45,9 @@ const pub = (hex: string): LibraryPicture['src'] => ({ public: `https://pictures
 
 export const PART_B = {
   /** The team's chosen take per speech (Nate, 2026-12-10). Only Nate's own so far, so no performer's yes is needed. */
-  takes: [{ speechId: 'natural-way-v2', publicationId: '9e5f7952-c825-4945-bd75-cc1017c57677' }] as readonly PartBTake[],
+  // Nate, 2026-12-12: Part B's speeches are "The last five years" and "Doing fine"; "The natural way of things" is out
+  // (its pictures stay published). "Doing fine" joins once Nate picks its take (another performer's needs their yes).
+  takes: [{ speechId: 'last-five-years-v3', publicationId: 'a745aac8-ab04-4d1e-8acf-901523502a49' }] as readonly PartBTake[],
   /** The study and the commercial (Nate, 2026-12-11); the speech to a crowd is left out (its style isn't the study's ink). The eyes and mouth shots go last (Nate: "weird to me, but could still be worth having"). */
   scenes: [
     {
@@ -96,6 +98,18 @@ export const PART_B = {
       { id: 'cut-natural-way-table', label: 'The untouched table', kind: 'cutaway', src: lib('cut-natural-way-table', '01762e255fef1f5080b6287f66fffb8447ef9f4f31f57fc84187804ccc199aea') },
       { id: 'cut-natural-way-clinic', label: 'A clinic in the north', kind: 'cutaway', invented: true, src: lib('cut-natural-way-clinic', '4a05aa1a5ff5cf7921c2c172626e7ea376c46419420bc3e2ca9ada3ec7dc306c') },
       { id: 'cut-natural-way-north', label: 'Glasscrown', kind: 'cutaway', invented: true, src: lib('cut-natural-way-north', '2b0c27881b2f067b5f69a83d4537d0a3b5360dda31511b1399b978732494390a') },
+    ],
+    // Nate, 2026-12-12: from Meldan B and Glasscrown warm and lived in, in the study's ink style.
+    'doing-fine-v2': [
+      { id: 'cut-doing-fine-friend', label: 'A kind pat on the shoulder', kind: 'cutaway', src: lib('cut-doing-fine-friend', 'e97e4ea7e30ad799f7814582119a90f9b5045817f54956afa77f6f83676cec78') },
+      { id: 'cut-doing-fine-desk', label: 'Alone at a desk, late', kind: 'cutaway', src: lib('cut-doing-fine-desk', '8053ee7142eddb92b706a8e0cf38bf105708f58e1e695ea42d925a77f1d66815') },
+      { id: 'cut-doing-fine-winner', label: 'Friends cheer a winner', kind: 'cutaway', src: lib('cut-doing-fine-winner', '0ce5061b6b5e3e794b8ca9ba598dd70256e14fcaa2d69e3ed75bd0ca8f3aef77') },
+    ],
+    'last-five-years-v3': [
+      { id: 'cut-last-five-years-tower', label: 'Veridia’s tallest building', kind: 'cutaway', src: lib('cut-last-five-years-tower', '8f58ae41ea4b21e1a9d3910aec1975f51aa6c331d1aa2456f3d0757e9088b885') },
+      { id: 'cut-last-five-years-rocket', label: 'Veridia’s last rocket', kind: 'cutaway', src: lib('cut-last-five-years-rocket', 'b08f715d80f6f49e296d01bc754a56c605c3a45ade18d4a694c65dcc6cb13017') },
+      { id: 'cut-last-five-years-gardens', label: 'Gardens and quiet streets', kind: 'cutaway', src: lib('cut-last-five-years-gardens', '7ae24a07453e93493722ac006f3787205a87df80df776db77053aceadb709563') },
+      { id: 'cut-last-five-years-build', label: 'Building in the north', kind: 'cutaway', invented: true, src: lib('cut-last-five-years-build', '668ac8abe8d77444ec3af3fbbf4145ea16f2664eecd5481f0095ce2b6d7494cf') },
     ],
   } as Readonly<Record<string, readonly LibraryPicture[]>>,
   /**

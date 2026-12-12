@@ -1,7 +1,7 @@
 {
  "about": "DRAFT. Every model call of this pass (adaptations/ephelion/part-b-libraries) and its reported cost (studio kit, 2026-12-11).",
  "cap_usd": 6,
- "spent_usd": 3.438527,
+ "spent_usd": 3.910564,
  "calls": [
   {
    "id": "study-eyes-v1",
@@ -401,6 +401,55 @@
    "cost_usd": 0.068011,
    "at": "2026-12-11T23:04:45.572Z",
    "request_id": "gen_01M9KNK01218RYZ3HCX97K1WVB"
+  },
+  {
+   "id": "cut-doing-fine-friend-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.067346,
+   "at": "2026-12-12T02:55:29.846Z",
+   "request_id": "gen_01M9M2SK227ZMW3DEJ905HFQVM"
+  },
+  {
+   "id": "cut-doing-fine-desk-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.067436,
+   "at": "2026-12-12T02:55:31.384Z",
+   "request_id": "gen_01M9M2SK61Z9WEPQMY33QTJ4PN"
+  },
+  {
+   "id": "cut-doing-fine-winner-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.067361,
+   "at": "2026-12-12T02:55:32.416Z",
+   "request_id": "gen_01M9M2SJY10Q6KCZNT6MYDP09M"
+  },
+  {
+   "id": "cut-last-five-years-tower-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.067491,
+   "at": "2026-12-12T02:56:08.086Z",
+   "request_id": "gen_01M9M2TQY6WH05SBZYVC7CNT3V"
+  },
+  {
+   "id": "cut-last-five-years-rocket-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.067471,
+   "at": "2026-12-12T02:56:08.137Z",
+   "request_id": "gen_01M9M2TRCGX40NP98NK012V433"
+  },
+  {
+   "id": "cut-last-five-years-gardens-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.067306,
+   "at": "2026-12-12T02:56:08.542Z",
+   "request_id": "gen_01M9M2TR7GWQE3Y21ZDH21CBCY"
+  },
+  {
+   "id": "cut-last-five-years-build-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.067626,
+   "at": "2026-12-12T02:56:49.348Z",
+   "request_id": "gen_01M9M2VVQKH0XYRZQ7GD81DFRM"
   }
  ],
  "reservations": []
