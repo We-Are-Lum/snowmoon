@@ -1,0 +1,213 @@
+/**
+ * Part B (Nate, 2026-12-10): the simplest storyboard experiment, setting pictures to the words. One take per speech,
+ * chosen by the team; Ephelion's look fixed; three ready scenes, each with a ready library of shots of him, and cutaways
+ * per speech shared by all three. A person drags shots onto the take, moves and swaps them, sets when each starts and
+ * ends, and plays it through. No cuts forced to sentence ends.
+ *
+ * This file: the config (which takes, which library pictures) and the pure rules for placing shots, shared by the page
+ * and the server. A board is the cuts (seconds) and one placement between each pair of cuts, each naming a library
+ * picture; a placement runs until the next one starts, so there are no gaps.
+ *
+ * The library's new pictures are kept private (the private bucket, key `voice-library/part-b/<id>-<sha256>.jpg`) and
+ * served only to the people Part B is open to, until Nate publishes them. The three study pictures already published
+ * are read from the public picture host. Made with GPT Image 2.5 Sunburst (OpenAI, closed model); recipes in
+ * adaptations/ephelion/part-b-libraries/. Shot words: Nate's approved list (2026-12-10). The study's shots are v2 (2026-12-11): the same younger Ephelion as the ready scenes. Coding agent (Claude, Anthropic).
+ */
+
+export type LibraryPicture = {
+  id: string;
+  /** The label on its tile (DRAFT wording, for Nate's reread). */
+  label: string;
+  kind: 'him' | 'cutaway';
+  /** This edition's invention, not the book's (Nate, 2026-12-11: W2, the north, is labelled Invented). */
+  invented?: true;
+  /** Where its bytes are: a published picture's public address, or the private bucket's key (with its sha256). */
+  src: { public: string } | { key: string; sha256: string };
+};
+export type PartBScene = { id: string; title: string; pictures: LibraryPicture[] };
+export type PartBTake = { speechId: string; publicationId: string };
+
+const priv = (id: string, sha256: string): LibraryPicture['src'] => ({ key: `voice-library/part-b/${id}-${sha256}.jpg`, sha256 });
+const pub = (hex: string): LibraryPicture['src'] => ({ public: `https://pictures.snowmoon.party/images/readers/${hex}.jpg` });
+
+export const PART_B = {
+  /** The team's chosen take per speech (Nate, 2026-12-10). Only Nate's own so far, so no performer's yes is needed. */
+  takes: [{ speechId: 'natural-way-v2', publicationId: '9e5f7952-c825-4945-bd75-cc1017c57677' }] as readonly PartBTake[],
+  /** The study and the commercial (Nate, 2026-12-11); the speech to a crowd is left out (its style isn't the study's ink). The eyes and mouth shots go last (Nate: "weird to me, but could still be worth having"). */
+  scenes: [
+    {
+      id: 'study',
+      title: 'In his study',
+      pictures: [
+        { id: 'study-wide', label: 'Wide', kind: 'him', src: pub('e88a11cd3b74084e39c9825c095c930c') },
+        { id: 'study-medium', label: 'Medium', kind: 'him', src: pub('3bd1688e62cf6433c763e84955e0d791') },
+        { id: 'study-close', label: 'Close-up', kind: 'him', src: pub('b2a641ab16acd023b13b6a575903ec86') },
+        { id: 'study-ecu', label: 'Extreme close-up', kind: 'him', src: priv('study-ecu', '6deb6116d17f6634c688c8e8c8eeafa1b7a29f2f376eee9e1e8abfa226678e50') },
+
+        { id: 'study-profile-medium', label: 'Profile, medium', kind: 'him', src: priv('study-profile-medium', '07881e1a68b05ac0ba6c1ffdef47e14f3677d3461d2fefe64f9a4c5f3c27fcac') },
+        { id: 'study-profile-close', label: 'Profile, close-up', kind: 'him', src: priv('study-profile-close', '200eee59e62f1643c584b4e69e81f694428ddd38ab144b35adbe802ea821e77f') },
+        { id: 'study-34-left-medium', label: 'From his left, medium', kind: 'him', src: priv('study-34-left-medium', 'eaeb0a692299144820dc35f7fe60eb364d447de52342052e2923afc9abc99704') },
+        { id: 'study-34-right-close', label: 'From his right, close-up', kind: 'him', src: priv('study-34-right-close', '0d8dd9501c72d0021ea437aa0839a5ce00c96fa4e71ed8d1180f9f9ed43a0adc') },
+        { id: 'study-low', label: 'Low angle', kind: 'him', src: priv('study-low', 'b6191a9f73447eae62f29f7bfca8144bdc24ce278ba66d386588fde99c8feefc') },
+        { id: 'study-high', label: 'High angle', kind: 'him', src: priv('study-high', '2158f4a9b3310c923148e04e0c7556022b569e774796bcdc470ebbd0e69bba42') },
+        { id: 'study-eyes', label: 'Eyes', kind: 'him', src: priv('study-eyes', 'e82fcb137e85941b176b026aa701ed71f0275b9650a286d102218dbb14046f51') },
+        { id: 'study-mouth', label: 'Mouth', kind: 'him', src: priv('study-mouth', '9814c6167e700dcab00bae4a2e76c21470a082aa35e8a6d820e01531ca100ec5') },
+      ],
+    },
+    {
+      id: 'commercial',
+      title: 'On a TV commercial',
+      pictures: [
+        { id: 'commercial-wide', label: 'Wide', kind: 'him', src: priv('commercial-wide', '1048209c5d58b1468fb701a8dd782fda6361c8c839559f0e471f1fe78ab099ee') },
+        { id: 'commercial-medium', label: 'Medium', kind: 'him', src: pub('9b6aedcafaf9fbc8cd3a24c2e2864c83') },
+        { id: 'commercial-close', label: 'Close-up', kind: 'him', src: pub('6560767b1c5c3735558d80902b8b3425') },
+        { id: 'commercial-ecu', label: 'Extreme close-up', kind: 'him', src: priv('commercial-ecu', 'ea2b7530a1d4af2f82c86d0cc3cf937f2a8009d82dc0e448ec7d046a0a75c4f4') },
+        { id: 'commercial-profile-medium', label: 'Profile, medium', kind: 'him', src: priv('commercial-profile-medium', '7231c4cd105b21731cda510af168873a08faa13fa54bedd380e0cf365cf4f8dc') },
+        { id: 'commercial-profile-close', label: 'Profile, close-up', kind: 'him', src: priv('commercial-profile-close', '5b4165454e75838209c058f39eb7e51bc80e42a861d73a9db80f7afcadc46f65') },
+        { id: 'commercial-34-left-medium', label: 'From his left, medium', kind: 'him', src: priv('commercial-34-left-medium', '70c1aa8657d36901ef9786f2721c98d7e78b20f73000ccf5d4e255fb1ec40108') },
+        { id: 'commercial-34-right-close', label: 'From his right, close-up', kind: 'him', src: priv('commercial-34-right-close', '6838648b63bd24297b3ce6d0e3eedf3ee244b3e5c2e7628809005195068cd5ce') },
+        { id: 'commercial-low', label: 'Low angle', kind: 'him', src: priv('commercial-low', '8835fd7c34aa3f287d0be798d06e950a4e47227e132862adde234fc516220b96') },
+        { id: 'commercial-high', label: 'High angle', kind: 'him', src: priv('commercial-high', 'd3358a5c6901e2e025c20cc053f1f815cb0c8a5202b0e9122473865d4e82e78a') },
+        { id: 'commercial-eyes', label: 'Eyes', kind: 'him', src: priv('commercial-eyes', '406e939cb738b051638ebff0929d7554da738270e013b4585accb0e4af94efe3') },
+        { id: 'commercial-mouth', label: 'Mouth', kind: 'him', src: priv('commercial-mouth', '2964371c7eeab1cda9384f265b75e2cdced6e15d529e5c02b8459c1ebf42bb61') },
+      ],
+    },
+  ] as readonly PartBScene[],
+  /** Cutaways (world shots) per speech, shared by every scene (Nate, 2026-12-10). */
+  cutaways: {
+    // Remade 2026-12-11 from the world references Nate's notes picked (Meldan B, Glasscrown C), in the study's ink style.
+    // The neighbours (v4: the person at the door no longer looks like him), the clinic (v5) and Glasscrown (v4) remade
+    // warm and lived in (Nate, 2026-12-11: "a utopia for those privileged enough to benefit from it"). (Held dishes v3: 72cc249a…).
+    'natural-way-v2': [
+      { id: 'cut-natural-way-dishes', label: 'Neighbours bring food', kind: 'cutaway', src: priv('cut-natural-way-dishes', '974778aa9c05cba29ada5f4ed8813ce3e95ccec13098e12544787beca9d1f695') },
+      { id: 'cut-natural-way-table', label: 'The untouched table', kind: 'cutaway', src: priv('cut-natural-way-table', '01762e255fef1f5080b6287f66fffb8447ef9f4f31f57fc84187804ccc199aea') },
+      { id: 'cut-natural-way-clinic', label: 'A clinic in the north', kind: 'cutaway', invented: true, src: priv('cut-natural-way-clinic', '4a05aa1a5ff5cf7921c2c172626e7ea376c46419420bc3e2ca9ada3ec7dc306c') },
+      { id: 'cut-natural-way-north', label: 'Glasscrown', kind: 'cutaway', invented: true, src: priv('cut-natural-way-north', '2b0c27881b2f067b5f69a83d4537d0a3b5360dda31511b1399b978732494390a') },
+    ],
+  } as Readonly<Record<string, readonly LibraryPicture[]>>,
+  /**
+   * Entering a saved board (studio.part_b_entries, supabase/migrations/0065_part_b_entries.sql): off on the site until
+   * Nate has applied that migration; the local tests turn it on with the voice test switch.
+   */
+  // On (Nate, 2026-12-11: "I applied 0065 … Switch entering on (still admins and testers only)").
+  entries: true,
+  /**
+   * Who Part B is open to: off, the voice pages' own people (admins and testers, while VOICE.open is off); on, everyone
+   * signed in. On only on Nate's word, after Part A closes (2026-12-11, 11:59 pm Pacific).
+   */
+  open: false,
+  /** At most this many shots on one board. */
+  maxShots: 40,
+  /** No shot shorter than this (seconds), as the board's drag allows. */
+  minShot: 0.3,
+} as const;
+
+export const partBTake = (speechId: string) => PART_B.takes.find((t) => t.speechId === speechId) ?? null;
+export const partBScene = (id: string) => PART_B.scenes.find((s) => s.id === id) ?? null;
+/** The pictures a board on this speech, in this scene, may use: the scene's shots of him, then the speech's cutaways. */
+export const libraryFor = (sceneId: string, speechId: string): LibraryPicture[] => [...(partBScene(sceneId)?.pictures ?? []), ...(PART_B.cutaways[speechId] ?? [])];
+export const libraryPicture = (id: string) => [...PART_B.scenes.flatMap((s) => s.pictures), ...Object.values(PART_B.cutaways).flat()].find((p) => p.id === id) ?? null;
+
+export type Placement = { key: string; pick: string; start: number; end: number };
+const round = (x: number) => Math.round(x * 100) / 100;
+
+/** The placements between the cuts, each keeping the pick of the previous placement it overlaps most (keys stay). */
+export function placementsFromCuts(seconds: number, cuts: number[], previous: Placement[], fallbackPick: string): Placement[] {
+  const edges = [0, ...[...new Set(cuts.map(round))].filter((c) => c > 0 && c < seconds).sort((a, b) => a - b), round(seconds)];
+  const used = new Set<string>();
+  const out: Placement[] = [];
+  for (let i = 0; i < edges.length - 1; i++) {
+    const [start, end] = [edges[i], edges[i + 1]];
+    let best: Placement | null = null;
+    let most = 0;
+    for (const p of previous) {
+      if (used.has(p.key)) continue;
+      const o = Math.min(end, p.end) - Math.max(start, p.start);
+      if (o > most) [best, most] = [p, o];
+    }
+    if (best && most >= (end - start) / 2) {
+      used.add(best.key);
+      out.push({ key: best.key, pick: best.pick, start, end });
+    } else out.push({ key: newKey(out.map((x) => x.key).concat(previous.map((x) => x.key))), pick: out[out.length - 1]?.pick ?? fallbackPick, start, end });
+  }
+  return out;
+}
+
+/** A short key no other placement has. */
+export function newKey(taken: string[]): string {
+  for (let n = taken.length + 1; ; n++) {
+    const k = `p${n.toString(36)}`;
+    if (!taken.includes(k)) return k;
+  }
+}
+
+/**
+ * Put a library picture on the take at a time: a new shot starts there and runs until the next one starts. Too close to
+ * a cut or an end (within the shortest shot), the shot already there takes the picture instead.
+ */
+export function addAt(seconds: number, cuts: number[], shots: Placement[], at: number, pick: string): { cuts: number[]; shots: Placement[]; index: number } {
+  const t = round(at);
+  const near = t < PART_B.minShot || t > seconds - PART_B.minShot || cuts.some((c) => Math.abs(c - t) < PART_B.minShot);
+  if (near || shots.length >= PART_B.maxShots) {
+    const found = shots.findIndex((s) => t >= s.start - 0.001 && t < s.end);
+    const j = found >= 0 ? found : shots.length - 1;
+    return { cuts, shots: shots.map((s, k) => (k === j ? { ...s, pick } : s)), index: j };
+  }
+  const nextCuts = [...cuts, t].sort((a, b) => a - b);
+  const key = newKey(shots.map((s) => s.key));
+  const next: Placement[] = [];
+  for (const s of shots) {
+    if (t > s.start && t < s.end) next.push({ ...s, end: t }, { key, pick, start: t, end: s.end });
+    else next.push(s);
+  }
+  return { cuts: nextCuts, shots: next, index: next.findIndex((s) => s.key === key) };
+}
+
+/** Remove shot i: the shot before it (or after it, for the first) runs on over its time. The last shot stays. */
+export function removeAt(cuts: number[], shots: Placement[], i: number): { cuts: number[]; shots: Placement[] } {
+  if (shots.length <= 1 || i < 0 || i >= shots.length) return { cuts, shots };
+  const cut = i > 0 ? shots[i].start : shots[0].end;
+  const merged = shots.flatMap((s, k) => (k === i ? [] : k === i - 1 ? [{ ...s, end: shots[i].end }] : i === 0 && k === 1 ? [{ ...s, start: 0 }] : [s]));
+  return { cuts: cuts.filter((c) => Math.abs(c - cut) > 0.001), shots: merged };
+}
+
+/** Swap the pictures of two shots, each keeping its time (as Phase 2's swapShots). */
+export function swapPicks(shots: Placement[], i: number, j: number): Placement[] {
+  if (i === j || i < 0 || j < 0 || i >= shots.length || j >= shots.length) return shots;
+  const out = shots.slice();
+  out[i] = { ...shots[j], start: shots[i].start, end: shots[i].end };
+  out[j] = { ...shots[i], start: shots[j].start, end: shots[j].end };
+  return out;
+}
+
+/**
+ * Reorder (Nate, 2026-12-11: "drag shots to reorder"): the picture of shot `from` moves to place `to`, the pictures
+ * between shift along, and every shot keeps its time, so the cuts stay where they were. Keys travel with their pictures.
+ */
+export function movePick(shots: Placement[], from: number, to: number): Placement[] {
+  if (from === to || from < 0 || to < 0 || from >= shots.length || to >= shots.length) return shots;
+  const order = shots.map((s) => ({ key: s.key, pick: s.pick }));
+  const [moved] = order.splice(from, 1);
+  order.splice(to, 0, moved);
+  return shots.map((s, i) => ({ ...s, key: order[i].key, pick: order[i].pick }));
+}
+
+/** The shot showing at a time. */
+export const placementAt = (shots: Placement[], at: number) => shots.find((s) => at >= s.start && at < s.end) ?? shots[shots.length - 1] ?? null;
+
+/**
+ * A saved board as sent, checked: the cuts inside the take, at least the shortest shot apart, at most maxShots shots,
+ * each shot a picture of this scene's library (or this speech's cutaways). Rebuilt from the cuts so the times match.
+ */
+export function checkBoard(seconds: number, sceneId: string, speechId: string, raw: { cuts?: unknown; shots?: unknown }): { cuts: number[]; shots: Placement[] } | { error: string } {
+  if (!partBScene(sceneId)) return { error: 'Not a scene of Part B.' };
+  const lib = new Set(libraryFor(sceneId, speechId).map((p) => p.id));
+  if (!Array.isArray(raw.cuts) || !Array.isArray(raw.shots)) return { error: 'Send the cuts and the shots.' };
+  const cuts = [...new Set(raw.cuts.filter((c): c is number => typeof c === 'number' && Number.isFinite(c)).map(round))].sort((a, b) => a - b);
+  if (cuts.length !== raw.cuts.length || cuts.some((c, i) => c < PART_B.minShot || c > seconds - PART_B.minShot || (i > 0 && c - cuts[i - 1] < PART_B.minShot))) return { error: 'The cuts are too close together or outside the take.' };
+  if (cuts.length + 1 > PART_B.maxShots) return { error: `At most ${PART_B.maxShots} shots.` };
+  const given = (raw.shots as Partial<Placement>[]).filter((s) => s && typeof s.key === 'string' && /^[a-z0-9]{1,16}$/.test(s.key) && typeof s.pick === 'string');
+  if (given.length !== raw.shots.length || given.some((s) => !lib.has(s.pick!))) return { error: 'A shot uses a picture that isn’t in this library.' };
+  const shots = placementsFromCuts(seconds, cuts, given.map((s) => ({ key: s.key!, pick: s.pick!, start: Number(s.start) || 0, end: Number(s.end) || 0 })), [...lib][0]);
+  return { cuts, shots };
+}

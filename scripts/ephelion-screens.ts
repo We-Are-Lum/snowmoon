@@ -23,6 +23,7 @@ const out = arg('out');
 // --only=paid: only the paid flow (Nate, 2026-12-04), with paying switched on for this local copy (VOICE_TEST_PAID).
 // --only=topup: the top-up's states at phone width (2026-12-06), paying on for this local copy too.
 // --only=phase2: a take recorded and entered, then the storyboard over it (Phase 2, 2026-12-10).
+// --only=partb: a take of The natural way of things recorded and entered, then Part B on it at 390 px by touch (2026-12-11).
 const only = arg('only');
 const SIZES = [[390, 844], [1440, 900]] as const;
 if (!url || !out || !/^http:\/\/127\.0\.0\.1:\d+$/.test(url)) throw new Error('--url=http://127.0.0.1:<port> and --out are required');
@@ -103,6 +104,12 @@ const pgServer = new PGLiteSocketServer({ db: pg, port: 54387, host: '127.0.0.1'
 await pgServer.start();
 const stub = await startStub(54397, { bytesPerSecond: 16500 });
 const STORE = mkdtempSync(path.join(os.tmpdir(), 'ephelion-screens-'));
+if (only === 'partb') {
+  const { cpSync, mkdirSync: mk } = await import('node:fs');
+  const lib = path.join(ROOT, 'images-out/part-b-libraries/library');
+  mk(path.join(STORE, 'voice-library/part-b'), { recursive: true });
+  for (const f of readdirSync(lib)) cpSync(path.join(lib, f), path.join(STORE, 'voice-library/part-b', f));
+}
 const env = {
   PATH: process.env.PATH ?? '',
   HOME: process.env.HOME ?? '',
@@ -114,6 +121,7 @@ const env = {
   CLOSED_MODELS_TEST_COUNTRY: 'FR',
   VOICE_TEST_FID: `${NATE},${PASSING},${USED},${FAILING},${PAYERS.join(',')},${BSKY2},${GATE_UNKNOWN}`,
   ...(only === 'paid' || only === 'topup' || only === 'gate' ? { VOICE_TEST_PAID: '1', IMAGES_TICKET_SECRET: TICKET_SECRET } : {}),
+  ...(only === 'partb' ? { VOICE_TEST_PART_B_LATEST: '1' } : {}),
   VOICE_TEST_STORE: STORE,
   ELEVENLABS_BASE_URL: 'http://127.0.0.1:54397',
   VOICE_TICKET_SECRET: 'ephelion-screens-secret-0123456789',
@@ -252,8 +260,8 @@ try {
 
   // The four-step recorder (PR 2): every step, phone and desktop (the site's menus and the assistant are hidden there).
   // Also the way to Phase 2's storyboard (--only=phase2): a take entered here, then its board.
-  for (const [w, h] of (only && only !== 'phase2' ? [] : SIZES)) {
-    const ctx = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: w, height: h }, permissions: ['microphone'] });
+  for (const [w, h] of (only && only !== 'phase2' && only !== 'partb' ? [] : only === 'partb' ? [[390, 844] as const] : SIZES)) {
+    const ctx = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: w, height: h }, permissions: ['microphone'], hasTouch: only === 'partb' });
     await ctx.addInitScript((fid) => {
       localStorage.setItem('snowmoon.signin', JSON.stringify({ token: `voice-test-${fid}`, fid, username: 'naaate', exp: Math.floor(Date.now() / 1000) + 86400 }));
       localStorage.setItem('snowmoon.intro-seen', 'v2');
@@ -271,7 +279,7 @@ try {
     await page.goto(`${url}/ephelion/record`);
     await page.locator('button[data-step="1"]').waitFor({ timeout: 30_000 });
     await shot('10-rec-speech-list');
-    await page.locator('button[data-speech]').nth(1).click();
+    await (only === 'partb' ? page.locator('button[data-speech="natural-way-v2"]').first() : page.locator('button[data-speech]').nth(1)).click();
     await shot('11-rec-speech-detail');
     await page.getByRole('button', { name: 'Use this speech' }).click();
     await page.locator('[data-voice]').first().click();
@@ -339,6 +347,81 @@ try {
     await page.goto(`${url}${href}`);
     await page.locator('.eph-take').waitFor({ timeout: 20_000 });
     await shot('27-take-page', w === 390);
+    // Part B (2026-12-11, --only=partb): the take above stands in for the team's chosen one (VOICE_TEST_PART_B_LATEST).
+    // At 390 px by touch (CDP touch events, as a phone's finger): tap three pictures in order, stretch a cut to another
+    // word, drag a shot onto another, play this shot, save.
+    if (only === 'partb') {
+      const cdp = await ctx.newCDPSession(page);
+      const finger = async (from: [number, number], to: [number, number], hold?: () => Promise<void>) => {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: from[0], y: from[1] }] });
+        for (let k = 1; k <= 12; k++) {
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from[0] + ((to[0] - from[0]) * k) / 12, y: from[1] + ((to[1] - from[1]) * k) / 12 }] });
+          await page.waitForTimeout(25);
+        }
+        if (hold) await hold();
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await page.waitForTimeout(300);
+      };
+      const bands = async () => (await page.evaluate(`[...document.querySelectorAll('.pb-band')].map((b) => b.getAttribute('aria-label'))`)) as string[];
+      await page.goto(`${url}/storyboard/part-b?speech=natural-way-v2`);
+      await page.locator('.pb-strip').waitFor({ timeout: 60_000 });
+      await page.locator('.pb-screen img').waitFor({ timeout: 30_000 }).catch(() => console.log('partb: no picture on the screen'));
+      await page.waitForTimeout(1500);
+      await shot('pb-01-top');
+      const before = await bands();
+      const tiles = page.locator('.pb-tile');
+      console.log('partb: tiles', await tiles.count());
+      for (const k of [3, 7, 12]) {
+        await tiles.nth(k).scrollIntoViewIfNeeded();
+        await tiles.nth(k).tap();
+        await page.waitForTimeout(250);
+      }
+      const tapped = await bands();
+      await page.locator('.pb-tiles').first().scrollIntoViewIfNeeded();
+      await shot('pb-02-library');
+      await page.locator('#pb-strip-h').scrollIntoViewIfNeeded();
+      await shot('pb-03-after-three-taps');
+      // Bring the cut into view on the strip first, as a person swiping the words row would.
+      await page.locator('.pb-cut').first().evaluate((el) => el.scrollIntoView({ block: 'center', inline: 'center' }));
+      await page.waitForTimeout(300);
+      const cut = (await page.locator('.pb-cut').first().boundingBox())!;
+      const words0 = (await page.locator('.pb-cut').first().getAttribute('aria-label')) ?? '';
+      await finger([cut.x + cut.width / 2, cut.y + 30], [cut.x + cut.width / 2 + 70, cut.y + 30], async () => {
+        await shot('pb-04-stretching-a-cut');
+      });
+      const stretched = await bands();
+      const words1 = (await page.locator('.pb-cut').first().getAttribute('aria-label')) ?? '';
+      await page.locator('.pb-band').nth(1).evaluate((el) => el.scrollIntoView({ block: 'center', inline: 'center' }));
+      await page.waitForTimeout(300);
+      const b1 = (await page.locator('.pb-band').nth(0).boundingBox())!;
+      const b3 = (await page.locator('.pb-band').nth(2).boundingBox())!;
+      // A finger on the part of shot 1 that is on screen (near its end), carried to the middle of shot 3.
+      const startX = Math.min(b1.x + b1.width - 30, 370), endX = Math.min(Math.max(b3.x + b3.width / 2, 20), 370);
+      console.log('partb: reorder finger', Math.round(startX), '→', Math.round(endX), 'bands at', Math.round(b1.x), Math.round(b1.width), Math.round(b3.x), Math.round(b3.width));
+      await finger([startX, b1.y + 32], [endX, b3.y + 32]);
+      const reordered = await bands();
+      await shot('pb-05-after-reorder');
+      await page.locator('.pb-band').nth(1).tap();
+      const start2 = Number(((await page.locator('.pb-band').nth(1).getAttribute('aria-label')) ?? '').match(/(\d+):(\d+\.\d) to/)?.slice(1).reduce((m, x, k) => (k === 0 ? Number(x) * 60 : m + Number(x)), 0));
+      await page.getByRole('button', { name: 'Play this shot' }).tap();
+      await page.waitForTimeout(400);
+      const played = await page.evaluate(`(() => { const a = document.querySelector('audio.pb-audio'); return { t: Math.round(a.currentTime * 100) / 100, paused: a.paused }; })()`);
+      (played as Record<string, unknown>).shotStart = start2;
+      (played as Record<string, unknown>).expected = `about ${Math.max(0, start2 - 0.8).toFixed(1)} to ${(Math.max(0, start2 - 0.8) + 0.6).toFixed(1)} s`;
+      await page.locator('.pb-player').scrollIntoViewIfNeeded();
+      await shot('pb-06-play-this-shot');
+      await page.getByRole('button', { name: 'Save', exact: true }).tap();
+      await page.getByRole('button', { name: /Saved \(version/ }).waitFor({ timeout: 15_000 }).catch(() => console.log('partb: not saved'));
+      await shot('pb-07-saved', true);
+      console.log('partb: before', JSON.stringify(before));
+      console.log('partb: after three taps', JSON.stringify(tapped));
+      console.log('partb: cut before/after the stretch', JSON.stringify([words0, words1]), JSON.stringify(stretched));
+      console.log('partb: after dragging shot 1 onto shot 3', JSON.stringify(reordered));
+      console.log('partb: play this shot', JSON.stringify(played));
+      console.log('partb', errors.length ? `page errors: ${errors.join(' | ')}` : 'no page errors');
+      await ctx.close();
+      continue;
+    }
     // Phase 2 (2026-12-10, --only=phase2): the take's maker storyboards it: the link, the board, move, retime, play.
     if (only === 'phase2') {
       const sb = page.getByRole('link', { name: 'Storyboard this take' });
@@ -429,7 +512,7 @@ try {
     };
     await page.goto(`${url}/ephelion/record`);
     await page.locator('button[data-step="1"]').waitFor({ timeout: 30_000 });
-    await page.locator('button[data-speech]').nth(1).click();
+    await (only === 'partb' ? page.locator('button[data-speech="natural-way-v2"]').first() : page.locator('button[data-speech]').nth(1)).click();
     await page.getByRole('button', { name: 'Use this speech' }).click();
     await page.locator('[data-voice]').first().click();
     await page.getByRole('button', { name: 'Next: record' }).click();

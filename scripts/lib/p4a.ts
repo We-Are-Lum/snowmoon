@@ -26,6 +26,9 @@ export const P4A_WRAPPERS = [
   // The Ephelion voice routes (branch ephelion-voice, 2026-11-21; its 'record' scope for every sign-in, #276): voicePerson answers 401 signed out (getPerson), then
   // 404 to anyone the switch doesn't let in; each route returns its answer before doing anything else.
   { module: '~/lib/voice/server', file: 'src/lib/voice/server.ts', call: 'voicePerson' },
+  // Part B (branch part-b, 2026-12-11): partBPerson answers 401 signed out (getPerson); while PART_B.open is off it is
+  // voicePerson itself (404 to anyone the voice switch doesn't let in).
+  { module: '~/lib/voice/part-b-server', file: 'src/lib/voice/part-b-server.ts', call: 'partBPerson' },
 ];
 // Named exemption (owner instruction, 2026-10-08: website sign-in): the route that starts a sign-in
 // cannot require one. It writes nothing of ours; it opens a channel on Farcaster's relay.

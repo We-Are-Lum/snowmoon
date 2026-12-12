@@ -1,0 +1,139 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "model_sent": "openai/gpt-image-2.5-sunburst",
+ "model_version": "openai/gpt-image-2.5-sunburst, as sent on 2026-12-11",
+ "response_model": null,
+ "seed": null,
+ "rerun": "a re-run gives a close match, not the same picture",
+ "seed_basis": "OpenAI API reference, Create image (images.generate): the request takes no seed parameter (https://developers.openai.com/api/reference/resources/images/methods/generate, read 2026-12-06)",
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-11T23:04:45.520Z",
+ "purpose": "Part B: a ready library per scene, so people set pictures to the words.",
+ "job": "cut-natural-way-clinic",
+ "version": "v5",
+ "stage": "cutaway natural-way-v2",
+ "frame": null,
+ "prompt": "Camera, a new position, not the framing of the reference pictures: a view inside a bright clinic room at eye level, a tall window on one wall looking straight out, level, at the crystal towers across the street.\nA bright clinic in the snowy north.\nGlasscrown, the capital of the Arctic Empire, as a utopia for those who live in it: still clean, modern and crystalline, with sharp-edged buildings of frosted glass and brushed steel like a giant ice crystal, but warm and inviting: golden light glowing from inside the buildings, gardens and trees under glass, sunlit terraces. Its people are well-dressed, healthy and happy, living their lives in it. Nothing old, worn or shabby anywhere.\nThe clinic is luminous and calm, with warm light: an attentive doctor, a young woman with short dark hair and no glasses, and a nurse, with a patient who looks well and smiles, an older visitor beside them, frosted-glass partitions, steel instruments, plants by the window; nothing old.\nEveryone wears Glasscrown's own clothes: sleek, clean, close-fitting garments in white, pearl, pale silver and ice blue, with sharp geometric seams, high collars and long fluid panels that catch the light like frosted glass; nothing of our world (no fur, no puffy or wool coats, no handbags, suitcases, scarves or hats of our time). The staff wear the same, in white.\nThe first reference picture is the world: use it for its buildings and light only, not its people's clothes, its framing or its camera position. The second reference picture is the drawing style only.\nColours: white, ice and glacier blue outside, with warm gold and amber light from the windows and the gardens' greens; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No faces close up.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D.",
+ "why": "Nate, 2026-12-11: Glasscrown's clothes, and the doctor no longer reads as Lord Ephelion.",
+ "assist": null,
+ "references": [
+  {
+   "file": "images-out/part-b-libraries/raw/world-glasscrown-warm-v1.png",
+   "sha256": "f8f75bfaf4e81bf75a9cdefd7663182cb81ec545f7037278381aa52afb438fae",
+   "what": "Glasscrown, warm and lived in (2026-12-11): the world's buildings, light and people"
+  },
+  {
+   "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+   "sha256": "e88a11cd3b74084e39c9825c095c930c60376acf0acdf74399ce7f00ec384082",
+   "what": "the study's ready wide picture (ede704e0): its drawing style only"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-11T23:03:42.532Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M9KNK29A0K0SW4DQHQTW4GN0",
+ "response_meta": {
+  "created": 1797030283,
+  "usage": {
+   "total_tokens": 4924,
+   "input_tokens": 3552,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 480,
+    "image_tokens": 3072
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 3072,
+      "textTokens": 480,
+      "created": 1797030283,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1797030251186,
+         "endTime": 1797030283403,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.068136",
+    "marketCost": "0.068136",
+    "surchargeCost": "0",
+    "gatewayCost": "0.068136",
+    "inferenceCost": "0.068136",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.068136",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M9KNK29A0K0SW4DQHQTW4GN0"
+   }
+  }
+ },
+ "cost_usd": 0.068136,
+ "output": {
+  "file": "images-out/part-b-libraries/raw/cut-natural-way-clinic-v5.png",
+  "sha256": "cacc8749cbe131bd4502153ecc1f861df7b4e08678a7c82d9bca2eb124ce2ca6",
+  "bytes": 3634097
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": null,
+ "ms": 63151
+}

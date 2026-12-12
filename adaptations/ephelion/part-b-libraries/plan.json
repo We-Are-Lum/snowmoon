@@ -1,0 +1,929 @@
+{
+ "about": "DRAFT. Part B libraries (Nate, 2026-12-10): ready shots of Lord Ephelion per scene, and cutaways per speech shared by all three scenes. GPT Image 2.5 Sunburst (OpenAI, closed model) through the Vercel AI Gateway. Shot words: the list in the Part B plan, approved by Nate as written (optional hands and behind-the-camera shots skipped). The camera line, the reference roles, and 'He is in the middle of speaking' are the site's words (the framing fix, tested on phase2-continuity v2). Identity, clothes and style lines word for word from the study's ready pictures' recipes (y-study-*). Coding agent (Claude, a closed model by Anthropic), 2026-12-10. v2 of the study shots (2026-12-11): the younger line put back word for word; tighter camera lines for the low angle, eyes and mouth. 2026-12-11 (Nate's go for today's launch): W1 Meldan and W2 the north (Invented) as world references; The natural way of things' world shots from them; the commercial's library with the 'a few years younger' line word for word. One style: the study's ink style. 2026-12-11 afternoon (Nate's notes): three variants each of W1 Meldan and W2, now Glasscrown (c31-b42, c31-b44), for Nate to pick before any world shot is remade.",
+ "purpose": "Part B: a ready library per scene, so people set pictures to the words.",
+ "model": "gpt-image-2.5-sunburst",
+ "images_out": "images-out/part-b-libraries",
+ "cap_usd": 6,
+ "jobs": [
+  {
+   "id": "study-ecu",
+   "stage": "study",
+   "refs": [
+    {
+     "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+     "what": "the study's ready wide picture (published version ede704e0-9d1e-44bc-b51b-fbb78740cae7, @naaate): the room, light, clothes and style only"
+    },
+    {
+     "file": "images-out/part-b-study/refs/study-face-003d779d.png",
+     "what": "his face only: a crop of that wide picture (left 480 top 30 width 310 height 340 of 1536x1024), sha256 003d779d634c9f7380f665395896abc77c2e9afb3ddd0d2e5d3c59100cfb5f5e"
+    }
+   ],
+   "words": "Extreme close-up: his face fills the frame, lamp light on one side.",
+   "words_by": "the shot list approved by Nate, 2026-12-10 (drafted by the coding agent)",
+   "prompt": "Camera, a new position, not the framing of the reference pictures: an extreme close-up: his face from brow to chin fills the frame edge to edge, nothing of the room but a warm blur at the edges.\nExtreme close-up: his face fills the frame, lamp light on one side.\nThe first reference picture is his study: use it for the room, the lamp light, the snowy window, the furniture, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He wears a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt. He is in the middle of speaking.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work.",
+   "versions": {
+    "v2": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: an extreme close-up: his face from brow to chin fills the frame edge to edge, nothing of the room but a warm blur at the edges.\nExtreme close-up: his face fills the frame, lamp light on one side.\nThe first reference picture is his study: use it for the room, the lamp light, the snowy window, the furniture, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture. Keep his face shape, eyes, glasses and build as in the reference, but make him a few years younger, and leave out its moustache, its stubble and its loose strands of hair. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He wears a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt. He is in the middle of speaking.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work.",
+     "refs": [
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (published version ede704e0-9d1e-44bc-b51b-fbb78740cae7, @naaate): the room, light, clothes and style only"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-face-003d779d.png",
+       "what": "his face only: a crop of that wide picture (left 480 top 30 width 310 height 340 of 1536x1024), sha256 003d779d634c9f7380f665395896abc77c2e9afb3ddd0d2e5d3c59100cfb5f5e"
+      }
+     ],
+     "why": "Nate, 2026-12-11: the same younger Ephelion as the three ready scenes: the line 'Keep his face shape … but make him a few years younger …' put back word for word from the study's recipes. Shot words unchanged."
+    }
+   }
+  },
+  {
+   "id": "study-eyes",
+   "stage": "study",
+   "refs": [
+    {
+     "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+     "what": "the study's ready wide picture (published version ede704e0-9d1e-44bc-b51b-fbb78740cae7, @naaate): the room, light, clothes and style only"
+    },
+    {
+     "file": "images-out/part-b-study/refs/study-face-003d779d.png",
+     "what": "his face only: a crop of that wide picture (left 480 top 30 width 310 height 340 of 1536x1024), sha256 003d779d634c9f7380f665395896abc77c2e9afb3ddd0d2e5d3c59100cfb5f5e"
+    }
+   ],
+   "words": "Eyes: a band across his eyes and glasses, looking just past the lens.",
+   "words_by": "the shot list approved by Nate, 2026-12-10 (drafted by the coding agent)",
+   "prompt": "Camera, a new position, not the framing of the reference pictures: an extreme close-up framed on his eyes only: a narrow band from his eyebrows to the bridge of his nose fills the frame.\nEyes: a band across his eyes and glasses, looking just past the lens.\nThe first reference picture is his study: use it for the room, the lamp light, the snowy window, the furniture, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He wears a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt. He is in the middle of speaking.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work.",
+   "versions": {
+    "v2": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: an extreme close-up framed on his eyes only: a narrow horizontal band from his eyebrows to the bridge of his nose fills the whole frame; his mouth, his chin and the top of his head are outside the frame.\nEyes: a band across his eyes and glasses, looking just past the lens.\nThe first reference picture is his study: use it for the room, the lamp light, the snowy window, the furniture, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture. Keep his face shape, eyes, glasses and build as in the reference, but make him a few years younger, and leave out its moustache, its stubble and its loose strands of hair. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He wears a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt. He is in the middle of speaking.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work.",
+     "refs": [
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (published version ede704e0-9d1e-44bc-b51b-fbb78740cae7, @naaate): the room, light, clothes and style only"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-face-003d779d.png",
+       "what": "his face only: a crop of that wide picture (left 480 top 30 width 310 height 340 of 1536x1024), sha256 003d779d634c9f7380f665395896abc77c2e9afb3ddd0d2e5d3c59100cfb5f5e"
+      }
+     ],
+     "why": "Nate, 2026-12-11: the same younger Ephelion as the three ready scenes: the line 'Keep his face shape … but make him a few years younger …' put back word for word from the study's recipes, and a tighter camera line (it was weak in v1). Shot words unchanged."
+    }
+   }
+  },
+  {
+   "id": "study-mouth",
+   "stage": "study",
+   "refs": [
+    {
+     "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+     "what": "the study's ready wide picture (published version ede704e0-9d1e-44bc-b51b-fbb78740cae7, @naaate): the room, light, clothes and style only"
+    },
+    {
+     "file": "images-out/part-b-study/refs/study-face-003d779d.png",
+     "what": "his face only: a crop of that wide picture (left 480 top 30 width 310 height 340 of 1536x1024), sha256 003d779d634c9f7380f665395896abc77c2e9afb3ddd0d2e5d3c59100cfb5f5e"
+    }
+   ],
+   "words": "Mouth: his lips mid-word, the cup's rim at the edge of the frame.",
+   "words_by": "the shot list approved by Nate, 2026-12-10 (drafted by the coding agent)",
+   "prompt": "Camera, a new position, not the framing of the reference pictures: an extreme close-up framed on his mouth only: from just under his nose to his chin, nothing above.\nMouth: his lips mid-word, the cup's rim at the edge of the frame.\nThe first reference picture is his study: use it for the room, the lamp light, the snowy window, the furniture, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He wears a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt. He is in the middle of speaking.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work.",
+   "versions": {
+    "v2": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: an extreme close-up framed on his mouth only: from just under his nose to his chin fills the whole frame; his eyes and glasses are outside the frame.\nMouth: his lips mid-word, the cup's rim at the edge of the frame.\nThe first reference picture is his study: use it for the room, the lamp light, the snowy window, the furniture, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture. Keep his face shape, eyes, glasses and build as in the reference, but make him a few years younger, and leave out its moustache, its stubble and its loose strands of hair. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He wears a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt. He is in the middle of speaking.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work.",
+     "refs": [
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (published version ede704e0-9d1e-44bc-b51b-fbb78740cae7, @naaate): the room, light, clothes and style only"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-face-003d779d.png",
+       "what": "his face only: a crop of that wide picture (left 480 top 30 width 310 height 340 of 1536x1024), sha256 003d779d634c9f7380f665395896abc77c2e9afb3ddd0d2e5d3c59100cfb5f5e"
+      }
+     ],
+     "why": "Nate, 2026-12-11: the same younger Ephelion as the three ready scenes: the line 'Keep his face shape … but make him a few years younger …' put back word for word from the study's recipes, and a tighter camera line (it was weak in v1). Shot words unchanged."
+    }
+   }
+  },
+  {
+   "id": "study-profile-medium",
+   "stage": "study",
+   "refs": [
+    {
+     "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+     "what": "the study's ready wide picture (published version ede704e0-9d1e-44bc-b51b-fbb78740cae7, @naaate): the room, light, clothes and style only"
+    },
+    {
+     "file": "images-out/part-b-study/refs/study-face-003d779d.png",
+     "what": "his face only: a crop of that wide picture (left 480 top 30 width 310 height 340 of 1536x1024), sha256 003d779d634c9f7380f665395896abc77c2e9afb3ddd0d2e5d3c59100cfb5f5e"
+    }
+   ],
+   "words": "Profile, medium: seen side-on from his right in the armchair, the window behind.",
+   "words_by": "the shot list approved by Nate, 2026-12-10 (drafted by the coding agent)",
+   "prompt": "Camera, a new position, not the framing of the reference pictures: a medium shot from his right side, at ninety degrees: he is seen in profile, cut at the waist, facing across the frame, not toward the lens.\nProfile, medium: seen side-on from his right in the armchair, the window behind.\nThe first reference picture is his study: use it for the room, the lamp light, the snowy window, the furniture, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He wears a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt. He is in the middle of speaking.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work.",
+   "versions": {
+    "v2": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a medium shot from his right side, at ninety degrees: he is seen in profile, cut at the waist, facing across the frame, not toward the lens.\nProfile, medium: seen side-on from his right in the armchair, the window behind.\nThe first reference picture is his study: use it for the room, the lamp light, the snowy window, the furniture, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture. Keep his face shape, eyes, glasses and build as in the reference, but make him a few years younger, and leave out its moustache, its stubble and its loose strands of hair. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He wears a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt. He is in the middle of speaking.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work.",
+     "refs": [
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (published version ede704e0-9d1e-44bc-b51b-fbb78740cae7, @naaate): the room, light, clothes and style only"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-face-003d779d.png",
+       "what": "his face only: a crop of that wide picture (left 480 top 30 width 310 height 340 of 1536x1024), sha256 003d779d634c9f7380f665395896abc77c2e9afb3ddd0d2e5d3c59100cfb5f5e"
+      }
+     ],
+     "why": "Nate, 2026-12-11: the same younger Ephelion as the three ready scenes: the line 'Keep his face shape … but make him a few years younger …' put back word for word from the study's recipes. Shot words unchanged."
+    }
+   }
+  },
+  {
+   "id": "study-profile-close",
+   "stage": "study",
+   "refs": [
+    {
+     "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+     "what": "the study's ready wide picture (published version ede704e0-9d1e-44bc-b51b-fbb78740cae7, @naaate): the room, light, clothes and style only"
+    },
+    {
+     "file": "images-out/part-b-study/refs/study-face-003d779d.png",
+     "what": "his face only: a crop of that wide picture (left 480 top 30 width 310 height 340 of 1536x1024), sha256 003d779d634c9f7380f665395896abc77c2e9afb3ddd0d2e5d3c59100cfb5f5e"
+    }
+   ],
+   "words": "Profile, close-up: his face side-on, steam from the cup.",
+   "words_by": "the shot list approved by Nate, 2026-12-10 (drafted by the coding agent)",
+   "prompt": "Camera, a new position, not the framing of the reference pictures: a close-up from his side, at ninety degrees: his head and shoulders in profile fill the frame, facing across it, not toward the lens.\nProfile, close-up: his face side-on, steam from the cup.\nThe first reference picture is his study: use it for the room, the lamp light, the snowy window, the furniture, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He wears a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt. He is in the middle of speaking.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work.",
+   "versions": {
+    "v2": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a close-up from his side, at ninety degrees: his head and shoulders in profile fill the frame, facing across it, not toward the lens.\nProfile, close-up: his face side-on, steam from the cup.\nThe first reference picture is his study: use it for the room, the lamp light, the snowy window, the furniture, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture. Keep his face shape, eyes, glasses and build as in the reference, but make him a few years younger, and leave out its moustache, its stubble and its loose strands of hair. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He wears a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt. He is in the middle of speaking.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work.",
+     "refs": [
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (published version ede704e0-9d1e-44bc-b51b-fbb78740cae7, @naaate): the room, light, clothes and style only"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-face-003d779d.png",
+       "what": "his face only: a crop of that wide picture (left 480 top 30 width 310 height 340 of 1536x1024), sha256 003d779d634c9f7380f665395896abc77c2e9afb3ddd0d2e5d3c59100cfb5f5e"
+      }
+     ],
+     "why": "Nate, 2026-12-11: the same younger Ephelion as the three ready scenes: the line 'Keep his face shape … but make him a few years younger …' put back word for word from the study's recipes. Shot words unchanged."
+    }
+   }
+  },
+  {
+   "id": "study-34-left-medium",
+   "stage": "study",
+   "refs": [
+    {
+     "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+     "what": "the study's ready wide picture (published version ede704e0-9d1e-44bc-b51b-fbb78740cae7, @naaate): the room, light, clothes and style only"
+    },
+    {
+     "file": "images-out/part-b-study/refs/study-face-003d779d.png",
+     "what": "his face only: a crop of that wide picture (left 480 top 30 width 310 height 340 of 1536x1024), sha256 003d779d634c9f7380f665395896abc77c2e9afb3ddd0d2e5d3c59100cfb5f5e"
+    }
+   ],
+   "words": "Three-quarter from his left, medium: leaning forward and speaking, the cup on the side table.",
+   "words_by": "the shot list approved by Nate, 2026-12-10 (drafted by the coding agent)",
+   "prompt": "Camera, a new position, not the framing of the reference pictures: a medium shot from forty-five degrees to his left: he is cut at the waist and seen three-quarter on.\nThree-quarter from his left, medium: leaning forward and speaking, the cup on the side table.\nThe first reference picture is his study: use it for the room, the lamp light, the snowy window, the furniture, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He wears a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt. He is in the middle of speaking.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work.",
+   "versions": {
+    "v2": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a medium shot from forty-five degrees to his left: he is cut at the waist and seen three-quarter on.\nThree-quarter from his left, medium: leaning forward and speaking, the cup on the side table.\nThe first reference picture is his study: use it for the room, the lamp light, the snowy window, the furniture, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture. Keep his face shape, eyes, glasses and build as in the reference, but make him a few years younger, and leave out its moustache, its stubble and its loose strands of hair. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He wears a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt. He is in the middle of speaking.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work.",
+     "refs": [
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (published version ede704e0-9d1e-44bc-b51b-fbb78740cae7, @naaate): the room, light, clothes and style only"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-face-003d779d.png",
+       "what": "his face only: a crop of that wide picture (left 480 top 30 width 310 height 340 of 1536x1024), sha256 003d779d634c9f7380f665395896abc77c2e9afb3ddd0d2e5d3c59100cfb5f5e"
+      }
+     ],
+     "why": "Nate, 2026-12-11: the same younger Ephelion as the three ready scenes: the line 'Keep his face shape … but make him a few years younger …' put back word for word from the study's recipes. Shot words unchanged."
+    }
+   }
+  },
+  {
+   "id": "study-34-right-close",
+   "stage": "study",
+   "refs": [
+    {
+     "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+     "what": "the study's ready wide picture (published version ede704e0-9d1e-44bc-b51b-fbb78740cae7, @naaate): the room, light, clothes and style only"
+    },
+    {
+     "file": "images-out/part-b-study/refs/study-face-003d779d.png",
+     "what": "his face only: a crop of that wide picture (left 480 top 30 width 310 height 340 of 1536x1024), sha256 003d779d634c9f7380f665395896abc77c2e9afb3ddd0d2e5d3c59100cfb5f5e"
+    }
+   ],
+   "words": "Three-quarter from his right, close-up: half-turned to the lens.",
+   "words_by": "the shot list approved by Nate, 2026-12-10 (drafted by the coding agent)",
+   "prompt": "Camera, a new position, not the framing of the reference pictures: a close-up from forty-five degrees to his right: his head and shoulders fill the frame, his face three-quarter on.\nThree-quarter from his right, close-up: half-turned to the lens.\nThe first reference picture is his study: use it for the room, the lamp light, the snowy window, the furniture, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He wears a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt. He is in the middle of speaking.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work.",
+   "versions": {
+    "v2": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a close-up from forty-five degrees to his right: his head and shoulders fill the frame, his face three-quarter on.\nThree-quarter from his right, close-up: half-turned to the lens.\nThe first reference picture is his study: use it for the room, the lamp light, the snowy window, the furniture, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture. Keep his face shape, eyes, glasses and build as in the reference, but make him a few years younger, and leave out its moustache, its stubble and its loose strands of hair. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He wears a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt. He is in the middle of speaking.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work.",
+     "refs": [
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (published version ede704e0-9d1e-44bc-b51b-fbb78740cae7, @naaate): the room, light, clothes and style only"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-face-003d779d.png",
+       "what": "his face only: a crop of that wide picture (left 480 top 30 width 310 height 340 of 1536x1024), sha256 003d779d634c9f7380f665395896abc77c2e9afb3ddd0d2e5d3c59100cfb5f5e"
+      }
+     ],
+     "why": "Nate, 2026-12-11: the same younger Ephelion as the three ready scenes: the line 'Keep his face shape … but make him a few years younger …' put back word for word from the study's recipes. Shot words unchanged."
+    }
+   }
+  },
+  {
+   "id": "study-low",
+   "stage": "study",
+   "refs": [
+    {
+     "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+     "what": "the study's ready wide picture (published version ede704e0-9d1e-44bc-b51b-fbb78740cae7, @naaate): the room, light, clothes and style only"
+    },
+    {
+     "file": "images-out/part-b-study/refs/study-face-003d779d.png",
+     "what": "his face only: a crop of that wide picture (left 480 top 30 width 310 height 340 of 1536x1024), sha256 003d779d634c9f7380f665395896abc77c2e9afb3ddd0d2e5d3c59100cfb5f5e"
+    }
+   ],
+   "words": "Low angle: from the floor beside the armchair, the bookshelves above him.",
+   "words_by": "the shot list approved by Nate, 2026-12-10 (drafted by the coding agent)",
+   "prompt": "Camera, a new position, not the framing of the reference pictures: a low-angle shot: the camera near the floor beside the armchair, looking up at him; the bookshelves rise above him to the top of the frame.\nLow angle: from the floor beside the armchair, the bookshelves above him.\nThe first reference picture is his study: use it for the room, the lamp light, the snowy window, the furniture, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He wears a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt. He is in the middle of speaking.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work.",
+   "versions": {
+    "v2": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a low-angle shot: the camera sits on the floor a short distance in front of the armchair, tilted steeply up at him; we see the underside of his chin, and the ceiling and the tops of the bookshelves above him; the floor is not visible.\nLow angle: from the floor beside the armchair, the bookshelves above him.\nThe first reference picture is his study: use it for the room, the lamp light, the snowy window, the furniture, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture. Keep his face shape, eyes, glasses and build as in the reference, but make him a few years younger, and leave out its moustache, its stubble and its loose strands of hair. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He wears a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt. He is in the middle of speaking.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work.",
+     "refs": [
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (published version ede704e0-9d1e-44bc-b51b-fbb78740cae7, @naaate): the room, light, clothes and style only"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-face-003d779d.png",
+       "what": "his face only: a crop of that wide picture (left 480 top 30 width 310 height 340 of 1536x1024), sha256 003d779d634c9f7380f665395896abc77c2e9afb3ddd0d2e5d3c59100cfb5f5e"
+      }
+     ],
+     "why": "Nate, 2026-12-11: the same younger Ephelion as the three ready scenes: the line 'Keep his face shape … but make him a few years younger …' put back word for word from the study's recipes, and a tighter camera line (it was weak in v1). Shot words unchanged."
+    }
+   }
+  },
+  {
+   "id": "study-high",
+   "stage": "study",
+   "refs": [
+    {
+     "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+     "what": "the study's ready wide picture (published version ede704e0-9d1e-44bc-b51b-fbb78740cae7, @naaate): the room, light, clothes and style only"
+    },
+    {
+     "file": "images-out/part-b-study/refs/study-face-003d779d.png",
+     "what": "his face only: a crop of that wide picture (left 480 top 30 width 310 height 340 of 1536x1024), sha256 003d779d634c9f7380f665395896abc77c2e9afb3ddd0d2e5d3c59100cfb5f5e"
+    }
+   ],
+   "words": "High angle: from above the desk, looking down on him in the armchair.",
+   "words_by": "the shot list approved by Nate, 2026-12-10 (drafted by the coding agent)",
+   "prompt": "Camera, a new position, not the framing of the reference pictures: a high-angle shot: the camera high above the desk, looking down on him in the armchair, the floor and the rug around him.\nHigh angle: from above the desk, looking down on him in the armchair.\nThe first reference picture is his study: use it for the room, the lamp light, the snowy window, the furniture, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He wears a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt. He is in the middle of speaking.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work.",
+   "versions": {
+    "v2": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a high-angle shot: the camera high above the desk, looking down on him in the armchair, the floor and the rug around him.\nHigh angle: from above the desk, looking down on him in the armchair.\nThe first reference picture is his study: use it for the room, the lamp light, the snowy window, the furniture, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture. Keep his face shape, eyes, glasses and build as in the reference, but make him a few years younger, and leave out its moustache, its stubble and its loose strands of hair. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He wears a comfortable but well-made soft oatmeal wool crewneck sweater over a white collared shirt. He is in the middle of speaking.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work.",
+     "refs": [
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (published version ede704e0-9d1e-44bc-b51b-fbb78740cae7, @naaate): the room, light, clothes and style only"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-face-003d779d.png",
+       "what": "his face only: a crop of that wide picture (left 480 top 30 width 310 height 340 of 1536x1024), sha256 003d779d634c9f7380f665395896abc77c2e9afb3ddd0d2e5d3c59100cfb5f5e"
+      }
+     ],
+     "why": "Nate, 2026-12-11: the same younger Ephelion as the three ready scenes: the line 'Keep his face shape … but make him a few years younger …' put back word for word from the study's recipes. Shot words unchanged."
+    }
+   }
+  },
+  {
+   "id": "cut-natural-way-dishes",
+   "stage": "cutaway natural-way-v2",
+   "refs": [],
+   "words": "neighbours at a door with covered dishes",
+   "words_by": "the shot list approved by Nate, 2026-12-10 (drafted by the coding agent)",
+   "prompt": "A wide establishing picture: neighbours at a door with covered dishes.\nNo people's faces close up and no Lord Ephelion. No words, letters, numbers or logos anywhere in the picture. A muted, natural colour palette of warm neutrals, slate blues and soft daylight; no purple, violet or magenta. A raw, scratchy ink graphic-novel style: textured hatching and bold line work.",
+   "versions": {
+    "v2": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a street-level shot at a front door in Meldan, the neighbours seen from behind and to one side.\nNeighbours at a door with covered dishes.\nThe first reference picture is the place: use it for its buildings, landscape and light, not its framing or camera position. The second reference picture is the drawing style only.\nNo Lord Ephelion and no faces close up.\nA muted, natural colour palette of warm neutrals, slate blues and soft daylight; no purple, violet or magenta in the light, the rim light or the shadows.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems.\nSame raw, scratchy ink graphic-novel style as the style reference: textured hatching and bold line work.",
+     "refs": [
+      {
+       "job": "world-meldan",
+       "what": "W1, Meldan (the world reference v2, same pass)",
+       "version": "v2"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (ede704e0): its drawing style only"
+      }
+     ],
+     "why": "Nate, 2026-12-11: world shots made from their world reference (W1, Meldan) and the study's style."
+    },
+    "v3": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a street-level shot at the front door of a stone-brick house, the neighbours seen from behind and to one side, the castle-tower apartments on the mountain beyond.\nNeighbours at a door with covered dishes.\nThis is Meldan in Veridia, not our world: clean stone with clean joints, trimmed plants, castle-tower apartments on the wooded mountain behind. The people wear Veridia's own clothes: plain matte robes and wraps of soft cloth, nothing of our time (no coats, caps, handbags or purses). Their dishes are Veridia's own: smooth pale stone and ceramic vessels with fitted lids, not pots or crocks of our world.\nThe first reference picture is the world: use it for its buildings, materials and light, not its framing or camera position. The second reference picture is the drawing style only.\nColours from the approved Veridia palette: canopy green, moss, new-leaf green, limestone, stone shadow and a soft blue-grey; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No Lord Ephelion and no faces close up.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D.",
+     "refs": [
+      {
+       "job": "world-meldan-b",
+       "version": "v1",
+       "what": "W1, Meldan B (from the sky bridge), picked 2026-12-11: the world's buildings, materials and light"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (ede704e0): its drawing style only"
+      }
+     ],
+     "why": "Nate, 2026-12-11: too much our world (old Spain or France, familiar clothes, crock pots, purses): otherworldly, from Meldan B, in the study's ink style."
+    },
+    "v4": {
+     "refs": [
+      {
+       "job": "world-meldan-b",
+       "version": "v1",
+       "what": "W1, Meldan B (from the sky bridge), picked 2026-12-11: the world's buildings, materials and light"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (ede704e0): its drawing style only"
+      }
+     ],
+     "why": "Nate, 2026-12-11: the man at the door looked like Lord Ephelion: the person at the door described, unlike him.",
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a street-level shot at the front door of a stone-brick house, the neighbours seen from behind and to one side, the castle-tower apartments on the mountain beyond.\nNeighbours at a door with covered dishes.\nThis is Meldan in Veridia, not our world: clean stone with clean joints, trimmed plants, castle-tower apartments on the wooded mountain behind. The people wear Veridia's own clothes: plain matte robes and wraps of soft cloth, nothing of our time (no coats, caps, handbags or purses). Their dishes are Veridia's own: smooth pale stone and ceramic vessels with fitted lids, not pots or crocks of our world.\nThe first reference picture is the world: use it for its buildings, materials and light, not its framing or camera position. The second reference picture is the drawing style only.\nColours from the approved Veridia palette: canopy green, moss, new-leaf green, limestone, stone shadow and a soft blue-grey; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No Lord Ephelion and no faces close up. The person who opens the door is a young woman with long dark hair, no glasses, in a plain robe: nothing like a distinguished man with round gold-rimmed glasses and greying hair.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D."
+    }
+   }
+  },
+  {
+   "id": "cut-natural-way-table",
+   "stage": "cutaway natural-way-v2",
+   "refs": [],
+   "words": "a quiet kitchen table of untouched food",
+   "words_by": "the shot list approved by Nate, 2026-12-10 (drafted by the coding agent)",
+   "prompt": "A wide establishing picture: a quiet kitchen table of untouched food.\nNo people's faces close up and no Lord Ephelion. No words, letters, numbers or logos anywhere in the picture. A muted, natural colour palette of warm neutrals, slate blues and soft daylight; no purple, violet or magenta. A raw, scratchy ink graphic-novel style: textured hatching and bold line work.",
+   "versions": {
+    "v2": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a medium shot across a kitchen table inside a stone-brick house in Meldan, a tall window showing trimmed trees.\nA quiet kitchen table of untouched food.\nThis is a home in Veridia, not our world: clean pale stone walls with clean joints, trimmed plants on the sill. The food sits untouched in Veridia's own smooth pale stone and ceramic dishes with fitted lids; nothing of our world's kitchens (no jugs, crocks, checked cloths or rustic wood).\nThe first reference picture is the world: use it for its buildings, materials and light, not its framing or camera position. The second reference picture is the drawing style only.\nColours from the approved Veridia palette: canopy green, moss, new-leaf green, limestone, stone shadow and a soft blue-grey; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No Lord Ephelion and no faces close up.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D.",
+     "refs": [
+      {
+       "job": "world-meldan-b",
+       "version": "v1",
+       "what": "W1, Meldan B (from the sky bridge), picked 2026-12-11: the world's buildings, materials and light"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (ede704e0): its drawing style only"
+      }
+     ],
+     "why": "Nate, 2026-12-11: too realistic and painterly, out of style, not otherworldly: remade in the ink style, from Meldan B."
+    }
+   }
+  },
+  {
+   "id": "cut-natural-way-clinic",
+   "stage": "cutaway natural-way-v2",
+   "refs": [],
+   "words": "a bright clinic in the snowy north",
+   "words_by": "the shot list approved by Nate, 2026-12-10 (drafted by the coding agent)",
+   "prompt": "A wide establishing picture: a bright clinic in the snowy north.\nNo people's faces close up and no Lord Ephelion. No words, letters, numbers or logos anywhere in the picture. A muted, natural colour palette of warm neutrals, slate blues and soft daylight; no purple, violet or magenta. A raw, scratchy ink graphic-novel style: textured hatching and bold line work.",
+   "versions": {
+    "v2": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a view from inside a bright clinic, its tall windows showing the new city and the snow outside.\nA bright clinic in the snowy north.\nThe first reference picture is the place: use it for its buildings, landscape and light, not its framing or camera position. The second reference picture is the drawing style only.\nNo Lord Ephelion and no faces close up.\nA muted, natural colour palette of warm neutrals, slate blues and soft daylight; no purple, violet or magenta in the light, the rim light or the shadows.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems.\nSame raw, scratchy ink graphic-novel style as the style reference: textured hatching and bold line work.",
+     "refs": [
+      {
+       "job": "world-north",
+       "what": "W2, the north (the world reference v2, same pass)",
+       "version": "v2"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (ede704e0): its drawing style only"
+      }
+     ],
+     "why": "Nate, 2026-12-11: from W2 (the north, Invented) and the study's style."
+    },
+    "v3": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a view inside a bright clinic room at eye level, a tall window on one wall looking straight out, level, at faceted towers across the street; not the reference picture's view.\nA bright clinic in the snowy north.\nThis is Glasscrown in the Arctic Empire: clean, white, modern and cutting-edge, sharp-edged faceted forms of frosted glass and brushed steel, icicles along the edges. Nothing old, worn, wooden or rounded anywhere. The clinic is white and spotless: smooth white surfaces, frosted-glass partitions, steel instruments, a single clean bed; nothing old.\nThe first reference picture is the world: use it for its buildings, materials and light, not its framing or camera position. The second reference picture is the drawing style only.\nNear-monochrome colours from the approved Arctic palette: white, ice, glacier blue, silver, steel and polar navy; no warm colour at all.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No Lord Ephelion and no faces close up.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D.",
+     "refs": [
+      {
+       "job": "world-glasscrown-c",
+       "version": "v1",
+       "what": "W2, Glasscrown C (street level, by day), picked 2026-12-11: the world's buildings, materials and light"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (ede704e0): its drawing style only"
+      }
+     ],
+     "why": "Nate, 2026-12-11: background buildings good, but don't reuse W2's exact view; the window's perspective looked wrong; it looked old: clean, white, modern, from Glasscrown C."
+    },
+    "v4": {
+     "refs": [
+      {
+       "job": "world-glasscrown-warm",
+       "version": "v1",
+       "what": "Glasscrown, warm and lived in (2026-12-11): the world's buildings, light and people"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (ede704e0): its drawing style only"
+      }
+     ],
+     "why": "Nate, 2026-12-11: warm and inviting, with people in the clinic too.",
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a view inside a bright clinic room at eye level, a tall window on one wall looking straight out, level, at the crystal towers across the street.\nA bright clinic in the snowy north.\nGlasscrown, the capital of the Arctic Empire, as a utopia for those who live in it: still clean, modern and crystalline, with sharp-edged buildings of frosted glass and brushed steel like a giant ice crystal, but warm and inviting: golden light glowing from inside the buildings, gardens and trees under glass, sunlit terraces. Its people are well-dressed, healthy and happy, living their lives in it. Nothing old, worn or shabby anywhere.\nThe clinic is luminous and calm, with warm light: an attentive doctor and a nurse in clean white with a patient who looks well and smiles, an older visitor beside them, frosted-glass partitions, steel instruments, plants by the window; nothing old.\nThe first reference picture is the world: use it for its buildings, light and the look of its people, not its framing or camera position. The second reference picture is the drawing style only.\nColours: white, ice and glacier blue outside, with warm gold and amber light from the windows and the gardens' greens; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No faces close up.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D."
+    },
+    "v5": {
+     "refs": [
+      {
+       "job": "world-glasscrown-warm",
+       "version": "v1",
+       "what": "Glasscrown, warm and lived in (2026-12-11): the world's buildings, light and people"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (ede704e0): its drawing style only"
+      }
+     ],
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a view inside a bright clinic room at eye level, a tall window on one wall looking straight out, level, at the crystal towers across the street.\nA bright clinic in the snowy north.\nGlasscrown, the capital of the Arctic Empire, as a utopia for those who live in it: still clean, modern and crystalline, with sharp-edged buildings of frosted glass and brushed steel like a giant ice crystal, but warm and inviting: golden light glowing from inside the buildings, gardens and trees under glass, sunlit terraces. Its people are well-dressed, healthy and happy, living their lives in it. Nothing old, worn or shabby anywhere.\nThe clinic is luminous and calm, with warm light: an attentive doctor, a young woman with short dark hair and no glasses, and a nurse, with a patient who looks well and smiles, an older visitor beside them, frosted-glass partitions, steel instruments, plants by the window; nothing old.\nEveryone wears Glasscrown's own clothes: sleek, clean, close-fitting garments in white, pearl, pale silver and ice blue, with sharp geometric seams, high collars and long fluid panels that catch the light like frosted glass; nothing of our world (no fur, no puffy or wool coats, no handbags, suitcases, scarves or hats of our time). The staff wear the same, in white.\nThe first reference picture is the world: use it for its buildings and light only, not its people's clothes, its framing or its camera position. The second reference picture is the drawing style only.\nColours: white, ice and glacier blue outside, with warm gold and amber light from the windows and the gardens' greens; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No faces close up.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D.",
+     "why": "Nate, 2026-12-11: Glasscrown's clothes, and the doctor no longer reads as Lord Ephelion."
+    }
+   },
+   "invented": true
+  },
+  {
+   "id": "world-meldan",
+   "stage": "world reference",
+   "refs": [
+    {
+     "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+     "what": "the study's ready wide picture (ede704e0): its drawing style only, not its place or people"
+    }
+   ],
+   "words": "Meldan, the capital city of Veridia, in soft daylight: a city so full of trees and gardens that its nature is dense and quiet, houses and low buildings set into the forest, a sky bridge crossing high above the road, and mountains beyond.",
+   "words_by": "the Part B list approved by Nate, 2026-12-10/11 (drafted by the coding agent)",
+   "prompt": "A wide establishing picture, seen from a hillside path.\nMeldan, the capital city of Veridia, in soft daylight: a city so full of trees and gardens that its nature is dense and quiet, houses and low buildings set into the forest, a sky bridge crossing high above the road, and mountains beyond.\nUse the reference picture for its drawing style only, not its place, its people or its framing. No people close up.\nA muted, natural colour palette of warm neutrals, slate blues and soft daylight; no purple, violet or magenta in the light, the rim light or the shadows.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems.\nSame raw, scratchy ink graphic-novel style as the reference: textured hatching and bold line work.",
+   "book": [
+    "c1-b3",
+    "c1-b14",
+    "c27-b32"
+   ],
+   "notes": "From the book (c1-b3: Meldan is Veridia's capital, its nature 'dense enough and quiet enough'; c1-b14: a sky bridge; c27-b32: buildings set into the forest), in this edition's words.",
+   "versions": {
+    "v2": {
+     "prompt": "A wide establishing picture, seen from a hillside path.\nMeldan, the capital city of Veridia, in soft daylight: a city so full of trees and gardens that its nature is dense and quiet, houses and low buildings set into the forest, a sky bridge crossing high above the road, and mountains beyond.\nIts buildings are modern and low, with green roofs and warm wood and stone, half hidden among the trees; no castles, no spires, no domes, no medieval towers and no skyscrapers. The sky bridge is slender and modern.\nUse the reference picture for its drawing style only, not its place, its people or its framing. No people close up.\nA muted, natural colour palette of warm neutrals, slate blues and soft daylight; no purple, violet or magenta in the light, the rim light or the shadows.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the reference picture: bold black ink outlines on everything, dense cross-hatching in the shadows, flat muted colour washes; not a painting, not a photograph, not 3D.",
+     "refs": [
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (ede704e0): its drawing style only, not its place or people"
+      }
+     ],
+     "why": "v1 read as a painted fairy-tale castle town: modern low buildings in the forest, and the ink style made explicit."
+    }
+   }
+  },
+  {
+   "id": "world-north",
+   "stage": "world reference",
+   "refs": [
+    {
+     "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+     "what": "the study's ready wide picture (ede704e0): its drawing style only, not its place or people"
+    }
+   ],
+   "words": "The north, in the Arctic Empire: a bright, new city in the snow, clean glass and pale stone buildings rising from the snowfields, construction cranes over new towers, a low winter sun.",
+   "words_by": "the Part B list approved by Nate, 2026-12-10/11 (drafted by the coding agent)",
+   "prompt": "A wide establishing picture, seen from a ridge above the city.\nThe north, in the Arctic Empire: a bright, new city in the snow, clean glass and pale stone buildings rising from the snowfields, construction cranes over new towers, a low winter sun.\nUse the reference picture for its drawing style only, not its place, its people or its framing. No people close up.\nA muted, natural colour palette of warm neutrals, slate blues and soft daylight; no purple, violet or magenta in the light, the rim light or the shadows.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems.\nSame raw, scratchy ink graphic-novel style as the reference: textured hatching and bold line work.",
+   "invented": true,
+   "notes": "This edition's invention (the book barely shows the Arctic Empire's cities): labelled Invented.",
+   "versions": {
+    "v2": {
+     "prompt": "A wide establishing picture, seen from a ridge above the city.\nThe north, in the Arctic Empire: a bright, new city in the snow, clean glass and pale stone buildings rising from the snowfields, construction cranes over new towers, a low winter sun.\nIts buildings are of this world's own design, not a real-world skyline: pale stone and glass shaped in soft, curved forms, low and mid-rise, with a few new towers under the cranes.\nUse the reference picture for its drawing style only, not its place, its people or its framing. No people close up.\nA muted, natural colour palette of warm neutrals, slate blues and soft daylight; no purple, violet or magenta in the light, the rim light or the shadows.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the reference picture: bold black ink outlines on everything, dense cross-hatching in the shadows, flat muted colour washes; not a painting, not a photograph, not 3D.",
+     "refs": [
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (ede704e0): its drawing style only, not its place or people"
+      }
+     ],
+     "why": "v1 read as a painted real-world skyline: this world's own curved forms, and the ink style made explicit."
+    }
+   }
+  },
+  {
+   "id": "cut-natural-way-north",
+   "stage": "cutaway natural-way-v2",
+   "refs": [
+    {
+     "job": "world-north",
+     "what": "W2, the north (the world reference v2, same pass)",
+     "version": "v2"
+    },
+    {
+     "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+     "what": "the study's ready wide picture (ede704e0): its drawing style only"
+    }
+   ],
+   "words": "the north, a bright city in the snow",
+   "words_by": "the Part B list approved by Nate, 2026-12-10/11 (drafted by the coding agent)",
+   "prompt": "Camera, a new position, not the framing of the reference pictures: a traveller's view from the road arriving at the city, the buildings ahead and the snowfields on either side.\nThe north, a bright city in the snow.\nThe first reference picture is the place: use it for its buildings, landscape and light, not its framing or camera position. The second reference picture is the drawing style only.\nNo Lord Ephelion and no faces close up.\nA muted, natural colour palette of warm neutrals, slate blues and soft daylight; no purple, violet or magenta in the light, the rim light or the shadows.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems.\nSame raw, scratchy ink graphic-novel style as the style reference: textured hatching and bold line work.",
+   "invented": true,
+   "versions": {
+    "v2": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a traveller's view arriving on a broad, clean approach of ice-white paving that leads to the city, the faceted towers ahead and the kilometre-tall tower behind them, snowfields on either side.\nThe north, a bright city in the snow.\nThis is Glasscrown in the Arctic Empire: clean, white, modern and cutting-edge, sharp-edged faceted forms of frosted glass and brushed steel, icicles along the edges. Nothing old, worn, wooden or rounded anywhere. No carts, animals or vehicles of our world; at most a sleek, sharp-edged transit pod gliding on the approach.\nThe first reference picture is the world: use it for its buildings, materials and light, not its framing or camera position. The second reference picture is the drawing style only.\nNear-monochrome colours from the approved Arctic palette: white, ice, glacier blue, silver, steel and polar navy; no warm colour at all.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No Lord Ephelion and no faces close up.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D.",
+     "refs": [
+      {
+       "job": "world-glasscrown-c",
+       "version": "v1",
+       "what": "W2, Glasscrown C (street level, by day), picked 2026-12-11: the world's buildings, materials and light"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (ede704e0): its drawing style only"
+      }
+     ],
+     "why": "Nate, 2026-12-11: drop the horse-drawn cart and anything old: from Glasscrown C."
+    },
+    "v3": {
+     "refs": [
+      {
+       "job": "world-glasscrown-warm",
+       "version": "v1",
+       "what": "Glasscrown, warm and lived in (2026-12-11): the world's buildings, light and people"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (ede704e0): its drawing style only"
+      }
+     ],
+     "why": "Nate, 2026-12-11: too cold, harsh and empty: a utopia for those who benefit from it, warm and inviting, with people.",
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a traveller's view arriving on a broad, clean approach that leads into the city, the crystal towers ahead and the kilometre-tall tower behind them, snowfields on either side.\nThe north, a bright city in the snow.\nGlasscrown, the capital of the Arctic Empire, as a utopia for those who live in it: still clean, modern and crystalline, with sharp-edged buildings of frosted glass and brushed steel like a giant ice crystal, but warm and inviting: golden light glowing from inside the buildings, gardens and trees under glass, sunlit terraces. Its people are well-dressed, healthy and happy, living their lives in it. Nothing old, worn or shabby anywhere.\nPeople on the approach: arriving travellers greeted warmly, families walking toward the city, a sleek, sharp-edged transit pod gliding past.\nThe first reference picture is the world: use it for its buildings, light and the look of its people, not its framing or camera position. The second reference picture is the drawing style only.\nColours: white, ice and glacier blue outside, with warm gold and amber light from the windows and the gardens' greens; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No faces close up.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D."
+    },
+    "v4": {
+     "refs": [
+      {
+       "job": "world-glasscrown-warm",
+       "version": "v1",
+       "what": "Glasscrown, warm and lived in (2026-12-11): the world's buildings, light and people"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (ede704e0): its drawing style only"
+      }
+     ],
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a traveller's view arriving on a broad, clean approach that leads into the city, the crystal towers ahead and the kilometre-tall tower behind them, snowfields on either side.\nThe north, a bright city in the snow.\nGlasscrown, the capital of the Arctic Empire, as a utopia for those who live in it: still clean, modern and crystalline, with sharp-edged buildings of frosted glass and brushed steel like a giant ice crystal, but warm and inviting: golden light glowing from inside the buildings, gardens and trees under glass, sunlit terraces. Its people are well-dressed, healthy and happy, living their lives in it. Nothing old, worn or shabby anywhere.\nPeople on the approach: arriving travellers greeted warmly, families walking toward the city, carrying nothing but small sleek cases of pale glass, a sleek, sharp-edged transit pod gliding past.\nEveryone wears Glasscrown's own clothes: sleek, clean, close-fitting garments in white, pearl, pale silver and ice blue, with sharp geometric seams, high collars and long fluid panels that catch the light like frosted glass; nothing of our world (no fur, no puffy or wool coats, no handbags, suitcases, scarves or hats of our time).\nThe first reference picture is the world: use it for its buildings and light only, not its people's clothes, its framing or its camera position. The second reference picture is the drawing style only.\nColours: white, ice and glacier blue outside, with warm gold and amber light from the windows and the gardens' greens; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No faces close up.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D.",
+     "why": "Nate, 2026-12-11: no fur coats or handbags: sleek, clean, otherworldly clothes that fit the crystal city."
+    }
+   }
+  },
+  {
+   "id": "commercial-wide",
+   "stage": "commercial",
+   "refs": [
+    {
+     "file": "images-out/part-b-commercial/refs/commercial-9b6aedcafaf9fbc8cd3a24c2e2864c83.jpg",
+     "what": "the commercial's ready medium picture (0c840caa-c9ae-488d-aebd-f8b31624e027, @naaate): the set, light, clothes and style only"
+    },
+    {
+     "file": "images-out/part-b-commercial/refs/commercial-face-aa06fea3.png",
+     "what": "his face only: a crop of that picture (left 530 top 0 width 390 height 440 of 1536x1024), sha256 aa06fea3d402ad940e53252d2630460f9880a5133539073918c562b89d7ce071"
+    }
+   ],
+   "words": "Wide: the whole studio set, with him on his mark.",
+   "words_by": "the Part B list approved by Nate, 2026-12-10/11 (drafted by the coding agent)",
+   "prompt": "Camera, a new position, not the framing of the reference pictures: a wide shot of the whole set: he stands small in the middle of it, head to toe, the curved architecture and greenery all around him.\nWide: the whole studio set, with him on his mark.\nThe first reference picture is his broadcast set: use it for the set, the light, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture, in a light solarpunk formal suit: a long ivory high-collared coat of natural linen and raw silk with soft curved lines and small warm gold details, over an ivory shirt with no tie, a small lilac flower at the collar. Keep his face shape, eyes, glasses and build as in the reference, but make him a few years younger, and leave out its moustache, its stubble and its loose strands of hair. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He is on a bright staged set of curved pale architecture, soft daylight, hanging greenery and potted plants, light and airy. He is in the middle of speaking.\nNo crew, cameras, lights, microphones or screens anywhere in the picture.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work."
+  },
+  {
+   "id": "commercial-ecu",
+   "stage": "commercial",
+   "refs": [
+    {
+     "file": "images-out/part-b-commercial/refs/commercial-9b6aedcafaf9fbc8cd3a24c2e2864c83.jpg",
+     "what": "the commercial's ready medium picture (0c840caa-c9ae-488d-aebd-f8b31624e027, @naaate): the set, light, clothes and style only"
+    },
+    {
+     "file": "images-out/part-b-commercial/refs/commercial-face-aa06fea3.png",
+     "what": "his face only: a crop of that picture (left 530 top 0 width 390 height 440 of 1536x1024), sha256 aa06fea3d402ad940e53252d2630460f9880a5133539073918c562b89d7ce071"
+    }
+   ],
+   "words": "Extreme close-up: his face, lit for broadcast.",
+   "words_by": "the Part B list approved by Nate, 2026-12-10/11 (drafted by the coding agent)",
+   "prompt": "Camera, a new position, not the framing of the reference pictures: an extreme close-up: his face from brow to chin fills the frame edge to edge.\nExtreme close-up: his face, lit for broadcast.\nThe first reference picture is his broadcast set: use it for the set, the light, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture, in a light solarpunk formal suit: a long ivory high-collared coat of natural linen and raw silk with soft curved lines and small warm gold details, over an ivory shirt with no tie, a small lilac flower at the collar. Keep his face shape, eyes, glasses and build as in the reference, but make him a few years younger, and leave out its moustache, its stubble and its loose strands of hair. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He is on a bright staged set of curved pale architecture, soft daylight, hanging greenery and potted plants, light and airy. He is in the middle of speaking.\nNo crew, cameras, lights, microphones or screens anywhere in the picture.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work."
+  },
+  {
+   "id": "commercial-eyes",
+   "stage": "commercial",
+   "refs": [
+    {
+     "file": "images-out/part-b-commercial/refs/commercial-9b6aedcafaf9fbc8cd3a24c2e2864c83.jpg",
+     "what": "the commercial's ready medium picture (0c840caa-c9ae-488d-aebd-f8b31624e027, @naaate): the set, light, clothes and style only"
+    },
+    {
+     "file": "images-out/part-b-commercial/refs/commercial-face-aa06fea3.png",
+     "what": "his face only: a crop of that picture (left 530 top 0 width 390 height 440 of 1536x1024), sha256 aa06fea3d402ad940e53252d2630460f9880a5133539073918c562b89d7ce071"
+    }
+   ],
+   "words": "Eyes: straight into the lens.",
+   "words_by": "the Part B list approved by Nate, 2026-12-10/11 (drafted by the coding agent)",
+   "prompt": "Camera, a new position, not the framing of the reference pictures: an extreme close-up framed on his eyes only: a narrow horizontal band from his eyebrows to the bridge of his nose fills the whole frame; his mouth, his chin and the top of his head are outside the frame.\nEyes: straight into the lens.\nThe first reference picture is his broadcast set: use it for the set, the light, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture, in a light solarpunk formal suit: a long ivory high-collared coat of natural linen and raw silk with soft curved lines and small warm gold details, over an ivory shirt with no tie, a small lilac flower at the collar. Keep his face shape, eyes, glasses and build as in the reference, but make him a few years younger, and leave out its moustache, its stubble and its loose strands of hair. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He is on a bright staged set of curved pale architecture, soft daylight, hanging greenery and potted plants, light and airy. He is in the middle of speaking.\nNo crew, cameras, lights, microphones or screens anywhere in the picture.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work."
+  },
+  {
+   "id": "commercial-mouth",
+   "stage": "commercial",
+   "refs": [
+    {
+     "file": "images-out/part-b-commercial/refs/commercial-9b6aedcafaf9fbc8cd3a24c2e2864c83.jpg",
+     "what": "the commercial's ready medium picture (0c840caa-c9ae-488d-aebd-f8b31624e027, @naaate): the set, light, clothes and style only"
+    },
+    {
+     "file": "images-out/part-b-commercial/refs/commercial-face-aa06fea3.png",
+     "what": "his face only: a crop of that picture (left 530 top 0 width 390 height 440 of 1536x1024), sha256 aa06fea3d402ad940e53252d2630460f9880a5133539073918c562b89d7ce071"
+    }
+   ],
+   "words": "Mouth: mid-word.",
+   "words_by": "the Part B list approved by Nate, 2026-12-10/11 (drafted by the coding agent)",
+   "prompt": "Camera, a new position, not the framing of the reference pictures: an extreme close-up framed on his mouth only: from just under his nose to his chin fills the whole frame; his eyes and glasses are outside the frame.\nMouth: mid-word.\nThe first reference picture is his broadcast set: use it for the set, the light, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture, in a light solarpunk formal suit: a long ivory high-collared coat of natural linen and raw silk with soft curved lines and small warm gold details, over an ivory shirt with no tie, a small lilac flower at the collar. Keep his face shape, eyes, glasses and build as in the reference, but make him a few years younger, and leave out its moustache, its stubble and its loose strands of hair. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He is on a bright staged set of curved pale architecture, soft daylight, hanging greenery and potted plants, light and airy. He is in the middle of speaking.\nNo crew, cameras, lights, microphones or screens anywhere in the picture.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work."
+  },
+  {
+   "id": "commercial-profile-medium",
+   "stage": "commercial",
+   "refs": [
+    {
+     "file": "images-out/part-b-commercial/refs/commercial-9b6aedcafaf9fbc8cd3a24c2e2864c83.jpg",
+     "what": "the commercial's ready medium picture (0c840caa-c9ae-488d-aebd-f8b31624e027, @naaate): the set, light, clothes and style only"
+    },
+    {
+     "file": "images-out/part-b-commercial/refs/commercial-face-aa06fea3.png",
+     "what": "his face only: a crop of that picture (left 530 top 0 width 390 height 440 of 1536x1024), sha256 aa06fea3d402ad940e53252d2630460f9880a5133539073918c562b89d7ce071"
+    }
+   ],
+   "words": "Profile, medium: from the side, the set's soft backdrop behind.",
+   "words_by": "the Part B list approved by Nate, 2026-12-10/11 (drafted by the coding agent)",
+   "prompt": "Camera, a new position, not the framing of the reference pictures: a medium shot from his side, at ninety degrees: he is seen in profile, cut at the waist, facing across the frame, not toward the lens.\nProfile, medium: from the side, the set's soft backdrop behind.\nThe first reference picture is his broadcast set: use it for the set, the light, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture, in a light solarpunk formal suit: a long ivory high-collared coat of natural linen and raw silk with soft curved lines and small warm gold details, over an ivory shirt with no tie, a small lilac flower at the collar. Keep his face shape, eyes, glasses and build as in the reference, but make him a few years younger, and leave out its moustache, its stubble and its loose strands of hair. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He is on a bright staged set of curved pale architecture, soft daylight, hanging greenery and potted plants, light and airy. He is in the middle of speaking.\nNo crew, cameras, lights, microphones or screens anywhere in the picture.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work.",
+   "versions": {
+    "v2": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a medium shot from his side, at ninety degrees: he is seen in profile, cut at the waist, facing across the frame, not toward the lens.\nProfile, medium: from the side, the set's soft backdrop behind.\nThe first reference picture is his broadcast set: use it for the set, the light, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face from the front, and the third is the same man's face from the side: keep exactly that man (his nose, jaw, glasses, hairline and greying temples), seen fully in profile; use them for his face only, not their pose, expression or framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture, in a light solarpunk formal suit: a long ivory high-collared coat of natural linen and raw silk with soft curved lines and small warm gold details, over an ivory shirt with no tie, a small lilac flower at the collar. Keep his face shape, eyes, glasses and build as in the reference, but make him a few years younger, and leave out its moustache, its stubble and its loose strands of hair. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He is on a bright staged set of curved pale architecture, soft daylight, hanging greenery and potted plants, light and airy. He is in the middle of speaking.\nNo crew, cameras, lights, microphones or screens anywhere in the picture.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work.",
+     "refs": [
+      {
+       "file": "images-out/part-b-commercial/refs/commercial-9b6aedcafaf9fbc8cd3a24c2e2864c83.jpg",
+       "what": "the commercial's ready medium picture (0c840caa-c9ae-488d-aebd-f8b31624e027, @naaate): the set, light, clothes and style only"
+      },
+      {
+       "file": "images-out/part-b-commercial/refs/commercial-face-aa06fea3.png",
+       "what": "his face only: a crop of that picture (left 530 top 0 width 390 height 440 of 1536x1024), sha256 aa06fea3d402ad940e53252d2630460f9880a5133539073918c562b89d7ce071"
+      },
+      {
+       "job": "commercial-34-right-close",
+       "version": "v1",
+       "what": "the three-quarter close-up Nate liked (2026-12-11): his face from the side, the nearest angle to a profile"
+      }
+     ],
+     "why": "Nate, 2026-12-11: v1's profiles didn't look like the same person; the three-quarter close-up he liked added as the side-view face reference."
+    }
+   }
+  },
+  {
+   "id": "commercial-profile-close",
+   "stage": "commercial",
+   "refs": [
+    {
+     "file": "images-out/part-b-commercial/refs/commercial-9b6aedcafaf9fbc8cd3a24c2e2864c83.jpg",
+     "what": "the commercial's ready medium picture (0c840caa-c9ae-488d-aebd-f8b31624e027, @naaate): the set, light, clothes and style only"
+    },
+    {
+     "file": "images-out/part-b-commercial/refs/commercial-face-aa06fea3.png",
+     "what": "his face only: a crop of that picture (left 530 top 0 width 390 height 440 of 1536x1024), sha256 aa06fea3d402ad940e53252d2630460f9880a5133539073918c562b89d7ce071"
+    }
+   ],
+   "words": "Profile, close-up.",
+   "words_by": "the Part B list approved by Nate, 2026-12-10/11 (drafted by the coding agent)",
+   "prompt": "Camera, a new position, not the framing of the reference pictures: a close-up from his side, at ninety degrees: his head and shoulders in profile fill the frame, facing across it, not toward the lens.\nProfile, close-up.\nThe first reference picture is his broadcast set: use it for the set, the light, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture, in a light solarpunk formal suit: a long ivory high-collared coat of natural linen and raw silk with soft curved lines and small warm gold details, over an ivory shirt with no tie, a small lilac flower at the collar. Keep his face shape, eyes, glasses and build as in the reference, but make him a few years younger, and leave out its moustache, its stubble and its loose strands of hair. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He is on a bright staged set of curved pale architecture, soft daylight, hanging greenery and potted plants, light and airy. He is in the middle of speaking.\nNo crew, cameras, lights, microphones or screens anywhere in the picture.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work.",
+   "versions": {
+    "v2": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a close-up from his side, at ninety degrees: his head and shoulders in profile fill the frame, facing across it, not toward the lens.\nProfile, close-up.\nThe first reference picture is his broadcast set: use it for the set, the light, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face from the front, and the third is the same man's face from the side: keep exactly that man (his nose, jaw, glasses, hairline and greying temples), seen fully in profile; use them for his face only, not their pose, expression or framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture, in a light solarpunk formal suit: a long ivory high-collared coat of natural linen and raw silk with soft curved lines and small warm gold details, over an ivory shirt with no tie, a small lilac flower at the collar. Keep his face shape, eyes, glasses and build as in the reference, but make him a few years younger, and leave out its moustache, its stubble and its loose strands of hair. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He is on a bright staged set of curved pale architecture, soft daylight, hanging greenery and potted plants, light and airy. He is in the middle of speaking.\nNo crew, cameras, lights, microphones or screens anywhere in the picture.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work.",
+     "refs": [
+      {
+       "file": "images-out/part-b-commercial/refs/commercial-9b6aedcafaf9fbc8cd3a24c2e2864c83.jpg",
+       "what": "the commercial's ready medium picture (0c840caa-c9ae-488d-aebd-f8b31624e027, @naaate): the set, light, clothes and style only"
+      },
+      {
+       "file": "images-out/part-b-commercial/refs/commercial-face-aa06fea3.png",
+       "what": "his face only: a crop of that picture (left 530 top 0 width 390 height 440 of 1536x1024), sha256 aa06fea3d402ad940e53252d2630460f9880a5133539073918c562b89d7ce071"
+      },
+      {
+       "job": "commercial-34-right-close",
+       "version": "v1",
+       "what": "the three-quarter close-up Nate liked (2026-12-11): his face from the side, the nearest angle to a profile"
+      }
+     ],
+     "why": "Nate, 2026-12-11: v1's profiles didn't look like the same person; the three-quarter close-up he liked added as the side-view face reference."
+    }
+   }
+  },
+  {
+   "id": "commercial-34-left-medium",
+   "stage": "commercial",
+   "refs": [
+    {
+     "file": "images-out/part-b-commercial/refs/commercial-9b6aedcafaf9fbc8cd3a24c2e2864c83.jpg",
+     "what": "the commercial's ready medium picture (0c840caa-c9ae-488d-aebd-f8b31624e027, @naaate): the set, light, clothes and style only"
+    },
+    {
+     "file": "images-out/part-b-commercial/refs/commercial-face-aa06fea3.png",
+     "what": "his face only: a crop of that picture (left 530 top 0 width 390 height 440 of 1536x1024), sha256 aa06fea3d402ad940e53252d2630460f9880a5133539073918c562b89d7ce071"
+    }
+   ],
+   "words": "Three-quarter from his left, medium: a welcoming open hand.",
+   "words_by": "the Part B list approved by Nate, 2026-12-10/11 (drafted by the coding agent)",
+   "prompt": "Camera, a new position, not the framing of the reference pictures: a medium shot from forty-five degrees to his left: he is cut at the waist and seen three-quarter on.\nThree-quarter from his left, medium: a welcoming open hand.\nThe first reference picture is his broadcast set: use it for the set, the light, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture, in a light solarpunk formal suit: a long ivory high-collared coat of natural linen and raw silk with soft curved lines and small warm gold details, over an ivory shirt with no tie, a small lilac flower at the collar. Keep his face shape, eyes, glasses and build as in the reference, but make him a few years younger, and leave out its moustache, its stubble and its loose strands of hair. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He is on a bright staged set of curved pale architecture, soft daylight, hanging greenery and potted plants, light and airy. He is in the middle of speaking.\nNo crew, cameras, lights, microphones or screens anywhere in the picture.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work."
+  },
+  {
+   "id": "commercial-34-right-close",
+   "stage": "commercial",
+   "refs": [
+    {
+     "file": "images-out/part-b-commercial/refs/commercial-9b6aedcafaf9fbc8cd3a24c2e2864c83.jpg",
+     "what": "the commercial's ready medium picture (0c840caa-c9ae-488d-aebd-f8b31624e027, @naaate): the set, light, clothes and style only"
+    },
+    {
+     "file": "images-out/part-b-commercial/refs/commercial-face-aa06fea3.png",
+     "what": "his face only: a crop of that picture (left 530 top 0 width 390 height 440 of 1536x1024), sha256 aa06fea3d402ad940e53252d2630460f9880a5133539073918c562b89d7ce071"
+    }
+   ],
+   "words": "Three-quarter from his right, close-up.",
+   "words_by": "the Part B list approved by Nate, 2026-12-10/11 (drafted by the coding agent)",
+   "prompt": "Camera, a new position, not the framing of the reference pictures: a close-up from forty-five degrees to his right: his head and shoulders fill the frame, his face three-quarter on.\nThree-quarter from his right, close-up.\nThe first reference picture is his broadcast set: use it for the set, the light, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture, in a light solarpunk formal suit: a long ivory high-collared coat of natural linen and raw silk with soft curved lines and small warm gold details, over an ivory shirt with no tie, a small lilac flower at the collar. Keep his face shape, eyes, glasses and build as in the reference, but make him a few years younger, and leave out its moustache, its stubble and its loose strands of hair. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He is on a bright staged set of curved pale architecture, soft daylight, hanging greenery and potted plants, light and airy. He is in the middle of speaking.\nNo crew, cameras, lights, microphones or screens anywhere in the picture.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work."
+  },
+  {
+   "id": "commercial-low",
+   "stage": "commercial",
+   "refs": [
+    {
+     "file": "images-out/part-b-commercial/refs/commercial-9b6aedcafaf9fbc8cd3a24c2e2864c83.jpg",
+     "what": "the commercial's ready medium picture (0c840caa-c9ae-488d-aebd-f8b31624e027, @naaate): the set, light, clothes and style only"
+    },
+    {
+     "file": "images-out/part-b-commercial/refs/commercial-face-aa06fea3.png",
+     "what": "his face only: a crop of that picture (left 530 top 0 width 390 height 440 of 1536x1024), sha256 aa06fea3d402ad940e53252d2630460f9880a5133539073918c562b89d7ce071"
+    }
+   ],
+   "words": "Low angle: looking up, the backdrop high behind him.",
+   "words_by": "the Part B list approved by Nate, 2026-12-10/11 (drafted by the coding agent)",
+   "prompt": "Camera, a new position, not the framing of the reference pictures: a low-angle shot: the camera near the floor in front of him, tilted steeply up; we see the underside of his chin and the curved architecture rising above him; the floor is not visible.\nLow angle: looking up, the backdrop high behind him.\nThe first reference picture is his broadcast set: use it for the set, the light, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture, in a light solarpunk formal suit: a long ivory high-collared coat of natural linen and raw silk with soft curved lines and small warm gold details, over an ivory shirt with no tie, a small lilac flower at the collar. Keep his face shape, eyes, glasses and build as in the reference, but make him a few years younger, and leave out its moustache, its stubble and its loose strands of hair. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He is on a bright staged set of curved pale architecture, soft daylight, hanging greenery and potted plants, light and airy. He is in the middle of speaking.\nNo crew, cameras, lights, microphones or screens anywhere in the picture.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work."
+  },
+  {
+   "id": "commercial-high",
+   "stage": "commercial",
+   "refs": [
+    {
+     "file": "images-out/part-b-commercial/refs/commercial-9b6aedcafaf9fbc8cd3a24c2e2864c83.jpg",
+     "what": "the commercial's ready medium picture (0c840caa-c9ae-488d-aebd-f8b31624e027, @naaate): the set, light, clothes and style only"
+    },
+    {
+     "file": "images-out/part-b-commercial/refs/commercial-face-aa06fea3.png",
+     "what": "his face only: a crop of that picture (left 530 top 0 width 390 height 440 of 1536x1024), sha256 aa06fea3d402ad940e53252d2630460f9880a5133539073918c562b89d7ce071"
+    }
+   ],
+   "words": "High angle: the camera on a jib, looking down at him on his mark.",
+   "words_by": "the Part B list approved by Nate, 2026-12-10/11 (drafted by the coding agent)",
+   "prompt": "Camera, a new position, not the framing of the reference pictures: a high-angle shot from far above, looking steeply down at him standing on the set floor.\nHigh angle: the camera on a jib, looking down at him on his mark.\nThe first reference picture is his broadcast set: use it for the set, the light, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture, in a light solarpunk formal suit: a long ivory high-collared coat of natural linen and raw silk with soft curved lines and small warm gold details, over an ivory shirt with no tie, a small lilac flower at the collar. Keep his face shape, eyes, glasses and build as in the reference, but make him a few years younger, and leave out its moustache, its stubble and its loose strands of hair. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He is on a bright staged set of curved pale architecture, soft daylight, hanging greenery and potted plants, light and airy. He is in the middle of speaking.\nNo crew, cameras, lights, microphones or screens anywhere in the picture.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work."
+  },
+  {
+   "id": "commercial-monitor",
+   "stage": "commercial",
+   "refs": [
+    {
+     "file": "images-out/part-b-commercial/refs/commercial-9b6aedcafaf9fbc8cd3a24c2e2864c83.jpg",
+     "what": "the commercial's ready medium picture (0c840caa-c9ae-488d-aebd-f8b31624e027, @naaate): the set, light, clothes and style only"
+    },
+    {
+     "file": "images-out/part-b-commercial/refs/commercial-face-aa06fea3.png",
+     "what": "his face only: a crop of that picture (left 530 top 0 width 390 height 440 of 1536x1024), sha256 aa06fea3d402ad940e53252d2630460f9880a5133539073918c562b89d7ce071"
+    }
+   ],
+   "words": "The monitor: him on a studio monitor, framed for broadcast.",
+   "words_by": "the Part B list approved by Nate, 2026-12-10/11 (drafted by the coding agent)",
+   "prompt": "Camera, a new position, not the framing of the reference pictures: a shot of a studio monitor standing in the dim studio, its screen filling most of the frame and showing him framed for broadcast, waist up, on the bright set.\nThe monitor: him on a studio monitor, framed for broadcast.\nThe first reference picture is his broadcast set: use it for the set, the light, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture, in a light solarpunk formal suit: a long ivory high-collared coat of natural linen and raw silk with soft curved lines and small warm gold details, over an ivory shirt with no tie, a small lilac flower at the collar. Keep his face shape, eyes, glasses and build as in the reference, but make him a few years younger, and leave out its moustache, its stubble and its loose strands of hair. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He is on a bright staged set of curved pale architecture, soft daylight, hanging greenery and potted plants, light and airy. He is in the middle of speaking.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work."
+  },
+  {
+   "id": "world-meldan-a",
+   "stage": "world reference variant",
+   "refs": [
+    {
+     "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+     "what": "the study's ready wide picture (ede704e0): its drawing style only, not its place or people"
+    }
+   ],
+   "words": "Meldan A: the Kalimar path",
+   "words_by": "the coding agent, from Nate's notes of 2026-12-11, the approved direction boards (docs/design/direction-boards.dc.html: Veridia 'Green, stone, quiet', the Arctic Empire 'Cold, ranked, faceted') and the book's blocks named",
+   "book": [
+    "c1-b2"
+   ],
+   "prompt": "A wide establishing picture. A foot path between tall trees, with houses of large stone bricks set back behind the trees on both sides, a few with small blank shop signs, in soft daylight.\nMeldan, the capital city of Veridia: green, stone and quiet. Everything is clean and tidy: every tree, hedge and flowerbed is trimmed and tended, the paths are swept, nothing is overgrown, broken or littered. It can look old, but never worn: large stone bricks with clean joints, in a medieval style without any of a real medieval town's dirt. It is distinctly not of our world: slender pale stone forms, terraced gardens shaped like soft steps, quiet small drones in the air, and no cars, signs or street furniture of our time.\nColours from the approved Veridia palette: canopy green, moss, new-leaf green, limestone, stone shadow and a soft blue-grey, with dappled shade under the trees; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture (any shop sign is a blank shape). No globes, maps, atlases or charts anywhere, and no flags or emblems. No people close up.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the reference picture: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D. Use the reference picture for its drawing style only, not its place, its people or its framing."
+  },
+  {
+   "id": "world-meldan-b",
+   "stage": "world reference variant",
+   "refs": [
+    {
+     "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+     "what": "the study's ready wide picture (ede704e0): its drawing style only, not its place or people"
+    }
+   ],
+   "words": "Meldan B: from the sky bridge",
+   "words_by": "the coding agent, from Nate's notes of 2026-12-11, the approved direction boards (docs/design/direction-boards.dc.html: Veridia 'Green, stone, quiet', the Arctic Empire 'Cold, ranked, faceted') and the book's blocks named",
+   "book": [
+    "c1-b11",
+    "c1-b13"
+   ],
+   "prompt": "A wide establishing picture. Seen from a sky bridge: the road below with a few quiet vehicles, and beyond it a wooded mountain where apartment buildings fifteen storeys tall, shaped like over-sized castle towers with many windows, rise above the trees.\nMeldan, the capital city of Veridia: green, stone and quiet. Everything is clean and tidy: every tree, hedge and flowerbed is trimmed and tended, the paths are swept, nothing is overgrown, broken or littered. It can look old, but never worn: large stone bricks with clean joints, in a medieval style without any of a real medieval town's dirt. It is distinctly not of our world: slender pale stone forms, terraced gardens shaped like soft steps, quiet small drones in the air, and no cars, signs or street furniture of our time.\nColours from the approved Veridia palette: canopy green, moss, new-leaf green, limestone, stone shadow and a soft blue-grey, with dappled shade under the trees; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture (any shop sign is a blank shape). No globes, maps, atlases or charts anywhere, and no flags or emblems. No people close up.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the reference picture: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D. Use the reference picture for its drawing style only, not its place, its people or its framing."
+  },
+  {
+   "id": "world-meldan-c",
+   "stage": "world reference variant",
+   "refs": [
+    {
+     "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+     "what": "the study's ready wide picture (ede704e0): its drawing style only, not its place or people"
+    }
+   ],
+   "words": "Meldan C: a Meldan street",
+   "words_by": "the coding agent, from Nate's notes of 2026-12-11, the approved direction boards (docs/design/direction-boards.dc.html: Veridia 'Green, stone, quiet', the Arctic Empire 'Cold, ranked, faceted') and the book's blocks named",
+   "book": [
+    "c1-b15"
+   ],
+   "prompt": "A wide establishing picture. A wide street of five-storey stone apartment buildings with terraced gardens, walking paths and small shops between them, the sidewalks shaded by tall trimmed trees.\nMeldan, the capital city of Veridia: green, stone and quiet. Everything is clean and tidy: every tree, hedge and flowerbed is trimmed and tended, the paths are swept, nothing is overgrown, broken or littered. It can look old, but never worn: large stone bricks with clean joints, in a medieval style without any of a real medieval town's dirt. It is distinctly not of our world: slender pale stone forms, terraced gardens shaped like soft steps, quiet small drones in the air, and no cars, signs or street furniture of our time.\nColours from the approved Veridia palette: canopy green, moss, new-leaf green, limestone, stone shadow and a soft blue-grey, with dappled shade under the trees; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture (any shop sign is a blank shape). No globes, maps, atlases or charts anywhere, and no flags or emblems. No people close up.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the reference picture: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D. Use the reference picture for its drawing style only, not its place, its people or its framing."
+  },
+  {
+   "id": "world-glasscrown-a",
+   "stage": "world reference variant",
+   "refs": [
+    {
+     "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+     "what": "the study's ready wide picture (ede704e0): its drawing style only, not its place or people"
+    }
+   ],
+   "words": "Glasscrown A: from the ridge, by day",
+   "words_by": "the coding agent, from Nate's notes of 2026-12-11, the approved direction boards (docs/design/direction-boards.dc.html: Veridia 'Green, stone, quiet', the Arctic Empire 'Cold, ranked, faceted') and the book's blocks named",
+   "book": [
+    "c31-b42"
+   ],
+   "prompt": "A wide establishing picture. A wide view from a snowy ridge: the city's faceted towers in ranked rows across the ice, the kilometre-tall tower at its centre, under a pale polar sky.\nGlasscrown, the capital of the Arctic Empire: cold, ranked and faceted, like living inside a giant ice crystal. Clean, white, modern and cutting-edge: sharp-edged faceted towers of frosted glass and brushed steel in ranked rows, imposing and severe, icicles along their edges, the tallest tower rising a kilometre into the sky. Nothing old or rounded anywhere, no ordinary construction cranes, nothing of our world's cities.\nNear-monochrome colours from the approved Arctic palette: Glasscrown white, ice, glacier blue, crown silver, steel, polar navy and black ice; no warm colour at all.\nNo words, letters, numbers or logos anywhere in the picture (any shop sign is a blank shape). No globes, maps, atlases or charts anywhere, and no flags or emblems. No people close up.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the reference picture: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D. Use the reference picture for its drawing style only, not its place, its people or its framing."
+  },
+  {
+   "id": "world-glasscrown-b",
+   "stage": "world reference variant",
+   "refs": [
+    {
+     "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+     "what": "the study's ready wide picture (ede704e0): its drawing style only, not its place or people"
+    }
+   ],
+   "words": "Glasscrown B: the polar night",
+   "words_by": "the coding agent, from Nate's notes of 2026-12-11, the approved direction boards (docs/design/direction-boards.dc.html: Veridia 'Green, stone, quiet', the Arctic Empire 'Cold, ranked, faceted') and the book's blocks named",
+   "book": [
+    "c31-b42",
+    "c31-b44"
+   ],
+   "prompt": "A wide establishing picture. The city in the polar night, with no sun: the whole city glowing with white and blue artificial light, the faceted towers lit from within.\nGlasscrown, the capital of the Arctic Empire: cold, ranked and faceted, like living inside a giant ice crystal. Clean, white, modern and cutting-edge: sharp-edged faceted towers of frosted glass and brushed steel in ranked rows, imposing and severe, icicles along their edges, the tallest tower rising a kilometre into the sky. Nothing old or rounded anywhere, no ordinary construction cranes, nothing of our world's cities.\nNear-monochrome colours from the approved Arctic palette: Glasscrown white, ice, glacier blue, crown silver, steel, polar navy and black ice; no warm colour at all.\nNo words, letters, numbers or logos anywhere in the picture (any shop sign is a blank shape). No globes, maps, atlases or charts anywhere, and no flags or emblems. No people close up.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the reference picture: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D. Use the reference picture for its drawing style only, not its place, its people or its framing."
+  },
+  {
+   "id": "world-glasscrown-c",
+   "stage": "world reference variant",
+   "refs": [
+    {
+     "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+     "what": "the study's ready wide picture (ede704e0): its drawing style only, not its place or people"
+    }
+   ],
+   "words": "Glasscrown C: at street level",
+   "words_by": "the coding agent, from Nate's notes of 2026-12-11, the approved direction boards (docs/design/direction-boards.dc.html: Veridia 'Green, stone, quiet', the Arctic Empire 'Cold, ranked, faceted') and the book's blocks named",
+   "book": [
+    "c31-b42"
+   ],
+   "prompt": "A wide establishing picture. Looking up from a wide, empty street of ice-white paving: severe faceted towers rise on both sides, icicles hanging from their sharp edges, the kilometre-tall tower at the far end.\nGlasscrown, the capital of the Arctic Empire: cold, ranked and faceted, like living inside a giant ice crystal. Clean, white, modern and cutting-edge: sharp-edged faceted towers of frosted glass and brushed steel in ranked rows, imposing and severe, icicles along their edges, the tallest tower rising a kilometre into the sky. Nothing old or rounded anywhere, no ordinary construction cranes, nothing of our world's cities.\nNear-monochrome colours from the approved Arctic palette: Glasscrown white, ice, glacier blue, crown silver, steel, polar navy and black ice; no warm colour at all.\nNo words, letters, numbers or logos anywhere in the picture (any shop sign is a blank shape). No globes, maps, atlases or charts anywhere, and no flags or emblems. No people close up.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the reference picture: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D. Use the reference picture for its drawing style only, not its place, its people or its framing."
+  },
+  {
+   "id": "world-glasscrown-warm",
+   "stage": "world reference",
+   "refs": [
+    {
+     "job": "world-glasscrown-c",
+     "version": "v1",
+     "what": "Glasscrown C (picked 2026-12-11): its architecture only, not its cold light or its emptiness"
+    },
+    {
+     "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+     "what": "the study's ready wide picture (ede704e0): its drawing style only"
+    }
+   ],
+   "words": "Glasscrown, warm and lived in",
+   "words_by": "the coding agent, from Nate's note of 2026-12-11 ('a utopia for those privileged enough to benefit from it')",
+   "book": [
+    "c31-b42"
+   ],
+   "prompt": "A wide establishing picture at street level, by day: a broad plaza among the crystal towers, the kilometre-tall tower rising behind.\nGlasscrown, the capital of the Arctic Empire, as a utopia for those who live in it: still clean, modern and crystalline, with sharp-edged buildings of frosted glass and brushed steel like a giant ice crystal, but warm and inviting: golden light glowing from inside the buildings, gardens and trees under glass, sunlit terraces. Its people are well-dressed, healthy and happy, living their lives in it. Nothing old, worn or shabby anywhere.\nMany people in the plaza: couples strolling, friends talking at a café terrace under glass, children playing, all in fine, clean winter clothes of this world's own design.\nThe first reference picture is Glasscrown's architecture: use its buildings, not its cold light, its emptiness or its framing. The second reference picture is the drawing style only.\nColours: white, ice and glacier blue outside, with warm gold and amber light from the windows and the gardens' greens; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D."
+  }
+ ]
+}

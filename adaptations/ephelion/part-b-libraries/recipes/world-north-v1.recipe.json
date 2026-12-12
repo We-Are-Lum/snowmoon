@@ -1,0 +1,134 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "model_sent": "openai/gpt-image-2.5-sunburst",
+ "model_version": "openai/gpt-image-2.5-sunburst, as sent on 2026-12-11",
+ "response_model": null,
+ "seed": null,
+ "rerun": "a re-run gives a close match, not the same picture",
+ "seed_basis": "OpenAI API reference, Create image (images.generate): the request takes no seed parameter (https://developers.openai.com/api/reference/resources/images/methods/generate, read 2026-12-06)",
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-11T17:17:00.335Z",
+ "purpose": "Part B: a ready library per scene, so people set pictures to the words.",
+ "job": "world-north",
+ "version": "v1",
+ "stage": "world reference",
+ "frame": null,
+ "prompt": "A wide establishing picture, seen from a ridge above the city.\nThe north, in the Arctic Empire: a bright, new city in the snow, clean glass and pale stone buildings rising from the snowfields, construction cranes over new towers, a low winter sun.\nUse the reference picture for its drawing style only, not its place, its people or its framing. No people close up.\nA muted, natural colour palette of warm neutrals, slate blues and soft daylight; no purple, violet or magenta in the light, the rim light or the shadows.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems.\nSame raw, scratchy ink graphic-novel style as the reference: textured hatching and bold line work.",
+ "why": null,
+ "assist": null,
+ "references": [
+  {
+   "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+   "sha256": "e88a11cd3b74084e39c9825c095c930c60376acf0acdf74399ce7f00ec384082",
+   "what": "the study's ready wide picture (ede704e0): its drawing style only, not its place or people"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-11T17:16:23.354Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M9K1P87GHTMD4HDNY6CX9RJY",
+ "response_meta": {
+  "created": 1797009419,
+  "usage": {
+   "total_tokens": 3091,
+   "input_tokens": 1719,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 183,
+    "image_tokens": 1536
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 1536,
+      "textTokens": 183,
+      "created": 1797009419,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1797009384072,
+         "endTime": 1797009419496,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.054363",
+    "marketCost": "0.054363",
+    "surchargeCost": "0",
+    "gatewayCost": "0.054363",
+    "inferenceCost": "0.054363",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.054363",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M9K1P87GHTMD4HDNY6CX9RJY"
+   }
+  }
+ },
+ "cost_usd": 0.054363,
+ "output": {
+  "file": "images-out/part-b-libraries/raw/world-north-v1.png",
+  "sha256": "2bca33535566894e9f03afedd42f99c93ea0ffbf18f23fe3e30478c76c273b96",
+  "bytes": 3610477
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": "This edition's invention (the book barely shows the Arctic Empire's cities): labelled Invented.",
+ "ms": 37592
+}

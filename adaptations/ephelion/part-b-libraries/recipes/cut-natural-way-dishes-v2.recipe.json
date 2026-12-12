@@ -1,0 +1,139 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "model_sent": "openai/gpt-image-2.5-sunburst",
+ "model_version": "openai/gpt-image-2.5-sunburst, as sent on 2026-12-11",
+ "response_model": null,
+ "seed": null,
+ "rerun": "a re-run gives a close match, not the same picture",
+ "seed_basis": "OpenAI API reference, Create image (images.generate): the request takes no seed parameter (https://developers.openai.com/api/reference/resources/images/methods/generate, read 2026-12-06)",
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-11T17:18:54.462Z",
+ "purpose": "Part B: a ready library per scene, so people set pictures to the words.",
+ "job": "cut-natural-way-dishes",
+ "version": "v2",
+ "stage": "cutaway natural-way-v2",
+ "frame": null,
+ "prompt": "Camera, a new position, not the framing of the reference pictures: a street-level shot at a front door in Meldan, the neighbours seen from behind and to one side.\nNeighbours at a door with covered dishes.\nThe first reference picture is the place: use it for its buildings, landscape and light, not its framing or camera position. The second reference picture is the drawing style only.\nNo Lord Ephelion and no faces close up.\nA muted, natural colour palette of warm neutrals, slate blues and soft daylight; no purple, violet or magenta in the light, the rim light or the shadows.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems.\nSame raw, scratchy ink graphic-novel style as the style reference: textured hatching and bold line work.",
+ "why": "Nate, 2026-12-11: world shots made from their world reference (W1, Meldan) and the study's style.",
+ "assist": null,
+ "references": [
+  {
+   "file": "images-out/part-b-libraries/raw/world-meldan-v2.png",
+   "sha256": "b5339bbf874c275a27405c3faf7323533ae5e2f36fdd7f67b28b25024a82e33e",
+   "what": "W1, Meldan (the world reference v2, same pass)"
+  },
+  {
+   "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+   "sha256": "e88a11cd3b74084e39c9825c095c930c60376acf0acdf74399ce7f00ec384082",
+   "what": "the study's ready wide picture (ede704e0): its drawing style only"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-11T17:18:18.674Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M9K1ST7ANWFHC8ZB0JGV9GW7",
+ "response_meta": {
+  "created": 1797009533,
+  "usage": {
+   "total_tokens": 4650,
+   "input_tokens": 3278,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 206,
+    "image_tokens": 3072
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 3072,
+      "textTokens": 206,
+      "created": 1797009533,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1797009500793,
+         "endTime": 1797009533371,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.066766",
+    "marketCost": "0.066766",
+    "surchargeCost": "0",
+    "gatewayCost": "0.066766",
+    "inferenceCost": "0.066766",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.066766",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M9K1ST7ANWFHC8ZB0JGV9GW7"
+   }
+  }
+ },
+ "cost_usd": 0.066766,
+ "output": {
+  "file": "images-out/part-b-libraries/raw/cut-natural-way-dishes-v2.png",
+  "sha256": "c9b5836c349feb56e5d2dfb923bf63982942207ac1ec1ff78b7daf21632dee62",
+  "bytes": 3467470
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": null,
+ "ms": 35980
+}

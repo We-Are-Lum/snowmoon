@@ -1,0 +1,128 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "model_sent": "openai/gpt-image-2.5-sunburst",
+ "model_version": "openai/gpt-image-2.5-sunburst, as sent on 2026-12-11",
+ "response_model": null,
+ "seed": null,
+ "rerun": "a re-run gives a close match, not the same picture",
+ "seed_basis": "OpenAI API reference, Create image (images.generate): the request takes no seed parameter (https://developers.openai.com/api/reference/resources/images/methods/generate, read 2026-12-06)",
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-11T00:11:47.993Z",
+ "purpose": "Part B: a ready library per scene, so people set pictures to the words.",
+ "job": "cut-natural-way-table",
+ "version": "v1",
+ "stage": "cutaway natural-way-v2",
+ "frame": null,
+ "prompt": "A wide establishing picture: a quiet kitchen table of untouched food.\nNo people's faces close up and no Lord Ephelion. No words, letters, numbers or logos anywhere in the picture. A muted, natural colour palette of warm neutrals, slate blues and soft daylight; no purple, violet or magenta. A raw, scratchy ink graphic-novel style: textured hatching and bold line work.",
+ "why": null,
+ "assist": null,
+ "references": [],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-11T00:11:16.776Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M9H716ZTR7GJNNA2G7MK8W12",
+ "response_meta": {
+  "created": 1796947906,
+  "usage": {
+   "total_tokens": 1460,
+   "input_tokens": 88,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 88,
+    "image_tokens": 0
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 0,
+      "textTokens": 88,
+      "created": 1796947906,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1796947876908,
+         "endTime": 1796947906877,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.0416",
+    "marketCost": "0.0416",
+    "surchargeCost": "0",
+    "gatewayCost": "0.0416",
+    "inferenceCost": "0.0416",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.0416",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M9H716ZTR7GJNNA2G7MK8W12"
+   }
+  }
+ },
+ "cost_usd": 0.0416,
+ "output": {
+  "file": "images-out/part-b-libraries/raw/cut-natural-way-table-v1.png",
+  "sha256": "783cad859b9de8f66edc73fba9e621951813dd3b28acb6f5d00cb32933dae28b",
+  "bytes": 3287059
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": null,
+ "ms": 31255
+}

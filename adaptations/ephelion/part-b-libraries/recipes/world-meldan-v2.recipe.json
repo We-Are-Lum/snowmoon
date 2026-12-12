@@ -1,0 +1,138 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "model_sent": "openai/gpt-image-2.5-sunburst",
+ "model_version": "openai/gpt-image-2.5-sunburst, as sent on 2026-12-11",
+ "response_model": null,
+ "seed": null,
+ "rerun": "a re-run gives a close match, not the same picture",
+ "seed_basis": "OpenAI API reference, Create image (images.generate): the request takes no seed parameter (https://developers.openai.com/api/reference/resources/images/methods/generate, read 2026-12-06)",
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-11T17:18:02.228Z",
+ "purpose": "Part B: a ready library per scene, so people set pictures to the words.",
+ "job": "world-meldan",
+ "version": "v2",
+ "stage": "world reference",
+ "frame": null,
+ "prompt": "A wide establishing picture, seen from a hillside path.\nMeldan, the capital city of Veridia, in soft daylight: a city so full of trees and gardens that its nature is dense and quiet, houses and low buildings set into the forest, a sky bridge crossing high above the road, and mountains beyond.\nIts buildings are modern and low, with green roofs and warm wood and stone, half hidden among the trees; no castles, no spires, no domes, no medieval towers and no skyscrapers. The sky bridge is slender and modern.\nUse the reference picture for its drawing style only, not its place, its people or its framing. No people close up.\nA muted, natural colour palette of warm neutrals, slate blues and soft daylight; no purple, violet or magenta in the light, the rim light or the shadows.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the reference picture: bold black ink outlines on everything, dense cross-hatching in the shadows, flat muted colour washes; not a painting, not a photograph, not 3D.",
+ "why": "v1 read as a painted fairy-tale castle town: modern low buildings in the forest, and the ink style made explicit.",
+ "assist": null,
+ "references": [
+  {
+   "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+   "sha256": "e88a11cd3b74084e39c9825c095c930c60376acf0acdf74399ce7f00ec384082",
+   "what": "the study's ready wide picture (ede704e0): its drawing style only, not its place or people"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-11T17:17:25.200Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M9K1R4JAJ8Z3BMYMTC2TTW50",
+ "response_meta": {
+  "created": 1797009481,
+  "usage": {
+   "total_tokens": 3181,
+   "input_tokens": 1809,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 273,
+    "image_tokens": 1536
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 1536,
+      "textTokens": 273,
+      "created": 1797009480,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1797009445704,
+         "endTime": 1797009481493,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.054813",
+    "marketCost": "0.054813",
+    "surchargeCost": "0",
+    "gatewayCost": "0.054813",
+    "inferenceCost": "0.054813",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.054813",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M9K1R4JAJ8Z3BMYMTC2TTW50"
+   }
+  }
+ },
+ "cost_usd": 0.054813,
+ "output": {
+  "file": "images-out/part-b-libraries/raw/world-meldan-v2.png",
+  "sha256": "b5339bbf874c275a27405c3faf7323533ae5e2f36fdd7f67b28b25024a82e33e",
+  "bytes": 4026739
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [
+  "c1-b3",
+  "c1-b14",
+  "c27-b32"
+ ],
+ "notes": "From the book (c1-b3: Meldan is Veridia's capital, its nature 'dense enough and quiet enough'; c1-b14: a sky bridge; c27-b32: buildings set into the forest), in this edition's words.",
+ "ms": 37153
+}

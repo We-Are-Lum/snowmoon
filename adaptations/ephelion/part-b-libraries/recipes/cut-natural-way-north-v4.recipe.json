@@ -1,0 +1,139 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "model_sent": "openai/gpt-image-2.5-sunburst",
+ "model_version": "openai/gpt-image-2.5-sunburst, as sent on 2026-12-11",
+ "response_model": null,
+ "seed": null,
+ "rerun": "a re-run gives a close match, not the same picture",
+ "seed_basis": "OpenAI API reference, Create image (images.generate): the request takes no seed parameter (https://developers.openai.com/api/reference/resources/images/methods/generate, read 2026-12-06)",
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-11T23:04:45.574Z",
+ "purpose": "Part B: a ready library per scene, so people set pictures to the words.",
+ "job": "cut-natural-way-north",
+ "version": "v4",
+ "stage": "cutaway natural-way-v2",
+ "frame": null,
+ "prompt": "Camera, a new position, not the framing of the reference pictures: a traveller's view arriving on a broad, clean approach that leads into the city, the crystal towers ahead and the kilometre-tall tower behind them, snowfields on either side.\nThe north, a bright city in the snow.\nGlasscrown, the capital of the Arctic Empire, as a utopia for those who live in it: still clean, modern and crystalline, with sharp-edged buildings of frosted glass and brushed steel like a giant ice crystal, but warm and inviting: golden light glowing from inside the buildings, gardens and trees under glass, sunlit terraces. Its people are well-dressed, healthy and happy, living their lives in it. Nothing old, worn or shabby anywhere.\nPeople on the approach: arriving travellers greeted warmly, families walking toward the city, carrying nothing but small sleek cases of pale glass, a sleek, sharp-edged transit pod gliding past.\nEveryone wears Glasscrown's own clothes: sleek, clean, close-fitting garments in white, pearl, pale silver and ice blue, with sharp geometric seams, high collars and long fluid panels that catch the light like frosted glass; nothing of our world (no fur, no puffy or wool coats, no handbags, suitcases, scarves or hats of our time).\nThe first reference picture is the world: use it for its buildings and light only, not its people's clothes, its framing or its camera position. The second reference picture is the drawing style only.\nColours: white, ice and glacier blue outside, with warm gold and amber light from the windows and the gardens' greens; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No faces close up.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D.",
+ "why": "Nate, 2026-12-11: no fur coats or handbags: sleek, clean, otherworldly clothes that fit the crystal city.",
+ "assist": null,
+ "references": [
+  {
+   "file": "images-out/part-b-libraries/raw/world-glasscrown-warm-v1.png",
+   "sha256": "f8f75bfaf4e81bf75a9cdefd7663182cb81ec545f7037278381aa52afb438fae",
+   "what": "Glasscrown, warm and lived in (2026-12-11): the world's buildings, light and people"
+  },
+  {
+   "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+   "sha256": "e88a11cd3b74084e39c9825c095c930c60376acf0acdf74399ce7f00ec384082",
+   "what": "the study's ready wide picture (ede704e0): its drawing style only"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-11T23:03:42.554Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M9KNK01218RYZ3HCX97K1WVB",
+ "response_meta": {
+  "created": 1797030283,
+  "usage": {
+   "total_tokens": 4899,
+   "input_tokens": 3527,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 455,
+    "image_tokens": 3072
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 3072,
+      "textTokens": 455,
+      "created": 1797030283,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1797030249167,
+         "endTime": 1797030283726,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.068011",
+    "marketCost": "0.068011",
+    "surchargeCost": "0",
+    "gatewayCost": "0.068011",
+    "inferenceCost": "0.068011",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.068011",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M9KNK01218RYZ3HCX97K1WVB"
+   }
+  }
+ },
+ "cost_usd": 0.068011,
+ "output": {
+  "file": "images-out/part-b-libraries/raw/cut-natural-way-north-v4.png",
+  "sha256": "10a80cd3d6387a95636818062a093b5a25388de04372ca0deeb7a605e6ea56e7",
+  "bytes": 3851323
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": null,
+ "ms": 63218
+}

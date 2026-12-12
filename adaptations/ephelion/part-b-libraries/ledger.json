@@ -1,0 +1,407 @@
+{
+ "about": "DRAFT. Every model call of this pass (adaptations/ephelion/part-b-libraries) and its reported cost (studio kit, 2026-12-11).",
+ "cap_usd": 6,
+ "spent_usd": 3.438527,
+ "calls": [
+  {
+   "id": "study-eyes-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.058968,
+   "at": "2026-12-11T00:10:10.190Z",
+   "request_id": "gen_01M9H6YB9J1BSCDDWWFRJP47HY"
+  },
+  {
+   "id": "study-ecu-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.058988,
+   "at": "2026-12-11T00:10:12.211Z",
+   "request_id": "gen_01M9H6YBCT13T1B0J0J4WX4F1J"
+  },
+  {
+   "id": "study-mouth-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.058963,
+   "at": "2026-12-11T00:10:12.572Z",
+   "request_id": "gen_01M9H6YB9XVDRAR5PDMYW45YR9"
+  },
+  {
+   "id": "study-34-left-medium-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.058973,
+   "at": "2026-12-11T00:10:42.113Z",
+   "request_id": "gen_01M9H6Z8KTBJVYGPGZGG0K27CP"
+  },
+  {
+   "id": "study-profile-medium-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.059018,
+   "at": "2026-12-11T00:10:43.593Z",
+   "request_id": "gen_01M9H6Z8M5DA090AH51MC5T68K"
+  },
+  {
+   "id": "study-profile-close-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.058983,
+   "at": "2026-12-11T00:10:44.180Z",
+   "request_id": "gen_01M9H6Z8KDK28H1Q1SVHS5DC1N"
+  },
+  {
+   "id": "study-34-right-close-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.058963,
+   "at": "2026-12-11T00:11:13.849Z",
+   "request_id": "gen_01M9H707M34YYRHNTKXHPNSNHD"
+  },
+  {
+   "id": "study-low-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.059008,
+   "at": "2026-12-11T00:11:15.368Z",
+   "request_id": "gen_01M9H707EC7S5Y8BNSFBAWMRHS"
+  },
+  {
+   "id": "study-high-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.058988,
+   "at": "2026-12-11T00:11:16.732Z",
+   "request_id": "gen_01M9H707QHZY67Y49SPB5S7F94"
+  },
+  {
+   "id": "cut-natural-way-table-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.0416,
+   "at": "2026-12-11T00:11:47.990Z",
+   "request_id": "gen_01M9H716ZTR7GJNNA2G7MK8W12"
+  },
+  {
+   "id": "cut-natural-way-dishes-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.0416,
+   "at": "2026-12-11T00:11:48.780Z",
+   "request_id": "gen_01M9H7170TZNVMFA9GHVWSR194"
+  },
+  {
+   "id": "cut-natural-way-clinic-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.0416,
+   "at": "2026-12-11T00:11:49.670Z",
+   "request_id": "gen_01M9H71727QJ10TASWKZXJFK1V"
+  },
+  {
+   "id": "study-ecu-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.059188,
+   "at": "2026-12-11T16:29:42.872Z",
+   "request_id": "gen_01M9JYZWW1GMQK70JV49K3CGJ4"
+  },
+  {
+   "id": "study-mouth-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.059213,
+   "at": "2026-12-11T16:29:43.496Z",
+   "request_id": "gen_01M9JYZWWY8YD55EHE78XTS7VG"
+  },
+  {
+   "id": "study-eyes-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.059258,
+   "at": "2026-12-11T16:29:44.394Z",
+   "request_id": "gen_01M9JYZWWKRH7W9F8K1B42PAVM"
+  },
+  {
+   "id": "study-profile-medium-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.059218,
+   "at": "2026-12-11T16:30:16.183Z",
+   "request_id": "gen_01M9JZ0V114S1V75EXR9TZ7TJ5"
+  },
+  {
+   "id": "study-34-left-medium-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.059173,
+   "at": "2026-12-11T16:30:16.208Z",
+   "request_id": "gen_01M9JZ0V0KN5HES17BEMM4N2DA"
+  },
+  {
+   "id": "study-profile-close-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.059183,
+   "at": "2026-12-11T16:30:16.886Z",
+   "request_id": "gen_01M9JZ0V1MJHC3C73JD5YCDGG8"
+  },
+  {
+   "id": "study-low-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.059318,
+   "at": "2026-12-11T16:30:47.885Z",
+   "request_id": "gen_01M9JZ1TVQVHFSMNVTP5VHWYHF"
+  },
+  {
+   "id": "study-high-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.059188,
+   "at": "2026-12-11T16:30:49.113Z",
+   "request_id": "gen_01M9JZ1TTK6049X9WXAWRHRWK3"
+  },
+  {
+   "id": "study-34-right-close-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.059163,
+   "at": "2026-12-11T16:30:49.211Z",
+   "request_id": "gen_01M9JZ1TJTKK7A1P7ZTDDY7B7Q"
+  },
+  {
+   "id": "world-north-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054363,
+   "at": "2026-12-11T17:17:00.328Z",
+   "request_id": "gen_01M9K1P87GHTMD4HDNY6CX9RJY"
+  },
+  {
+   "id": "world-meldan-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054418,
+   "at": "2026-12-11T17:17:01.744Z",
+   "request_id": "gen_01M9K1P883H3MP7836QX2JKZ87"
+  },
+  {
+   "id": "world-north-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054713,
+   "at": "2026-12-11T17:18:00.310Z",
+   "request_id": "gen_01M9K1R4KRM7T04AXZBK7T9BPQ"
+  },
+  {
+   "id": "world-meldan-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054813,
+   "at": "2026-12-11T17:18:02.227Z",
+   "request_id": "gen_01M9K1R4JAJ8Z3BMYMTC2TTW50"
+  },
+  {
+   "id": "cut-natural-way-dishes-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.066766,
+   "at": "2026-12-11T17:18:54.453Z",
+   "request_id": "gen_01M9K1ST7ANWFHC8ZB0JGV9GW7"
+  },
+  {
+   "id": "cut-natural-way-north-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.066781,
+   "at": "2026-12-11T17:18:54.484Z",
+   "request_id": "gen_01M9K1ST4KHJEMZCEXP4SDVQT0"
+  },
+  {
+   "id": "cut-natural-way-clinic-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.066756,
+   "at": "2026-12-11T17:18:59.537Z",
+   "request_id": "gen_01M9K1SVAP7G4N0N7K6R2AEH7B"
+  },
+  {
+   "id": "commercial-eyes-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.061613,
+   "at": "2026-12-11T17:19:41.811Z",
+   "request_id": "gen_01M9K1VDJJ0S39HKS2NHWQW8RG"
+  },
+  {
+   "id": "commercial-ecu-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.061503,
+   "at": "2026-12-11T17:19:45.884Z",
+   "request_id": "gen_01M9K1VDK4671FZVRTAW7X4NC3"
+  },
+  {
+   "id": "commercial-wide-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.061573,
+   "at": "2026-12-11T17:19:47.667Z",
+   "request_id": "gen_01M9K1VDKGCG52K54AAWHFW7JT"
+  },
+  {
+   "id": "commercial-mouth-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.061548,
+   "at": "2026-12-11T17:20:18.264Z",
+   "request_id": "gen_01M9K1WFTV5N8ZNFDKZ7J6BBTC"
+  },
+  {
+   "id": "commercial-profile-close-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.061533,
+   "at": "2026-12-11T17:20:21.702Z",
+   "request_id": "gen_01M9K1WG3W3R41ZG40NNDB77SG"
+  },
+  {
+   "id": "commercial-profile-medium-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.061593,
+   "at": "2026-12-11T17:20:22.251Z",
+   "request_id": "gen_01M9K1WFV7N4JNPGJ3W1HB2ZQH"
+  },
+  {
+   "id": "commercial-34-right-close-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.061528,
+   "at": "2026-12-11T17:20:55.184Z",
+   "request_id": "gen_01M9K1XHN2NV8328PZQP8J5QKE"
+  },
+  {
+   "id": "commercial-34-left-medium-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.061538,
+   "at": "2026-12-11T17:20:56.074Z",
+   "request_id": "gen_01M9K1XHR2CW9E8MP3GCEFJEYE"
+  },
+  {
+   "id": "commercial-low-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.061623,
+   "at": "2026-12-11T17:20:56.938Z",
+   "request_id": "gen_01M9K1XHFMJS2VTDQ9MYKHH4B9"
+  },
+  {
+   "id": "commercial-monitor-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.061518,
+   "at": "2026-12-11T17:21:28.092Z",
+   "request_id": "gen_01M9K1YKF84J3B6AMHWWWVKDBF"
+  },
+  {
+   "id": "commercial-high-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.061543,
+   "at": "2026-12-11T17:21:31.826Z",
+   "request_id": "gen_01M9K1YKC5Q1E5NK259R9E280E"
+  },
+  {
+   "id": "world-meldan-a-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.055128,
+   "at": "2026-12-11T18:26:23.155Z",
+   "request_id": "gen_01M9K5NDCB0MS83C69B276M6Y3"
+  },
+  {
+   "id": "commercial-profile-medium-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.074096,
+   "at": "2026-12-11T18:26:23.965Z",
+   "request_id": "gen_01M9K5NE8Y336JJN7P5YPAK3A6"
+  },
+  {
+   "id": "world-meldan-b-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.055178,
+   "at": "2026-12-11T18:26:26.308Z",
+   "request_id": "gen_01M9K5NDBGRR2W8FVW9VSERWJ2"
+  },
+  {
+   "id": "world-meldan-c-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.055113,
+   "at": "2026-12-11T18:26:27.523Z",
+   "request_id": "gen_01M9K5NDBWXW4176HCBSTJKXQJ"
+  },
+  {
+   "id": "commercial-profile-close-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.074036,
+   "at": "2026-12-11T18:26:28.322Z",
+   "request_id": "gen_01M9K5NE9WND9DNPGYV91329Z8"
+  },
+  {
+   "id": "world-glasscrown-c-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054978,
+   "at": "2026-12-11T18:27:00.453Z",
+   "request_id": "gen_01M9K5PHT5NXNTDA855M0J0316"
+  },
+  {
+   "id": "world-glasscrown-a-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054953,
+   "at": "2026-12-11T18:27:03.298Z",
+   "request_id": "gen_01M9K5PJ2RH5K22ER3T9J8D85W"
+  },
+  {
+   "id": "world-glasscrown-b-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054923,
+   "at": "2026-12-11T18:27:03.403Z",
+   "request_id": "gen_01M9K5PHRVSHGWKQ7WANKB7628"
+  },
+  {
+   "id": "cut-natural-way-clinic-v3",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.067351,
+   "at": "2026-12-11T19:31:31.797Z",
+   "request_id": "gen_01M9K9CNXZ4R2F0ZXEVW8Z55VC"
+  },
+  {
+   "id": "cut-natural-way-north-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.067371,
+   "at": "2026-12-11T19:31:32.332Z",
+   "request_id": "gen_01M9K9CPN52GNZASKD9ST74GNQ"
+  },
+  {
+   "id": "cut-natural-way-dishes-v3",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.067431,
+   "at": "2026-12-11T19:31:33.538Z",
+   "request_id": "gen_01M9K9CPRM0BQ3VZZ0S10JFYJ2"
+  },
+  {
+   "id": "cut-natural-way-table-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.067246,
+   "at": "2026-12-11T19:31:34.510Z",
+   "request_id": "gen_01M9K9CPJ37XMQNP8TXDEQQFSV"
+  },
+  {
+   "id": "world-glasscrown-warm-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.067416,
+   "at": "2026-12-11T22:38:18.877Z",
+   "request_id": "gen_01M9KM2F2E9MP8FMV3A31Q845F"
+  },
+  {
+   "id": "cut-natural-way-dishes-v4",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.067631,
+   "at": "2026-12-11T22:39:33.892Z",
+   "request_id": "gen_01M9KM4WG78BQSHW12GYYAKGCH"
+  },
+  {
+   "id": "cut-natural-way-north-v3",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.067586,
+   "at": "2026-12-11T22:39:34.297Z",
+   "request_id": "gen_01M9KM4WFVK7HJ1E5V3CRRA183"
+  },
+  {
+   "id": "cut-natural-way-clinic-v4",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.067666,
+   "at": "2026-12-11T22:39:37.288Z",
+   "request_id": "gen_01M9KM4ZD04PM2KC1V7XVSKF6M"
+  },
+  {
+   "id": "cut-natural-way-clinic-v5",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.068136,
+   "at": "2026-12-11T23:04:45.510Z",
+   "request_id": "gen_01M9KNK29A0K0SW4DQHQTW4GN0"
+  },
+  {
+   "id": "cut-natural-way-north-v4",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.068011,
+   "at": "2026-12-11T23:04:45.572Z",
+   "request_id": "gen_01M9KNK01218RYZ3HCX97K1WVB"
+  }
+ ],
+ "reservations": []
+}
