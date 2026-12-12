@@ -375,8 +375,12 @@ try {
       await page.locator('[data-speech-card="last-five-years-v3"] .pb-pickcard-main').tap();
       await page.locator('[data-scene-card]').first().waitFor({ timeout: 30_000 });
       await page.waitForTimeout(800);
+      log.settings = await page.locator('[data-scene-card]').evaluateAll((els) => els.map((e) => `${e.getAttribute('data-scene-card')}:${(e.querySelector('img') as HTMLImageElement | null)?.naturalWidth ?? 0}`));
+      await page.locator('[data-scene-card="crowd"]').scrollIntoViewIfNeeded();
+      await shot('pb-09b-setting-crowd');
+      await page.locator('[data-scene-card="study"]').scrollIntoViewIfNeeded();
       await shot('pb-09-setting');
-      await page.locator('[data-scene-card="study"]').tap();
+      await page.locator('[data-scene-card="crowd"]').tap();
       await page.locator('.pb-script').waitFor({ timeout: 30_000 });
       await shot('pb-10-step1-start');
       // Step 1: tap three words, then tap the middle cut to take it out, then "Cut" while the take plays.
