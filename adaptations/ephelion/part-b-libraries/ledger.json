@@ -1,7 +1,7 @@
 {
  "about": "DRAFT. Every model call of this pass (adaptations/ephelion/part-b-libraries) and its reported cost (studio kit, 2026-12-11).",
  "cap_usd": 6,
- "spent_usd": 5.144542,
+ "spent_usd": 5.529998,
  "calls": [
   {
    "id": "study-eyes-v1",
@@ -576,6 +576,48 @@
    "cost_usd": 0.061788,
    "at": "2026-12-12T20:17:24.697Z",
    "request_id": "gen_01M9NYDD2V79J9HVNCYKBC2MQC"
+  },
+  {
+   "id": "crowd-wide-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.074456,
+   "at": "2026-12-12T21:15:05.223Z",
+   "request_id": "gen_01M9P1PZSG171FK92C5HZP4MT9"
+  },
+  {
+   "id": "crowd-profile-medium-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.062218,
+   "at": "2026-12-12T21:15:46.405Z",
+   "request_id": "gen_01M9P1RBE45K2J3TG6GNFQN88V"
+  },
+  {
+   "id": "crowd-34-left-medium-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.062188,
+   "at": "2026-12-12T21:15:47.550Z",
+   "request_id": "gen_01M9P1RBMRPAN60X9TB1JPGEGT"
+  },
+  {
+   "id": "crowd-medium-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.062178,
+   "at": "2026-12-12T21:15:47.783Z",
+   "request_id": "gen_01M9P1RBH4CZEKVQHNXTY255WY"
+  },
+  {
+   "id": "crowd-low-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.062228,
+   "at": "2026-12-12T21:16:22.507Z",
+   "request_id": "gen_01M9P1SCK7ZSDAC1AA7BB0JPFK"
+  },
+  {
+   "id": "crowd-high-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.062188,
+   "at": "2026-12-12T21:16:23.649Z",
+   "request_id": "gen_01M9P1SCKJ0KMJ5M7RKK39Z820"
   }
  ],
  "reservations": []
