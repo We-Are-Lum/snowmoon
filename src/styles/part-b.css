@@ -86,3 +86,9 @@
 .pb-lib-h { margin-top: 10px; }
 /* Whatever scrolls into view stops below the sticky step bar (2026-12-11: the bar covered the slots, and took the finger). */
 .pb-page section, .pb-slots, .pb-slot, .pb-strip-wrap, .pb-card { scroll-margin-top: 76px; }
+/* The Fine-tune strip as a filmstrip (Nate, 2026-12-11): each shot's picture repeated whole along it at its own shape,
+   side by side from the shot's start, the last one cut off at the cut; a shot shorter than one thumbnail shows its
+   left part, never a squeezed or cropped-to-a-band picture. */
+.pb-band { background-repeat: repeat-x; background-size: auto 100%; background-position: left top; }
+.pb-band > span, .pb-cut, .pb-cut-word, .pb-playhead { z-index: 3; }
+.pb-cut.pb-cut-on { z-index: 6; }
