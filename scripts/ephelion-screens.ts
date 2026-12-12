@@ -279,7 +279,7 @@ try {
     await page.goto(`${url}/ephelion/record`);
     await page.locator('button[data-step="1"]').waitFor({ timeout: 30_000 });
     await shot('10-rec-speech-list');
-    await (only === 'partb' ? page.locator('button[data-speech="natural-way-v2"]').first() : page.locator('button[data-speech]').nth(1)).click();
+    await (only === 'partb' ? page.locator('button[data-speech="last-five-years-v3"]').first() : page.locator('button[data-speech]').nth(1)).click();
     await shot('11-rec-speech-detail');
     await page.getByRole('button', { name: 'Use this speech' }).click();
     await page.locator('[data-voice]').first().click();
@@ -363,7 +363,7 @@ try {
       };
       const log: Record<string, unknown> = {};
       const marks = async () => (await page.locator('.pb-shotmark:not(.pb-shotmark-first)').allInnerTexts()).map((x) => x.trim());
-      await page.goto(`${url}/storyboard/part-b?speech=natural-way-v2`);
+      await page.goto(`${url}/storyboard/part-b?speech=last-five-years-v3`);
       await page.locator('.pb-steps').waitFor({ timeout: 60_000 });
       await shot('pb-10-step1-start');
       // Step 1: tap three words, then tap the middle cut to take it out, then "Cut" while the take plays.
@@ -556,7 +556,7 @@ try {
     };
     await page.goto(`${url}/ephelion/record`);
     await page.locator('button[data-step="1"]').waitFor({ timeout: 30_000 });
-    await (only === 'partb' ? page.locator('button[data-speech="natural-way-v2"]').first() : page.locator('button[data-speech]').nth(1)).click();
+    await (only === 'partb' ? page.locator('button[data-speech="last-five-years-v3"]').first() : page.locator('button[data-speech]').nth(1)).click();
     await page.getByRole('button', { name: 'Use this speech' }).click();
     await page.locator('[data-voice]').first().click();
     await page.getByRole('button', { name: 'Next: record' }).click();

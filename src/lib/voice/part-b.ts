@@ -45,9 +45,13 @@ const pub = (hex: string): LibraryPicture['src'] => ({ public: `https://pictures
 
 export const PART_B = {
   /** The team's chosen take per speech (Nate, 2026-12-10). Only Nate's own so far, so no performer's yes is needed. */
-  // Nate, 2026-12-12: Part B's speeches are "The last five years" and "Doing fine"; "The natural way of things" is out
-  // (its pictures stay published). "Doing fine" joins once Nate picks its take (another performer's needs their yes).
-  takes: [{ speechId: 'last-five-years-v3', publicationId: 'a745aac8-ab04-4d1e-8acf-901523502a49' }] as readonly PartBTake[],
+  // Nate, 2026-12-12: Part B's speeches are "The last five years" and "Doing fine", each with his own take; "The natural
+  // way of things" is out (its pictures stay published).
+  takes: [
+    { speechId: 'last-five-years-v3', publicationId: 'a745aac8-ab04-4d1e-8acf-901523502a49' },
+    // Nate's new take, recorded 2026-12-12 for Part B (52.3 s), replacing his 8.5 s one.
+    { speechId: 'doing-fine-v2', publicationId: 'c5a62a0a-45bf-42dd-8a9b-fbc473a94e67' },
+  ] as readonly PartBTake[],
   /** The study and the commercial (Nate, 2026-12-11); the speech to a crowd is left out (its style isn't the study's ink). The eyes and mouth shots go last (Nate: "weird to me, but could still be worth having"). */
   scenes: [
     {
