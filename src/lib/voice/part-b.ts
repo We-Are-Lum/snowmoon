@@ -35,7 +35,7 @@ const priv = (id: string, sha256: string): LibraryPicture['src'] => ({ key: `voi
  */
 const lib = (id: string, sha256: string): LibraryPicture['src'] => ({ public: `https://media.snowmoon.party/library/part-b/${id}-${sha256}.jpg` });
 /** Each library picture's recipe, as made (prompt, references, model, cost): the file in the public repository. */
-const VERSIONS: Record<string, string> = { 'study-ecu': 'v2', 'study-profile-medium': 'v2', 'study-profile-close': 'v2', 'study-34-left-medium': 'v2', 'study-34-right-close': 'v2', 'study-low': 'v2', 'study-high': 'v2', 'study-eyes': 'v2', 'study-mouth': 'v2', 'commercial-wide': 'v1', 'commercial-ecu': 'v1', 'commercial-profile-medium': 'v2', 'commercial-profile-close': 'v2', 'commercial-34-left-medium': 'v1', 'commercial-34-right-close': 'v1', 'commercial-low': 'v1', 'commercial-high': 'v1', 'commercial-eyes': 'v1', 'commercial-mouth': 'v1', 'cut-natural-way-dishes': 'v4', 'cut-natural-way-table': 'v2', 'cut-natural-way-clinic': 'v5', 'cut-natural-way-north': 'v4' , 'cut-doing-fine-friend': 'v1', 'cut-doing-fine-desk': 'v1', 'cut-doing-fine-winner': 'v1', 'cut-last-five-years-tower': 'v1', 'cut-last-five-years-rocket': 'v1', 'cut-last-five-years-gardens': 'v1', 'cut-last-five-years-build': 'v1' };
+const VERSIONS: Record<string, string> = { 'study-ecu': 'v2', 'study-profile-medium': 'v2', 'study-profile-close': 'v2', 'study-34-left-medium': 'v2', 'study-34-right-close': 'v2', 'study-low': 'v2', 'study-high': 'v2', 'study-eyes': 'v2', 'study-mouth': 'v2', 'commercial-wide': 'v1', 'commercial-ecu': 'v1', 'commercial-profile-medium': 'v2', 'commercial-profile-close': 'v2', 'commercial-34-left-medium': 'v1', 'commercial-34-right-close': 'v1', 'commercial-low': 'v1', 'commercial-high': 'v1', 'commercial-eyes': 'v1', 'commercial-mouth': 'v1', 'cut-natural-way-dishes': 'v4', 'cut-natural-way-table': 'v2', 'cut-natural-way-clinic': 'v5', 'cut-natural-way-north': 'v4' , 'cut-doing-fine-friend': 'v2', 'cut-doing-fine-desk': 'v2', 'cut-doing-fine-winner': 'v2', 'cut-last-five-years-tower': 'v2', 'cut-last-five-years-rocket': 'v2', 'cut-last-five-years-gardens': 'v2', 'cut-last-five-years-build': 'v1' };
 export const recipeUrl = (id: string): string | null => {
   const ready: Record<string, string> = { 'study-wide': 'ede704e0-9d1e-44bc-b51b-fbb78740cae7', 'study-medium': '6e971900-b014-4a3b-9d3b-91a4609f4935', 'study-close': '4c6ef8cf-4322-4447-9edf-e8e557d0f33c', 'commercial-medium': '0c840caa-c9ae-488d-aebd-f8b31624e027', 'commercial-close': '7e62ff23-f601-42a4-a3c6-fd0ccae18761' };
   if (ready[id]) return `/image/${ready[id]}`;
@@ -101,14 +101,14 @@ export const PART_B = {
     ],
     // Nate, 2026-12-12: from Meldan B and Glasscrown warm and lived in, in the study's ink style.
     'doing-fine-v2': [
-      { id: 'cut-doing-fine-friend', label: 'A kind pat on the shoulder', kind: 'cutaway', src: lib('cut-doing-fine-friend', 'e97e4ea7e30ad799f7814582119a90f9b5045817f54956afa77f6f83676cec78') },
-      { id: 'cut-doing-fine-desk', label: 'Alone at a desk, late', kind: 'cutaway', src: lib('cut-doing-fine-desk', '8053ee7142eddb92b706a8e0cf38bf105708f58e1e695ea42d925a77f1d66815') },
-      { id: 'cut-doing-fine-winner', label: 'Friends cheer a winner', kind: 'cutaway', src: lib('cut-doing-fine-winner', '0ce5061b6b5e3e794b8ca9ba598dd70256e14fcaa2d69e3ed75bd0ca8f3aef77') },
+      { id: 'cut-doing-fine-friend', label: 'A kind pat on the shoulder', kind: 'cutaway', src: lib('cut-doing-fine-friend', '2db139434adc475ee4b50fbc71261daafafb352fc63e5f7c3b54dc379419507b') },
+      { id: 'cut-doing-fine-desk', label: 'Alone at a desk, late', kind: 'cutaway', src: lib('cut-doing-fine-desk', '793f44860cc67831ee19fc0eaf41352b0432b84c56f7b4f48645eb1f3f2314b3') },
+      { id: 'cut-doing-fine-winner', label: 'Friends cheer a winner', kind: 'cutaway', src: lib('cut-doing-fine-winner', 'fe06e2a6019fcfa40cb1ea044bd9522f06aaa51dff9694547c0c4dca0cf2e383') },
     ],
     'last-five-years-v3': [
-      { id: 'cut-last-five-years-tower', label: 'Veridia’s tallest building', kind: 'cutaway', src: lib('cut-last-five-years-tower', '8f58ae41ea4b21e1a9d3910aec1975f51aa6c331d1aa2456f3d0757e9088b885') },
-      { id: 'cut-last-five-years-rocket', label: 'Veridia’s last rocket', kind: 'cutaway', src: lib('cut-last-five-years-rocket', 'b08f715d80f6f49e296d01bc754a56c605c3a45ade18d4a694c65dcc6cb13017') },
-      { id: 'cut-last-five-years-gardens', label: 'Gardens and quiet streets', kind: 'cutaway', src: lib('cut-last-five-years-gardens', '7ae24a07453e93493722ac006f3787205a87df80df776db77053aceadb709563') },
+      { id: 'cut-last-five-years-tower', label: 'Veridia’s tallest building', kind: 'cutaway', src: lib('cut-last-five-years-tower', 'b2382198084c44dbba5d0b9a609de558bdd63ce1ac873eb794ed8a975a9dda01') },
+      { id: 'cut-last-five-years-rocket', label: 'Veridia’s last rocket', kind: 'cutaway', src: lib('cut-last-five-years-rocket', '5763276e0191631a7a2f3449f4112631f336c2e0852c61b8efb155ccc31a5c4a') },
+      { id: 'cut-last-five-years-gardens', label: 'Gardens and quiet streets', kind: 'cutaway', src: lib('cut-last-five-years-gardens', '353b4873bb3e01eed006d0a510018f7bdfbd4e1e801173cb8f6153080887902b') },
       { id: 'cut-last-five-years-build', label: 'Building in the north', kind: 'cutaway', invented: true, src: lib('cut-last-five-years-build', '668ac8abe8d77444ec3af3fbbf4145ea16f2664eecd5481f0095ce2b6d7494cf') },
     ],
   } as Readonly<Record<string, readonly LibraryPicture[]>>,
