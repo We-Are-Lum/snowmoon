@@ -403,7 +403,7 @@ try {
       console.log('partb: slot boxes', JSON.stringify(await page.locator('.pb-slot').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().x)))));
       const s1 = (await page.locator('.pb-slot img').nth(0).boundingBox())!;
       const s3 = (await page.locator('.pb-slot').nth(2).boundingBox())!;
-      await finger([s1.x + s1.width / 2, s1.y + s1.height / 2], [Math.min(s3.x + s3.width / 2, 380), s3.y + 40], async () => { log.underFinger = await page.evaluate(`(() => { const r = document.querySelectorAll('.pb-slot img')[0].getBoundingClientRect(); const el = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return el ? el.className : null; })()`); });
+      await finger([s1.x + s1.width / 2, s1.y + s1.height / 2], [Math.min(s3.x + s3.width / 2, 380), s3.y + 40], async () => { await shot('pb-12b-step2-dragging'); log.underFinger = await page.evaluate(`(() => { const r = document.querySelectorAll('.pb-slot img')[0].getBoundingClientRect(); const el = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return el ? el.className : null; })()`); });
       log.afterReorder = await picks();
       // Fill the empty one.
       await page.locator('.pb-slot-empty').first().tap();
@@ -415,6 +415,25 @@ try {
       // Step 3: stretch the first cut by finger, play this shot, save, enter, withdraw, enter again.
       await page.getByRole('button', { name: /^Next: Fine-tune/ }).tap();
       await page.locator('.pb-strip').waitFor();
+      // The strip follows the audio while it plays.
+      const scrollAt = async () => (await page.locator('.pb-strip-wrap').evaluate((el) => Math.round(el.scrollLeft))) as number;
+      const before0 = await scrollAt();
+      await page.evaluate(`(() => { const a = document.querySelector('audio.pb-audio'); a.currentTime = 0; return a.play(); })()`).catch(() => {});
+      await page.waitForTimeout(2200);
+      const during = await scrollAt();
+      await page.evaluate(`document.querySelector('audio.pb-audio').pause()`);
+      log.followsAudio = { before: before0, whilePlaying: during, playhead: await page.evaluate(`Math.round(document.querySelector('audio.pb-audio').currentTime * 100) / 100`) };
+      await page.locator('.pb-mini').scrollIntoViewIfNeeded();
+      await shot('pb-13b-step3-following');
+      // The overview bar: a finger dragged along it moves the strip.
+      await page.locator('.pb-mini').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await page.waitForTimeout(400);
+      const mini = (await page.locator('.pb-mini').boundingBox())!;
+      log.underMini = await page.evaluate(`(() => { const r = document.querySelector('.pb-mini').getBoundingClientRect(); const el = document.elementFromPoint(r.x + 20, r.y + r.height / 2); return el ? el.className : null; })()`);
+      await finger([mini.x + 20, mini.y + mini.height / 2], [mini.x + mini.width - 20, mini.y + mini.height / 2]);
+      log.overviewDrag = { after: await scrollAt() };
+      await finger([mini.x + mini.width - 20, mini.y + mini.height / 2], [mini.x + 10, mini.y + mini.height / 2]);
+      log.overviewBack = { after: await scrollAt() };
       await page.locator('.pb-cut').first().evaluate((el) => el.scrollIntoView({ block: 'center', inline: 'center' }));
       await page.waitForTimeout(300);
       const cut = (await page.locator('.pb-cut').first().boundingBox())!;

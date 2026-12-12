@@ -92,3 +92,28 @@
 .pb-band { background-repeat: repeat-x; background-size: auto 100%; background-position: left top; }
 .pb-band > span, .pb-cut, .pb-cut-word, .pb-playhead { z-index: 3; }
 .pb-cut.pb-cut-on { z-index: 6; }
+/* Following the audio, moving along the take, and clear choosing and dragging (Nate, 2026-12-11). */
+.pb-band.pb-on { outline: 4px solid var(--accent, #2f6b3f); outline-offset: -4px; box-shadow: 0 0 0 2px var(--card, #fff) inset; }
+.pb-band.pb-on > span:first-child { background: var(--accent, #2f6b3f); }
+.pb-drop { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--accent, #2f6b3f); color: #fff; font-size: 12px; padding: 3px 8px; border-radius: 12px; white-space: nowrap; z-index: 4; pointer-events: none; }
+.pb-cut-knob { position: absolute; left: 50%; top: -18px; transform: translateX(-50%); width: 26px; height: 22px; border-radius: 11px; background: var(--ink, #1c1c1c); color: var(--card, #fff); font-size: 13px; line-height: 22px; text-align: center; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); pointer-events: none; }
+.pb-cut-on .pb-cut-knob { background: var(--accent, #2f6b3f); }
+.pb-cut-on .pb-cut-word { top: -46px; }
+.pb-strip-wrap { padding-top: 34px; scrollbar-width: thin; }
+.pb-mini { position: relative; height: 28px; margin: 4px 0 2px; border-radius: 6px; background: #2a2a2e; overflow: hidden; touch-action: none; cursor: grab; }
+.pb-mini-shot { position: absolute; top: 0; bottom: 0; background-repeat: repeat-x; background-size: auto 100%; border-right: 1px solid rgba(0, 0, 0, 0.5); opacity: 0.85; }
+.pb-mini-view { position: absolute; top: 0; bottom: 0; border: 2px solid #fff; border-radius: 5px; box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.35); pointer-events: none; }
+.pb-mini-head { position: absolute; top: 0; bottom: 0; width: 2px; background: #d2452f; pointer-events: none; }
+.pb-hint { text-align: center; margin-top: 2px; }
+.pb-chosen { position: absolute; right: 10px; top: 10px; background: var(--accent, #2f6b3f); color: #fff; font-size: 11px; padding: 1px 6px; border-radius: 3px; z-index: 1; }
+.pb-slot { position: relative; }
+.pb-slot .pb-drop { top: 40%; }
+.pb-slot.pb-on { box-shadow: 0 0 0 2px var(--accent, #2f6b3f); }
+.pb-pickbar { position: sticky; top: 64px; z-index: 7; display: flex; gap: 10px; align-items: center; background: var(--card, #faf9f5); border: 2px solid var(--accent, #2f6b3f); border-radius: 8px; padding: 6px; margin: 10px 0; }
+.pb-pickbar img, .pb-pickbar-none { width: 72px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; background: #2a2a2e; flex: none; }
+.pb-pickbar > span { display: flex; flex-direction: column; min-width: 0; }
+.pb-pickbar-words { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pb-ghost { position: fixed; z-index: 50; pointer-events: none; transform: translate(-50%, -70%) rotate(-3deg); width: 120px; background: var(--card, #fff); border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); padding: 4px; }
+.pb-ghost img, .pb-ghost-none { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 5px; background: #2a2a2e; }
+.pb-ghost span { display: block; font-size: 12px; text-align: center; padding-top: 2px; }
+.pb-mini, .pb-strip-wrap, .pb-pickbar { scroll-margin-bottom: 96px; }
