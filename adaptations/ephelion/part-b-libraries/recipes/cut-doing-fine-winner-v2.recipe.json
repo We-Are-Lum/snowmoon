@@ -1,0 +1,144 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "model_sent": "openai/gpt-image-2.5-sunburst",
+ "model_version": "openai/gpt-image-2.5-sunburst, as sent on 2026-12-12",
+ "response_model": null,
+ "seed": null,
+ "rerun": "a re-run gives a close match, not the same picture",
+ "seed_basis": "OpenAI API reference, Create image (images.generate): the request takes no seed parameter (https://developers.openai.com/api/reference/resources/images/methods/generate, read 2026-12-06)",
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-12T03:00:49.459Z",
+ "purpose": "Part B: a ready library per scene, so people set pictures to the words.",
+ "job": "cut-doing-fine-winner",
+ "version": "v2",
+ "stage": "cutaway doing-fine-v2",
+ "frame": null,
+ "prompt": "Camera, a new position, not the framing of the reference pictures: a wide shot of a footrace's finish in a Meldan park, the winner crossing the line arms raised, friends cheering at the side.\nFriends cheering a winner at a finish line.\nThis is Meldan in Veridia, not our world: clean stone with clean joints, trimmed plants, castle-tower apartments on the wooded mountain behind. The people are mostly young, and wear Meldan's own clothes, in the spirit of the third reference picture: layered, colourful hooded ponchos, wraps and shawls over loose trousers, with belts, satchels and sturdy boots or sandals, patterned trims with leaf motifs and a few fine glowing threads; bold colours such as saffron, teal, rust, plum and moss. Not Ancient Greek or Roman robes, and nothing of our time (no coats, caps, handbags, sportswear or phones).\nThe first reference picture is the world: use it for its buildings, materials and light, not its framing or camera position. The second reference picture is the drawing style only. The third reference picture is the people's clothes only, not their faces, poses or drawing.\nColours from the approved Veridia palette: canopy green, moss, new-leaf green, limestone, stone shadow and a soft blue-grey; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No Lord Ephelion, no faces close up, and no one with round gold-rimmed glasses and greying hair.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D.",
+ "why": "Nate, 2026-12-12: Meldan's clothes not like Ancient Greece or Rome; closer to the Dzego look, younger people, more colour (his reference picture).",
+ "assist": null,
+ "references": [
+  {
+   "file": "images-out/part-b-libraries/raw/world-meldan-b-v1.png",
+   "sha256": "9e2fabc6a10471e05dbf69af44b94ea8fd71cb334b8931d51e7469bb471b77d6",
+   "what": "W1, Meldan B (picked 2026-12-11): the world's buildings, materials, light and people"
+  },
+  {
+   "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+   "sha256": "e88a11cd3b74084e39c9825c095c930c60376acf0acdf74399ce7f00ec384082",
+   "what": "the study's ready wide picture (ede704e0): its drawing style only"
+  },
+  {
+   "file": "images-out/part-b-libraries/refs/meldan-clothes-dzego-look-2.png",
+   "sha256": "86332067645596701be2202f305cb98b0f26b06d71c23904eae63d6e76108415",
+   "what": "clothing reference given by Nate on 2026-12-12 ('Dzego_look_2', 'something closer to what we did in Dzego'): the clothes only, not the faces, the poses or the drawing; kept out of git"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-12T03:00:10.543Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M9M338S12Z9HQ8KF3F6HGB1Y",
+ "response_meta": {
+  "created": 1797044447,
+  "usage": {
+   "total_tokens": 6400,
+   "input_tokens": 5028,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 420,
+    "image_tokens": 4608
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 4608,
+      "textTokens": 420,
+      "created": 1797044447,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1797044413684,
+         "endTime": 1797044447844,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.080124",
+    "marketCost": "0.080124",
+    "surchargeCost": "0",
+    "gatewayCost": "0.080124",
+    "inferenceCost": "0.080124",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.080124",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M9M338S12Z9HQ8KF3F6HGB1Y"
+   }
+  }
+ },
+ "cost_usd": 0.080124,
+ "output": {
+  "file": "images-out/part-b-libraries/raw/cut-doing-fine-winner-v2.png",
+  "sha256": "279b4f1959da0aed31a5c625d799245e2e50da9d3bfb9b78157aa91e2d3907a4",
+  "bytes": 3990729
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": null,
+ "ms": 39134
+}
