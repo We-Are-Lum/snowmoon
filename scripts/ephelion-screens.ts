@@ -363,8 +363,21 @@ try {
       };
       const log: Record<string, unknown> = {};
       const marks = async () => (await page.locator('.pb-shotmark:not(.pb-shotmark-first)').allInnerTexts()).map((x) => x.trim());
-      await page.goto(`${url}/storyboard/part-b?speech=last-five-years-v3`);
-      await page.locator('.pb-steps').waitFor({ timeout: 60_000 });
+      // The Speech and Setting steps (2026-12-12): listen, choose a speech, then a setting.
+      await page.goto(`${url}/storyboard/part-b`);
+      await page.locator('[data-speech-card]').first().waitFor({ timeout: 60_000 });
+      log.speeches = await page.locator('[data-speech-card]').evaluateAll((els) => els.map((e) => e.getAttribute('data-speech-card')));
+      log.stepsBefore = await page.locator('.pb-step').evaluateAll((els) => els.map((e) => `${e.textContent?.trim()}${(e as HTMLButtonElement).disabled ? ' (off)' : ''}`));
+      await page.locator('[data-speech-card="last-five-years-v3"] .pb-listen').tap();
+      await page.waitForTimeout(800);
+      log.listening = await page.evaluate(`(() => { const a = document.querySelector('audio[hidden]'); return { playing: !a.paused, t: Math.round(a.currentTime * 10) / 10 }; })()`);
+      await shot('pb-08-speech');
+      await page.locator('[data-speech-card="last-five-years-v3"] .pb-pickcard-main').tap();
+      await page.locator('[data-scene-card]').first().waitFor({ timeout: 30_000 });
+      await page.waitForTimeout(800);
+      await shot('pb-09-setting');
+      await page.locator('[data-scene-card="study"]').tap();
+      await page.locator('.pb-script').waitFor({ timeout: 30_000 });
       await shot('pb-10-step1-start');
       // Step 1: tap three words, then tap the middle cut to take it out, then "Cut" while the take plays.
       const words = page.locator('.pb-script-word');

@@ -51,6 +51,8 @@ export const PART_B = {
     { speechId: 'last-five-years-v3', publicationId: 'a745aac8-ab04-4d1e-8acf-901523502a49' },
     // Nate's new take, recorded 2026-12-12 for Part B (52.3 s), replacing his 8.5 s one.
     { speechId: 'doing-fine-v2', publicationId: 'c5a62a0a-45bf-42dd-8a9b-fbc473a94e67' },
+    // Back in (Nate, 2026-12-12): a third speech, his take, with its published world shots.
+    { speechId: 'natural-way-v2', publicationId: '9e5f7952-c825-4945-bd75-cc1017c57677' },
   ] as readonly PartBTake[],
   /** The study and the commercial (Nate, 2026-12-11); the speech to a crowd is left out (its style isn't the study's ink). The eyes and mouth shots go last (Nate: "weird to me, but could still be worth having"). */
   scenes: [

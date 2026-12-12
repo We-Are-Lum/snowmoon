@@ -19,7 +19,15 @@ export async function GET(request: Request) {
   if (!sql) return NextResponse.json({ error: 'Not available right now' }, { status: 503 });
   const q = new URL(request.url).searchParams;
   const speechId = q.get('speech');
-  if (!speechId) return NextResponse.json({ takes: PART_B.takes.map((t) => ({ speechId: t.speechId, title: speechById(t.speechId)?.title ?? t.speechId })) }, { headers: noStore });
+  // The Speech step (Nate, 2026-12-12): each chosen take with its title, its audio for a short listen, its length and
+  // performer; the Setting step's scenes with their covers.
+  if (!speechId) {
+    const takes = await Promise.all(PART_B.takes.map(async (t) => {
+      const src = await partBSource(sql, t.speechId).catch(() => null);
+      return { speechId: t.speechId, title: speechById(t.speechId)?.title ?? t.speechId, audio: src?.take.audio ?? null, seconds: src?.take.timeline.seconds ?? null, performer: src?.take.performer ?? null, voice: src?.take.voice ?? null };
+    }));
+    return NextResponse.json({ takes: takes.filter((t) => t.audio), scenes: scenesOut() }, { headers: noStore });
+  }
   const src = await partBSource(sql, speechId);
   if (!src) return NextResponse.json({ error: 'Not found' }, { status: 404 });
   const saved = await latestPartB(sql, src.draftId, who.fid);

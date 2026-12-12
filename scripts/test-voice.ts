@@ -1793,7 +1793,11 @@ for (const id of Object.values(VOICE.models)) {
   const lr = await route('part-b/library/[id]');
   const get = (fid: number, q = '') => pb.GET(as(fid, {}, `http://localhost/api/voice/part-b${q}`));
   let r = await get(NATE);
-  check('PB. the chosen takes are listed', r.status === 200 && JSON.stringify(((await r.json()) as { takes: { speechId: string }[] }).takes.map((x) => x.speechId)) === '["last-five-years-v3","doing-fine-v2"]');
+  {
+    const j = (await r.json()) as { takes: { speechId: string; audio: string | null; seconds: number | null }[]; scenes: { id: string; cover: string | null }[] };
+    check('PB. the Speech step lists the chosen takes it can open (here the one this copy has), with audio and length; the Setting step\'s scenes with covers', r.status === 200 && j.takes.map((x) => x.speechId).join() === 'last-five-years-v3' && j.takes.every((x) => x.audio && x.seconds) && j.scenes.length === 2 && j.scenes.every((x) => x.cover), JSON.stringify(j).slice(0, 300));
+    check('PB. Part B\'s speeches are The last five years, Doing fine and The natural way of things, each on Nate\'s take', P.PART_B.takes.map((x) => x.speechId).join() === 'last-five-years-v3,doing-fine-v2,natural-way-v2');
+  }
   r = await get(GARANCE, '?speech=last-five-years-v3');
   const g = (await r.json()) as { take: { audio: string; sentences: unknown[]; timeline: { seconds: number; words: unknown[] } }; scene: string; library: { id: string; url: string }[]; board: { version: number; shots: { pick: string }[] } };
   check('PB. anyone it is open to (here an admin who isn\'t the performer) opens the take: its public audio, its spoken sentences, its timed words', r.status === 200 && /takes\/.+\/audio-0-c+\.mp3$/.test(g.take.audio) && g.take.sentences.length === 2 && g.take.timeline.seconds === 20 && g.take.timeline.words.length === 20, String(r.status));
@@ -1803,7 +1807,7 @@ for (const id of Object.values(VOICE.models)) {
     check('PB. choosing the commercial: its 12 shots and the speech\'s 4 world shots, a first board of one empty shot (no shortcuts)', c.scene === 'commercial' && c.library.length === 16 && c.board.version === 0 && c.board.shots[0].pick === '');
   }
   check('PB. someone it isn\'t open to gets not-found', (await get(901, '?speech=last-five-years-v3')).status === 404 || (await get(901, '?speech=last-five-years-v3')).status === 401);
-  check('PB. a speech with no chosen take (The natural way of things, out of Part B) is not found', (await get(NATE, '?speech=natural-way-v2')).status === 404);
+  check('PB. a speech with no chosen take is not found', (await get(NATE, '?speech=not-a-speech')).status === 404);
   const save = (fid: number, body: Record<string, unknown>) => pb.POST(as(fid, { method: 'POST', body: JSON.stringify({ speech: 'last-five-years-v3', scene: 'study', ...body }) }));
   const placed = P.addAt(20, [], g.board.shots as never, 10, 'study-low');
   placed.shots[0] = { ...placed.shots[0], pick: 'study-wide' }; // the first board's one shot starts empty (no shortcuts)

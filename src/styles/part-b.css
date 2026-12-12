@@ -117,3 +117,22 @@
 .pb-ghost img, .pb-ghost-none { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 5px; background: #2a2a2e; }
 .pb-ghost span { display: block; font-size: 12px; text-align: center; padding-top: 2px; }
 .pb-mini, .pb-strip-wrap, .pb-pickbar { scroll-margin-bottom: 96px; }
+/* The Speech and Setting steps (2026-12-12). */
+.pb-steps { overflow-x: auto; }
+.pb-step { flex: 1 0 auto; padding: 0 10px; font-size: 0.95rem; }
+.pb-step:disabled { opacity: 0.4; cursor: default; }
+.pb-pickcards { display: flex; flex-direction: column; gap: 10px; margin: 10px 0; }
+.pb-pickcard { display: flex; gap: 10px; align-items: stretch; border: 2px solid var(--rule, #dad6cc); border-radius: 10px; background: var(--card, #faf9f5); padding: 8px; }
+.pb-pickcard.pb-on { border-color: var(--accent, #2f6b3f); }
+.pb-listen { flex: none; width: 52px; min-height: 52px; border-radius: 50%; border: 0; background: var(--ink, #1c1c1c); color: var(--card, #fff); font-size: 1.1rem; cursor: pointer; align-self: center; }
+.pb-pickcard-main { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; padding: 4px; }
+.pb-settings { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin: 10px 0; }
+.pb-setting { display: flex; flex-direction: column; gap: 6px; padding: 6px; border: 2px solid var(--rule, #dad6cc); border-radius: 10px; background: var(--card, #faf9f5); font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.pb-setting.pb-on { border-color: var(--accent, #2f6b3f); }
+.pb-setting img, .pb-setting .pb-slot-none { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; }
+.pb-setting-title { font-weight: bold; padding: 0 4px 4px; }
+.pb-link { background: none; border: 0; padding: 0; font: inherit; color: var(--accent, #2f6b3f); text-decoration: underline; cursor: pointer; }
+/* Five steps fit a phone's width (2026-12-12): equal shares, smaller text, no numbers under 520 px. */
+.pb-steps { overflow-x: visible; gap: 4px; }
+.pb-step { flex: 1 1 0; min-width: 0; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 520px) { .pb-step { font-size: 0.8rem; min-height: 40px; } .pb-step-n { display: none; } }

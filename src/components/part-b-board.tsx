@@ -31,20 +31,29 @@ type Data = {
   entered: { version: number; scene: string; at: string } | null;
   limits: { maxShots: number; minShot: number };
 };
-type Step = 1 | 2 | 3;
+type Step = 1 | 2 | 3 | 4 | 5;
+// The Speech and Setting steps (Nate, 2026-12-12): the chosen takes and the scenes, before a storyboard is open.
+type ListTake = { speechId: string; title: string; audio: string | null; seconds: number | null; performer: string | null; voice: string | null };
+type ListData = { takes: ListTake[]; scenes: { id: string; title: string; cover: string | null }[] };
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
 // Wide enough that each word along the strip can be read and chosen with a finger (Nate, 2026-12-11).
 const PX_PER_SECOND = 64;
 const STEPS: { n: Step; label: string }[] = [
-  { n: 1, label: 'Cuts' },
-  { n: 2, label: 'Pictures' },
-  { n: 3, label: 'Fine-tune' },
+  { n: 1, label: 'Speech' },
+  { n: 2, label: 'Setting' },
+  { n: 3, label: 'Cuts' },
+  { n: 4, label: 'Pictures' },
+  { n: 5, label: 'Fine-tune' },
 ];
 
 export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
   const auth = useAuth();
   const [data, setData] = useState<Data | 'none' | null>(null);
+  const [list, setList] = useState<ListData | null>(null);
+  // A short listen to each speech's take on the Speech step: one player, the speech it is playing.
+  const preview = useRef<HTMLAudioElement | null>(null);
+  const [listening, setListening] = useState<string | null>(null);
   const [step, setStep] = useState<Step>(1);
   const [cuts, setCuts] = useState<number[]>([]);
   const [shots, setShots] = useState<Placement[]>([]);
@@ -73,13 +82,8 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
   const drag = useRef<number | null>(null);
 
   const load = useCallback(async (speech: string | null, scene: string | null) => {
-    let s = speech;
-    if (!s) {
-      const r = await authFetch('/api/voice/part-b', { cache: 'no-store' }).catch(() => null);
-      const j = r?.ok ? ((await r.json()) as { takes: { speechId: string }[] }) : null;
-      s = j?.takes[0]?.speechId ?? null;
-      if (!s) return setData('none');
-    }
+    const s = speech;
+    if (!s) return;
     const r = await authFetch(`/api/voice/part-b?speech=${encodeURIComponent(s)}${scene ? `&scene=${encodeURIComponent(scene)}` : ''}`, { cache: 'no-store' }).catch(() => null);
     if (!r?.ok) return setData('none');
     const d = (await r.json()) as Data;
@@ -91,15 +95,27 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
     setCurrent(0);
     setDirty(false);
   }, []);
+  // First the list (the Speech and Setting steps); a speech in the address (?speech=) opens on the Setting step.
   useEffect(() => {
-    if (auth.kind === 'signed-in') void load(new URLSearchParams(window.location.search).get('speech'), null);
-    else if (auth.kind === 'signed-out') setData('none');
+    if (auth.kind === 'signed-out') return setData('none');
+    if (auth.kind !== 'signed-in') return;
+    void (async () => {
+      const r = await authFetch('/api/voice/part-b', { cache: 'no-store' }).catch(() => null);
+      const j = r?.ok ? ((await r.json()) as ListData) : null;
+      if (!j || !j.takes.length) return setData('none');
+      setList(j);
+      const asked = new URLSearchParams(window.location.search).get('speech');
+      if (asked && j.takes.some((x) => x.speechId === asked)) {
+        await load(asked, null);
+        setStep(2);
+      }
+    })();
   }, [auth.kind, load]);
 
   // Fine-tune: while the take plays, the strip follows it (Nate, 2026-12-11: "As I play the audio, the timeline should
   // move"), keeping the playhead in the left third, unless the person moved the strip in the last 2.5 seconds.
   useEffect(() => {
-    if (step !== 3 || !playing || !data || data === 'none') return;
+    if (step !== 5 || !playing || !data || data === 'none') return;
     const w = wrap.current;
     const st = strip.current;
     if (!w || !st || Date.now() - lastManual.current < 2500) return;
@@ -108,7 +124,7 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
   }, [now, playing, step, data]);
   // Cuts: while it plays, the word being spoken stays in view.
   useEffect(() => {
-    if (step !== 1 || !playing) return;
+    if (step !== 3 || !playing) return;
     const el = document.querySelector('.pb-script-word.pb-now');
     if (el && el !== lastWord.current) {
       lastWord.current = el;
@@ -118,12 +134,12 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
   // The overview bar's frame: what part of the take the strip shows.
   useEffect(() => {
     const w = wrap.current;
-    if (step === 3 && w) setView({ l: w.scrollLeft / w.scrollWidth, w: w.clientWidth / w.scrollWidth });
+    if (step === 5 && w) setView({ l: w.scrollLeft / w.scrollWidth, w: w.clientWidth / w.scrollWidth });
   }, [step, shots.length]);
 
   // Step 2: the chosen slot comes into view in the row of slots (a phone shows two or three at a time).
   useEffect(() => {
-    if (step !== 2) return;
+    if (step !== 4) return;
     document.querySelector(`[data-slot="${current}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
   }, [current, step]);
 
@@ -132,7 +148,72 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
   const pics = useMemo(() => Object.fromEntries((d?.library ?? []).map((p) => [p.id, p])), [d]);
 
   if (data === 'none') return <>{fallback}</>;
-  if (!d || !t) return <main className="pb-page"><p className="pb-small">Loading…</p></main>;
+  if (!list) return <main className="pb-page"><p className="pb-small">Loading…</p></main>;
+
+  const togglePreview = (tk: ListTake) => {
+    const a = preview.current;
+    if (!a || !tk.audio) return;
+    if (listening === tk.speechId) {
+      a.pause();
+      return setListening(null);
+    }
+    a.src = tk.audio;
+    a.currentTime = 0;
+    void a.play();
+    setListening(tk.speechId);
+  };
+  const chooseSpeech = async (id: string) => {
+    preview.current?.pause();
+    setListening(null);
+    if (d && d.speechId === id) return setStep(2);
+    if (d && (dirty || cuts.length > 0 || shots.some((x) => x.pick)) && !window.confirm('Change the speech? Unsaved changes on this one are lost; what you saved stays saved.')) return;
+    await load(id, null);
+    setStep(2);
+  };
+  const speechStep = (
+    <section aria-labelledby="pb-speech-h">
+      <h2 id="pb-speech-h">1. Speech</h2>
+      <p className="pb-small">Choose the speech you want to set pictures to. Tap ▶ to listen first.</p>
+      <audio ref={preview} onEnded={() => setListening(null)} onPause={() => setListening(null)} hidden />
+      <div className="pb-pickcards">
+        {list.takes.map((tk) => (
+          <div key={tk.speechId} className={`pb-pickcard${d?.speechId === tk.speechId ? ' pb-on' : ''}`} data-speech-card={tk.speechId}>
+            <button type="button" className="pb-listen" onClick={() => togglePreview(tk)} aria-label={`${listening === tk.speechId ? 'Pause' : 'Listen to'} "${tk.title}"`}>
+              {listening === tk.speechId ? '❚❚' : '▶'}
+            </button>
+            <button type="button" className="pb-pickcard-main" onClick={() => void chooseSpeech(tk.speechId)}>
+              <strong>{tk.title}</strong>
+              <span className="pb-small">{[tk.performer ? `performed by ${tk.performer}` : null, tk.voice, tk.seconds ? fmt(tk.seconds) : null].filter(Boolean).join(' · ')}</span>
+            </button>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+  const header = (
+    <>
+      <p className="pb-kicker">Challenge · Lord Ephelion · Part B · draft</p>
+      <h1>Set pictures to the words</h1>
+    </>
+  );
+  const stepBar = (
+    <nav className="pb-steps" aria-label="Steps">
+      {STEPS.map((x) => (
+        <button key={x.n} type="button" className={`pb-step${step === x.n ? ' pb-on' : ''}`} aria-current={step === x.n ? 'step' : undefined} disabled={!d && x.n > 1} onClick={() => setStep(x.n)}>
+          <span className="pb-step-n">{x.n}</span> {x.label}
+        </button>
+      ))}
+    </nav>
+  );
+  if (!d || !t) {
+    return (
+      <main className="pb-page">
+        {header}
+        {stepBar}
+        {speechStep}
+      </main>
+    );
+  }
 
   const set = (c: number[], s: Placement[], index = current) => {
     setCuts(c);
@@ -235,24 +316,54 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
 
   return (
     <main className="pb-page">
-      <p className="pb-kicker">Challenge · Lord Ephelion · Part B · draft</p>
-      <h1>Set pictures to the words</h1>
+      {header}
       <p className="pb-meta">
         The take: <Link href={d.take.href}>&ldquo;{d.take.title}&rdquo;</Link>
         {d.take.performer ? `, performed by ${d.take.performer}` : ''}
         {d.take.voice ? ` · in ${d.take.voice}` : ''} · {fmt(t.seconds)}
       </p>
-      <nav className="pb-steps" aria-label="Steps">
-        {STEPS.map((s) => (
-          <button key={s.n} type="button" className={`pb-step${step === s.n ? ' pb-on' : ''}`} aria-current={step === s.n ? 'step' : undefined} onClick={() => setStep(s.n)}>
-            <span className="pb-step-n">{s.n}</span> {s.label}
-          </button>
-        ))}
-      </nav>
+      {stepBar}
+      {step === 1 && speechStep}
+      {step === 2 && (
+        <section aria-labelledby="pb-setting-h">
+          <h2 id="pb-setting-h">2. Setting</h2>
+          <p className="pb-small">Choose where Lord Ephelion gives the speech. Its pictures are the ones you&rsquo;ll set to the words.</p>
+          <div className="pb-settings">
+            {d.scenes.map((sc) => {
+              const cover = list.scenes.find((x) => x.id === sc.id)?.cover ?? null;
+              return (
+                <button
+                  key={sc.id}
+                  type="button"
+                  className={`pb-setting${sc.id === d.scene ? ' pb-on' : ''}`}
+                  data-scene-card={sc.id}
+                  aria-pressed={sc.id === d.scene}
+                  onClick={() => {
+                    if (sc.id === d.scene) return setStep(3);
+                    if (shots.some((x) => x.pick) && !window.confirm('Change the setting? Your cuts stay, and the slots are emptied.')) return;
+                    const keep = { cuts, shots: shots.map((x) => ({ ...x, pick: '' })) };
+                    void load(d.speechId, sc.id).then(() => {
+                      if (keep.cuts.length) {
+                        setCuts(keep.cuts);
+                        setShots(keep.shots);
+                        setDirty(true);
+                      }
+                      setStep(3);
+                    });
+                  }}
+                >
+                  {cover ? <img src={cover} alt="" /> : <span className="pb-slot-none" />}
+                  <span className="pb-setting-title">{sc.title}{sc.id === d.scene ? ' · chosen' : ''}</span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
-      {step === 1 && (
+      {step === 3 && (
         <section aria-labelledby="pb-cuts-h">
-          <h2 id="pb-cuts-h">1. Cuts</h2>
+          <h2 id="pb-cuts-h">3. Cuts</h2>
           <p className="pb-small">Listen or read through the take and tap where a new shot starts: tap &ldquo;Cut&rdquo; while it plays, or tap a word. Tap a cut again to remove it.</p>
           {player}
           <div className="pb-row">
@@ -280,33 +391,11 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
         </section>
       )}
 
-      {step === 2 && (
+      {step === 4 && (
         <section aria-labelledby="pb-pics-h">
-          <h2 id="pb-pics-h">2. Pictures</h2>
+          <h2 id="pb-pics-h">4. Pictures</h2>
           <p className="pb-small">Each shot is a slot with its words. Tap a slot, then a picture, or drag a picture onto a slot. Drag a picture from one slot to another to change their order; the cuts stay.</p>
-          <div className="pb-scenes" role="group" aria-label="The scene">
-            {d.scenes.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                className={`pb-btn${s.id === d.scene ? '' : ' pb-quiet'}`}
-                aria-pressed={s.id === d.scene}
-                onClick={() => {
-                  if (s.id === d.scene) return;
-                  if (shots.some((x) => x.pick) && !window.confirm('Change the scene? Your cuts stay, and the slots are emptied.')) return;
-                  const keep = { cuts, shots: shots.map((x) => ({ ...x, pick: '' })) };
-                  void load(d.speechId, s.id).then(() => {
-                    setCuts(keep.cuts);
-                    setShots(keep.shots);
-                    setDirty(true);
-                  });
-                }}
-              >
-                {s.title}
-              </button>
-            ))}
-          </div>
-          <p className="pb-meta">Scene: {scene?.title ?? d.scene}. The pictures are ready-made by AI (GPT Image, OpenAI); you choose them and their order.</p>
+          <p className="pb-meta">Setting: {scene?.title ?? d.scene} <button type="button" className="pb-link" onClick={() => setStep(2)}>Change</button>. The pictures are ready-made by AI (GPT Image, OpenAI); you choose them and their order.</p>
           <p className={`pb-small${empty ? ' pb-warn' : ''}`} role="status">{empty ? `${empty} of ${shots.length} ${shots.length === 1 ? 'slot' : 'slots'} ${empty === 1 ? 'has' : 'have'} no picture yet.` : shots.length === 1 ? 'The slot has a picture.' : `All ${shots.length} slots have a picture.`}</p>
           <div className="pb-slots" role="list" aria-label="The shots">
             {shots.map((s, i) => (
@@ -391,9 +480,9 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
         </section>
       )}
 
-      {step === 3 && (
+      {step === 5 && (
         <section aria-labelledby="pb-fine-h">
-          <h2 id="pb-fine-h">3. Fine-tune</h2>
+          <h2 id="pb-fine-h">5. Fine-tune</h2>
           <p className="pb-small">Play it through: the strip follows the take. Tap a shot to choose it. Drag a cut&rsquo;s ⇔ to move it to another word; hold a shot and drag it onto another to change their order.</p>
           <section className="pb-player" aria-label="Play it through">
             <div className="pb-screen">
@@ -547,7 +636,7 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
               )}
               <div className="pb-row">
                 <button type="button" className="pb-btn" onClick={() => playFrom(shot.start - 0.8)}>Play this shot</button>
-                <button type="button" className="pb-btn pb-quiet" onClick={() => setStep(2)}>Change its picture</button>
+                <button type="button" className="pb-btn pb-quiet" onClick={() => setStep(4)}>Change its picture</button>
               </div>
               <div className="pb-row" role="group" aria-label="When this shot starts and ends">
                 <button type="button" className="pb-btn pb-quiet" onClick={() => retime(current - 1, -1)} disabled={current === 0 || !stepCut(t, cuts, current - 1, -1)}>Start a word sooner</button>
@@ -585,7 +674,7 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
       <div className="pb-row pb-save">
         {step > 1 && <button type="button" className="pb-btn pb-quiet" onClick={() => setStep((step - 1) as Step)}>Back</button>}
         <button type="button" className="pb-btn pb-quiet" onClick={save} disabled={busy || !dirty}>{busy ? 'Saving…' : dirty ? 'Save' : saved ? `Saved (v${saved})` : 'Saved'}</button>
-        {step < 3 && <button type="button" className="pb-btn" onClick={() => setStep((step + 1) as Step)}>Next: {STEPS[step].label}</button>}
+        {step < 5 && <button type="button" className="pb-btn" onClick={() => setStep((step + 1) as Step)}>Next: {STEPS[step].label}</button>}
       </div>
     </main>
   );
