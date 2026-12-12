@@ -61,6 +61,15 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
   const [playing, setPlaying] = useState(false);
   const audio = useRef<HTMLAudioElement | null>(null);
   const strip = useRef<HTMLDivElement | null>(null);
+  // Fine-tune: the strip's scroller, the part of the take in view (for the overview bar), and when the person last moved
+  // it themselves (the strip stops following the audio for a moment after).
+  const wrap = useRef<HTMLDivElement | null>(null);
+  const lastManual = useRef(0);
+  const miniDrag = useRef(false);
+  const [view, setView] = useState({ l: 0, w: 1 });
+  // A lifted copy of the picture being dragged, under the finger (Nate, 2026-12-11: "clearer that I am … dragging").
+  const [ghost, setGhost] = useState<{ x: number; y: number; url: string | null; label: string } | null>(null);
+  const lastWord = useRef<Element | null>(null);
   const drag = useRef<number | null>(null);
 
   const load = useCallback(async (speech: string | null, scene: string | null) => {
@@ -86,6 +95,31 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
     if (auth.kind === 'signed-in') void load(new URLSearchParams(window.location.search).get('speech'), null);
     else if (auth.kind === 'signed-out') setData('none');
   }, [auth.kind, load]);
+
+  // Fine-tune: while the take plays, the strip follows it (Nate, 2026-12-11: "As I play the audio, the timeline should
+  // move"), keeping the playhead in the left third, unless the person moved the strip in the last 2.5 seconds.
+  useEffect(() => {
+    if (step !== 3 || !playing || !data || data === 'none') return;
+    const w = wrap.current;
+    const st = strip.current;
+    if (!w || !st || Date.now() - lastManual.current < 2500) return;
+    const x = (now / data.take.timeline.seconds) * st.scrollWidth;
+    if (x < w.scrollLeft + w.clientWidth * 0.15 || x > w.scrollLeft + w.clientWidth * 0.7) w.scrollLeft = Math.max(0, x - w.clientWidth * 0.3);
+  }, [now, playing, step, data]);
+  // Cuts: while it plays, the word being spoken stays in view.
+  useEffect(() => {
+    if (step !== 1 || !playing) return;
+    const el = document.querySelector('.pb-script-word.pb-now');
+    if (el && el !== lastWord.current) {
+      lastWord.current = el;
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+  }, [now, playing, step]);
+  // The overview bar's frame: what part of the take the strip shows.
+  useEffect(() => {
+    const w = wrap.current;
+    if (step === 3 && w) setView({ l: w.scrollLeft / w.scrollWidth, w: w.clientWidth / w.scrollWidth });
+  }, [step, shots.length]);
 
   // Step 2: the chosen slot comes into view in the row of slots (a phone shows two or three at a time).
   useEffect(() => {
@@ -307,23 +341,36 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
                       const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-slot]');
                       const to = el ? Number(el.getAttribute('data-slot')) : slotDrag.to;
                       if (moved !== slotDrag.moved || to !== slotDrag.to) setSlotDrag({ ...slotDrag, moved, to });
+                      if (moved) setGhost({ x: e.clientX, y: e.clientY, url: pics[s.pick]?.url ?? null, label: `Shot ${i + 1}` });
                     }}
                     onPointerUp={() => {
                       const b = slotDrag;
                       setSlotDrag(null);
+                      setGhost(null);
                       if (b && b.moved && b.to !== b.from) set(cuts, movePick(shots, b.from, b.to), b.to);
                       else setCurrent(i);
                     }}
-                    onPointerCancel={() => setSlotDrag(null)}
+                    onPointerCancel={() => {
+                      setSlotDrag(null);
+                      setGhost(null);
+                    }}
                   />
                 ) : (
                   <span className="pb-slot-pic pb-slot-none">No picture yet</span>
                 )}
                 <span className="pb-slot-words">{wordsOf(s)}</span>
+                {i === current && <span className="pb-chosen">Chosen</span>}
+                {slotDrag?.moved && slotDrag.to === i && slotDrag.from !== i && <span className="pb-drop">Drop here</span>}
               </div>
             ))}
           </div>
-          <h3>Pictures for shot {current + 1}</h3>
+          <div className="pb-pickbar" role="status">
+            {shot?.pick && pics[shot.pick] ? <img src={pics[shot.pick].url} alt="" /> : <span className="pb-pickbar-none" />}
+            <span>
+              <strong>Tap a picture for shot {current + 1}</strong>
+              <span className="pb-pickbar-words">{shot ? wordsOf(shot) : ''}</span>
+            </span>
+          </div>
           {(['him', 'cutaway'] as const).map((kind) => {
             const list = d.library.filter((p) => p.kind === kind);
             if (!list.length) return null;
@@ -347,7 +394,7 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
       {step === 3 && (
         <section aria-labelledby="pb-fine-h">
           <h2 id="pb-fine-h">3. Fine-tune</h2>
-          <p className="pb-small">Play it through. Drag the line between two shots to move the cut to another word; drag a shot onto another to change their order. Swipe the words to scroll.</p>
+          <p className="pb-small">Play it through: the strip follows the take. Tap a shot to choose it. Drag a cut&rsquo;s ⇔ to move it to another word; hold a shot and drag it onto another to change their order.</p>
           <section className="pb-player" aria-label="Play it through">
             <div className="pb-screen">
               {showing?.pick && pics[showing.pick] ? <img src={pics[showing.pick].url} alt={`Shot ${shownNo}: ${pics[showing.pick].label}`} /> : <span className="pb-screen-empty">Shot {shownNo}: no picture yet</span>}
@@ -357,9 +404,19 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
             <p className="pb-words"><span className="pb-tag">{d.take.improvised ? 'Their words' : 'The speech'}</span> {sentence}</p>
           </section>
           {player}
-          <div className="pb-strip-wrap">
+          <div
+            className="pb-strip-wrap"
+            ref={wrap}
+            onScroll={(e) => {
+              const w = e.currentTarget;
+              setView({ l: w.scrollLeft / w.scrollWidth, w: w.clientWidth / w.scrollWidth });
+            }}
+            onPointerDown={() => (lastManual.current = Date.now())}
+            onWheel={() => (lastManual.current = Date.now())}
+          >
             <div
               className="pb-strip"
+              id="pb-strip"
               ref={strip}
               // As wide as the words need: at least 64 px a second, more when the take speaks fast (each word about 46 px).
               style={{ minWidth: `${Math.round(t.seconds * Math.max(PX_PER_SECOND, (t.words.length / Math.max(1, t.seconds)) * 46))}px` }}
@@ -384,17 +441,22 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
                     const at = xToTime(e.clientX);
                     const to = Math.max(0, shots.findIndex((x) => at >= x.start && at < x.end));
                     if (moved !== bandDrag.moved || to !== bandDrag.to) setBandDrag({ ...bandDrag, moved, to });
+                    if (moved) setGhost({ x: e.clientX, y: e.clientY, url: s.pick && pics[s.pick] ? pics[s.pick].url : null, label: `Shot ${i + 1}` });
                   }}
                   onPointerUp={() => {
                     const b = bandDrag;
                     setBandDrag(null);
+                    setGhost(null);
                     if (b && b.moved && b.to !== b.from) set(cuts, movePick(shots, b.from, b.to), b.to);
                     else {
                       setCurrent(i);
                       seek(s.start + 0.01);
                     }
                   }}
-                  onPointerCancel={() => setBandDrag(null)}
+                  onPointerCancel={() => {
+                    setBandDrag(null);
+                    setGhost(null);
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       setCurrent(i);
@@ -404,6 +466,7 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
                   aria-label={`Shot ${i + 1}, ${s.pick && pics[s.pick] ? pics[s.pick].label : 'no picture yet'}, ${fmt(s.start)} to ${fmt(s.end)}`}
                 >
                   <span>{i + 1}</span>
+                  {bandDrag?.moved && bandDrag.to === i && bandDrag.from !== i && <span className="pb-drop">Drop here</span>}
                 </button>
               ))}
               {cuts.map((c, i) => (
@@ -422,6 +485,7 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
                   aria-label={`The cut after "${wordBefore(c)}"`}
                   aria-valuenow={c}
                 >
+                  <span className="pb-cut-knob" aria-hidden>⇔</span>
                   {cutDrag === i && <span className="pb-cut-word">after &ldquo;{wordBefore(c)}&rdquo;</span>}
                 </span>
               ))}
@@ -435,6 +499,43 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
               <span className="pb-playhead" style={{ left: `${(now / t.seconds) * 100}%` }} />
             </div>
           </div>
+          {/* The whole take at a glance: tap or drag here to move the strip along it (2026-12-11, DRAFT wording). */}
+          <div
+            className="pb-mini"
+            role="scrollbar"
+            aria-orientation="horizontal"
+            aria-controls="pb-strip"
+            aria-valuenow={Math.round(view.l * 100)}
+            aria-label="The whole take: drag to move along it"
+            onPointerDown={(e) => {
+              (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+              miniDrag.current = true;
+              const w = wrap.current;
+              const box = e.currentTarget.getBoundingClientRect();
+              if (w) {
+                lastManual.current = Date.now();
+                w.scrollLeft = ((e.clientX - box.left) / box.width) * w.scrollWidth - w.clientWidth / 2;
+              }
+            }}
+            onPointerMove={(e) => {
+              if (!miniDrag.current) return;
+              const w = wrap.current;
+              const box = e.currentTarget.getBoundingClientRect();
+              if (w) {
+                lastManual.current = Date.now();
+                w.scrollLeft = ((e.clientX - box.left) / box.width) * w.scrollWidth - w.clientWidth / 2;
+              }
+            }}
+            onPointerUp={() => (miniDrag.current = false)}
+            onPointerCancel={() => (miniDrag.current = false)}
+          >
+            {shots.map((s) => (
+              <span key={s.key} className={`pb-mini-shot${s.pick ? '' : ' pb-band-empty'}`} style={{ left: `${(s.start / t.seconds) * 100}%`, width: `${((s.end - s.start) / t.seconds) * 100}%`, backgroundImage: s.pick && pics[s.pick] ? `url(${pics[s.pick].url})` : undefined }} />
+            ))}
+            <span className="pb-mini-view" style={{ left: `${view.l * 100}%`, width: `${Math.min(1, view.w) * 100}%` }} />
+            <span className="pb-mini-head" style={{ left: `${(now / t.seconds) * 100}%` }} />
+          </div>
+          <p className="pb-small pb-hint">⇠ Drag the bar above, or swipe the words, to move along the take ⇢</p>
           {shot && (
             <div className="pb-card">
               <div className="pb-shot-head">
@@ -474,6 +575,12 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
         </section>
       )}
 
+      {ghost && (
+        <div className="pb-ghost" style={{ left: ghost.x, top: ghost.y }} aria-hidden>
+          {ghost.url ? <img src={ghost.url} alt="" /> : <span className="pb-ghost-none" />}
+          <span>{ghost.label}</span>
+        </div>
+      )}
       {message && <p className="pb-note" role="status">{message}</p>}
       <div className="pb-row pb-save">
         {step > 1 && <button type="button" className="pb-btn pb-quiet" onClick={() => setStep((step - 1) as Step)}>Back</button>}
