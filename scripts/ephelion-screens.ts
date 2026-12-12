@@ -332,7 +332,7 @@ try {
     await shot('24-entry-describe-own', w === 390);
     await page.getByRole('tab', { name: 'Choose a ready picture' }).click();
     await page.locator('.er-pic', { hasText: 'Giving a speech' }).first().click();
-    await page.getByRole('button', { name: 'Enter the challenge' }).click();
+    await page.getByRole('button', { name: /^(Enter the challenge|Publish your take)$/ }).click();
     const askOrDone = await Promise.race([
       page.getByRole('button', { name: 'Enter this one instead' }).waitFor({ timeout: 20_000 }).then(() => 'ask'),
       page.locator('.er-entered').waitFor({ timeout: 20_000 }).then(() => 'done'),
@@ -366,7 +366,7 @@ try {
       // The Speech and Setting steps (2026-12-12): listen, choose a speech, then a setting.
       await page.goto(`${url}/storyboard/part-b`);
       await page.locator('[data-speech-card]').first().waitFor({ timeout: 60_000 });
-      log.speeches = await page.locator('[data-speech-card]').evaluateAll((els) => els.map((e) => e.getAttribute('data-speech-card')));
+      log.speeches = await page.locator('[data-speech-card]').evaluateAll((els) => els.map((e) => (e.textContent ?? '').replace(/\s+/g, ' ').trim()));
       log.stepsBefore = await page.locator('.pb-step').evaluateAll((els) => els.map((e) => `${e.textContent?.trim()}${(e as HTMLButtonElement).disabled ? ' (off)' : ''}`));
       await page.locator('[data-speech-card="last-five-years-v3"] .pb-listen').tap();
       await page.waitForTimeout(800);
@@ -596,7 +596,7 @@ try {
     await shot('42-passage-converted', w === 390);
     await page.locator('.er-entry').scrollIntoViewIfNeeded();
     await page.locator('.er-pic', { hasText: 'Giving a speech' }).first().click();
-    await page.getByRole('button', { name: 'Enter the challenge' }).click();
+    await page.getByRole('button', { name: /^(Enter the challenge|Publish your take)$/ }).click();
     const ask = await page.getByRole('button', { name: 'Enter this one instead' }).waitFor({ timeout: 15_000 }).then(() => true, () => false);
     if (ask) await page.getByRole('button', { name: 'Enter this one instead' }).click();
     await page.locator('.er-entered').waitFor({ timeout: 20_000 });

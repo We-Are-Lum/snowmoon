@@ -24,7 +24,9 @@ export async function GET(request: Request) {
   if (!speechId) {
     const takes = await Promise.all(PART_B.takes.map(async (t) => {
       const src = await partBSource(sql, t.speechId).catch(() => null);
-      return { speechId: t.speechId, title: speechById(t.speechId)?.title ?? t.speechId, audio: src?.take.audio ?? null, seconds: src?.take.timeline.seconds ?? null, performer: src?.take.performer ?? null, voice: src?.take.voice ?? null };
+      // The card's line (Nate, 2026-12-12): the speech's own opening sentence, word for word from its text.
+      const speech = speechById(t.speechId);
+      return { speechId: t.speechId, title: speech?.title ?? t.speechId, line: speech?.sentences[0]?.text ?? null, audio: src?.take.audio ?? null };
     }));
     return NextResponse.json({ takes: takes.filter((t) => t.audio), scenes: scenesOut() }, { headers: noStore });
   }

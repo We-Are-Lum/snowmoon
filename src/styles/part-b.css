@@ -136,3 +136,4 @@
 .pb-steps { overflow-x: visible; gap: 4px; }
 .pb-step { flex: 1 1 0; min-width: 0; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 520px) { .pb-step { font-size: 0.8rem; min-height: 40px; } .pb-step-n { display: none; } }
+.pb-pickcard-line { font-style: italic; line-height: 1.4; }
