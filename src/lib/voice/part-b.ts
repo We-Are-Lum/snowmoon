@@ -125,7 +125,7 @@ export type Placement = { key: string; pick: string; start: number; end: number 
 const round = (x: number) => Math.round(x * 100) / 100;
 
 /** The placements between the cuts, each keeping the pick of the previous placement it overlaps most (keys stay). */
-export function placementsFromCuts(seconds: number, cuts: number[], previous: Placement[], fallbackPick: string): Placement[] {
+export function placementsFromCuts(seconds: number, cuts: number[], previous: Placement[], fallbackPick: string, inherit = true): Placement[] {
   const edges = [0, ...[...new Set(cuts.map(round))].filter((c) => c > 0 && c < seconds).sort((a, b) => a - b), round(seconds)];
   const used = new Set<string>();
   const out: Placement[] = [];
@@ -141,7 +141,7 @@ export function placementsFromCuts(seconds: number, cuts: number[], previous: Pl
     if (best && most >= (end - start) / 2) {
       used.add(best.key);
       out.push({ key: best.key, pick: best.pick, start, end });
-    } else out.push({ key: newKey(out.map((x) => x.key).concat(previous.map((x) => x.key))), pick: out[out.length - 1]?.pick ?? fallbackPick, start, end });
+    } else out.push({ key: newKey(out.map((x) => x.key).concat(previous.map((x) => x.key))), pick: inherit ? (out[out.length - 1]?.pick ?? fallbackPick) : fallbackPick, start, end });
   }
   return out;
 }
@@ -205,6 +205,28 @@ export function movePick(shots: Placement[], from: number, to: number): Placemen
   return shots.map((s, i) => ({ ...s, key: order[i].key, pick: order[i].pick }));
 }
 
+/** How many shots have no picture yet (Part B's three steps, 2026-12-11: a slot can be empty until it is entered). */
+export const emptySlots = (shots: Placement[]) => shots.filter((s) => !s.pick).length;
+
+/**
+ * Step 1, Cuts (Nate, 2026-12-11: "tap where a new shot starts … Tapping a cut again removes it. No shortcuts"): a cut at a
+ * word's end goes in, or comes out if one is already there. Refused (with the reason) closer than the shortest shot to
+ * another cut or to the take's ends. The shots are rebuilt from the cuts: each keeps its picture where it overlaps most,
+ * a new shot starts empty.
+ */
+export function toggleCut(seconds: number, cuts: number[], shots: Placement[], at: number): { cuts: number[]; shots: Placement[]; added: boolean } | { error: string } {
+  const t = round(at);
+  const there = cuts.find((c) => Math.abs(c - t) < 0.05);
+  if (there !== undefined) {
+    const next = cuts.filter((c) => c !== there);
+    return { cuts: next, shots: placementsFromCuts(seconds, next, shots, '', false), added: false };
+  }
+  if (t < PART_B.minShot || t > seconds - PART_B.minShot || cuts.some((c) => Math.abs(c - t) < PART_B.minShot)) return { error: 'Too close to another cut.' };
+  if (cuts.length + 1 >= PART_B.maxShots) return { error: `At most ${PART_B.maxShots} shots.` };
+  const next = [...cuts, t].sort((a, b) => a - b);
+  return { cuts: next, shots: placementsFromCuts(seconds, next, shots, '', false), added: true };
+}
+
 /** The shot showing at a time. */
 export const placementAt = (shots: Placement[], at: number) => shots.find((s) => at >= s.start && at < s.end) ?? shots[shots.length - 1] ?? null;
 
@@ -220,7 +242,8 @@ export function checkBoard(seconds: number, sceneId: string, speechId: string, r
   if (cuts.length !== raw.cuts.length || cuts.some((c, i) => c < PART_B.minShot || c > seconds - PART_B.minShot || (i > 0 && c - cuts[i - 1] < PART_B.minShot))) return { error: 'The cuts are too close together or outside the take.' };
   if (cuts.length + 1 > PART_B.maxShots) return { error: `At most ${PART_B.maxShots} shots.` };
   const given = (raw.shots as Partial<Placement>[]).filter((s) => s && typeof s.key === 'string' && /^[a-z0-9]{1,16}$/.test(s.key) && typeof s.pick === 'string');
-  if (given.length !== raw.shots.length || given.some((s) => !lib.has(s.pick!))) return { error: 'A shot uses a picture that isn’t in this library.' };
-  const shots = placementsFromCuts(seconds, cuts, given.map((s) => ({ key: s.key!, pick: s.pick!, start: Number(s.start) || 0, end: Number(s.end) || 0 })), [...lib][0]);
+  // A shot may be empty while the person works (""); entering refuses empty shots (enterPartB).
+  if (given.length !== raw.shots.length || given.some((s) => s.pick !== '' && !lib.has(s.pick!))) return { error: 'A shot uses a picture that isn’t in this library.' };
+  const shots = placementsFromCuts(seconds, cuts, given.map((s) => ({ key: s.key!, pick: s.pick!, start: Number(s.start) || 0, end: Number(s.end) || 0 })), '', false);
   return { cuts, shots };
 }

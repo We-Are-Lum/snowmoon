@@ -348,8 +348,7 @@ try {
     await page.locator('.eph-take').waitFor({ timeout: 20_000 });
     await shot('27-take-page', w === 390);
     // Part B (2026-12-11, --only=partb): the take above stands in for the team's chosen one (VOICE_TEST_PART_B_LATEST).
-    // At 390 px by touch (CDP touch events, as a phone's finger): tap three pictures in order, stretch a cut to another
-    // word, drag a shot onto another, play this shot, save.
+    // The three steps at 390 px by touch (CDP touch events, as a phone's finger).
     if (only === 'partb') {
       const cdp = await ctx.newCDPSession(page);
       const finger = async (from: [number, number], to: [number, number], hold?: () => Promise<void>) => {
@@ -362,62 +361,88 @@ try {
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
         await page.waitForTimeout(300);
       };
-      const bands = async () => (await page.evaluate(`[...document.querySelectorAll('.pb-band')].map((b) => b.getAttribute('aria-label'))`)) as string[];
+      const log: Record<string, unknown> = {};
+      const marks = async () => (await page.locator('.pb-shotmark:not(.pb-shotmark-first)').allInnerTexts()).map((x) => x.trim());
       await page.goto(`${url}/storyboard/part-b?speech=natural-way-v2`);
-      await page.locator('.pb-strip').waitFor({ timeout: 60_000 });
-      await page.locator('.pb-screen img').waitFor({ timeout: 30_000 }).catch(() => console.log('partb: no picture on the screen'));
-      await page.waitForTimeout(1500);
-      await shot('pb-01-top');
-      const before = await bands();
+      await page.locator('.pb-steps').waitFor({ timeout: 60_000 });
+      await shot('pb-10-step1-start');
+      // Step 1: tap three words, then tap the middle cut to take it out, then "Cut" while the take plays.
+      const words = page.locator('.pb-script-word');
+      log.words = await words.count();
+      for (const k of [4, 11, 18]) await words.nth(k).tap();
+      log.afterThreeWords = await marks();
+      await page.locator('.pb-shotmark:not(.pb-shotmark-first)').nth(1).tap();
+      log.afterRemovingOne = await marks();
+      await page.evaluate(`(() => { const a = document.querySelector('audio.pb-audio'); a.currentTime = 1.2; return a.play(); })()`).catch(() => {});
+      await page.waitForTimeout(400);
+      await page.getByRole('button', { name: 'Cut', exact: true }).tap();
+      await page.evaluate(`document.querySelector('audio.pb-audio').pause()`);
+      log.afterCutButton = await marks();
+      await shot('pb-11-step1-cuts');
+      // Step 2: fill the slots by tapping pictures (each tap moves on to the next empty slot), leave the last one empty.
+      await page.getByRole('button', { name: /^Next: Pictures/ }).tap();
+      await page.locator('.pb-slots').waitFor();
+      const slots = await page.locator('.pb-slot').count();
+      log.slots = slots;
       const tiles = page.locator('.pb-tile');
-      console.log('partb: tiles', await tiles.count());
-      for (const k of [3, 7, 12]) {
+      for (const k of [0, 3, 13].slice(0, Math.max(0, slots - 1))) {
         await tiles.nth(k).scrollIntoViewIfNeeded();
         await tiles.nth(k).tap();
-        await page.waitForTimeout(250);
+        await page.waitForTimeout(200);
       }
-      const tapped = await bands();
-      await page.locator('.pb-tiles').first().scrollIntoViewIfNeeded();
-      await shot('pb-02-library');
-      await page.locator('#pb-strip-h').scrollIntoViewIfNeeded();
-      await shot('pb-03-after-three-taps');
-      // Bring the cut into view on the strip first, as a person swiping the words row would.
+      await page.locator('.pb-slots').scrollIntoViewIfNeeded();
+      log.emptyLine = await page.locator('[role="status"].pb-small').first().innerText();
+      log.emptyMarked = await page.locator('.pb-slot-empty').count();
+      await shot('pb-12-step2-one-empty');
+      // Reorder: drag slot 1's picture onto slot 3 (the cuts stay).
+      const picks = async () => (await page.locator('.pb-slot').evaluateAll((els) => els.map((e) => e.querySelector('img')?.getAttribute('alt') ?? '(empty)')));
+      log.beforeReorder = await picks();
+      // Swipe the row of slots back to the start first, as a person would (it had moved to the empty slot).
+      await page.locator('.pb-slot').nth(0).tap();
+      await page.waitForTimeout(900);
+      console.log('partb: slot boxes', JSON.stringify(await page.locator('.pb-slot').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().x)))));
+      const s1 = (await page.locator('.pb-slot img').nth(0).boundingBox())!;
+      const s3 = (await page.locator('.pb-slot').nth(2).boundingBox())!;
+      await finger([s1.x + s1.width / 2, s1.y + s1.height / 2], [Math.min(s3.x + s3.width / 2, 380), s3.y + 40], async () => { log.underFinger = await page.evaluate(`(() => { const r = document.querySelectorAll('.pb-slot img')[0].getBoundingClientRect(); const el = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return el ? el.className : null; })()`); });
+      log.afterReorder = await picks();
+      // Fill the empty one.
+      await page.locator('.pb-slot-empty').first().tap();
+      await tiles.nth(6).scrollIntoViewIfNeeded();
+      await tiles.nth(6).tap();
+      log.emptyAfterFill = await page.locator('.pb-slot-empty').count();
+      await page.locator('.pb-slots').scrollIntoViewIfNeeded();
+      await shot('pb-13-step2-filled');
+      // Step 3: stretch the first cut by finger, play this shot, save, enter, withdraw, enter again.
+      await page.getByRole('button', { name: /^Next: Fine-tune/ }).tap();
+      await page.locator('.pb-strip').waitFor();
       await page.locator('.pb-cut').first().evaluate((el) => el.scrollIntoView({ block: 'center', inline: 'center' }));
       await page.waitForTimeout(300);
       const cut = (await page.locator('.pb-cut').first().boundingBox())!;
-      const words0 = (await page.locator('.pb-cut').first().getAttribute('aria-label')) ?? '';
-      await finger([cut.x + cut.width / 2, cut.y + 30], [cut.x + cut.width / 2 + 70, cut.y + 30], async () => {
-        await shot('pb-04-stretching-a-cut');
-      });
-      const stretched = await bands();
-      const words1 = (await page.locator('.pb-cut').first().getAttribute('aria-label')) ?? '';
+      log.cutBefore = await page.locator('.pb-cut').first().getAttribute('aria-label');
+      await finger([cut.x + cut.width / 2, cut.y + 30], [cut.x + cut.width / 2 + 70, cut.y + 30], async () => { await shot('pb-14-step3-stretch'); });
+      log.cutAfter = await page.locator('.pb-cut').first().getAttribute('aria-label');
       await page.locator('.pb-band').nth(1).evaluate((el) => el.scrollIntoView({ block: 'center', inline: 'center' }));
-      await page.waitForTimeout(300);
-      const b1 = (await page.locator('.pb-band').nth(0).boundingBox())!;
-      const b3 = (await page.locator('.pb-band').nth(2).boundingBox())!;
-      // A finger on the part of shot 1 that is on screen (near its end), carried to the middle of shot 3.
-      const startX = Math.min(b1.x + b1.width - 30, 370), endX = Math.min(Math.max(b3.x + b3.width / 2, 20), 370);
-      console.log('partb: reorder finger', Math.round(startX), '→', Math.round(endX), 'bands at', Math.round(b1.x), Math.round(b1.width), Math.round(b3.x), Math.round(b3.width));
-      await finger([startX, b1.y + 32], [endX, b3.y + 32]);
-      const reordered = await bands();
-      await shot('pb-05-after-reorder');
       await page.locator('.pb-band').nth(1).tap();
-      const start2 = Number(((await page.locator('.pb-band').nth(1).getAttribute('aria-label')) ?? '').match(/(\d+):(\d+\.\d) to/)?.slice(1).reduce((m, x, k) => (k === 0 ? Number(x) * 60 : m + Number(x)), 0));
+      const start = Number(((await page.locator('.pb-band').nth(1).getAttribute('aria-label')) ?? '').match(/(\d+):(\d+\.\d) to/)?.slice(1).reduce((m, x, k) => (k === 0 ? Number(x) * 60 : m + Number(x)), 0));
       await page.getByRole('button', { name: 'Play this shot' }).tap();
       await page.waitForTimeout(400);
-      const played = await page.evaluate(`(() => { const a = document.querySelector('audio.pb-audio'); return { t: Math.round(a.currentTime * 100) / 100, paused: a.paused }; })()`);
-      (played as Record<string, unknown>).shotStart = start2;
-      (played as Record<string, unknown>).expected = `about ${Math.max(0, start2 - 0.8).toFixed(1)} to ${(Math.max(0, start2 - 0.8) + 0.6).toFixed(1)} s`;
-      await page.locator('.pb-player').scrollIntoViewIfNeeded();
-      await shot('pb-06-play-this-shot');
+      log.playThisShot = { ...(await page.evaluate(`(() => { const a = document.querySelector('audio.pb-audio'); return { t: Math.round(a.currentTime * 100) / 100, paused: a.paused }; })()`)) as object, shotStart: start };
+      await page.evaluate(`document.querySelector('audio.pb-audio').pause()`);
       await page.getByRole('button', { name: 'Save', exact: true }).tap();
-      await page.getByRole('button', { name: /Saved \(version/ }).waitFor({ timeout: 15_000 }).catch(() => console.log('partb: not saved'));
-      await shot('pb-07-saved', true);
-      console.log('partb: before', JSON.stringify(before));
-      console.log('partb: after three taps', JSON.stringify(tapped));
-      console.log('partb: cut before/after the stretch', JSON.stringify([words0, words1]), JSON.stringify(stretched));
-      console.log('partb: after dragging shot 1 onto shot 3', JSON.stringify(reordered));
-      console.log('partb: play this shot', JSON.stringify(played));
+      await page.getByRole('button', { name: /^Saved \(v/ }).waitFor({ timeout: 15_000 }).catch(() => (log.saved = 'not saved'));
+      const enterBtn = page.getByRole('button', { name: /^Enter version/ });
+      await enterBtn.scrollIntoViewIfNeeded();
+      await enterBtn.tap();
+      await page.getByText(/is entered\./).waitFor({ timeout: 15_000 }).catch(() => (log.entered = 'not entered'));
+      log.enteredLine = await page.locator('.pb-note').first().innerText().catch(() => '');
+      await shot('pb-15-step3-entered');
+      await page.getByRole('button', { name: 'Withdraw it' }).tap();
+      await page.getByText(/^Entering sends your saved storyboard/).waitFor({ timeout: 15_000 }).catch(() => (log.withdrawn = 'not withdrawn'));
+      await page.getByRole('button', { name: /^Enter version/ }).tap();
+      await page.getByText(/is entered\./).waitFor({ timeout: 15_000 }).catch(() => (log.enteredAgain = 'not entered again'));
+      log.enteredAgainLine = await page.locator('.pb-note').first().innerText().catch(() => '');
+      await shot('pb-16-step3-entered-again', true);
+      for (const [k, v] of Object.entries(log)) console.log(`partb: ${k}`, JSON.stringify(v));
       console.log('partb', errors.length ? `page errors: ${errors.join(' | ')}` : 'no page errors');
       await ctx.close();
       continue;

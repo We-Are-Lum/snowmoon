@@ -1756,6 +1756,13 @@ for (const id of Object.values(VOICE.models)) {
   check('PB. the study\'s library: 12 shots of him (the 3 published first), then The natural way of things\' 4 world shots (the two in Glasscrown marked Invented); the commercial\'s 12 (no monitor) and the same 4', lib.length === 16 && lib.slice(0, 3).every((x) => 'public' in x.src) && lib.slice(12).every((x) => x.kind === 'cutaway') && lib.filter((x) => x.invented).length === 2 && P.libraryFor('study', 'doing-fine-v2').length === 12 && P.libraryFor('commercial', 'natural-way-v2').length === 16 && !P.libraryFor('commercial', 'natural-way-v2').some((x) => x.id === 'commercial-monitor'));
   check('PB. the library is published (Nate, 2026-12-11): every picture at a public address, each new one under media.snowmoon.party/library/part-b/ with its sha256, and every one with a recipe', lib.every((x) => 'public' in x.src) && lib.slice(3).every((x) => 'public' in x.src && /^https:\/\/media\.snowmoon\.party\/library\/part-b\/[a-z0-9-]+-[0-9a-f]{64}\.jpg$/.test(x.src.public)) && P.libraryFor('commercial', 'natural-way-v2').every((x) => P.recipeUrl(x.id) !== null));
   const sec = 20;
+  {
+    const one = P.placementsFromCuts(sec, [], [], '', false);
+    let r1 = P.toggleCut(sec, [], one, 8);
+    check('PB. step 1: a cut at a word goes in and makes a new, empty shot; tapping it again takes it out', !('error' in r1) && r1.added && r1.shots.length === 2 && r1.shots.every((x) => x.pick === '') && (() => { const r2 = P.toggleCut(sec, (r1 as { cuts: number[] }).cuts, (r1 as { shots: import('../src/lib/voice/part-b').Placement[] }).shots, 8); return !('error' in r2) && !r2.added && r2.cuts.length === 0; })());
+    r1 = P.toggleCut(sec, [8], [{ key: 'p1', pick: 'study-wide', start: 0, end: 8 }, { key: 'p2', pick: 'study-low', start: 8, end: 20 }], 14);
+    check('PB. ... the shots that were there keep their pictures, the new one starts empty; too close to a cut is refused', !('error' in r1) && r1.shots.map((x) => x.pick).join() === 'study-wide,study-low,' && 'error' in P.toggleCut(sec, [8], [], 8.2) && P.emptySlots(r1.shots) === 1);
+  }
   let b = { cuts: [] as number[], shots: P.placementsFromCuts(sec, [], [], 'study-wide') };
   check('PB. a first board is the whole take on the wide', b.shots.length === 1 && b.shots[0].start === 0 && b.shots[0].end === 20 && b.shots[0].pick === 'study-wide');
   let a = P.addAt(sec, b.cuts, b.shots, 8, 'study-eyes');
@@ -1790,15 +1797,16 @@ for (const id of Object.values(VOICE.models)) {
   r = await get(GARANCE, '?speech=natural-way-v2');
   const g = (await r.json()) as { take: { audio: string; sentences: unknown[]; timeline: { seconds: number; words: unknown[] } }; scene: string; library: { id: string; url: string }[]; board: { version: number; shots: { pick: string }[] } };
   check('PB. anyone it is open to (here an admin who isn\'t the performer) opens the take: its public audio, its spoken sentences, its timed words', r.status === 200 && /takes\/.+\/audio-0-c+\.mp3$/.test(g.take.audio) && g.take.sentences.length === 2 && g.take.timeline.seconds === 20 && g.take.timeline.words.length === 20, String(r.status));
-  check('PB. ... the study\'s library (published pictures by their public address, the others through the signed-in route) and a first board on its wide', g.scene === 'study' && g.library.length === 16 && g.library[0].url.startsWith('https://pictures.snowmoon.party/') && g.library[3].url.startsWith('https://media.snowmoon.party/library/part-b/study-ecu-') && g.board.version === 0 && g.board.shots[0].pick === 'study-wide');
+  check('PB. ... the study\'s library (published pictures by their public address, the others through the signed-in route) and a first board on its wide', g.scene === 'study' && g.library.length === 16 && g.library[0].url.startsWith('https://pictures.snowmoon.party/') && g.library[3].url.startsWith('https://media.snowmoon.party/library/part-b/study-ecu-') && g.board.version === 0 && g.board.shots.length === 1 && g.board.shots[0].pick === '');
   {
     const c = (await (await get(GARANCE, '?speech=natural-way-v2&scene=commercial')).json()) as { scene: string; library: { id: string }[]; board: { version: number; shots: { pick: string }[] } };
-    check('PB. choosing the commercial: its 12 shots and the speech\'s 4 world shots, a first board on its wide', c.scene === 'commercial' && c.library.length === 16 && c.board.version === 0 && c.board.shots[0].pick === 'commercial-wide');
+    check('PB. choosing the commercial: its 12 shots and the speech\'s 4 world shots, a first board of one empty shot (no shortcuts)', c.scene === 'commercial' && c.library.length === 16 && c.board.version === 0 && c.board.shots[0].pick === '');
   }
   check('PB. someone it isn\'t open to gets not-found', (await get(901, '?speech=natural-way-v2')).status === 404 || (await get(901, '?speech=natural-way-v2')).status === 401);
   check('PB. a speech with no chosen take is not found', (await get(NATE, '?speech=doing-fine-v2')).status === 404);
   const save = (fid: number, body: Record<string, unknown>) => pb.POST(as(fid, { method: 'POST', body: JSON.stringify({ speech: 'natural-way-v2', scene: 'study', ...body }) }));
   const placed = P.addAt(20, [], g.board.shots as never, 10, 'study-low');
+  placed.shots[0] = { ...placed.shots[0], pick: 'study-wide' }; // the first board's one shot starts empty (no shortcuts)
   r = await save(GARANCE, { cuts: placed.cuts, shots: placed.shots });
   const s1 = (await r.json()) as { version: number; shots: { pick: string }[] };
   check('PB. a board saves as the person\'s version 1, on the take\'s draft, marked Part B', r.status === 200 && s1.version === 1 && s1.shots[1].pick === 'study-low' && (await sql`select count(*)::int n from studio.voice_boards where draft_id = ${dr} and fid = ${GARANCE} and scene->>'partB' = 'study'`)[0].n === 1);
@@ -1815,17 +1823,22 @@ for (const id of Object.values(VOICE.models)) {
   // Entering (0065_part_b_entries; on since 2026-12-11).
   const en = await route('part-b/enter');
   const enter = (fid: number, version: unknown) => en.POST(as(fid, { method: 'POST', body: JSON.stringify({ speech: 'natural-way-v2', version }) }));
+  await save(GARANCE, { cuts: [10], shots: [{ key: 'p1', pick: 'study-wide', start: 0, end: 10 }, { key: 'p2', pick: '', start: 10, end: 20 }] });
+  {
+    const gap = await enter(GARANCE, 2);
+    check('PB. a storyboard with an empty shot saves, and can\'t be entered (400, in words)', gap.status === 400 && ((await gap.json()) as { reason?: string }).reason === 'empty');
+  }
   r = await enter(GARANCE, 1);
   check('PB. entering a saved version records it as the person\'s entry', r.status === 200 && ((await r.json()) as { entered: { version: number } }).entered.version === 1 && ((await (await get(GARANCE, '?speech=natural-way-v2')).json()) as { entries: boolean; entered: { version: number } | null }).entered?.version === 1);
   check('PB. ... refused: a version never saved, or someone else\'s (here Nate has no version 2)', (await enter(GARANCE, 9)).status === 400 && (await enter(NATE, 2)).status === 400);
   await save(GARANCE, { cuts: [], shots: [{ key: 'p1', pick: 'study-low', start: 0, end: 20 }] });
-  r = await enter(GARANCE, 2);
+  r = await enter(GARANCE, 3);
   check('PB. entering again replaces the entry; the one before is kept, withdrawn', r.status === 200 && (await sql`select count(*)::int n from studio.part_b_entries where fid = ${GARANCE} and withdrawn_at is null`)[0].n === 1 && (await sql`select count(*)::int n from studio.part_b_entries where fid = ${GARANCE}`)[0].n === 2);
   // The database's own refusals (a second live entry, a rewrite, a delete) are tested on a real Postgres:
   // scripts/test-part-b-entries.ts (in-memory PGlite shares one session between connections, so a refused insert here
   // upsets the next statements).
   r = await boards.DELETE(as(GARANCE, { method: 'DELETE' }, `http://localhost/api/voice/boards?draft=${dr}`));
-  check('PB. a storyboard someone has entered in Part B can\'t be removed (409, in words), and nothing is deleted', r.status === 409 && (await sql`select count(*)::int n from studio.voice_boards where draft_id = ${dr} and fid = ${GARANCE}`)[0].n === 2);
+  check('PB. a storyboard someone has entered in Part B can\'t be removed (409, in words), and nothing is deleted', r.status === 409 && (await sql`select count(*)::int n from studio.voice_boards where draft_id = ${dr} and fid = ${GARANCE}`)[0].n === 3);
   r = await en.DELETE(as(GARANCE, { method: 'DELETE' }, 'http://localhost/api/voice/part-b/enter?speech=natural-way-v2'));
   check('PB. withdrawing leaves no live entry', r.status === 200 && (await sql`select count(*)::int n from studio.part_b_entries where fid = ${GARANCE} and withdrawn_at is null`)[0].n === 0, `${r.status} ${await r.clone().text().catch(() => '')}`);
   await sql`update studio.voice_publications set hidden_at = now(), hidden_by = ${GARANCE}, hidden_role = 'moderator' where id = ${takeId}`;
