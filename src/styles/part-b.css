@@ -58,3 +58,37 @@
 .pb-word-low { top: 22px; }
 .pb-cut-on { z-index: 6; }
 .pb-cut-on .pb-cut-word { z-index: 7; }
+/* Three steps (2026-12-11): the stepper, step 1's script with its cuts, step 2's slots. */
+.pb-steps { display: flex; gap: 6px; margin: 12px 0 16px; position: sticky; top: 0; z-index: 8; background: var(--paper, #f4f2ed); padding: 6px 0; }
+.pb-step { flex: 1; min-height: 44px; border: 1px solid var(--rule, #dad6cc); border-radius: 8px; background: transparent; color: var(--ink, #1c1c1c); font: inherit; cursor: pointer; }
+.pb-step.pb-on { background: var(--ink, #1c1c1c); color: var(--card, #fff); border-color: var(--ink, #1c1c1c); }
+.pb-step-n { font-family: var(--font-mono, monospace); font-size: 12px; margin-right: 4px; }
+.pb-cut-btn { min-width: 120px; font-size: 1.1rem; }
+.pb-script { line-height: 2.4; margin: 8px 0 16px; }
+.pb-script-item { white-space: normal; }
+.pb-script-word { font: inherit; background: none; border: 0; padding: 4px 3px; margin: 0; color: var(--ink, #1c1c1c); cursor: pointer; border-radius: 4px; }
+.pb-script-word.pb-now { background: var(--accent, #2f6b3f); color: #fff; }
+.pb-shotmark { display: inline-block; font-family: var(--font-mono, monospace); font-size: 12px; padding: 2px 8px; margin: 0 4px; border-radius: 12px; border: 1px solid var(--ink, #1c1c1c); background: var(--ink, #1c1c1c); color: var(--card, #fff); cursor: pointer; vertical-align: middle; }
+.pb-shotmark-first { background: transparent; color: var(--ink, #1c1c1c); cursor: default; }
+.pb-warn { color: #b3261e; }
+.pb-slots { display: flex; gap: 10px; overflow-x: auto; padding: 6px 2px 12px; -webkit-overflow-scrolling: touch; }
+.pb-slot { flex: 0 0 150px; border: 2px solid var(--rule, #dad6cc); border-radius: 8px; background: var(--card, #faf9f5); padding: 6px; position: relative; cursor: pointer; }
+.pb-slot.pb-on { border-color: var(--accent, #2f6b3f); }
+.pb-slot.pb-target { outline: 3px dashed var(--accent, #2f6b3f); }
+.pb-slot.pb-lift { opacity: 0.55; }
+.pb-slot-empty { border-style: dashed; border-color: #b3261e; }
+.pb-slot.pb-slot-empty.pb-on { border-color: var(--accent, #2f6b3f); }
+.pb-slot-n { position: absolute; left: 10px; top: 10px; background: rgba(6, 6, 8, 0.7); color: #fff; font-size: 12px; padding: 0 5px; border-radius: 3px; z-index: 1; }
+.pb-slot-pic { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; touch-action: none; user-select: none; }
+.pb-slot-none { display: flex; align-items: center; justify-content: center; background: #2a2a2e; color: #d8d6cf; font-size: 12px; }
+.pb-slot-words { display: block; font-size: 12px; line-height: 1.35; margin-top: 6px; max-height: 4.1em; overflow: hidden; }
+.pb-band-empty { background: repeating-linear-gradient(45deg, #2a2a2e, #2a2a2e 6px, #3a3a40 6px, #3a3a40 12px); }
+.pb-lib-h { margin-top: 10px; }
+/* Whatever scrolls into view stops below the sticky step bar (2026-12-11: the bar covered the slots, and took the finger). */
+.pb-page section, .pb-slots, .pb-slot, .pb-strip-wrap, .pb-card { scroll-margin-top: 76px; }
+/* The Fine-tune strip as a filmstrip (Nate, 2026-12-11): each shot's picture repeated whole along it at its own shape,
+   side by side from the shot's start, the last one cut off at the cut; a shot shorter than one thumbnail shows its
+   left part, never a squeezed or cropped-to-a-band picture. */
+.pb-band { background-repeat: repeat-x; background-size: auto 100%; background-position: left top; }
+.pb-band > span, .pb-cut, .pb-cut-word, .pb-playhead { z-index: 3; }
+.pb-cut.pb-cut-on { z-index: 6; }

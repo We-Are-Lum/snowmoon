@@ -2,7 +2,7 @@ import 'server-only';
 import type postgres from 'postgres';
 import { saveBoard } from './board-store';
 import type { Timeline } from './board';
-import { libraryFor, PART_B, partBScene, partBTake, checkBoard, placementsFromCuts, type Placement } from './part-b';
+import { libraryFor, recipeUrl, PART_B, partBScene, partBTake, checkBoard, placementsFromCuts, type Placement } from './part-b';
 import { takePublication } from './takes';
 import { voiceTestOn, voiceTestPerson } from './flag';
 import { NextResponse } from 'next/server';
@@ -56,10 +56,10 @@ export async function latestPartB(sql: Sql, draftId: string, fid: number) {
   return b ? { version: b.version as number, cuts: b.cuts as number[], shots: b.shots as Placement[], sceneId: String((b.scene as { partB: string }).partB) } : null;
 }
 
-/** A first board: the whole take on the scene's first picture (its wide). */
+/** A first board: one shot over the whole take, no picture yet, no cuts (Nate, 2026-12-11: "No shortcuts"). */
 export function startingBoard(seconds: number, sceneId: string) {
-  const first = partBScene(sceneId)?.pictures[0]?.id ?? '';
-  return { cuts: [] as number[], shots: placementsFromCuts(seconds, [], [], first) };
+  void sceneId;
+  return { cuts: [] as number[], shots: placementsFromCuts(seconds, [], [], '', false) };
 }
 
 export async function savePartB(sql: Sql, fid: number, speechId: string, raw: { scene?: unknown; cuts?: unknown; shots?: unknown }) {
@@ -75,7 +75,7 @@ export async function savePartB(sql: Sql, fid: number, speechId: string, raw: { 
 }
 
 export const libraryOut = (sceneId: string, speechId: string) =>
-  libraryFor(sceneId, speechId).map((p) => ({ id: p.id, label: p.label, kind: p.kind, invented: p.invented === true, url: 'public' in p.src ? p.src.public : `/api/voice/part-b/library/${p.id}` }));
+  libraryFor(sceneId, speechId).map((p) => ({ id: p.id, label: p.label, kind: p.kind, invented: p.invented === true, recipe: recipeUrl(p.id), url: 'public' in p.src ? p.src.public : `/api/voice/part-b/library/${p.id}` }));
 
 export const scenesOut = () => PART_B.scenes.map((s) => ({ id: s.id, title: s.title, cover: libraryOut(s.id, '')[0]?.url ?? null }));
 
@@ -95,8 +95,11 @@ export async function enterPartB(sql: Sql, fid: number, raw: { speech?: unknown;
   const src = await partBSource(sql, speechId);
   if (!src) return { status: 404, json: { error: 'Not found' } };
   const version = Number(raw.version);
-  const [b] = Number.isInteger(version) ? await sql`select scene->>'partB' as scene from studio.voice_boards where draft_id = ${src.draftId} and fid = ${fid} and version = ${version} and scene->>'partB' is not null` : [];
+  const [b] = Number.isInteger(version) ? await sql`select scene->>'partB' as scene, shots from studio.voice_boards where draft_id = ${src.draftId} and fid = ${fid} and version = ${version} and scene->>'partB' is not null` : [];
   if (!b) return { status: 400, json: { error: 'Save the storyboard first, then enter it.' } };
+  // No entering with gaps (Nate, 2026-12-11): every shot needs a picture. DRAFT wording.
+  const empty = (b.shots as Placement[]).filter((s) => !s.pick).length;
+  if (empty) return { status: 400, json: { error: `Every shot needs a picture before you enter: ${empty} ${empty === 1 ? 'is' : 'are'} empty.`, reason: 'empty' } };
   try {
     await sql.begin(async (tx) => {
       await tx`update studio.part_b_entries set withdrawn_at = now() where fid = ${fid} and speech_id = ${speechId} and withdrawn_at is null`;
