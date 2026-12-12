@@ -1754,7 +1754,7 @@ for (const id of Object.values(VOICE.models)) {
   const P = await import('../src/lib/voice/part-b');
   const lib = P.libraryFor('study', 'natural-way-v2');
   check('PB. the study\'s library: 12 shots of him (the 3 published first), then The natural way of things\' 4 world shots (the two in Glasscrown marked Invented); the commercial\'s 12 (no monitor) and the same 4', lib.length === 16 && lib.slice(0, 3).every((x) => 'public' in x.src) && lib.slice(12).every((x) => x.kind === 'cutaway') && lib.filter((x) => x.invented).length === 2 && P.libraryFor('study', 'doing-fine-v2').length === 12 && P.libraryFor('commercial', 'natural-way-v2').length === 16 && !P.libraryFor('commercial', 'natural-way-v2').some((x) => x.id === 'commercial-monitor'));
-  check('PB. every private library picture has its key under voice-library/part-b/ with its own sha256', lib.filter((x) => 'key' in x.src).every((x) => 'key' in x.src && x.src.key === `voice-library/part-b/${x.id}-${x.src.sha256}.jpg`));
+  check('PB. the library is published (Nate, 2026-12-11): every picture at a public address, each new one under media.snowmoon.party/library/part-b/ with its sha256, and every one with a recipe', lib.every((x) => 'public' in x.src) && lib.slice(3).every((x) => 'public' in x.src && /^https:\/\/media\.snowmoon\.party\/library\/part-b\/[a-z0-9-]+-[0-9a-f]{64}\.jpg$/.test(x.src.public)) && P.libraryFor('commercial', 'natural-way-v2').every((x) => P.recipeUrl(x.id) !== null));
   const sec = 20;
   let b = { cuts: [] as number[], shots: P.placementsFromCuts(sec, [], [], 'study-wide') };
   check('PB. a first board is the whole take on the wide', b.shots.length === 1 && b.shots[0].start === 0 && b.shots[0].end === 20 && b.shots[0].pick === 'study-wide');
@@ -1790,7 +1790,7 @@ for (const id of Object.values(VOICE.models)) {
   r = await get(GARANCE, '?speech=natural-way-v2');
   const g = (await r.json()) as { take: { audio: string; sentences: unknown[]; timeline: { seconds: number; words: unknown[] } }; scene: string; library: { id: string; url: string }[]; board: { version: number; shots: { pick: string }[] } };
   check('PB. anyone it is open to (here an admin who isn\'t the performer) opens the take: its public audio, its spoken sentences, its timed words', r.status === 200 && /takes\/.+\/audio-0-c+\.mp3$/.test(g.take.audio) && g.take.sentences.length === 2 && g.take.timeline.seconds === 20 && g.take.timeline.words.length === 20, String(r.status));
-  check('PB. ... the study\'s library (published pictures by their public address, the others through the signed-in route) and a first board on its wide', g.scene === 'study' && g.library.length === 16 && g.library[0].url.startsWith('https://pictures.snowmoon.party/') && g.library[3].url === '/api/voice/part-b/library/study-ecu' && g.board.version === 0 && g.board.shots[0].pick === 'study-wide');
+  check('PB. ... the study\'s library (published pictures by their public address, the others through the signed-in route) and a first board on its wide', g.scene === 'study' && g.library.length === 16 && g.library[0].url.startsWith('https://pictures.snowmoon.party/') && g.library[3].url.startsWith('https://media.snowmoon.party/library/part-b/study-ecu-') && g.board.version === 0 && g.board.shots[0].pick === 'study-wide');
   {
     const c = (await (await get(GARANCE, '?speech=natural-way-v2&scene=commercial')).json()) as { scene: string; library: { id: string }[]; board: { version: number; shots: { pick: string }[] } };
     check('PB. choosing the commercial: its 12 shots and the speech\'s 4 world shots, a first board on its wide', c.scene === 'commercial' && c.library.length === 16 && c.board.version === 0 && c.board.shots[0].pick === 'commercial-wide');
@@ -1809,15 +1809,9 @@ for (const id of Object.values(VOICE.models)) {
   const B = await import('../src/lib/voice/board-store');
   check('PB. a Part B board never shows up as the take\'s Phase 2 storyboard (latestBoard skips it)', (await B.latestBoard(sql, dr, NATE)) === null);
   check('PB. the take is untouched: still live and published', (await sql`select count(*)::int n from studio.voice_publications where id = ${takeId} and taken_down_at is null and hidden_at is null`)[0].n === 1);
-  // The private library picture, from the local store (as the private bucket on Vercel).
-  const ecu = P.libraryPicture('study-ecu')!;
-  const key = 'key' in ecu.src ? ecu.src.key : '';
-  const { putAudio } = await import('../src/lib/voice/store');
-  await putAudio(key, new Uint8Array([0xff, 0xd8, 0xff, 1, 2, 3]));
+  // The library is published (2026-12-11): the private route has nothing to serve, to anyone.
   r = await lr.GET(as(GARANCE, {}, 'http://localhost/api/voice/part-b/library/study-ecu'), { params: Promise.resolve({ id: 'study-ecu' }) });
-  check('PB. a private library picture is served, with the sign-in, to whom Part B is open', r.status === 200 && r.headers.get('content-type') === 'image/jpeg' && /private/.test(r.headers.get('cache-control') ?? ''));
-  const r901 = await lr.GET(as(901, {}, 'http://localhost/api/voice/part-b/library/study-ecu'), { params: Promise.resolve({ id: 'study-ecu' }) });
-  check('PB. ... to no one else, and a published one or an unknown id isn\'t served here', r901.status !== 200 && (await lr.GET(as(NATE, {}, 'http://localhost/api/voice/part-b/library/study-wide'), { params: Promise.resolve({ id: 'study-wide' }) })).status === 404 && (await lr.GET(as(NATE, {}, 'http://localhost/api/voice/part-b/library/x'), { params: Promise.resolve({ id: 'x' }) })).status === 404);
+  check('PB. a published library picture isn\'t served by the private route (its tile uses the public address)', r.status === 404 && (await lr.GET(as(NATE, {}, 'http://localhost/api/voice/part-b/library/x'), { params: Promise.resolve({ id: 'x' }) })).status === 404);
   // Entering (0065_part_b_entries; on since 2026-12-11).
   const en = await route('part-b/enter');
   const enter = (fid: number, version: unknown) => en.POST(as(fid, { method: 'POST', body: JSON.stringify({ speech: 'natural-way-v2', version }) }));

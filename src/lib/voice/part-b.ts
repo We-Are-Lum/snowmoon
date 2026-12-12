@@ -28,6 +28,19 @@ export type PartBScene = { id: string; title: string; pictures: LibraryPicture[]
 export type PartBTake = { speechId: string; publicationId: string };
 
 const priv = (id: string, sha256: string): LibraryPicture['src'] => ({ key: `voice-library/part-b/${id}-${sha256}.jpg`, sha256 });
+/**
+ * Published by Nate on 2026-12-11 ("Option 3: publish the library now"): the library's pictures at a permanent public
+ * address on the media host, each checked against its sha256 when published. The private key form (priv) stays for a
+ * later library kept private until it is published.
+ */
+const lib = (id: string, sha256: string): LibraryPicture['src'] => ({ public: `https://media.snowmoon.party/library/part-b/${id}-${sha256}.jpg` });
+/** Each library picture's recipe, as made (prompt, references, model, cost): the file in the public repository. */
+const VERSIONS: Record<string, string> = { 'study-ecu': 'v2', 'study-profile-medium': 'v2', 'study-profile-close': 'v2', 'study-34-left-medium': 'v2', 'study-34-right-close': 'v2', 'study-low': 'v2', 'study-high': 'v2', 'study-eyes': 'v2', 'study-mouth': 'v2', 'commercial-wide': 'v1', 'commercial-ecu': 'v1', 'commercial-profile-medium': 'v2', 'commercial-profile-close': 'v2', 'commercial-34-left-medium': 'v1', 'commercial-34-right-close': 'v1', 'commercial-low': 'v1', 'commercial-high': 'v1', 'commercial-eyes': 'v1', 'commercial-mouth': 'v1', 'cut-natural-way-dishes': 'v4', 'cut-natural-way-table': 'v2', 'cut-natural-way-clinic': 'v5', 'cut-natural-way-north': 'v4' };
+export const recipeUrl = (id: string): string | null => {
+  const ready: Record<string, string> = { 'study-wide': 'ede704e0-9d1e-44bc-b51b-fbb78740cae7', 'study-medium': '6e971900-b014-4a3b-9d3b-91a4609f4935', 'study-close': '4c6ef8cf-4322-4447-9edf-e8e557d0f33c', 'commercial-medium': '0c840caa-c9ae-488d-aebd-f8b31624e027', 'commercial-close': '7e62ff23-f601-42a4-a3c6-fd0ccae18761' };
+  if (ready[id]) return `/image/${ready[id]}`;
+  return VERSIONS[id] ? `https://github.com/We-Are-Lum/snowmoon/blob/main/adaptations/ephelion/part-b-libraries/recipes/${id}-${VERSIONS[id]}.recipe.json` : null;
+};
 const pub = (hex: string): LibraryPicture['src'] => ({ public: `https://pictures.snowmoon.party/images/readers/${hex}.jpg` });
 
 export const PART_B = {
@@ -42,34 +55,34 @@ export const PART_B = {
         { id: 'study-wide', label: 'Wide', kind: 'him', src: pub('e88a11cd3b74084e39c9825c095c930c') },
         { id: 'study-medium', label: 'Medium', kind: 'him', src: pub('3bd1688e62cf6433c763e84955e0d791') },
         { id: 'study-close', label: 'Close-up', kind: 'him', src: pub('b2a641ab16acd023b13b6a575903ec86') },
-        { id: 'study-ecu', label: 'Extreme close-up', kind: 'him', src: priv('study-ecu', '6deb6116d17f6634c688c8e8c8eeafa1b7a29f2f376eee9e1e8abfa226678e50') },
+        { id: 'study-ecu', label: 'Extreme close-up', kind: 'him', src: lib('study-ecu', '6deb6116d17f6634c688c8e8c8eeafa1b7a29f2f376eee9e1e8abfa226678e50') },
 
-        { id: 'study-profile-medium', label: 'Profile, medium', kind: 'him', src: priv('study-profile-medium', '07881e1a68b05ac0ba6c1ffdef47e14f3677d3461d2fefe64f9a4c5f3c27fcac') },
-        { id: 'study-profile-close', label: 'Profile, close-up', kind: 'him', src: priv('study-profile-close', '200eee59e62f1643c584b4e69e81f694428ddd38ab144b35adbe802ea821e77f') },
-        { id: 'study-34-left-medium', label: 'From his left, medium', kind: 'him', src: priv('study-34-left-medium', 'eaeb0a692299144820dc35f7fe60eb364d447de52342052e2923afc9abc99704') },
-        { id: 'study-34-right-close', label: 'From his right, close-up', kind: 'him', src: priv('study-34-right-close', '0d8dd9501c72d0021ea437aa0839a5ce00c96fa4e71ed8d1180f9f9ed43a0adc') },
-        { id: 'study-low', label: 'Low angle', kind: 'him', src: priv('study-low', 'b6191a9f73447eae62f29f7bfca8144bdc24ce278ba66d386588fde99c8feefc') },
-        { id: 'study-high', label: 'High angle', kind: 'him', src: priv('study-high', '2158f4a9b3310c923148e04e0c7556022b569e774796bcdc470ebbd0e69bba42') },
-        { id: 'study-eyes', label: 'Eyes', kind: 'him', src: priv('study-eyes', 'e82fcb137e85941b176b026aa701ed71f0275b9650a286d102218dbb14046f51') },
-        { id: 'study-mouth', label: 'Mouth', kind: 'him', src: priv('study-mouth', '9814c6167e700dcab00bae4a2e76c21470a082aa35e8a6d820e01531ca100ec5') },
+        { id: 'study-profile-medium', label: 'Profile, medium', kind: 'him', src: lib('study-profile-medium', '07881e1a68b05ac0ba6c1ffdef47e14f3677d3461d2fefe64f9a4c5f3c27fcac') },
+        { id: 'study-profile-close', label: 'Profile, close-up', kind: 'him', src: lib('study-profile-close', '200eee59e62f1643c584b4e69e81f694428ddd38ab144b35adbe802ea821e77f') },
+        { id: 'study-34-left-medium', label: 'From his left, medium', kind: 'him', src: lib('study-34-left-medium', 'eaeb0a692299144820dc35f7fe60eb364d447de52342052e2923afc9abc99704') },
+        { id: 'study-34-right-close', label: 'From his right, close-up', kind: 'him', src: lib('study-34-right-close', '0d8dd9501c72d0021ea437aa0839a5ce00c96fa4e71ed8d1180f9f9ed43a0adc') },
+        { id: 'study-low', label: 'Low angle', kind: 'him', src: lib('study-low', 'b6191a9f73447eae62f29f7bfca8144bdc24ce278ba66d386588fde99c8feefc') },
+        { id: 'study-high', label: 'High angle', kind: 'him', src: lib('study-high', '2158f4a9b3310c923148e04e0c7556022b569e774796bcdc470ebbd0e69bba42') },
+        { id: 'study-eyes', label: 'Eyes', kind: 'him', src: lib('study-eyes', 'e82fcb137e85941b176b026aa701ed71f0275b9650a286d102218dbb14046f51') },
+        { id: 'study-mouth', label: 'Mouth', kind: 'him', src: lib('study-mouth', '9814c6167e700dcab00bae4a2e76c21470a082aa35e8a6d820e01531ca100ec5') },
       ],
     },
     {
       id: 'commercial',
       title: 'On a TV commercial',
       pictures: [
-        { id: 'commercial-wide', label: 'Wide', kind: 'him', src: priv('commercial-wide', '1048209c5d58b1468fb701a8dd782fda6361c8c839559f0e471f1fe78ab099ee') },
+        { id: 'commercial-wide', label: 'Wide', kind: 'him', src: lib('commercial-wide', '1048209c5d58b1468fb701a8dd782fda6361c8c839559f0e471f1fe78ab099ee') },
         { id: 'commercial-medium', label: 'Medium', kind: 'him', src: pub('9b6aedcafaf9fbc8cd3a24c2e2864c83') },
         { id: 'commercial-close', label: 'Close-up', kind: 'him', src: pub('6560767b1c5c3735558d80902b8b3425') },
-        { id: 'commercial-ecu', label: 'Extreme close-up', kind: 'him', src: priv('commercial-ecu', 'ea2b7530a1d4af2f82c86d0cc3cf937f2a8009d82dc0e448ec7d046a0a75c4f4') },
-        { id: 'commercial-profile-medium', label: 'Profile, medium', kind: 'him', src: priv('commercial-profile-medium', '7231c4cd105b21731cda510af168873a08faa13fa54bedd380e0cf365cf4f8dc') },
-        { id: 'commercial-profile-close', label: 'Profile, close-up', kind: 'him', src: priv('commercial-profile-close', '5b4165454e75838209c058f39eb7e51bc80e42a861d73a9db80f7afcadc46f65') },
-        { id: 'commercial-34-left-medium', label: 'From his left, medium', kind: 'him', src: priv('commercial-34-left-medium', '70c1aa8657d36901ef9786f2721c98d7e78b20f73000ccf5d4e255fb1ec40108') },
-        { id: 'commercial-34-right-close', label: 'From his right, close-up', kind: 'him', src: priv('commercial-34-right-close', '6838648b63bd24297b3ce6d0e3eedf3ee244b3e5c2e7628809005195068cd5ce') },
-        { id: 'commercial-low', label: 'Low angle', kind: 'him', src: priv('commercial-low', '8835fd7c34aa3f287d0be798d06e950a4e47227e132862adde234fc516220b96') },
-        { id: 'commercial-high', label: 'High angle', kind: 'him', src: priv('commercial-high', 'd3358a5c6901e2e025c20cc053f1f815cb0c8a5202b0e9122473865d4e82e78a') },
-        { id: 'commercial-eyes', label: 'Eyes', kind: 'him', src: priv('commercial-eyes', '406e939cb738b051638ebff0929d7554da738270e013b4585accb0e4af94efe3') },
-        { id: 'commercial-mouth', label: 'Mouth', kind: 'him', src: priv('commercial-mouth', '2964371c7eeab1cda9384f265b75e2cdced6e15d529e5c02b8459c1ebf42bb61') },
+        { id: 'commercial-ecu', label: 'Extreme close-up', kind: 'him', src: lib('commercial-ecu', 'ea2b7530a1d4af2f82c86d0cc3cf937f2a8009d82dc0e448ec7d046a0a75c4f4') },
+        { id: 'commercial-profile-medium', label: 'Profile, medium', kind: 'him', src: lib('commercial-profile-medium', '7231c4cd105b21731cda510af168873a08faa13fa54bedd380e0cf365cf4f8dc') },
+        { id: 'commercial-profile-close', label: 'Profile, close-up', kind: 'him', src: lib('commercial-profile-close', '5b4165454e75838209c058f39eb7e51bc80e42a861d73a9db80f7afcadc46f65') },
+        { id: 'commercial-34-left-medium', label: 'From his left, medium', kind: 'him', src: lib('commercial-34-left-medium', '70c1aa8657d36901ef9786f2721c98d7e78b20f73000ccf5d4e255fb1ec40108') },
+        { id: 'commercial-34-right-close', label: 'From his right, close-up', kind: 'him', src: lib('commercial-34-right-close', '6838648b63bd24297b3ce6d0e3eedf3ee244b3e5c2e7628809005195068cd5ce') },
+        { id: 'commercial-low', label: 'Low angle', kind: 'him', src: lib('commercial-low', '8835fd7c34aa3f287d0be798d06e950a4e47227e132862adde234fc516220b96') },
+        { id: 'commercial-high', label: 'High angle', kind: 'him', src: lib('commercial-high', 'd3358a5c6901e2e025c20cc053f1f815cb0c8a5202b0e9122473865d4e82e78a') },
+        { id: 'commercial-eyes', label: 'Eyes', kind: 'him', src: lib('commercial-eyes', '406e939cb738b051638ebff0929d7554da738270e013b4585accb0e4af94efe3') },
+        { id: 'commercial-mouth', label: 'Mouth', kind: 'him', src: lib('commercial-mouth', '2964371c7eeab1cda9384f265b75e2cdced6e15d529e5c02b8459c1ebf42bb61') },
       ],
     },
   ] as readonly PartBScene[],
@@ -79,10 +92,10 @@ export const PART_B = {
     // The neighbours (v4: the person at the door no longer looks like him), the clinic (v5) and Glasscrown (v4) remade
     // warm and lived in (Nate, 2026-12-11: "a utopia for those privileged enough to benefit from it"). (Held dishes v3: 72cc249a…).
     'natural-way-v2': [
-      { id: 'cut-natural-way-dishes', label: 'Neighbours bring food', kind: 'cutaway', src: priv('cut-natural-way-dishes', '974778aa9c05cba29ada5f4ed8813ce3e95ccec13098e12544787beca9d1f695') },
-      { id: 'cut-natural-way-table', label: 'The untouched table', kind: 'cutaway', src: priv('cut-natural-way-table', '01762e255fef1f5080b6287f66fffb8447ef9f4f31f57fc84187804ccc199aea') },
-      { id: 'cut-natural-way-clinic', label: 'A clinic in the north', kind: 'cutaway', invented: true, src: priv('cut-natural-way-clinic', '4a05aa1a5ff5cf7921c2c172626e7ea376c46419420bc3e2ca9ada3ec7dc306c') },
-      { id: 'cut-natural-way-north', label: 'Glasscrown', kind: 'cutaway', invented: true, src: priv('cut-natural-way-north', '2b0c27881b2f067b5f69a83d4537d0a3b5360dda31511b1399b978732494390a') },
+      { id: 'cut-natural-way-dishes', label: 'Neighbours bring food', kind: 'cutaway', src: lib('cut-natural-way-dishes', '974778aa9c05cba29ada5f4ed8813ce3e95ccec13098e12544787beca9d1f695') },
+      { id: 'cut-natural-way-table', label: 'The untouched table', kind: 'cutaway', src: lib('cut-natural-way-table', '01762e255fef1f5080b6287f66fffb8447ef9f4f31f57fc84187804ccc199aea') },
+      { id: 'cut-natural-way-clinic', label: 'A clinic in the north', kind: 'cutaway', invented: true, src: lib('cut-natural-way-clinic', '4a05aa1a5ff5cf7921c2c172626e7ea376c46419420bc3e2ca9ada3ec7dc306c') },
+      { id: 'cut-natural-way-north', label: 'Glasscrown', kind: 'cutaway', invented: true, src: lib('cut-natural-way-north', '2b0c27881b2f067b5f69a83d4537d0a3b5360dda31511b1399b978732494390a') },
     ],
   } as Readonly<Record<string, readonly LibraryPicture[]>>,
   /**

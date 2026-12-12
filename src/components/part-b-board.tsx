@@ -14,7 +14,7 @@ import '../styles/part-b.css';
  * Who may use it is the server's to say: its routes answer 404 to anyone it doesn't let in, and the page then shows the
  * site's usual not-found. Every line on screen is a DRAFT for Nate's reread.
  */
-type Pic = { id: string; label: string; kind: 'him' | 'cutaway'; invented: boolean; url: string };
+type Pic = { id: string; label: string; kind: 'him' | 'cutaway'; invented: boolean; recipe: string | null; url: string };
 type Data = {
   speechId: string;
   take: { id: string; href: string; title: string; performer: string | null; voice: string | null; improvised: boolean; audio: string; sentences: { n: number; text: string }[]; timeline: Timeline };
@@ -346,6 +346,11 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
             <h2 id="pb-shot-h">Shot {current + 1} of {shots.length}: {labels[shot.pick] ?? ''}</h2>
             <span className="pb-small">{fmt(shot.start)} – {fmt(shot.end)} · {(shot.end - shot.start).toFixed(1)} s</span>
           </div>
+          {/* Each picture's recipe (2026-12-11, DRAFT wording): how it was made, with its prompt and model. */}
+          {(() => {
+            const r = d.library.find((p) => p.id === shot.pick)?.recipe;
+            return r ? <p className="pb-small">The picture is made with AI (GPT Image, OpenAI). <a href={r} target="_blank" rel="noreferrer">Recipe ›</a></p> : null;
+          })()}
           <div className="pb-row">
             <button type="button" className="pb-btn" onClick={() => { seek(Math.max(0, shot.start - 0.8)); void audio.current?.play(); }}>Play this shot</button>
             <button type="button" className={`pb-btn${replacing ? '' : ' pb-quiet'}`} onClick={() => setReplacing(!replacing)} aria-pressed={replacing}>{replacing ? 'Now tap a picture in the library' : 'Change this shot’s picture'}</button>
