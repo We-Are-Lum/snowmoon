@@ -1,6 +1,8 @@
--- NEXT_part_b_entries.sql: Part B's entries (Nate, 2026-12-10: "drag shots onto the take … play it through, submit").
--- Branch part-b. No number until merge (it takes the next free number then, checked against origin/main and
--- production). Drafted by the coding agent (Claude, a closed model by Anthropic). Tested on in-memory PGlite with
+-- 0065_part_b_entries.sql: Part B's entries (Nate, 2026-12-10: "drag shots onto the take … play it through, submit").
+-- Branch part-b. Numbered at merge on 2026-12-11 (was NEXT_part_b_entries.sql): the next free number after main's 0064,
+-- checked against origin/main; the SQL is unchanged by the renumbering. APPLIED by the owner in production on 2026-12-11,
+-- version 4 (A, B and C each ran with Success, no errors; C printed READ-BACK PASSED). Tested by Claude on Postgres 16
+-- (v3 and v4) and on a real Postgres 17 (npm run test:part-b-entries). Drafted by the coding agent (Claude, a closed model by Anthropic). Tested on in-memory PGlite with
 -- every migration on main (npm run test:voice, section PB). To be tested by Claude before Nate applies it.
 -- Requires 0044 (studio.voice_boards), 0046 (its per-person version index voice_boards_owner_version) and 0059.
 --

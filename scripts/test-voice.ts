@@ -1818,7 +1818,7 @@ for (const id of Object.values(VOICE.models)) {
   check('PB. a private library picture is served, with the sign-in, to whom Part B is open', r.status === 200 && r.headers.get('content-type') === 'image/jpeg' && /private/.test(r.headers.get('cache-control') ?? ''));
   const r901 = await lr.GET(as(901, {}, 'http://localhost/api/voice/part-b/library/study-ecu'), { params: Promise.resolve({ id: 'study-ecu' }) });
   check('PB. ... to no one else, and a published one or an unknown id isn\'t served here', r901.status !== 200 && (await lr.GET(as(NATE, {}, 'http://localhost/api/voice/part-b/library/study-wide'), { params: Promise.resolve({ id: 'study-wide' }) })).status === 404 && (await lr.GET(as(NATE, {}, 'http://localhost/api/voice/part-b/library/x'), { params: Promise.resolve({ id: 'x' }) })).status === 404);
-  // Entering (the NEXT_part_b_entries migration; on here through the voice test switch).
+  // Entering (0065_part_b_entries; on since 2026-12-11).
   const en = await route('part-b/enter');
   const enter = (fid: number, version: unknown) => en.POST(as(fid, { method: 'POST', body: JSON.stringify({ speech: 'natural-way-v2', version }) }));
   r = await enter(GARANCE, 1);

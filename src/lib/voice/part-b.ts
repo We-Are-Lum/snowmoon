@@ -86,10 +86,11 @@ export const PART_B = {
     ],
   } as Readonly<Record<string, readonly LibraryPicture[]>>,
   /**
-   * Entering a saved board (studio.part_b_entries, supabase/migrations/NEXT_part_b_entries.sql): off on the site until
+   * Entering a saved board (studio.part_b_entries, supabase/migrations/0065_part_b_entries.sql): off on the site until
    * Nate has applied that migration; the local tests turn it on with the voice test switch.
    */
-  entries: false,
+  // On (Nate, 2026-12-11: "I applied 0065 … Switch entering on (still admins and testers only)").
+  entries: true,
   /**
    * Who Part B is open to: off, the voice pages' own people (admins and testers, while VOICE.open is off); on, everyone
    * signed in. On only on Nate's word, after Part A closes (2026-12-11, 11:59 pm Pacific).

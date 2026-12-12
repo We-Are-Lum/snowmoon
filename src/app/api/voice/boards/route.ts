@@ -141,7 +141,7 @@ export async function DELETE(request: Request) {
   if (!/^[0-9a-f-]{36}$/.test(draftId)) return NextResponse.json({ error: 'Not found' }, { status: 404 });
   if (await livePublication(sql, who.fid, draftId)) return NextResponse.json({ error: 'Take it down first: it is published.' }, { status: 409, headers: noStore });
   // Part B entries are kept, withdrawn ones too, and point at their board: a storyboard with one can't be removed
-  // (2026-12-11; DRAFT wording for Nate's reread). Only once the entries table exists (NEXT_part_b_entries.sql).
+  // (2026-12-11; DRAFT wording for Nate's reread). Only once the entries table exists (0065_part_b_entries.sql).
   const [entries] = await sql`select to_regclass('studio.part_b_entries') is not null as on`;
   if (entries?.on && (await sql`select 1 from studio.part_b_entries where draft_id = ${draftId} and fid = ${who.fid} limit 1`).length)
     return NextResponse.json({ error: 'You entered a storyboard on this take in Part B, so your storyboards on it are kept.' }, { status: 409, headers: noStore });

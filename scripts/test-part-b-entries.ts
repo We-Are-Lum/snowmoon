@@ -1,5 +1,5 @@
 /**
- * Part B's entries on a real Postgres (2026-12-11): NEXT_part_b_entries.sql applied after every numbered migration, its
+ * Part B's entries on a real Postgres (2026-12-11): 0065_part_b_entries.sql applied after every numbered migration, its
  * read-back (part C) run as written, then the site's own enterPartB / withdrawPartB through a pool of four connections
  * (as the site connects), many times over: enter, enter again (replaces), withdraw. In-memory PGlite serves every
  * connection from one session, which made test:voice's withdraw check flaky; this run settles it on a real server.
@@ -34,7 +34,7 @@ try {
   const files = readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => /^(\d{4}|NEXT)_.*\.sql$/.test(f)).sort();
   // Production's default privileges also give service_role every right on a new studio table (0032 notes it): as there.
   for (const f of files) {
-    if (f.startsWith('NEXT_')) run(['-c', 'alter default privileges in schema studio grant all on tables to service_role;']);
+    if (f.startsWith('0065_')) run(['-c', 'alter default privileges in schema studio grant all on tables to service_role;']);
     run(['-f', path.join(ROOT, 'supabase/migrations', f)]);
   }
   run(['-c', 'alter role studio_writer login;']);
@@ -53,7 +53,7 @@ try {
   for (const f of PEOPLE) for (const v of [1, 2]) await su`insert into studio.voice_boards (draft_id, fid, version, cuts, shots, scene) values (${dr}, ${f}, ${v}, '[]', ${su.json([{ key: 'p1', pick: 'study-wide', start: 0, end: 20 }])}, '{"setting":"","kept":null,"partB":"study"}')`;
 
   // Part C of the migration, as written (uncommented).
-  const text = readFileSync(path.join(ROOT, 'supabase/migrations/NEXT_part_b_entries.sql'), 'utf8');
+  const text = readFileSync(path.join(ROOT, 'supabase/migrations/0065_part_b_entries.sql'), 'utf8');
   const c = text.split('-- ===================================================================================================== C. read-back')[1].split('-- ===================================================================================================== D. undo')[0];
   const block = c.split('\n').filter((l) => l.startsWith('-- ') || l === '--').map((l) => l.replace(/^-- ?/, '')).join('\n');
   const rb = spawnSync(psql, ['-X', '-v', 'ON_ERROR_STOP=1', `${PG}/${DBN}`], { input: block });
@@ -110,7 +110,7 @@ try {
     const su2 = postgres(`${PG}/${DBN}`, { max: 1, onnotice: () => {} });
     await su2`delete from studio.part_b_entries`;
     await su2.end();
-    const text = readFileSync(path.join(ROOT, 'supabase/migrations/NEXT_part_b_entries.sql'), 'utf8');
+    const text = readFileSync(path.join(ROOT, 'supabase/migrations/0065_part_b_entries.sql'), 'utf8');
     const undo = text.split('-- ===================================================================================================== D. undo')[1].split('\n').filter((l) => l.startsWith('-- ') && !/^-- (Only|exists)/.test(l)).map((l) => l.replace(/^-- ?/, '')).join('\n');
     const d2 = spawnSync(psql, ['-X', '-v', 'ON_ERROR_STOP=1', `${PG}/${DBN}`], { input: undo });
     const su3 = postgres(`${PG}/${DBN}`, { max: 1, onnotice: () => {} });
