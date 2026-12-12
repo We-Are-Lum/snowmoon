@@ -1,7 +1,7 @@
 {
  "about": "DRAFT. Every model call of this pass (adaptations/ephelion/part-b-libraries) and its reported cost (studio kit, 2026-12-11).",
  "cap_usd": 6,
- "spent_usd": 3.910564,
+ "spent_usd": 4.391323,
  "calls": [
   {
    "id": "study-eyes-v1",
@@ -450,6 +450,48 @@
    "cost_usd": 0.067626,
    "at": "2026-12-12T02:56:49.348Z",
    "request_id": "gen_01M9M2VVQKH0XYRZQ7GD81DFRM"
+  },
+  {
+   "id": "cut-doing-fine-desk-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.079969,
+   "at": "2026-12-12T03:00:46.251Z",
+   "request_id": "gen_01M9M338J56FB72YCXBR9S8W1H"
+  },
+  {
+   "id": "cut-doing-fine-friend-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.080109,
+   "at": "2026-12-12T03:00:47.430Z",
+   "request_id": "gen_01M9M3390V9989D4P9MAY2NN5D"
+  },
+  {
+   "id": "cut-doing-fine-winner-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.080124,
+   "at": "2026-12-12T03:00:49.457Z",
+   "request_id": "gen_01M9M338S12Z9HQ8KF3F6HGB1Y"
+  },
+  {
+   "id": "cut-last-five-years-rocket-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.080234,
+   "at": "2026-12-12T03:01:26.016Z",
+   "request_id": "gen_01M9M34EETE8W2RA8VQBJBD6ZY"
+  },
+  {
+   "id": "cut-last-five-years-gardens-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.080069,
+   "at": "2026-12-12T03:01:27.247Z",
+   "request_id": "gen_01M9M34ES7AKFSV0Q68JE0MGXR"
+  },
+  {
+   "id": "cut-last-five-years-tower-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.080254,
+   "at": "2026-12-12T03:01:27.417Z",
+   "request_id": "gen_01M9M34EJ1EG430VQW8TDB26Y8"
   }
  ],
  "reservations": []

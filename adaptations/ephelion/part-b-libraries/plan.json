@@ -942,7 +942,28 @@
    "words": "A friend's kind pat on the shoulder in a Meldan café.",
    "words_by": "the Part B list approved by Nate (2026-12-10), with his notes of 2026-12-11 applied (otherworldly, ink style, Meldan B, Glasscrown warm with people)",
    "book": [],
-   "prompt": "Camera, a new position, not the framing of the reference pictures: a medium shot at a small table on a café terrace among trimmed trees, two friends seen from the side.\nA friend's kind pat on the shoulder in a Meldan café.\nThis is Meldan in Veridia, not our world: clean stone with clean joints, trimmed plants, castle-tower apartments on the wooded mountain behind. The people wear Veridia's own clothes: plain matte robes and wraps of soft cloth, nothing of our time (no coats, caps, handbags, sportswear or modern gadgets).\nThe first reference picture is the world: use it for its buildings, materials and light, not its framing or camera position. The second reference picture is the drawing style only.\nColours from the approved Veridia palette: canopy green, moss, new-leaf green, limestone, stone shadow and a soft blue-grey; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No Lord Ephelion, no faces close up, and no one with round gold-rimmed glasses and greying hair.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D."
+   "prompt": "Camera, a new position, not the framing of the reference pictures: a medium shot at a small table on a café terrace among trimmed trees, two friends seen from the side.\nA friend's kind pat on the shoulder in a Meldan café.\nThis is Meldan in Veridia, not our world: clean stone with clean joints, trimmed plants, castle-tower apartments on the wooded mountain behind. The people wear Veridia's own clothes: plain matte robes and wraps of soft cloth, nothing of our time (no coats, caps, handbags, sportswear or modern gadgets).\nThe first reference picture is the world: use it for its buildings, materials and light, not its framing or camera position. The second reference picture is the drawing style only.\nColours from the approved Veridia palette: canopy green, moss, new-leaf green, limestone, stone shadow and a soft blue-grey; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No Lord Ephelion, no faces close up, and no one with round gold-rimmed glasses and greying hair.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D.",
+   "versions": {
+    "v2": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a medium shot at a small table on a café terrace among trimmed trees, two friends seen from the side.\nA friend's kind pat on the shoulder in a Meldan café.\nThis is Meldan in Veridia, not our world: clean stone with clean joints, trimmed plants, castle-tower apartments on the wooded mountain behind. The people are mostly young, and wear Meldan's own clothes, in the spirit of the third reference picture: layered, colourful hooded ponchos, wraps and shawls over loose trousers, with belts, satchels and sturdy boots or sandals, patterned trims with leaf motifs and a few fine glowing threads; bold colours such as saffron, teal, rust, plum and moss. Not Ancient Greek or Roman robes, and nothing of our time (no coats, caps, handbags, sportswear or phones).\nThe first reference picture is the world: use it for its buildings, materials and light, not its framing or camera position. The second reference picture is the drawing style only. The third reference picture is the people's clothes only, not their faces, poses or drawing.\nColours from the approved Veridia palette: canopy green, moss, new-leaf green, limestone, stone shadow and a soft blue-grey; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No Lord Ephelion, no faces close up, and no one with round gold-rimmed glasses and greying hair.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D.",
+     "refs": [
+      {
+       "job": "world-meldan-b",
+       "version": "v1",
+       "what": "W1, Meldan B (picked 2026-12-11): the world's buildings, materials, light and people"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (ede704e0): its drawing style only"
+      },
+      {
+       "file": "images-out/part-b-libraries/refs/meldan-clothes-dzego-look-2.png",
+       "what": "clothing reference given by Nate on 2026-12-12 ('Dzego_look_2', 'something closer to what we did in Dzego'): the clothes only, not the faces, the poses or the drawing; kept out of git"
+      }
+     ],
+     "why": "Nate, 2026-12-12: Meldan's clothes not like Ancient Greece or Rome; closer to the Dzego look, younger people, more colour (his reference picture)."
+    }
+   }
   },
   {
    "id": "cut-doing-fine-desk",
@@ -961,7 +982,28 @@
    "words": "Someone alone at a desk late at night.",
    "words_by": "the Part B list approved by Nate (2026-12-10), with his notes of 2026-12-11 applied (otherworldly, ink style, Meldan B, Glasscrown warm with people)",
    "book": [],
-   "prompt": "Camera, a new position, not the framing of the reference pictures: a medium shot from behind and to one side of a young person at a stone desk by a tall window, a single lamp, the night outside.\nSomeone alone at a desk late at night.\nThis is a home in Veridia, not our world: clean pale stone walls with clean joints, trimmed plants on the sill, the castle-tower apartments' lit windows far off through the window. The person wears Veridia's own clothes: a plain matte robe; nothing of our time on the desk (no computer, phone or books of our world: a smooth pale slate and a few papers).\nThe first reference picture is the world: use it for its buildings, materials and light, not its framing or camera position. The second reference picture is the drawing style only.\nColours from the approved Veridia palette: canopy green, moss, new-leaf green, limestone, stone shadow and a soft blue-grey; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No Lord Ephelion, no faces close up, and no one with round gold-rimmed glasses and greying hair.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D."
+   "prompt": "Camera, a new position, not the framing of the reference pictures: a medium shot from behind and to one side of a young person at a stone desk by a tall window, a single lamp, the night outside.\nSomeone alone at a desk late at night.\nThis is a home in Veridia, not our world: clean pale stone walls with clean joints, trimmed plants on the sill, the castle-tower apartments' lit windows far off through the window. The person wears Veridia's own clothes: a plain matte robe; nothing of our time on the desk (no computer, phone or books of our world: a smooth pale slate and a few papers).\nThe first reference picture is the world: use it for its buildings, materials and light, not its framing or camera position. The second reference picture is the drawing style only.\nColours from the approved Veridia palette: canopy green, moss, new-leaf green, limestone, stone shadow and a soft blue-grey; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No Lord Ephelion, no faces close up, and no one with round gold-rimmed glasses and greying hair.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D.",
+   "versions": {
+    "v2": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a medium shot from behind and to one side of a young person at a stone desk by a tall window, a single lamp, the night outside.\nSomeone alone at a desk late at night.\nThis is a home in Veridia, not our world: clean pale stone walls with clean joints, trimmed plants on the sill, the castle-tower apartments' lit windows far off through the window. The person is young and wears Meldan's own clothes, in the spirit of the third reference picture: a colourful hooded wrap with a patterned leaf trim over loose trousers; nothing of our time on the desk (no computer, phone or books of our world: a smooth pale slate and a few papers).\nThe first reference picture is the world: use it for its buildings, materials and light, not its framing or camera position. The second reference picture is the drawing style only. The third reference picture is the people's clothes only, not their faces, poses or drawing.\nColours from the approved Veridia palette: canopy green, moss, new-leaf green, limestone, stone shadow and a soft blue-grey; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No Lord Ephelion, no faces close up, and no one with round gold-rimmed glasses and greying hair.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D.",
+     "refs": [
+      {
+       "job": "world-meldan-b",
+       "version": "v1",
+       "what": "W1, Meldan B (picked 2026-12-11): the world's buildings, materials, light and people"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (ede704e0): its drawing style only"
+      },
+      {
+       "file": "images-out/part-b-libraries/refs/meldan-clothes-dzego-look-2.png",
+       "what": "clothing reference given by Nate on 2026-12-12 ('Dzego_look_2', 'something closer to what we did in Dzego'): the clothes only, not the faces, the poses or the drawing; kept out of git"
+      }
+     ],
+     "why": "Nate, 2026-12-12: Meldan's clothes not like Ancient Greece or Rome; closer to the Dzego look, younger people, more colour (his reference picture)."
+    }
+   }
   },
   {
    "id": "cut-doing-fine-winner",
@@ -980,7 +1022,28 @@
    "words": "Friends cheering a winner at a finish line.",
    "words_by": "the Part B list approved by Nate (2026-12-10), with his notes of 2026-12-11 applied (otherworldly, ink style, Meldan B, Glasscrown warm with people)",
    "book": [],
-   "prompt": "Camera, a new position, not the framing of the reference pictures: a wide shot of a footrace's finish in a Meldan park, the winner crossing the line arms raised, friends cheering at the side.\nFriends cheering a winner at a finish line.\nThis is Meldan in Veridia, not our world: clean stone with clean joints, trimmed plants, castle-tower apartments on the wooded mountain behind. The people wear Veridia's own clothes: plain matte robes and wraps of soft cloth, nothing of our time (no coats, caps, handbags, sportswear or modern gadgets).\nThe first reference picture is the world: use it for its buildings, materials and light, not its framing or camera position. The second reference picture is the drawing style only.\nColours from the approved Veridia palette: canopy green, moss, new-leaf green, limestone, stone shadow and a soft blue-grey; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No Lord Ephelion, no faces close up, and no one with round gold-rimmed glasses and greying hair.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D."
+   "prompt": "Camera, a new position, not the framing of the reference pictures: a wide shot of a footrace's finish in a Meldan park, the winner crossing the line arms raised, friends cheering at the side.\nFriends cheering a winner at a finish line.\nThis is Meldan in Veridia, not our world: clean stone with clean joints, trimmed plants, castle-tower apartments on the wooded mountain behind. The people wear Veridia's own clothes: plain matte robes and wraps of soft cloth, nothing of our time (no coats, caps, handbags, sportswear or modern gadgets).\nThe first reference picture is the world: use it for its buildings, materials and light, not its framing or camera position. The second reference picture is the drawing style only.\nColours from the approved Veridia palette: canopy green, moss, new-leaf green, limestone, stone shadow and a soft blue-grey; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No Lord Ephelion, no faces close up, and no one with round gold-rimmed glasses and greying hair.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D.",
+   "versions": {
+    "v2": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a wide shot of a footrace's finish in a Meldan park, the winner crossing the line arms raised, friends cheering at the side.\nFriends cheering a winner at a finish line.\nThis is Meldan in Veridia, not our world: clean stone with clean joints, trimmed plants, castle-tower apartments on the wooded mountain behind. The people are mostly young, and wear Meldan's own clothes, in the spirit of the third reference picture: layered, colourful hooded ponchos, wraps and shawls over loose trousers, with belts, satchels and sturdy boots or sandals, patterned trims with leaf motifs and a few fine glowing threads; bold colours such as saffron, teal, rust, plum and moss. Not Ancient Greek or Roman robes, and nothing of our time (no coats, caps, handbags, sportswear or phones).\nThe first reference picture is the world: use it for its buildings, materials and light, not its framing or camera position. The second reference picture is the drawing style only. The third reference picture is the people's clothes only, not their faces, poses or drawing.\nColours from the approved Veridia palette: canopy green, moss, new-leaf green, limestone, stone shadow and a soft blue-grey; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No Lord Ephelion, no faces close up, and no one with round gold-rimmed glasses and greying hair.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D.",
+     "refs": [
+      {
+       "job": "world-meldan-b",
+       "version": "v1",
+       "what": "W1, Meldan B (picked 2026-12-11): the world's buildings, materials, light and people"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (ede704e0): its drawing style only"
+      },
+      {
+       "file": "images-out/part-b-libraries/refs/meldan-clothes-dzego-look-2.png",
+       "what": "clothing reference given by Nate on 2026-12-12 ('Dzego_look_2', 'something closer to what we did in Dzego'): the clothes only, not the faces, the poses or the drawing; kept out of git"
+      }
+     ],
+     "why": "Nate, 2026-12-12: Meldan's clothes not like Ancient Greece or Rome; closer to the Dzego look, younger people, more colour (his reference picture)."
+    }
+   }
   },
   {
    "id": "cut-last-five-years-tower",
@@ -1001,7 +1064,28 @@
    "book": [
     "c3-b5"
    ],
-   "prompt": "Camera, a new position, not the framing of the reference pictures: a low wide shot from a quiet square looking up at the tower.\nVeridia's tallest building, forty years old.\nVeridia's tallest building: a tall tower of pale stone and green terraces rising above Meldan's trees, beautiful but plainly of an older time, gently weathered, with nothing newer near it. This is Meldan in Veridia, not our world: clean stone with clean joints, trimmed plants, castle-tower apartments on the wooded mountain behind. The people wear Veridia's own clothes: plain matte robes and wraps of soft cloth, nothing of our time (no coats, caps, handbags, sportswear or modern gadgets).\nThe first reference picture is the world: use it for its buildings, materials and light, not its framing or camera position. The second reference picture is the drawing style only.\nColours from the approved Veridia palette: canopy green, moss, new-leaf green, limestone, stone shadow and a soft blue-grey; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No Lord Ephelion, no faces close up, and no one with round gold-rimmed glasses and greying hair.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D."
+   "prompt": "Camera, a new position, not the framing of the reference pictures: a low wide shot from a quiet square looking up at the tower.\nVeridia's tallest building, forty years old.\nVeridia's tallest building: a tall tower of pale stone and green terraces rising above Meldan's trees, beautiful but plainly of an older time, gently weathered, with nothing newer near it. This is Meldan in Veridia, not our world: clean stone with clean joints, trimmed plants, castle-tower apartments on the wooded mountain behind. The people wear Veridia's own clothes: plain matte robes and wraps of soft cloth, nothing of our time (no coats, caps, handbags, sportswear or modern gadgets).\nThe first reference picture is the world: use it for its buildings, materials and light, not its framing or camera position. The second reference picture is the drawing style only.\nColours from the approved Veridia palette: canopy green, moss, new-leaf green, limestone, stone shadow and a soft blue-grey; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No Lord Ephelion, no faces close up, and no one with round gold-rimmed glasses and greying hair.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D.",
+   "versions": {
+    "v2": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a low wide shot from a quiet square looking up at the tower.\nVeridia's tallest building, forty years old.\nVeridia's tallest building: a tall tower of pale stone and green terraces rising above Meldan's trees, beautiful but plainly of an older time, gently weathered, with nothing newer near it. This is Meldan in Veridia, not our world: clean stone with clean joints, trimmed plants, castle-tower apartments on the wooded mountain behind. The people are mostly young, and wear Meldan's own clothes, in the spirit of the third reference picture: layered, colourful hooded ponchos, wraps and shawls over loose trousers, with belts, satchels and sturdy boots or sandals, patterned trims with leaf motifs and a few fine glowing threads; bold colours such as saffron, teal, rust, plum and moss. Not Ancient Greek or Roman robes, and nothing of our time (no coats, caps, handbags, sportswear or phones).\nThe first reference picture is the world: use it for its buildings, materials and light, not its framing or camera position. The second reference picture is the drawing style only. The third reference picture is the people's clothes only, not their faces, poses or drawing.\nColours from the approved Veridia palette: canopy green, moss, new-leaf green, limestone, stone shadow and a soft blue-grey; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No Lord Ephelion, no faces close up, and no one with round gold-rimmed glasses and greying hair.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D.",
+     "refs": [
+      {
+       "job": "world-meldan-b",
+       "version": "v1",
+       "what": "W1, Meldan B (picked 2026-12-11): the world's buildings, materials, light and people"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (ede704e0): its drawing style only"
+      },
+      {
+       "file": "images-out/part-b-libraries/refs/meldan-clothes-dzego-look-2.png",
+       "what": "clothing reference given by Nate on 2026-12-12 ('Dzego_look_2', 'something closer to what we did in Dzego'): the clothes only, not the faces, the poses or the drawing; kept out of git"
+      }
+     ],
+     "why": "Nate, 2026-12-12: Meldan's clothes not like Ancient Greece or Rome; closer to the Dzego look, younger people, more colour (his reference picture)."
+    }
+   }
   },
   {
    "id": "cut-last-five-years-rocket",
@@ -1022,7 +1106,28 @@
    "book": [
     "c3-b5"
    ],
-   "prompt": "Camera, a new position, not the framing of the reference pictures: a wide shot down a quiet museum hall of pale stone, the rocket standing at its end.\nVeridia's last rocket, in a museum hall.\nVeridia's last rocket, from twenty years ago: a slender old rocket on display, its paint faded, a few visitors looking up at it. This is Meldan in Veridia, not our world: clean stone with clean joints, trimmed plants, castle-tower apartments on the wooded mountain behind. The people wear Veridia's own clothes: plain matte robes and wraps of soft cloth, nothing of our time (no coats, caps, handbags, sportswear or modern gadgets).\nThe first reference picture is the world: use it for its buildings, materials and light, not its framing or camera position. The second reference picture is the drawing style only.\nColours from the approved Veridia palette: canopy green, moss, new-leaf green, limestone, stone shadow and a soft blue-grey; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No Lord Ephelion, no faces close up, and no one with round gold-rimmed glasses and greying hair.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D."
+   "prompt": "Camera, a new position, not the framing of the reference pictures: a wide shot down a quiet museum hall of pale stone, the rocket standing at its end.\nVeridia's last rocket, in a museum hall.\nVeridia's last rocket, from twenty years ago: a slender old rocket on display, its paint faded, a few visitors looking up at it. This is Meldan in Veridia, not our world: clean stone with clean joints, trimmed plants, castle-tower apartments on the wooded mountain behind. The people wear Veridia's own clothes: plain matte robes and wraps of soft cloth, nothing of our time (no coats, caps, handbags, sportswear or modern gadgets).\nThe first reference picture is the world: use it for its buildings, materials and light, not its framing or camera position. The second reference picture is the drawing style only.\nColours from the approved Veridia palette: canopy green, moss, new-leaf green, limestone, stone shadow and a soft blue-grey; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No Lord Ephelion, no faces close up, and no one with round gold-rimmed glasses and greying hair.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D.",
+   "versions": {
+    "v2": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a wide shot down a quiet museum hall of pale stone, the rocket standing at its end.\nVeridia's last rocket, in a museum hall.\nVeridia's last rocket, from twenty years ago: a slender old rocket on display, its paint faded, a few visitors looking up at it. This is Meldan in Veridia, not our world: clean stone with clean joints, trimmed plants, castle-tower apartments on the wooded mountain behind. The people are mostly young, and wear Meldan's own clothes, in the spirit of the third reference picture: layered, colourful hooded ponchos, wraps and shawls over loose trousers, with belts, satchels and sturdy boots or sandals, patterned trims with leaf motifs and a few fine glowing threads; bold colours such as saffron, teal, rust, plum and moss. Not Ancient Greek or Roman robes, and nothing of our time (no coats, caps, handbags, sportswear or phones).\nThe first reference picture is the world: use it for its buildings, materials and light, not its framing or camera position. The second reference picture is the drawing style only. The third reference picture is the people's clothes only, not their faces, poses or drawing.\nColours from the approved Veridia palette: canopy green, moss, new-leaf green, limestone, stone shadow and a soft blue-grey; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No Lord Ephelion, no faces close up, and no one with round gold-rimmed glasses and greying hair.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D.",
+     "refs": [
+      {
+       "job": "world-meldan-b",
+       "version": "v1",
+       "what": "W1, Meldan B (picked 2026-12-11): the world's buildings, materials, light and people"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (ede704e0): its drawing style only"
+      },
+      {
+       "file": "images-out/part-b-libraries/refs/meldan-clothes-dzego-look-2.png",
+       "what": "clothing reference given by Nate on 2026-12-12 ('Dzego_look_2', 'something closer to what we did in Dzego'): the clothes only, not the faces, the poses or the drawing; kept out of git"
+      }
+     ],
+     "why": "Nate, 2026-12-12: Meldan's clothes not like Ancient Greece or Rome; closer to the Dzego look, younger people, more colour (his reference picture)."
+    }
+   }
   },
   {
    "id": "cut-last-five-years-gardens",
@@ -1043,7 +1148,28 @@
    "book": [
     "c1-b3"
    ],
-   "prompt": "Camera, a new position, not the framing of the reference pictures: a wide shot along a quiet stone street lined with trimmed gardens, a few people strolling.\nMeldan's gardens and quiet streets.\nThis is Meldan in Veridia, not our world: clean stone with clean joints, trimmed plants, castle-tower apartments on the wooded mountain behind. The people wear Veridia's own clothes: plain matte robes and wraps of soft cloth, nothing of our time (no coats, caps, handbags, sportswear or modern gadgets).\nThe first reference picture is the world: use it for its buildings, materials and light, not its framing or camera position. The second reference picture is the drawing style only.\nColours from the approved Veridia palette: canopy green, moss, new-leaf green, limestone, stone shadow and a soft blue-grey; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No Lord Ephelion, no faces close up, and no one with round gold-rimmed glasses and greying hair.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D."
+   "prompt": "Camera, a new position, not the framing of the reference pictures: a wide shot along a quiet stone street lined with trimmed gardens, a few people strolling.\nMeldan's gardens and quiet streets.\nThis is Meldan in Veridia, not our world: clean stone with clean joints, trimmed plants, castle-tower apartments on the wooded mountain behind. The people wear Veridia's own clothes: plain matte robes and wraps of soft cloth, nothing of our time (no coats, caps, handbags, sportswear or modern gadgets).\nThe first reference picture is the world: use it for its buildings, materials and light, not its framing or camera position. The second reference picture is the drawing style only.\nColours from the approved Veridia palette: canopy green, moss, new-leaf green, limestone, stone shadow and a soft blue-grey; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No Lord Ephelion, no faces close up, and no one with round gold-rimmed glasses and greying hair.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D.",
+   "versions": {
+    "v2": {
+     "prompt": "Camera, a new position, not the framing of the reference pictures: a wide shot along a quiet stone street lined with trimmed gardens, a few people strolling.\nMeldan's gardens and quiet streets.\nThis is Meldan in Veridia, not our world: clean stone with clean joints, trimmed plants, castle-tower apartments on the wooded mountain behind. The people are mostly young, and wear Meldan's own clothes, in the spirit of the third reference picture: layered, colourful hooded ponchos, wraps and shawls over loose trousers, with belts, satchels and sturdy boots or sandals, patterned trims with leaf motifs and a few fine glowing threads; bold colours such as saffron, teal, rust, plum and moss. Not Ancient Greek or Roman robes, and nothing of our time (no coats, caps, handbags, sportswear or phones).\nThe first reference picture is the world: use it for its buildings, materials and light, not its framing or camera position. The second reference picture is the drawing style only. The third reference picture is the people's clothes only, not their faces, poses or drawing.\nColours from the approved Veridia palette: canopy green, moss, new-leaf green, limestone, stone shadow and a soft blue-grey; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No Lord Ephelion, no faces close up, and no one with round gold-rimmed glasses and greying hair.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D.",
+     "refs": [
+      {
+       "job": "world-meldan-b",
+       "version": "v1",
+       "what": "W1, Meldan B (picked 2026-12-11): the world's buildings, materials, light and people"
+      },
+      {
+       "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+       "what": "the study's ready wide picture (ede704e0): its drawing style only"
+      },
+      {
+       "file": "images-out/part-b-libraries/refs/meldan-clothes-dzego-look-2.png",
+       "what": "clothing reference given by Nate on 2026-12-12 ('Dzego_look_2', 'something closer to what we did in Dzego'): the clothes only, not the faces, the poses or the drawing; kept out of git"
+      }
+     ],
+     "why": "Nate, 2026-12-12: Meldan's clothes not like Ancient Greece or Rome; closer to the Dzego look, younger people, more colour (his reference picture)."
+    }
+   }
   },
   {
    "id": "cut-last-five-years-build",
