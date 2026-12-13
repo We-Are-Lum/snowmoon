@@ -65,7 +65,8 @@ export const LEGAL: {
   // #292 (upload recipes: Uploads on for approved groups, each with a recipe): its merge day, 2026-12-07 (PT).
   // #287 (ETH through the payment contract): its merge day, 2026-12-08 (PT).
   // Part B (branch part-b): its merge day, planned 2026-12-11 (PT); moves if the merge does.
-  effective: '2026-12-11',
+  // groups-make-version (the site makes a group's pictures; Terms §8, Privacy §4 and §7): its merge day, 2026-12-13 (PT).
+  effective: '2026-12-13',
   // The owner said "Reread" on 2026-10-10 (words 3iuvyo, 1r2aajz), and on 2026-10-18 of the drafted
   // changes ("I've read the drafted Terms and Privacy changes and approve them: this is my 'reread'"),
   // covering both pages at these words.
@@ -214,7 +215,10 @@ export const LEGAL: {
     // in the Drive draft are ok." Part B's section adds "In Part B of the Ephelion challenge you set ready-made pictures to a
     // take the team has chosen: … We may change or end Part B, and the page will say so." (docs/legal/part-b-draft.md),
     // numbered §6h because §6g is Working groups; the words are unchanged. The words before were fzf0gc.
-    terms: { words: 'xw4gom', on: '2026-12-11', by: 'FID 6786' },
+    // 2026-12-13, owner's reread for the site making a group's pictures (branch groups-make-version), typed in his session:
+    // "I've reread the Privacy and Terms lines in v2 and they're OK. Merge." §8 adds "or by a working group's lead" to who
+    // makes pictures with closed models (docs/legal/working-groups-make-draft.md, v2). The words before were xw4gom.
+    terms: { words: 'vbp8bb', on: '2026-12-13', by: 'FID 6786' },
     // Plus one sentence the drafted list missed (Privacy §4, images): "your name (Farcaster name or wallet
     // address)", the owner's own words for tonight's publish (2026-10-18), so the page stays true for wallet accounts.
     // 2026-10-19, the owner's "Reread is done" for push 3, at these words: My picks in §4 (the owner's own sentence),
@@ -474,7 +478,11 @@ export const LEGAL: {
     // (docs/legal/working-groups-draft.md, v3). The words before were slizxx.
     // 2026-12-11, owner's reread for Part B, the same words of his: §4 adds "If you take part in Part B of the Ephelion
     // challenge: each storyboard you save … These are not public." (docs/legal/part-b-draft.md). The words before were 193o6na.
-    privacy: { words: '1u1hncg', on: '2026-12-11', by: 'FID 6786' },
+    // 2026-12-13, the same reread of his (groups-make-version): §4's working groups item adds "your words approving it, and
+    // when you approve its cap on the site or stop it" and "; the lead's agent can also see the pictures made in the group,
+    // with their recipes"; §7 adds "If you lead a working group, OpenAI receives through Vercel AI Gateway … The gateway
+    // keeps no copy." (docs/legal/working-groups-make-draft.md, v2). The words before were 1u1hncg.
+    privacy: { words: '11s1or5', on: '2026-12-13', by: 'FID 6786' },
   },
 };
 

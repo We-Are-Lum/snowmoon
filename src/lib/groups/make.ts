@@ -16,7 +16,7 @@ import { addVersion, CLOSE_MATCH, GroupError, holdForPicture, recordCall, runLin
  *
  * - Spending: only on a Run whose lead approved its cap with one tap on the Run's page, until the lead stops it, within
  *   what is left on the cap and the group's daily cap (WORKING_GROUPS.make.dailyCapUsd). Each picture first holds its
- *   worst case on the Run (studio.group_hold, NEXT_group_make.sql); the hold is settled at the gateway's exact cost.
+ *   worst case on the Run (studio.group_hold, 0066_group_make.sql); the hold is settled at the gateway's exact cost.
  *   A repeated call with the same request_key gets the first call's answer and never makes a second picture.
  * - The model: GPT Image 2.5 Sunburst only for now (WORKING_GROUPS.make.models), through the Vercel AI Gateway with the
  *   same data settings as the site's other closed pictures (CLOSED_PROVIDERS.OpenAI.gateway: no prompt training) and

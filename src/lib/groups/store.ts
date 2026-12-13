@@ -211,7 +211,7 @@ export async function lapseHolds(sql: Sql, group: string) {
 }
 
 export type Hold = { status: 'held' | 'done' | 'pending' | 'used' | 'no_run' | 'stopped' | 'not_approved' | 'cap' | 'daily'; holdId: number | null; madeVersion: number | null; leftUsd: number | null; todayUsd: number | null };
-/** Holds a picture's worst case on its Run before the model is called (studio.group_hold): see NEXT_group_make.sql. */
+/** Holds a picture's worst case on its Run before the model is called (studio.group_hold): see 0066_group_make.sql. */
 export async function holdForPicture(sql: Sql, group: string, runId: number, requestKey: string, holdUsd: number, dailyCapUsd: number, agentId: string | null, agentName: string | null): Promise<Hold> {
   await lapseHolds(sql, group);
   const [h] = await sql<{ status: Hold['status']; hold_id: string | null; made_version: string | null; left_usd: string | null; today_usd: string | null }[]>`

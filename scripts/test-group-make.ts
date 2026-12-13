@@ -1,7 +1,7 @@
 /**
  * The site makes a working group's pictures (Nate, 2026-12-13): group_make_version, group_view, the lead's tap approving
  * a Run's cap, the Stop, holds against the cap and the group's daily cap. No network, no production database, no model:
- * an in-memory Postgres (PGlite) with every migration before NEXT_group_make.sql, then that file part by part, read as
+ * an in-memory Postgres (PGlite) with every migration before 0066_group_make.sql, then that file part by part, read as
  * studio_writer; pictures in a temporary folder (GROUPS_TEST_STORE); the gateway and the sheets' picture domain are a
  * stand-in server on 127.0.0.1. Fails (exit 1) on any problem; rules are proven on planted faults ("proof: …").
  *
@@ -57,7 +57,7 @@ const throws = async (f: () => Promise<unknown>, re?: RegExp) => {
 const errorOf = async (f: () => Promise<unknown>) => { try { await f(); return ''; } catch (e) { await settle(); return String((e as Error).message); } };
 
 // --- The migration file -------------------------------------------------------------------------------------------
-const FILE = 'supabase/migrations/NEXT_group_make.sql';
+const FILE = 'supabase/migrations/0066_group_make.sql';
 const text = read(FILE);
 const at = (h: string) => text.indexOf(`\n-- ${h}`);
 const between = (a: string, b: string | null) => text.slice(text.indexOf('\n', at(a) + 1) + 1, b ? at(b) : text.length);
@@ -65,15 +65,15 @@ const strip = (s: string) => s.replace(/^\s*--[^\n]*$/gm, '').trim();
 const dry = strip(between('A. DRY RUN', 'B. MIGRATION'));
 const mig = strip(between('B. MIGRATION', 'C. READ-BACK'));
 const readBack = strip(between('C. READ-BACK', null));
-check('M1 the file says who runs it (postgres, in the Supabase SQL Editor), that it is not applied yet, and needs 0060', /MUST RUN AS postgres/.test(text) && /Supabase SQL Editor/.test(text) && /NOT APPLIED/.test(text) && /Requires 0060_working_groups\.sql/.test(text));
-check('M2 unnumbered until merge (NEXT_), and numbered then', /^NEXT_/.test(path.basename(FILE)) && /Numbered at merge/.test(text));
+check('M1 the file says who runs it (postgres, in the Supabase SQL Editor), that the owner applied it, and needs 0060', /MUST RUN AS postgres/.test(text) && /Supabase SQL Editor/.test(text) && /APPLIED by the owner in production on 2026-12-13/.test(text) && !/NOT APPLIED/.test(text) && /Requires 0060_working_groups\.sql/.test(text));
+check('M2 numbered at merge, 0066, after main\'s 0065, and the only 0066', path.basename(FILE) === '0066_group_make.sql' && readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => f.startsWith('0066_')).length === 1 && readdirSync(path.join(ROOT, 'supabase/migrations')).includes('0065_part_b_entries.sql') && /Numbered at merge, 2026-12-13/.test(text));
 check('M3 A ends in rollback, B in commit, C is a rolled-back read-back ending READ-BACK PASSED', dry.startsWith('begin;') && dry.endsWith('rollback;') && mig.startsWith('begin;') && mig.endsWith('commit;') && readBack.startsWith('begin;') && readBack.endsWith('rollback;') && /READ-BACK PASSED/.test(readBack));
 check('M4 the dry run is the migration word for word', dry.slice(0, -'rollback;'.length) === mig.slice(0, -'commit;'.length));
 check('M5 the read-back uses a realistic Study, Design and Runs of ep1, a Version, and deletes a hold; it sets no role', ['group_boards', 'group_items', 'group_runs'].every((t) => new RegExp(`insert into studio\\.${t}`).test(readBack)) && /group_add_version\(/.test(readBack) && /delete from studio\.group_run_holds/.test(readBack) && !/set role/i.test(readBack));
 
 const pg = new PGlite();
 await pg.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;`);
-for (const f of readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort()) await pg.exec(read(`supabase/migrations/${f}`));
+for (const f of readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => /^\d{4}_.*\.sql$/.test(f) && f < path.basename(FILE)).sort()) await pg.exec(read(`supabase/migrations/${f}`));
 await pg.exec(`insert into studio.works values ('snowmoon','Snowmoon','GPL-3.0','x') on conflict do nothing`);
 const snapshot = async () => {
   const q = async (s: string) => JSON.stringify((await pg.query(s)).rows);

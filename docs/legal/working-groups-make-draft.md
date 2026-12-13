@@ -61,8 +61,8 @@ Midjourney outside the Service".
   shown to an agent. "Nothing a group makes is published" stays true.
 - **The working-groups draft's sentence "no agent tool reads Uploads" stays true.**
 
-## At merge
+## Reread and merge
 
-- Number the migration, `NEXT_group_make.sql`, after it is applied, and mark it APPLIED.
-- Record Nate's reread in `LEGAL.ownerReread.terms` and `LEGAL.ownerReread.privacy` with the new words' keys, and set
-  the effective dates.
+- Nate, 2026-12-13: "I've reread the Privacy and Terms lines in v2 and they're OK. Merge." Recorded in
+  `LEGAL.ownerReread` (terms vbp8bb, privacy 11s1or5); effective 2026-12-13.
+- The migration, applied by Nate on 2026-12-13 (A, B and C), is `0066_group_make.sql`.

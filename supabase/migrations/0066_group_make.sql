@@ -1,8 +1,12 @@
--- NEXT_group_make.sql: the site makes a working group's pictures itself (Nate, 2026-12-13: "I want any Claude session
+-- 0066_group_make.sql: the site makes a working group's pictures itself (Nate, 2026-12-13: "I want any Claude session
 -- with the Snowmoon connection to be able to run a picture Run on its own"). A Run spends only after its lead approves
 -- its cap with one tap on the Run's page ("Words in chat don't count"), within the group's daily cap ($10, in the site's
--- config), until the lead stops it. Branch groups-make-version; NOT APPLIED. Numbered at merge (the next free number,
--- checked against origin/main and production). Drafted by the coding agent (Claude, a closed model by Anthropic); tested
+-- config), until the lead stops it. Numbered at merge, 2026-12-13 (branch groups-make-version): main's last was
+-- 0065_part_b_entries.sql and no branch holds 0066. APPLIED by the owner in production on 2026-12-13: A, B and C, one at a
+-- time, the read-back passing (the agent's read-only checks: before B, nothing there; after B, the columns, the holds table
+-- with row-level security and its read policy, the five functions and the rights; after C, nothing kept). The three
+-- Discord migrations applied earlier in production (branch groups-discord) are still unnumbered and touch none of this.
+-- Drafted by the coding agent (Claude, a closed model by Anthropic); tested
 -- in PGlite by the agent (npm run test:group-make: every migration before it, then A, B, B again, C).
 -- Requires 0060_working_groups.sql.
 --
