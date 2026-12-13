@@ -1,5 +1,5 @@
 {
- "about": "DRAFT. Episode 1 working group, Study \"Items and tech\": Version 1 of 14 Designs (P10-lens-in-use waits for Nate's pick of a lens form). Prompts from \"Snowmoon: The items array: picture recipes\" (December 12, 2026) with Nate's changes of December 12. The first pass's reference (the Fifteen Days poster) is not used: nothing from outside the group is added, so the frames take style and clothing from X19-clothes v7 and the sheets are drawn from their words alone. Coding agent (Claude, Anthropic).",
+ "about": "DRAFT. Episode 1 working group, Study \"Items and tech\": Version 1 of 14 Designs (P10-lens-in-use waits for Nate's pick of a lens form). Prompts from \"Snowmoon: The items array: picture recipes\" (December 12, 2026) with Nate's changes of December 12. The first pass's reference (the Fifteen Days poster) is not used: nothing from outside the group is added, so the frames take style and clothing from X19-clothes v7 and the sheets take their drawing style from X7-case v2 (Nate, 2026-12-12: a style reference from inside ep1 for each sheet). Zei's mother is D5-min v7. Coding agent (Claude, Anthropic).",
  "purpose": "ep1 Study \"Items and tech\", Version 1",
  "model": "gpt-image-2.5-sunburst",
  "images_out": "images-out/ep1-items-and-tech",
@@ -7,63 +7,98 @@
  "jobs": [
   {
    "id": "S2-staff-blade-breaker-standard",
-   "refs": [],
-   "notes": "First pass S2 unchanged except the shared rules.",
-   "prompt": "Precise fine uniform black linework, flat cel-shaded color. A design sheet of objects with no people, laid out neatly on a plain warm off-white background with soft flat shadows. No text, letters, numbers, labels, arrows or logos anywhere. SHEET: four ceremonial long objects standing upright side by side. First, a staff of dark wood taller than a person with a clear crystal core running through its upper third; inside the crystal are fine stacked rings like tree rings, the lowest ones cloudy with age. Second, a ceremonial sword with a blade of thick clear glass set in a spine of pale metal, the glass filled with fine engraved layers, a plain two-handed grip, no sharp edge. Third, a short heavy breaking tool the length of a forearm: a weighted spike of dark metal with a worn wooden handle wrapped in cord, and a small stone block beside it with a shallow cup on top. Fourth, a tall white spear-like standard with a sharp geometric head holding a sealed faceted module, clean and cold, with no banner.",
+   "refs": [
+    {
+     "file": "/Users/nathan/snowmoon-ep1-storyboard/images-out/ep1-design-pass-2/raw/X7-case-g2.png",
+     "what": "Picture 1: X7-case v2 (group Version 151, the Version shown), an ep1 object design sheet, for drawing style only"
+    }
+   ],
+   "notes": "First pass S2 unchanged except the shared rules. Drawing style from X7-case v2.",
+   "prompt": "Picture 1: guide for drawing style only; do not copy its object, its colours or its layout. Precise fine uniform black linework, flat cel-shaded color. A design sheet of objects with no people, laid out neatly on a plain warm off-white background with soft flat shadows. No text, letters, numbers, labels, arrows or logos anywhere. SHEET: four ceremonial long objects standing upright side by side. First, a staff of dark wood taller than a person with a clear crystal core running through its upper third; inside the crystal are fine stacked rings like tree rings, the lowest ones cloudy with age. Second, a ceremonial sword with a blade of thick clear glass set in a spine of pale metal, the glass filled with fine engraved layers, a plain two-handed grip, no sharp edge. Third, a short heavy breaking tool the length of a forearm: a weighted spike of dark metal with a worn wooden handle wrapped in cord, and a small stone block beside it with a shallow cup on top. Fourth, a tall white spear-like standard with a sharp geometric head holding a sealed faceted module, clean and cold, with no banner.",
    "stage": "v1",
    "round": 1,
    "draft": true
   },
   {
    "id": "S3-rings-medallions-beads",
-   "refs": [],
-   "notes": "Iris flower fixed: three large, three small between, ring at centre.",
-   "prompt": "Precise fine uniform black linework, flat cel-shaded color. A design sheet of objects with no people, laid out neatly on a plain warm off-white background with soft flat shadows. No text, letters, numbers, labels, arrows or logos anywhere. SHEET: small worn items. A pair of plain broad rings of dark metal, each with a flat inner band of pale contact metal. A thin flexible neck band with a small earpiece. Two round medallions of brass pierced with hundreds of tiny irregular holes, each looking like random static, lying apart; beside them the same two medallions stacked, with a lamp behind, casting onto the surface a clear shape of light: a flower with exactly three large petals, evenly spaced, and exactly three small petals in the gaps between them, six petals in all, around a ring at the centre; not four petals, not five. Two matching bracelets of small glass beads, one with several beads crushed to empty sockets.",
+   "refs": [
+    {
+     "file": "/Users/nathan/snowmoon-ep1-storyboard/images-out/ep1-design-pass-2/raw/X7-case-g2.png",
+     "what": "Picture 1: X7-case v2 (group Version 151, the Version shown), an ep1 object design sheet, for drawing style only"
+    }
+   ],
+   "notes": "Iris flower fixed: three large, three small between, ring at centre. Drawing style from X7-case v2.",
+   "prompt": "Picture 1: guide for drawing style only; do not copy its object, its colours or its layout. Precise fine uniform black linework, flat cel-shaded color. A design sheet of objects with no people, laid out neatly on a plain warm off-white background with soft flat shadows. No text, letters, numbers, labels, arrows or logos anywhere. SHEET: small worn items. A pair of plain broad rings of dark metal, each with a flat inner band of pale contact metal. A thin flexible neck band with a small earpiece. Two round medallions of brass pierced with hundreds of tiny irregular holes, each looking like random static, lying apart; beside them the same two medallions stacked, with a lamp behind, casting onto the surface a clear shape of light: a flower with exactly three large petals, evenly spaced, and exactly three small petals in the gaps between them, six petals in all, around a ring at the centre; not four petals, not five. Two matching bracelets of small glass beads, one with several beads crushed to empty sockets.",
    "stage": "v1",
    "round": 1,
    "draft": true
   },
   {
    "id": "S4-privacy-robe",
-   "refs": [],
-   "notes": "First pass S4 unchanged (no people; mannequins).",
-   "prompt": "Precise fine uniform black linework, flat cel-shaded color. A design sheet with no people, laid out neatly on a plain warm off-white background with soft flat shadows. No text, letters, numbers, labels, arrows or logos anywhere. SHEET: a privacy robe shown on three faceless mannequins. The robe is a loose-fitting dark purple dress that covers the full body, with matching purple shoes with thick uneven soles, and a front face cover of fine dark mesh that can be raised. Left: front view, face cover down. Middle: side view, face cover raised onto the head. Right: three small views of the shoulder wrap tied in three different ways, each a different depth of purple, showing that the folds and the shade carry meaning. Elegant, dignified and a little strange; not a graduation gown, not a monk's habit, not a superhero cape.",
+   "refs": [
+    {
+     "file": "/Users/nathan/snowmoon-ep1-storyboard/images-out/ep1-design-pass-2/raw/X7-case-g2.png",
+     "what": "Picture 1: X7-case v2 (group Version 151, the Version shown), an ep1 object design sheet, for drawing style only"
+    }
+   ],
+   "notes": "First pass S4 unchanged (no people; mannequins). Drawing style from X7-case v2.",
+   "prompt": "Picture 1: guide for drawing style only; do not copy its object, its colours or its layout. Precise fine uniform black linework, flat cel-shaded color. A design sheet with no people, laid out neatly on a plain warm off-white background with soft flat shadows. No text, letters, numbers, labels, arrows or logos anywhere. SHEET: a privacy robe shown on three faceless mannequins. The robe is a loose-fitting dark purple dress that covers the full body, with matching purple shoes with thick uneven soles, and a front face cover of fine dark mesh that can be raised. Left: front view, face cover down. Middle: side view, face cover raised onto the head. Right: three small views of the shoulder wrap tied in three different ways, each a different depth of purple, showing that the folds and the shade carry meaning. Elegant, dignified and a little strange; not a graduation gown, not a monk's habit, not a superhero cape.",
    "stage": "v1",
    "round": 1,
    "draft": true
   },
   {
    "id": "G1-key-stones-shards",
-   "refs": [],
-   "notes": "Second pass G1 unchanged.",
-   "prompt": "Precise fine uniform black linework, flat cel-shaded color. A design sheet of objects with no people, laid out neatly on a plain warm off-white background with soft flat shadows. No text, letters, numbers, labels, arrows or logos anywhere. SHEET: three key stones that are three fragments of one original stone, shown slightly apart so that their matching broken faces can be seen to fit together like puzzle pieces. Each fragment is the size of a walnut: its outer skin rough, pitted and weathered, its broken inner faces glassy. Inside the glassy faces each holds a different frozen flaw: one a spray of gold flecks like a tiny galaxy, one a dark branching vein like a small tree, one layers of trapped bubbles in a spiral. To the right, smaller, the same three fragments fitted together into one whole egg-shaped stone with fine crack lines where they meet. Strange and precious, clearly not jewellery, nothing cut or faceted.",
+   "refs": [
+    {
+     "file": "/Users/nathan/snowmoon-ep1-storyboard/images-out/ep1-design-pass-2/raw/X7-case-g2.png",
+     "what": "Picture 1: X7-case v2 (group Version 151, the Version shown), an ep1 object design sheet, for drawing style only"
+    }
+   ],
+   "notes": "Second pass G1 unchanged. Drawing style from X7-case v2.",
+   "prompt": "Picture 1: guide for drawing style only; do not copy its object, its colours or its layout. Precise fine uniform black linework, flat cel-shaded color. A design sheet of objects with no people, laid out neatly on a plain warm off-white background with soft flat shadows. No text, letters, numbers, labels, arrows or logos anywhere. SHEET: three key stones that are three fragments of one original stone, shown slightly apart so that their matching broken faces can be seen to fit together like puzzle pieces. Each fragment is the size of a walnut: its outer skin rough, pitted and weathered, its broken inner faces glassy. Inside the glassy faces each holds a different frozen flaw: one a spray of gold flecks like a tiny galaxy, one a dark branching vein like a small tree, one layers of trapped bubbles in a spiral. To the right, smaller, the same three fragments fitted together into one whole egg-shaped stone with fine crack lines where they meet. Strange and precious, clearly not jewellery, nothing cut or faceted.",
    "stage": "v1",
    "round": 1,
    "draft": true
   },
   {
    "id": "G2-key-stones-forms",
-   "refs": [],
-   "notes": "Second pass G2 unchanged.",
-   "prompt": "Precise fine uniform black linework, flat cel-shaded color. A design sheet of objects with no people, laid out neatly on a plain warm off-white background with soft flat shadows. No text, letters, numbers, labels, arrows or logos anywhere. SHEET: three key stones in a row, each a strange natural form the size of a walnut, prized for its flaws. First, a smoky stone worn right through with two smooth holes. Second, a milky stone, deeply wrinkled and folded, with a thread of bright copper running through it. Third, a dark stone split by a seam of clear crystal full of bright flecks. Each stone has one single small flat polished window cut into its rough skin, the only worked surface, and through that window its cloudy flawed interior can be seen. Unusual, a little eerie, clearly not jewellery, nothing faceted.",
+   "refs": [
+    {
+     "file": "/Users/nathan/snowmoon-ep1-storyboard/images-out/ep1-design-pass-2/raw/X7-case-g2.png",
+     "what": "Picture 1: X7-case v2 (group Version 151, the Version shown), an ep1 object design sheet, for drawing style only"
+    }
+   ],
+   "notes": "Second pass G2 unchanged. Drawing style from X7-case v2.",
+   "prompt": "Picture 1: guide for drawing style only; do not copy its object, its colours or its layout. Precise fine uniform black linework, flat cel-shaded color. A design sheet of objects with no people, laid out neatly on a plain warm off-white background with soft flat shadows. No text, letters, numbers, labels, arrows or logos anywhere. SHEET: three key stones in a row, each a strange natural form the size of a walnut, prized for its flaws. First, a smoky stone worn right through with two smooth holes. Second, a milky stone, deeply wrinkled and folded, with a thread of bright copper running through it. Third, a dark stone split by a seam of clear crystal full of bright flecks. Each stone has one single small flat polished window cut into its rough skin, the only worked surface, and through that window its cloudy flawed interior can be seen. Unusual, a little eerie, clearly not jewellery, nothing faceted.",
    "stage": "v1",
    "round": 1,
    "draft": true
   },
   {
    "id": "G3-memory-and-named-stones",
-   "refs": [],
-   "notes": "Named stone sits in a cradle; it does not hang as a pendant.",
-   "prompt": "Precise fine uniform black linework, flat cel-shaded color. A design sheet of objects with no people, laid out neatly on a plain warm off-white background with soft flat shadows. No text, letters, numbers, labels, arrows or logos anywhere. SHEET: four objects in a row. The first three are memory stones belonging to a child, an adult and an elder: each a thumb-sized drop of clear glass on a cord, engraved inside in thin flat layers that build up from the bottom like sediment or tree rings. The child's is almost empty, with a few layers at the base. The adult's is half filled with fine bands. The elder's is filled to the top with hundreds of dense hair-fine bands, a few of them faintly tinted. The fourth is a named stone: an old deep green gem with a soft inner glow like an ember, sitting in a dark metal cradle that stands on the surface on its own heavy base, like a small lamp on a table; the cradle has clearly been repaired and re-set many times over generations, with mismatched prongs and a worn base. The named stone is not a pendant: it has no cord, no chain and no loop, it does not hang, and it is not worn.",
+   "refs": [
+    {
+     "file": "/Users/nathan/snowmoon-ep1-storyboard/images-out/ep1-design-pass-2/raw/X7-case-g2.png",
+     "what": "Picture 1: X7-case v2 (group Version 151, the Version shown), an ep1 object design sheet, for drawing style only"
+    }
+   ],
+   "notes": "Named stone sits in a cradle; it does not hang as a pendant. Drawing style from X7-case v2.",
+   "prompt": "Picture 1: guide for drawing style only; do not copy its object, its colours or its layout. Precise fine uniform black linework, flat cel-shaded color. A design sheet of objects with no people, laid out neatly on a plain warm off-white background with soft flat shadows. No text, letters, numbers, labels, arrows or logos anywhere. SHEET: four objects in a row. The first three are memory stones belonging to a child, an adult and an elder: each a thumb-sized drop of clear glass on a cord, engraved inside in thin flat layers that build up from the bottom like sediment or tree rings. The child's is almost empty, with a few layers at the base. The adult's is half filled with fine bands. The elder's is filled to the top with hundreds of dense hair-fine bands, a few of them faintly tinted. The fourth is a named stone: an old deep green gem with a soft inner glow like an ember, sitting in a dark metal cradle that stands on the surface on its own heavy base, like a small lamp on a table; the cradle has clearly been repaired and re-set many times over generations, with mismatched prongs and a worn base. The named stone is not a pendant: it has no cord, no chain and no loop, it does not hang, and it is not worn.",
    "stage": "v1",
    "round": 1,
    "draft": true
   },
   {
    "id": "L1-lens-forms",
-   "refs": [],
-   "notes": "Black slab dropped (reads as a phone); the other four forms kept.",
-   "prompt": "Precise fine uniform black linework, flat cel-shaded color. A design sheet of objects with no people, laid out neatly on a plain warm off-white background with soft flat shadows. No text, letters, numbers, labels, arrows or logos anywhere. SHEET: four different small devices for seeing, in a row. None of them is a magnifying glass, none has a round lens on a handle, and none is a phone, a tablet or a flat dark screen. First, a small block the size of a matchbox made of a dozen thin translucent plates stacked with hair-thin gaps between them and bound at the corners by pale metal clips, each plate faintly frosted in an uneven pattern. Second, a slim pale band worn across the brow, with one small square pane of smoky layered glass on a hinge that swings down over one eye. Third, a small hooded hand lantern whose single window is a pane of layered glass, throwing a soft patterned light onto the surface beside it. Fourth, a broad ring that has, in place of a gem, a flat square window of clear layered glass large enough to look through.",
+   "refs": [
+    {
+     "file": "/Users/nathan/snowmoon-ep1-storyboard/images-out/ep1-design-pass-2/raw/X7-case-g2.png",
+     "what": "Picture 1: X7-case v2 (group Version 151, the Version shown), an ep1 object design sheet, for drawing style only"
+    }
+   ],
+   "notes": "Black slab dropped (reads as a phone); the other four forms kept. Drawing style from X7-case v2.",
+   "prompt": "Picture 1: guide for drawing style only; do not copy its object, its colours or its layout. Precise fine uniform black linework, flat cel-shaded color. A design sheet of objects with no people, laid out neatly on a plain warm off-white background with soft flat shadows. No text, letters, numbers, labels, arrows or logos anywhere. SHEET: four different small devices for seeing, in a row. None of them is a magnifying glass, none has a round lens on a handle, and none is a phone, a tablet or a flat dark screen. First, a small block the size of a matchbox made of a dozen thin translucent plates stacked with hair-thin gaps between them and bound at the corners by pale metal clips, each plate faintly frosted in an uneven pattern. Second, a slim pale band worn across the brow, with one small square pane of smoky layered glass on a hinge that swings down over one eye. Third, a small hooded hand lantern whose single window is a pane of layered glass, throwing a soft patterned light onto the surface beside it. Fourth, a broad ring that has, in place of a gem, a flat square window of clear layered glass large enough to look through.",
    "stage": "v1",
    "round": 1,
    "draft": true
@@ -78,10 +113,14 @@
     {
      "file": "/Users/nathan/snowmoon-ep1-storyboard/images-out/ep1-after-cold-open/raw/D8-bai-g3.png",
      "what": "Picture 2: D8-bai v3 (group Version 278, the Version shown), Bai"
+    },
+    {
+     "file": "/Users/nathan/snowmoon-ep1-storyboard/images-out/ep1-after-cold-open/raw/D5-min-g7.png",
+     "what": "Picture 3: D5-min v7 (group Version 321, the Version shown), Zei's mother"
     }
    ],
-   "notes": "Style and clothing from X19; Bai from D8-bai (younger, seen from behind); Zei's mother white with dark hair; the stone rough and flawed.",
-   "prompt": "Picture 1: guide for drawing style and clothing only: dress everyone in clothes of the kinds on this sheet; do not copy its people or layout. Picture 2: Bai as a young woman; in this panel she is younger, about thirteen, with the same dark skin and the same hair, shaved at one side with long purple and magenta on top; draw her in Picture 1's style. Precise fine uniform black linework, flat cel-shaded color. People ordinary and distinctive, not glamorous, not anime: varied ages, bodies, noses, wrinkles. No text, letters, numbers or logos anywhere. No snow, no moon. PANEL: a small windowless room in a home, its walls lined with dull metallic foil printed with a repeating pattern of cute cartoon animals. A white woman in her forties with dark hair, seen from the side, holds a rough stone up to a tiny dim lamp on a table: an uncut lump of cloudy amber the size of a walnut, its skin pitted and cracked, full of flaws, clearly a natural stone and never a cut, faceted or polished jewel. The faint light passes through the stone and throws a wide grainy speckle pattern of bright dots across the foil wall. Bai, about thirteen, seen from behind, watches the wall. Quiet, close, serious.",
+   "notes": "Style and clothing from X19; Bai from D8-bai (younger, seen from behind); Zei's mother from D5-min v7; the stone rough and flawed.",
+   "prompt": "Picture 1: guide for drawing style and clothing only: dress everyone in clothes of the kinds on this sheet; do not copy its people or layout. Picture 2: Bai as a young woman; in this panel she is younger, about thirteen, with the same dark skin and the same hair, shaved at one side with long purple and magenta on top; draw her in Picture 1's style. Picture 3: Zei's mother: keep her face, her dark hair and her long braid; in this panel she is a few years younger, in her forties, with little grey; draw her in Picture 1's style. Precise fine uniform black linework, flat cel-shaded color. People ordinary and distinctive, not glamorous, not anime: varied ages, bodies, noses, wrinkles. No text, letters, numbers or logos anywhere. No snow, no moon. PANEL: a small windowless room in a home, its walls lined with dull metallic foil printed with a repeating pattern of cute cartoon animals. Zei's mother, the woman of Picture 3, seen from the side, holds a rough stone up to a tiny dim lamp on a table: an uncut lump of cloudy amber the size of a walnut, its skin pitted and cracked, full of flaws, clearly a natural stone and never a cut, faceted or polished jewel. The faint light passes through the stone and throws a wide grainy speckle pattern of bright dots across the foil wall. Bai, about thirteen, seen from behind, watches the wall. Quiet, close, serious.",
    "stage": "v1",
    "round": 1,
    "draft": true
@@ -96,10 +135,14 @@
     {
      "file": "/Users/nathan/snowmoon-ep1-storyboard/adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
      "what": "Picture 2: zei-at-the-railing (group Upload 7), the Zei card"
+    },
+    {
+     "file": "/Users/nathan/snowmoon-ep1-storyboard/images-out/ep1-after-cold-open/raw/D5-min-g7.png",
+     "what": "Picture 3: D5-min v7 (group Version 321, the Version shown), Zei's mother"
     }
    ],
-   "notes": "Style and clothing from X19; Zei from the Zei card; his mother white with dark hair.",
-   "prompt": "Picture 1: guide for drawing style and clothing only: dress everyone in clothes of the kinds on this sheet; do not copy its people or layout. Picture 2: Zei, a young man: keep his face, his spiky dark purple-black hair and his orange jacket; draw him in Picture 1's style. Precise fine uniform black linework, flat cel-shaded color. People ordinary and distinctive, not glamorous, not anime: varied ages, bodies, noses, wrinkles. No text, letters, numbers or logos anywhere. No snow, no moon. PANEL: an engraving house on a busy street: a small open-fronted workshop. Behind a counter an old engraver with heavy eyebrows bends over a compact precision machine; inside it a thin beam of violet light writes into a small clear glass stone held in a clamp. On the customer's side a short queue of ordinary people of different ages wait, each holding a small case or a stone on a cord. Zei, in his orange jacket, stands beside his mother at the front of the queue: a white woman in her forties with dark hair. Warm interior light, cluttered shelves of tools, no signs with writing.",
+   "notes": "Style and clothing from X19; Zei from the Zei card; his mother from D5-min v7.",
+   "prompt": "Picture 1: guide for drawing style and clothing only: dress everyone in clothes of the kinds on this sheet; do not copy its people or layout. Picture 2: Zei, a young man: keep his face, his spiky dark purple-black hair and his orange jacket; draw him in Picture 1's style. Picture 3: Zei's mother: keep her face, her dark hair going grey, her long braid and her own clothes; draw her in Picture 1's style. Precise fine uniform black linework, flat cel-shaded color. People ordinary and distinctive, not glamorous, not anime: varied ages, bodies, noses, wrinkles. No text, letters, numbers or logos anywhere. No snow, no moon. PANEL: an engraving house on a busy street: a small open-fronted workshop. Behind a counter an old engraver with heavy eyebrows bends over a compact precision machine; inside it a thin beam of violet light writes into a small clear glass stone held in a clamp. On the customer's side a short queue of ordinary people of different ages wait, each holding a small case or a stone on a cord. Zei, in his orange jacket, stands beside his mother, the woman of Picture 3, at the front of the queue. Warm interior light, cluttered shelves of tools, no signs with writing.",
    "stage": "v1",
    "round": 1,
    "draft": true
