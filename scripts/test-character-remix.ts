@@ -32,7 +32,11 @@ check('menu: "Voice Lord Ephelion" → /ephelion, "Until 11 Dec" beside it, befo
 // First in the menu, above everything else, in both states (owner, 2026-12-06); the rest in the same order as before.
 const keys = (at: Date) => navItems(1, 0, at).map((i) => i.key).join(',');
 check('menu: the challenge item is first in both states, and the rest keep their order', [before, after].every((t) => keys(t) === ['challenge', ...navItems(1, 0, t).filter((i) => i.key !== 'challenge').map((i) => i.key)].join(',') && navItems(1, 0, t)[0].key === 'challenge') && /^(adaptations,)?book,pictures,minpentai,assistant$/.test(keys(before).split(',').slice(1).join(',')));
-check('menu: "Challenges" → /challenges from the close', menuOk(navItems(1, 0, after), after));
+check('menu: "Challenges" → /challenges from the close, once Part B is closed too', menuOk(navItems(1, 0, after, { partB: false }), after));
+// While Part B is open (Nate, 2026-12-13): a "Challenges" heading over "Storyboard Lord Ephelion" and "Past challenges".
+const openB = navItems(1, 0, after, { partB: true }).find((i) => i.key === 'challenge');
+check('menu: while Part B is open, a "Challenges" heading over Storyboard Lord Ephelion (/storyboard/part-b) and Past challenges (/challenges)', openB?.label === 'Challenges' && JSON.stringify(openB?.children?.map((c) => [c.label, c.href])) === JSON.stringify([['Storyboard Lord Ephelion', '/storyboard/part-b'], ['Past challenges', '/challenges']]));
+proof('a menu with Part B open but no heading is caught', !(menuOk(navItems(1, 0, after, { partB: true }), after) && !openB?.children));
 check('menu: the date beside it is written from VOICE.closes', challengeItem(new Date(Date.parse('2026-12-01T00:00:00Z'))).meta === 'Until 11 Dec');
 proof('a menu still saying "Remix challenge" is caught', !menuOk([{ key: 'challenge', label: 'Remix challenge', href: '/challenge' }], before));
 check('menu: no "Remix challenge" item, before or after', [before, after].every((t) => !navItems(1, 0, t).some((i) => i.label === 'Remix challenge' || i.href === '/challenge')));

@@ -15,6 +15,8 @@ export interface NavItem {
 
 import { ADAPTATIONS, VOICE } from './config';
 import { CHARACTER_REMIX } from './character-remix';
+import { PART_B } from './voice/part-b';
+import { PART_B_WORDS } from './voice/part-b-words';
 
 /**
  * The challenge item (owner, 2026-12-04, in place of "Remix challenge"): "Voice Lord Ephelion" to /ephelion, with
@@ -22,8 +24,20 @@ import { CHARACTER_REMIX } from './character-remix';
  * past challenges with their results pages. The date beside it is written from VOICE.closes (its last minute), never
  * by hand.
  */
-export function challengeItem(now: Date = new Date()): NavItem {
+export function challengeItem(now: Date = new Date(), partB: boolean = PART_B.open): NavItem {
   const closes = Date.parse(VOICE.closes);
+  // While Part B is open (PART_B.open, Nate 2026-12-13): a "Challenges" heading over Part B and the past challenges.
+  // When it closes, the single "Challenges" item again. Labels in PART_B_WORDS (DRAFT).
+  if (now.getTime() >= closes && partB)
+    return {
+      key: 'challenge',
+      label: PART_B_WORDS.menuHeading,
+      href: '/challenges',
+      children: [
+        { key: 'part-b', label: PART_B_WORDS.menuPartB, href: '/storyboard/part-b' },
+        { key: 'past-challenges', label: PART_B_WORDS.menuPast, href: '/challenges' },
+      ],
+    };
   if (now.getTime() >= closes) return { key: 'challenge', label: 'Challenges', href: '/challenges' };
   const day = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Los_Angeles', day: 'numeric', month: 'short' }).format(new Date(closes - 60_000));
   return { key: 'challenge', label: 'Voice Lord Ephelion', href: '/ephelion', meta: `Until ${day}` };
@@ -33,12 +47,12 @@ export function challengeItem(now: Date = new Date()): NavItem {
  * `groups`: the person signed in on the website is a member of a working group (src/lib/groups/menu.ts asks the server).
  * Then "Working groups" comes last (Nate, 2026-12-06); for everyone else it isn't there at all.
  */
-export function navItems(last: number, adaptations: number, now: Date = new Date(), opts: { groups?: boolean } = {}): NavItem[] {
+export function navItems(last: number, adaptations: number, now: Date = new Date(), opts: { groups?: boolean; partB?: boolean } = {}): NavItem[] {
   // The challenge of the moment first, above everything else, in both its states (owner, 2026-12-06). Then the order
   // of 2026-10-29 (the next-version plan): Adaptations, the Book, References (once Pictures), Minpentai and the
   // Assistant. Read stays one tap away on the home page and in the reader.
   const items: NavItem[] = [
-    challengeItem(now),
+    challengeItem(now, opts.partB ?? PART_B.open),
     { key: 'adaptations', label: 'Adaptations', href: '/adaptations', meta: adaptations ? 'Watch · remix' : undefined },
     {
       key: 'book',
