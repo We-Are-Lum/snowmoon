@@ -1,0 +1,253 @@
+{
+ "about": "DRAFT. Episode 1 working group, Study \"Items of desire\": Version 1 of 14 Designs (P10-lens-in-use waits for Nate's pick of a lens form). Prompts from \"Snowmoon: The items array: picture recipes\" (December 12, 2026) with Nate's changes of December 12. Coding agent (Claude, Anthropic).",
+ "purpose": "ep1 Study \"Items of desire\", Version 1",
+ "model": "gpt-image-2.5-sunburst",
+ "images_out": "images-out/ep1-items-of-desire",
+ "cap_usd": 3,
+ "jobs": [
+  {
+   "id": "S2-staff-blade-breaker-standard",
+   "refs": [
+    {
+     "file": "adaptations/fifteen-days/versions/2-poster.jpg",
+     "what": "Picture 1: the Fifteen Days poster, the drawing style only (as in the first pass)"
+    }
+   ],
+   "notes": "First pass S2 unchanged except the shared rules.",
+   "prompt": "Reference image: guide for drawing style only; do not copy its people or layout. Precise fine uniform black linework, flat cel-shaded color. A design sheet of objects with no people, laid out neatly on a plain warm off-white background with soft flat shadows. No text, letters, numbers, labels, arrows or logos anywhere. SHEET: four ceremonial long objects standing upright side by side. First, a staff of dark wood taller than a person with a clear crystal core running through its upper third; inside the crystal are fine stacked rings like tree rings, the lowest ones cloudy with age. Second, a ceremonial sword with a blade of thick clear glass set in a spine of pale metal, the glass filled with fine engraved layers, a plain two-handed grip, no sharp edge. Third, a short heavy breaking tool the length of a forearm: a weighted spike of dark metal with a worn wooden handle wrapped in cord, and a small stone block beside it with a shallow cup on top. Fourth, a tall white spear-like standard with a sharp geometric head holding a sealed faceted module, clean and cold, with no banner.",
+   "stage": "v1",
+   "round": 1,
+   "draft": true
+  },
+  {
+   "id": "S3-rings-medallions-beads",
+   "refs": [
+    {
+     "file": "adaptations/fifteen-days/versions/2-poster.jpg",
+     "what": "Picture 1: the Fifteen Days poster, the drawing style only (as in the first pass)"
+    }
+   ],
+   "notes": "Iris flower fixed: three large, three small between, ring at centre.",
+   "prompt": "Reference image: guide for drawing style only; do not copy its people or layout. Precise fine uniform black linework, flat cel-shaded color. A design sheet of objects with no people, laid out neatly on a plain warm off-white background with soft flat shadows. No text, letters, numbers, labels, arrows or logos anywhere. SHEET: small worn items. A pair of plain broad rings of dark metal, each with a flat inner band of pale contact metal. A thin flexible neck band with a small earpiece. Two round medallions of brass pierced with hundreds of tiny irregular holes, each looking like random static, lying apart; beside them the same two medallions stacked, with a lamp behind, casting onto the surface a clear shape of light: a flower with exactly three large petals, evenly spaced, and exactly three small petals in the gaps between them, six petals in all, around a ring at the centre; not four petals, not five. Two matching bracelets of small glass beads, one with several beads crushed to empty sockets.",
+   "stage": "v1",
+   "round": 1,
+   "draft": true
+  },
+  {
+   "id": "S4-privacy-robe",
+   "refs": [
+    {
+     "file": "adaptations/fifteen-days/versions/2-poster.jpg",
+     "what": "Picture 1: the Fifteen Days poster, the drawing style only (as in the first pass)"
+    }
+   ],
+   "notes": "First pass S4 unchanged (no people; mannequins).",
+   "prompt": "Reference image: guide for drawing style only; do not copy its people or layout. Precise fine uniform black linework, flat cel-shaded color. A design sheet with no people, laid out neatly on a plain warm off-white background with soft flat shadows. No text, letters, numbers, labels, arrows or logos anywhere. SHEET: a privacy robe shown on three faceless mannequins. The robe is a loose-fitting dark purple dress that covers the full body, with matching purple shoes with thick uneven soles, and a front face cover of fine dark mesh that can be raised. Left: front view, face cover down. Middle: side view, face cover raised onto the head. Right: three small views of the shoulder wrap tied in three different ways, each a different depth of purple, showing that the folds and the shade carry meaning. Elegant, dignified and a little strange; not a graduation gown, not a monk's habit, not a superhero cape.",
+   "stage": "v1",
+   "round": 1,
+   "draft": true
+  },
+  {
+   "id": "G1-key-stones-shards",
+   "refs": [
+    {
+     "file": "adaptations/fifteen-days/versions/2-poster.jpg",
+     "what": "Picture 1: the Fifteen Days poster, the drawing style only (as in the first pass)"
+    }
+   ],
+   "notes": "Second pass G1 unchanged.",
+   "prompt": "Reference image: guide for drawing style only; do not copy its people or layout. Precise fine uniform black linework, flat cel-shaded color. A design sheet of objects with no people, laid out neatly on a plain warm off-white background with soft flat shadows. No text, letters, numbers, labels, arrows or logos anywhere. SHEET: three key stones that are three fragments of one original stone, shown slightly apart so that their matching broken faces can be seen to fit together like puzzle pieces. Each fragment is the size of a walnut: its outer skin rough, pitted and weathered, its broken inner faces glassy. Inside the glassy faces each holds a different frozen flaw: one a spray of gold flecks like a tiny galaxy, one a dark branching vein like a small tree, one layers of trapped bubbles in a spiral. To the right, smaller, the same three fragments fitted together into one whole egg-shaped stone with fine crack lines where they meet. Strange and precious, clearly not jewellery, nothing cut or faceted.",
+   "stage": "v1",
+   "round": 1,
+   "draft": true
+  },
+  {
+   "id": "G2-key-stones-forms",
+   "refs": [
+    {
+     "file": "adaptations/fifteen-days/versions/2-poster.jpg",
+     "what": "Picture 1: the Fifteen Days poster, the drawing style only (as in the first pass)"
+    }
+   ],
+   "notes": "Second pass G2 unchanged.",
+   "prompt": "Reference image: guide for drawing style only; do not copy its people or layout. Precise fine uniform black linework, flat cel-shaded color. A design sheet of objects with no people, laid out neatly on a plain warm off-white background with soft flat shadows. No text, letters, numbers, labels, arrows or logos anywhere. SHEET: three key stones in a row, each a strange natural form the size of a walnut, prized for its flaws. First, a smoky stone worn right through with two smooth holes. Second, a milky stone, deeply wrinkled and folded, with a thread of bright copper running through it. Third, a dark stone split by a seam of clear crystal full of bright flecks. Each stone has one single small flat polished window cut into its rough skin, the only worked surface, and through that window its cloudy flawed interior can be seen. Unusual, a little eerie, clearly not jewellery, nothing faceted.",
+   "stage": "v1",
+   "round": 1,
+   "draft": true
+  },
+  {
+   "id": "G3-memory-and-named-stones",
+   "refs": [
+    {
+     "file": "adaptations/fifteen-days/versions/2-poster.jpg",
+     "what": "Picture 1: the Fifteen Days poster, the drawing style only (as in the first pass)"
+    }
+   ],
+   "notes": "Named stone sits in a cradle; it does not hang as a pendant.",
+   "prompt": "Reference image: guide for drawing style only; do not copy its people or layout. Precise fine uniform black linework, flat cel-shaded color. A design sheet of objects with no people, laid out neatly on a plain warm off-white background with soft flat shadows. No text, letters, numbers, labels, arrows or logos anywhere. SHEET: four objects in a row. The first three are memory stones belonging to a child, an adult and an elder: each a thumb-sized drop of clear glass on a cord, engraved inside in thin flat layers that build up from the bottom like sediment or tree rings. The child's is almost empty, with a few layers at the base. The adult's is half filled with fine bands. The elder's is filled to the top with hundreds of dense hair-fine bands, a few of them faintly tinted. The fourth is a named stone: an old deep green gem with a soft inner glow like an ember, sitting in a dark metal cradle that stands on the surface on its own heavy base, like a small lamp on a table; the cradle has clearly been repaired and re-set many times over generations, with mismatched prongs and a worn base. The named stone is not a pendant: it has no cord, no chain and no loop, it does not hang, and it is not worn.",
+   "stage": "v1",
+   "round": 1,
+   "draft": true
+  },
+  {
+   "id": "L1-lens-forms",
+   "refs": [
+    {
+     "file": "adaptations/fifteen-days/versions/2-poster.jpg",
+     "what": "Picture 1: the Fifteen Days poster, the drawing style only (as in the first pass)"
+    }
+   ],
+   "notes": "Black slab dropped (reads as a phone); the other four forms kept.",
+   "prompt": "Reference image: guide for drawing style only; do not copy its people or layout. Precise fine uniform black linework, flat cel-shaded color. A design sheet of objects with no people, laid out neatly on a plain warm off-white background with soft flat shadows. No text, letters, numbers, labels, arrows or logos anywhere. SHEET: four different small devices for seeing, in a row. None of them is a magnifying glass, none has a round lens on a handle, and none is a phone, a tablet or a flat dark screen. First, a small block the size of a matchbox made of a dozen thin translucent plates stacked with hair-thin gaps between them and bound at the corners by pale metal clips, each plate faintly frosted in an uneven pattern. Second, a slim pale band worn across the brow, with one small square pane of smoky layered glass on a hinge that swings down over one eye. Third, a small hooded hand lantern whose single window is a pane of layered glass, throwing a soft patterned light onto the surface beside it. Fourth, a broad ring that has, in place of a gem, a flat square window of clear layered glass large enough to look through.",
+   "stage": "v1",
+   "round": 1,
+   "draft": true
+  },
+  {
+   "id": "P5-question-lamp",
+   "refs": [
+    {
+     "file": "adaptations/fifteen-days/versions/2-poster.jpg",
+     "what": "Picture 1: the Fifteen Days poster, the drawing style only (as in the first pass)"
+    },
+    {
+     "file": "/Users/nathan/snowmoon-ep1-storyboard/images-out/ep1-design-pass-2/raw/X19-clothes-g7.png",
+     "what": "Picture 2: X19-clothes v7 (group Version 364), the clothing reference"
+    },
+    {
+     "file": "/Users/nathan/snowmoon-ep1-storyboard/images-out/ep1-after-cold-open/raw/D8-bai-g3.png",
+     "what": "Picture 3: D8-bai v3 (group Version 278), Bai"
+    }
+   ],
+   "notes": "Clothing from X19; Bai from D8-bai (younger, seen from behind); Zei's mother white with dark hair; the stone rough and flawed.",
+   "prompt": "Picture 1: guide for drawing style only; do not copy its people or layout. Picture 2: guide for clothing: dress everyone in clothes of the kinds on this clothing sheet; do not copy its people, faces or poses. Picture 3: Bai as a young woman; in this panel she is younger, about thirteen, with the same dark skin and the same hair, shaved at one side with long purple and magenta on top; draw her in Picture 1's style. Precise fine uniform black linework, flat cel-shaded color. People ordinary and distinctive, not glamorous, not anime: varied ages, bodies, noses, wrinkles. No text, letters, numbers or logos anywhere. No snow, no moon. PANEL: a small windowless room in a home, its walls lined with dull metallic foil printed with a repeating pattern of cute cartoon animals. A white woman in her forties with dark hair, seen from the side, holds a rough stone up to a tiny dim lamp on a table: an uncut lump of cloudy amber the size of a walnut, its skin pitted and cracked, full of flaws, clearly a natural stone and never a cut, faceted or polished jewel. The faint light passes through the stone and throws a wide grainy speckle pattern of bright dots across the foil wall. Bai, about thirteen, seen from behind, watches the wall. Quiet, close, serious.",
+   "stage": "v1",
+   "round": 1,
+   "draft": true
+  },
+  {
+   "id": "P6-engraving-house",
+   "refs": [
+    {
+     "file": "adaptations/fifteen-days/versions/2-poster.jpg",
+     "what": "Picture 1: the Fifteen Days poster, the drawing style only (as in the first pass)"
+    },
+    {
+     "file": "/Users/nathan/snowmoon-ep1-storyboard/images-out/ep1-design-pass-2/raw/X19-clothes-g7.png",
+     "what": "Picture 2: X19-clothes v7 (group Version 364), the clothing reference"
+    },
+    {
+     "file": "/Users/nathan/snowmoon-ep1-storyboard/adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
+     "what": "Picture 3: zei-at-the-railing (group Upload 7), the Zei card"
+    }
+   ],
+   "notes": "Clothing from X19; Zei from the Zei card; his mother white with dark hair.",
+   "prompt": "Picture 1: guide for drawing style only; do not copy its people or layout. Picture 2: guide for clothing: dress everyone in clothes of the kinds on this clothing sheet; do not copy its people, faces or poses. Picture 3: Zei, a young man: keep his face, his spiky dark purple-black hair and his orange jacket; draw him in Picture 1's style. Precise fine uniform black linework, flat cel-shaded color. People ordinary and distinctive, not glamorous, not anime: varied ages, bodies, noses, wrinkles. No text, letters, numbers or logos anywhere. No snow, no moon. PANEL: an engraving house on a busy street: a small open-fronted workshop. Behind a counter an old engraver with heavy eyebrows bends over a compact precision machine; inside it a thin beam of violet light writes into a small clear glass stone held in a clamp. On the customer's side a short queue of ordinary people of different ages wait, each holding a small case or a stone on a cord. Zei, in his orange jacket, stands beside his mother at the front of the queue: a white woman in her forties with dark hair. Warm interior light, cluttered shelves of tools, no signs with writing.",
+   "stage": "v1",
+   "round": 1,
+   "draft": true
+  },
+  {
+   "id": "P7-handshake",
+   "refs": [
+    {
+     "file": "adaptations/fifteen-days/versions/2-poster.jpg",
+     "what": "Picture 1: the Fifteen Days poster, the drawing style only (as in the first pass)"
+    },
+    {
+     "file": "/Users/nathan/snowmoon-ep1-storyboard/images-out/ep1-design-pass-2/raw/X19-clothes-g7.png",
+     "what": "Picture 2: X19-clothes v7 (group Version 364), the clothing reference"
+    },
+    {
+     "file": "/Users/nathan/snowmoon-ep1-storyboard/images-out/ep1-after-cold-open/raw/D8-bai-g3.png",
+     "what": "Picture 3: D8-bai v3 (group Version 278), Bai"
+    }
+   ],
+   "notes": "Clothing from X19; Bai's hand, collar and neck band from D8-bai.",
+   "prompt": "Picture 1: guide for drawing style only; do not copy its people or layout. Picture 2: guide for clothing: dress everyone in clothes of the kinds on this clothing sheet; do not copy its people, faces or poses. Picture 3: Bai, a young woman: keep her face, her dark skin, her hair (shaved at one side, long purple and magenta on top), her earrings, her tattooed forearms and her brass bracelets; draw her in Picture 1's style. Precise fine uniform black linework, flat cel-shaded color. People ordinary and distinctive, not glamorous, not anime: varied ages, bodies, noses, wrinkles. No text, letters, numbers or logos anywhere. No snow, no moon. PANEL: close view of two right hands meeting in a handshake across a tea stall counter, each hand wearing a plain broad dark ring; the rings almost touch. One is Bai's hand, dark-skinned, with her tattooed forearm and a brass bracelet; the other is the hand of the older woman who keeps the stall. In the soft foreground, Bai's collar and thin neck band, with a small earpiece. Behind them a crowded market in daylight, out of focus, with tidy potted plants and awnings. The moment feels ordinary and secret at once.",
+   "stage": "v1",
+   "round": 1,
+   "draft": true
+  },
+  {
+   "id": "P8-smashing",
+   "refs": [
+    {
+     "file": "adaptations/fifteen-days/versions/2-poster.jpg",
+     "what": "Picture 1: the Fifteen Days poster, the drawing style only (as in the first pass)"
+    },
+    {
+     "file": "/Users/nathan/snowmoon-ep1-storyboard/images-out/ep1-design-pass-2/raw/X19-clothes-g7.png",
+     "what": "Picture 2: X19-clothes v7 (group Version 364), the clothing reference"
+    },
+    {
+     "file": "/Users/nathan/snowmoon-ep1-storyboard/images-out/ep1-after-cold-open/raw/D8-bai-g3.png",
+     "what": "Picture 3: D8-bai v3 (group Version 278), Bai"
+    }
+   ],
+   "notes": "Clothing from X19; Bai from D8-bai; the stone rough and flawed.",
+   "prompt": "Picture 1: guide for drawing style only; do not copy its people or layout. Picture 2: guide for clothing: dress everyone in clothes of the kinds on this clothing sheet; do not copy its people, faces or poses. Picture 3: Bai, a young woman: keep her face, her dark skin, her hair (shaved at one side, long purple and magenta on top), her earrings, her tattooed forearms and her brass bracelets; draw her in Picture 1's style. Precise fine uniform black linework, flat cel-shaded color. People ordinary and distinctive, not glamorous, not anime: varied ages, bodies, noses, wrinkles. No text, letters, numbers or logos anywhere. No snow, no moon. PANEL: a funeral in a paved courtyard in soft morning light. About fifteen mourners of all ages stand in a half circle. In the centre an old woman holds a short heavy metal spike with a wooden handle raised in both hands above a low stone block; on the block, in a shallow cup, lies a small stone on a cord: a rough, uncut drop of cloudy glass, scratched and flawed, with faint layers inside, never a cut, faceted or polished jewel. A young child at the front holds an adult's hand and stares at the stone. Bai stands at the edge of the group, one hand closed over something hidden under her collar. Solemn, calm, no violence.",
+   "stage": "v1",
+   "round": 1,
+   "draft": true
+  },
+  {
+   "id": "P9-unrobing",
+   "refs": [
+    {
+     "file": "adaptations/fifteen-days/versions/2-poster.jpg",
+     "what": "Picture 1: the Fifteen Days poster, the drawing style only (as in the first pass)"
+    },
+    {
+     "file": "/Users/nathan/snowmoon-ep1-storyboard/images-out/ep1-design-pass-2/raw/X19-clothes-g7.png",
+     "what": "Picture 2: X19-clothes v7 (group Version 364), the clothing reference"
+    },
+    {
+     "file": "/Users/nathan/snowmoon-notes/items-desire-pictures/Snowmoon items S4 privacy robe.jpg",
+     "what": "Picture 3: the S4 privacy robe sheet, first pass (to be an Upload of this group), the robe reference"
+    }
+   ],
+   "notes": "Clothing from X19 for the crowd; the robes from the S4 sheet.",
+   "prompt": "Picture 1: guide for drawing style only; do not copy its people or layout. Picture 2: guide for clothing: dress the crowd in clothes of the kinds on this clothing sheet; do not copy its people, faces or poses. Picture 3: the privacy robe design sheet: dress the five figures on the platform in exactly this robe; do not copy its mannequins or layout. Precise fine uniform black linework, flat cel-shaded color. People ordinary and distinctive, not glamorous, not anime: varied ages, bodies, noses, wrinkles. No text, letters, numbers or logos anywhere. No snow, no moon. PANEL: bright midday in a clean stone plaza in a far-future city: tall buildings shaped like over-sized castle towers with many windows, roof gardens and neat, well-groomed trees and hedges. On a low platform stand five figures in the privacy robe of Picture 3: loose-fitting dark purple full-length robes with face covers of fine dark mesh, the shoulder wraps tied in different ways and in different depths of purple. The middle figure is raising the face cover with both hands, showing the face of a tired, smiling woman in her sixties. A large crowd in everyday clothes watches from below, some pointing, a child on someone's shoulders.",
+   "stage": "v1",
+   "round": 1,
+   "draft": true
+  },
+  {
+   "id": "P11-medallions",
+   "refs": [
+    {
+     "file": "adaptations/fifteen-days/versions/2-poster.jpg",
+     "what": "Picture 1: the Fifteen Days poster, the drawing style only (as in the first pass)"
+    },
+    {
+     "file": "/Users/nathan/snowmoon-ep1-storyboard/images-out/ep1-design-pass-2/raw/X19-clothes-g7.png",
+     "what": "Picture 2: X19-clothes v7 (group Version 364), the clothing reference"
+    }
+   ],
+   "notes": "Clothing from X19; Iris flower fixed.",
+   "prompt": "Picture 1: guide for drawing style only; do not copy its people or layout. Picture 2: guide for clothing: dress everyone in clothes of the kinds on this clothing sheet; do not copy its people, faces or poses. Precise fine uniform black linework, flat cel-shaded color. People ordinary and distinctive, not glamorous, not anime: varied ages, bodies, noses, wrinkles. No text, letters, numbers or logos anywhere. No snow, no moon. PANEL: a dim back room with foil-lined walls. Two people stand face to face, seen from the chest down so that no faces show: one older, one younger, in different clothes of the kinds in Picture 2. Between them, each holds a round brass medallion pierced with hundreds of tiny holes; the two medallions are held together, overlapping, in front of a small lamp. On the table below, the light that passes through both makes a clear bright shape: a flower with exactly three large petals, evenly spaced, and exactly three small petals in the gaps between them, six petals in all, around a ring at the centre; not four petals, not five.",
+   "stage": "v1",
+   "round": 1,
+   "draft": true
+  },
+  {
+   "id": "P12-handover",
+   "refs": [
+    {
+     "file": "adaptations/fifteen-days/versions/2-poster.jpg",
+     "what": "Picture 1: the Fifteen Days poster, the drawing style only (as in the first pass)"
+    },
+    {
+     "file": "/Users/nathan/snowmoon-ep1-storyboard/images-out/ep1-design-pass-2/raw/X19-clothes-g7.png",
+     "what": "Picture 2: X19-clothes v7 (group Version 364), the clothing reference"
+    }
+   ],
+   "notes": "Clothing from X19.",
+   "prompt": "Picture 1: guide for drawing style only; do not copy its people or layout. Picture 2: guide for clothing: dress everyone in clothes of the kinds on this clothing sheet; do not copy its people, faces or poses. Precise fine uniform black linework, flat cel-shaded color. People ordinary and distinctive, not glamorous, not anime: varied ages, bodies, noses, wrinkles. No text, letters, numbers or logos anywhere. No snow, no moon. PANEL: a meeting hall with a round floor and an empty chair at its centre. About twenty people of all ages sit in a ring. Standing, an old man with a white beard holds out a tall dark wooden staff with a clear crystal core in its upper part; fine stacked rings are visible inside the crystal. A woman in her thirties reaches to take it with both hands, her palm pressed to the crystal, where a thin new ring glows faintly. The others watch closely as witnesses.",
+   "stage": "v1",
+   "round": 1,
+   "draft": true
+  }
+ ]
+}
