@@ -137,3 +137,6 @@
 .pb-step { flex: 1 1 0; min-width: 0; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 520px) { .pb-step { font-size: 0.8rem; min-height: 40px; } .pb-step-n { display: none; } }
 .pb-pickcard-line { font-style: italic; line-height: 1.4; }
+/* The bottom bar (Back · Save · Next) stays on top of everything that scrolls past it (Nate, 2026-12-12: the "Tap a
+   picture for shot N" bar floated over its buttons on a phone). The top step bar and the picture bar sit below it. */
+.pb-save { z-index: 12; box-shadow: 0 -6px 12px rgba(0, 0, 0, 0.06); }
