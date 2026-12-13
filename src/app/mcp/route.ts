@@ -12,11 +12,13 @@ import { AGENT_TOOLS, runTool, toolListedTo } from '~/lib/agents/tools';
  */
 /**
  * A stuck call must fail fast, not hold the agent for Vercel's five minutes (owner, 2026-10-22, after eleven
- * calls hung at 23:43–23:48 on 2026-10-21): the route stops at 60 s, and a tool that hasn't answered in
- * TOOL_TIMEOUT_MS answers "took too long" instead. Each call is logged by tool name and time taken, never by
- * what was asked or answered, so the next hang names its tool.
+ * calls hung at 23:43–23:48 on 2026-10-21): a tool that hasn't answered in TOOL_TIMEOUT_MS answers "took too long"
+ * instead. Each call is logged by tool name and time taken, never by what was asked or answered, so the next hang names
+ * its tool. The route itself may run 300 s, for the one tool that waits for a model (group_make_version, its own
+ * timeoutMs; Nate, 2026-12-13: "the 300 second limit"); every other tool still answers within TOOL_TIMEOUT_MS.
+ * A tool's answer with `__image` ({ data, mimeType }) is sent as an image the model can see, then the rest as JSON.
  */
-export const maxDuration = 60;
+export const maxDuration = 300;
 const TOOL_TIMEOUT_MS = 25_000;
 class ToolTimeout extends Error {}
 const withTimeout = <T,>(work: Promise<T>, ms: number) =>
@@ -94,17 +96,22 @@ export async function POST(request: Request) {
       const args = msg.params?.arguments ?? {};
       if (typeof args !== 'object' || Array.isArray(args) || args === null) return fail(msg.id, -32602, 'arguments must be an object');
       const started = Date.now();
-      const writes = AGENT_TOOLS.find((t) => t.name === name)?.writes ?? false;
+      const tool = AGENT_TOOLS.find((t) => t.name === name);
+      const writes = tool?.writes ?? false;
       console.log('agent tool start', name);
       const done = (outcome: string) => console.log('agent tool', name, outcome, `${Date.now() - started}ms`);
       try {
-        const out = (await withTimeout(runTool(agent, name, args as Record<string, unknown>), TOOL_TIMEOUT_MS)) as Record<string, unknown>;
+        const out = (await withTimeout(runTool(agent, name, args as Record<string, unknown>), tool?.timeoutMs ?? TOOL_TIMEOUT_MS)) as Record<string, unknown>;
         done('ok');
+        const { __image: image, ...rest } = out as { __image?: { data: string; mimeType: string } };
+        if (image) return reply(msg.id, { content: [{ type: 'image', data: image.data, mimeType: image.mimeType }, { type: 'text', text: JSON.stringify(rest) }], structuredContent: rest, isError: false });
         return reply(msg.id, { content: [{ type: 'text', text: JSON.stringify(out) }], structuredContent: out, isError: false });
       } catch (e) {
         if (e instanceof ToolTimeout) {
           done('timeout');
-          const text = writes
+          const text = name === 'group_make_version'
+            ? 'That took too long on our side. The picture may still be made: call again with the same request_key to get its Version (never a second picture).'
+            : writes
             ? 'That took too long on our side. It may still have been saved: check with list_my_work before trying again.'
             : 'That took too long on our side. Try again in a moment.';
           return reply(msg.id, { content: [{ type: 'text', text }], isError: true });

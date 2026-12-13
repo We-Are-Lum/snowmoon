@@ -5,7 +5,8 @@ import { sql, type Agent } from './core';
 import type { AgentTool } from './tools';
 import { groupsOf, isLead, isMember } from '../groups/access';
 import { saveVersionImage } from '../groups/files';
-import { addVersion, CLOSE_MATCH, createBoard, createItem, GroupError, openNotes, overview, recipeProblem, recordCall, startRun, type RefIn } from '../groups/store';
+import { addVersion, CLOSE_MATCH, createBoard, createItem, GroupError, openNotes, overview, recipeProblem, recordCall, runLink, startRun, type RefIn } from '../groups/store';
+import { makeVersion, viewPicture, type MakeRef } from '../groups/make';
 
 /**
  * Working groups' agent tools (docs/proposals/working-groups-studio.md, phase 1; Nate, 2026-12-03): an agent reads its
@@ -17,6 +18,10 @@ import { addVersion, CLOSE_MATCH, createBoard, createItem, GroupError, openNotes
  * The lead's agent can also add a Scene or a Study, and a Shot or a Design to one (Nate, 2026-12-12: "I want a way for
  * you to regularly create studies and scenes for me"), as the lead can on the site; they are recorded as the lead's, and
  * nothing is moved, renamed or removed by these tools.
+ * The site can make a Run's pictures itself (group_make_version; Nate, 2026-12-13), the one group tool that spends: only
+ * on a Run whose lead approved its cap with one tap on the Run's page (group_start_run returns that page's link), until
+ * the lead stops it, within the cap and the group's daily cap (src/lib/groups/make.ts). group_view shows the agent a
+ * Version or a published sheet, as a picture it can see, with its recipe.
  */
 const inGroup = (agent: Agent) => groupsOf(agent.person).length > 0;
 
@@ -92,7 +97,7 @@ export const GROUP_TOOLS: AgentTool[] = [
   },
   {
     name: 'group_start_run', title: 'Record a Run for a working group', scope: 'drafts', writes: true, counts: 'drafts', listed: inGroup,
-    description: 'Before making pictures for a working group, record the Run: the changes it makes (each with the note numbers it answers), the cost cap the group lead approved in chat, and his approval in his own words, exactly. Returns the Run\'s number, which every Version it makes must carry. Recording a Run spends nothing. Lead\'s agent only.',
+    description: 'Before making pictures for a working group, record the Run: the changes it makes (each with the note numbers it answers), the cost cap the group lead approved in chat, and his approval in his own words, exactly. Returns the Run\'s number, which every Version it makes must carry, and the link to the Run\'s page: give the lead that link. Recording a Run spends nothing. The site makes pictures for it (group_make_version) only after the lead approves its cap there with one tap; words in chat don\'t count. Lead\'s agent only.',
     inputSchema: { type: 'object', properties: {
       group: { type: 'string' },
       changes: { type: 'array', items: { type: 'object', properties: { change: { type: 'string' }, notes: { type: 'array', items: { type: 'number' } } }, required: ['change'], additionalProperties: false } },
@@ -110,7 +115,7 @@ export const GROUP_TOOLS: AgentTool[] = [
       const cap = typeof args.cap_usd === 'number' && args.cap_usd > 0 && args.cap_usd <= 100 ? args.cap_usd : null;
       if (cap === null) throw new ToolInputError('cap_usd: more than 0 and at most 100');
       const run = await wrap(() => startRun(db(), group, { changes, capUsd: cap, approvedBy: agent.person, approvedWords: text(args.approved_words, 'approved_words', 500), agentId: agent.id, agentName: agent.name }));
-      return { run, shown: 'to the group only' };
+      return { run, link: runLink(group, run), shown: 'to the group only', next: 'Give the lead this link. Before the site makes any picture for this Run (group_make_version), the lead approves its cap there with one tap; words in chat don\'t count. Pictures made elsewhere are added with group_add_version.' };
     },
   },
   {
@@ -172,6 +177,46 @@ export const GROUP_TOOLS: AgentTool[] = [
       const image = await saveVersionImage(group, Buffer.from(b64, 'base64')).catch((e: Error) => { throw new ToolInputError(e.message); });
       const v = await wrap(() => addVersion(s, group, { itemId: item, runId: run, parentId: parent, source, image, recipe, costUsd: cost, directedBy: agent.person, agentId: agent.id, agentName: agent.name, refs, answers }));
       return { version: v.id, n: v.n, label: `v${v.n}`, shown: 'to the group only; nothing is public' };
+    },
+  },
+  {
+    name: 'group_make_version', title: 'Make the next Version of a Shot or Design on the site', scope: 'drafts', writes: true, counts: 'images', listed: inGroup, timeoutMs: 280_000,
+    description: `The site makes a picture with one of the group's models and adds it as the next Version of a Shot or Design, under a Run, with the recipe it actually ran (the model's exact version, every reference picture by sha256, the gateway's exact cost), and charges the Run. Only after the lead approved the Run's cap with one tap on its page (the link group_start_run returned); refused if the Run is stopped, if what is left on its cap is below this picture's estimate, or past the group's $${WORKING_GROUPS.make.dailyCapUsd} a day. refs: the pictures it uses, in order (Picture 1 first), each a Version of this group ({"kind":"version","id":…}) or a published sheet ({"kind":"sheet","id":"<uuid>"}) with what it is for; not Uploads, for now. request_key: a name you choose once for this picture; if the call times out, call again with the same request_key to get its Version, never a second picture. Takes up to a few minutes. Look at what it made with group_view. Nothing is public. Lead's agent only.`,
+    inputSchema: { type: 'object', properties: {
+      group: { type: 'string' }, item: { type: 'number', description: 'The Shot or Design.' }, run: { type: 'number', description: 'The Run (its cap approved by the lead on its page).' },
+      model: { type: 'string', enum: [...WORKING_GROUPS.make.models] }, prompt: { type: 'string', description: 'Word for word, as sent; refer to the pictures as Picture 1, Picture 2… in the order of refs.' },
+      size: { type: 'string', enum: [...WORKING_GROUPS.make.sizes] }, quality: { type: 'string', enum: [...WORKING_GROUPS.make.qualities] },
+      refs: { type: 'array', items: { type: 'object', properties: { kind: { type: 'string', enum: ['version', 'sheet'] }, id: { type: ['number', 'string'] }, what: { type: 'string' } }, required: ['kind', 'id', 'what'], additionalProperties: false } },
+      parent: { type: 'number', description: 'The Version this one changes, if any.' }, answers: { type: 'array', items: { type: 'number' }, description: 'The notes this Version answers.' },
+      request_key: { type: 'string', description: 'Chosen once for this picture, e.g. "S2-v1-a"; reuse it only to get the answer of a call that timed out.' },
+    }, required: ['group', 'item', 'run', 'model', 'prompt', 'size', 'quality', 'request_key'], additionalProperties: false },
+    run: async (agent, args) => {
+      only(args, ['group', 'item', 'run', 'model', 'prompt', 'size', 'quality', 'refs', 'parent', 'answers', 'request_key']);
+      const group = groupArg(agent, args.group, true);
+      const refs = (Array.isArray(args.refs) ? args.refs : []).map((r, i) => {
+        const o = (r ?? {}) as { kind?: unknown; id?: unknown; what?: unknown };
+        if (o.kind !== 'version' && o.kind !== 'sheet') throw new ToolInputError(o.kind === 'upload' ? `refs[${i}]: an Upload can't be a reference here yet (for now: the group's Versions and published sheets)` : `refs[${i}].kind: "version" or "sheet"`);
+        if (typeof o.id !== 'number' && typeof o.id !== 'string') throw new ToolInputError(`refs[${i}].id`);
+        return { kind: o.kind, id: o.id, what: text(o.what, `refs[${i}].what`, 300) } as MakeRef;
+      });
+      const str = (v: unknown, what: string) => { if (typeof v !== 'string') throw new ToolInputError(`${what}: text`); return v; };
+      const out = await wrap(() => makeVersion(db(), group, {
+        itemId: id(args.item, 'item'), runId: id(args.run, 'run'), model: str(args.model, 'model'), prompt: str(args.prompt, 'prompt'), size: str(args.size, 'size'), quality: str(args.quality, 'quality'),
+        refs, parentId: args.parent === undefined ? null : id(args.parent, 'parent'), answers: Array.isArray(args.answers) ? args.answers.map((x) => id(x, 'a note')) : [],
+        requestKey: str(args.request_key, 'request_key'), directedBy: agent.person, agentId: agent.id, agentName: agent.name,
+      }));
+      return { ...out, shown: 'to the group only; nothing is public' };
+    },
+  },
+  {
+    name: 'group_view', title: 'See a picture of a working group', scope: 'read', writes: false, listed: inGroup,
+    description: `Shows you one picture, as an image you can see (its long side ${WORKING_GROUPS.make.previewPx} px), with its recipe: a Version of the group (version: its number) or a published sheet (sheet: its version's id). Use it to check your own work and to choose references. Not Uploads, for now. Private to the group.`,
+    inputSchema: { type: 'object', properties: { group: { type: 'string' }, version: { type: 'number' }, sheet: { type: 'string' } }, required: ['group'], additionalProperties: false },
+    run: async (agent, args) => {
+      only(args, ['group', 'version', 'sheet']);
+      const group = groupArg(agent, args.group, false);
+      if ((args.version === undefined) === (args.sheet === undefined)) throw new ToolInputError('say which picture: version (a number) or sheet (a published sheet\'s id), one of them');
+      return await wrap(() => viewPicture(db(), group, args.version !== undefined ? { version: id(args.version, 'version') } : { sheet: text(args.sheet, 'sheet', 40) }));
     },
   },
 ];

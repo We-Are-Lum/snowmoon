@@ -26,8 +26,10 @@ import { GROUP_TOOLS } from './groups';
  * what they said) or the book's (checked against the block).
  * - Read: the seven read tools of the open read API, plus the person's requests, work and feedback.
  * - Draft: pieces from ideas, storyboards, frames and prompts, character versions, revisions, notes, images.
- * NOTHING here publishes, spends, or speaks as a person: every draft waits for its person on /you.
- * No tool moves money (Anthropic's directory rule, and ours).
+ * NOTHING here publishes, spends, or speaks as a person: every draft waits for its person on /you. The one exception
+ * that spends is a working group's group_make_version (src/lib/agents/groups.ts; Nate, 2026-12-13), and only within a
+ * Run's cap its lead approved with one tap on the Run's page, and the group's daily cap: the model's cost, on the
+ * site's own account. No tool moves money (Anthropic's directory rule, and ours): no payment, transfer or purchase.
  */
 type Schema = { type: 'object'; properties: Record<string, unknown>; required?: string[]; additionalProperties: false };
 export interface AgentTool {
@@ -41,6 +43,11 @@ export interface AgentTool {
   run: (agent: Agent, args: Record<string, unknown>) => Promise<unknown>;
   /** Listed (and runnable) only for some agents: the working groups' tools, for an agent whose person is in a group. */
   listed?: (agent: Agent) => boolean;
+  /**
+   * How long /mcp waits for this tool before answering "took too long" (default 25 s): only group_make_version waits
+   * longer, for the model (Nate, 2026-12-13: "the 300 second limit").
+   */
+  timeoutMs?: number;
 }
 
 const only = (args: Record<string, unknown>, keys: string[]) => {
