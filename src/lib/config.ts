@@ -51,6 +51,15 @@ export const ADMINS: readonly number[] = [6786, 193912];
  *   behind a custom domain on the zone (Nate, 2026-12-03).
  * - `models`: a picture one of these models makes in a Run is a Version; anything else from outside is an Upload
  *   (Nate, 2026-12-03). Each is a closed model, named with its maker wherever its pictures show.
+ * - `make`: the site makes a group's pictures itself, through group_make_version (Nate, 2026-12-13: "I want any Claude
+ *   session with the Snowmoon connection to be able to run a picture Run on its own"). Only `make.models` (GPT Image
+ *   only for now: whether Gemini takes a seed isn't recorded, and a Version's recipe needs its seed or the close-match
+ *   line). A Run spends only after its lead approves its cap with one tap on the Run's page ("Words in chat don't
+ *   count"), until the lead stops it, and the group's paid calls in a UTC day stay within `dailyCapUsd` ($10, Nate). Each
+ *   picture first holds its worst case on the Run (`holdUsd`, measured from the Episode 1 Runs' gateway costs with a
+ *   margin: high quality at 1536 x 1024 cost $0.042 with no reference picture, $0.055 with one, $0.063 with two, $0.078
+ *   with three); the hold is settled at the gateway's exact cost. References: the group's Versions and published
+ *   sheets, not Uploads, in this first release (Nate, 2026-12-13). `previewPx`: the long side of group_view's preview.
  */
 export const WORKING_GROUPS = {
   uploads: true as boolean,
@@ -59,6 +68,16 @@ export const WORKING_GROUPS = {
     { id: 'openai/gpt-image-2.5-sunburst', name: 'GPT Image 2.5 Sunburst', maker: 'OpenAI' },
     { id: 'google/gemini-3.1-flash-image', name: 'Gemini 3.1 Flash Image', maker: 'Google' },
   ] as readonly { id: string; name: string; maker: string }[],
+  make: {
+    models: ['openai/gpt-image-2.5-sunburst'] as readonly string[],
+    dailyCapUsd: 10,
+    sizes: ['1536x1024', '1024x1536', '1024x1024'] as readonly string[],
+    qualities: ['high', 'medium', 'low'] as readonly string[],
+    /** The worst case held for one picture: by quality, plus each reference picture sent. */
+    holdUsd: { base: { high: 0.05, medium: 0.03, low: 0.015 } as Readonly<Record<string, number>>, perReference: 0.015, max: 0.5 },
+    maxReferences: 8,
+    previewPx: 768,
+  },
   groups: [
     { key: 'ep1', name: 'Episode 1', lead: 6786, members: [6786, 193912] as readonly number[], approved: true },
   ] as readonly { key: string; name: string; lead: number; members: readonly number[]; approved: boolean }[],

@@ -393,7 +393,7 @@ const [agentRow] = await sql<{ id: string }[]>`insert into studio.agents (person
 await sql`set role studio_writer`;
 const agent = (person: number) => ({ id: agentRow.id, person, route: 'key' as const, name: 'Claude', scopes: ['read', 'drafts'] as never[], clientId: null, address: null }) as unknown as Parameters<(typeof GROUP_TOOLS)[number]['run']>[0];
 const tool = (n: string) => GROUP_TOOLS.find((t) => t.name === n)!;
-check('T1 six tools: read notes, add a Scene or Study, add a Shot or Design, record a Run, record a paid call, add a Version', GROUP_TOOLS.map((t) => t.name).join() === 'group_read_notes,group_add_board,group_add_item,group_start_run,group_record_call,group_add_version');
+check('T1 eight tools: read notes, add a Scene or Study, add a Shot or Design, record a Run, record a paid call, add a Version, make a Version on the site, see a picture', GROUP_TOOLS.map((t) => t.name).join() === 'group_read_notes,group_add_board,group_add_item,group_start_run,group_record_call,group_add_version,group_make_version,group_view');
 check('T2 listed only to an agent whose person is in a group', GROUP_TOOLS.every((t) => t.listed!(agent(NATE)) && t.listed!(agent(GARANCE)) && !t.listed!(agent(STRANGER))));
 const open1 = await S.addNote(W, 'ep1', v3.id, GARANCE, 'The rail could be brass.', 'change');
 const rn = (await tool('group_read_notes').run(agent(NATE), { group: 'ep1' })) as { notes: { id: number; body: string; person: number }[]; boards: unknown[] };
@@ -404,18 +404,18 @@ const tr = (await tool('group_start_run').run(agent(NATE), { group: 'ep1', chang
 check('T6 the lead\'s agent records a Run with the cap and his words', tr.run > 0 && (await sql`select approved_words, agent_name from studio.group_runs where id = ${tr.run}`)[0].approved_words === 'Go, up to 50 cents.');
 check('T7 a cap over $100 is refused', await throws(() => tool('group_start_run').run(agent(NATE), { group: 'ep1', changes: [{ change: 'x' }], cap_usd: 101, approved_words: 'go' })));
 const b64 = (await png(64, 48, '#246')).toString('base64');
-check('T8 a model outside the group\'s list is refused: its picture would be an Upload', await throws(() => tool('group_add_version').run(agent(NATE), { group: 'ep1', item: pod, run: tr.run, source: 'model', image_base64: b64, recipe: { model: 'midjourney', prompt: 'x' }, cost_usd: 0.05 }), /Upload/));
+check('T8 a model\'s picture is refused here, even from the group\'s own models: it is made on the site with group_make_version (Nate, 2026-12-13); a picture from elsewhere is an Upload', await throws(() => tool('group_add_version').run(agent(NATE), { group: 'ep1', item: pod, run: tr.run, source: 'model', image_base64: b64, recipe: { model: 'midjourney', prompt: 'x' }, cost_usd: 0.05 }), /group_make_version/) && await throws(() => tool('group_add_version').run(agent(NATE), { group: 'ep1', item: pod, run: tr.run, source: 'model', image_base64: b64, recipe: { model: 'openai/gpt-image-2.5-sunburst', model_version: 'x', prompt: 'p', rerun: S.CLOSE_MATCH }, cost_usd: 0.05 }), /group_make_version/));
 check('T9 a code drawing with a cost is refused', await throws(() => tool('group_add_version').run(agent(NATE), { group: 'ep1', item: pod, source: 'code', image_base64: b64, recipe: { code: 'x' }, cost_usd: 0.01 }), /costs nothing/));
-const tv = (await tool('group_add_version').run(agent(NATE), { group: 'ep1', item: pod, run: tr.run, parent: v3.id, source: 'model', image_base64: b64, recipe: { model: 'openai/gpt-image-2.5-sunburst', model_version: 'gpt-image-2.5-sunburst (test)', prompt: 'the pod, thicker rail', rerun: S.CLOSE_MATCH }, cost_usd: 0.067, refs: [{ kind: 'version', id: v3.id, what: 'the pod, version 3' }], answers: [n1] })) as { n: number; version: number };
-check('T10 the lead\'s agent adds the next Version, with its references and the agent\'s name', tv.n === 4 && (await sql`select agent_name, agent_id from studio.group_versions where id = ${tv.version}`)[0].agent_name === 'Claude');
+const tv = (await tool('group_add_version').run(agent(NATE), { group: 'ep1', item: pod, parent: v3.id, source: 'code', image_base64: b64, recipe: { code: 'scripts/studio/blocking.ts', commit: 'a0da9941', inputs: { view: 'front' } }, refs: [{ kind: 'version', id: v3.id, what: 'the pod, version 3' }], answers: [n1] })) as { n: number; version: number };
+check('T10 the lead\'s agent adds the next Version drawn in code, with its references and the agent\'s name', tv.n === 4 && (await sql`select agent_name, agent_id from studio.group_versions where id = ${tv.version}`)[0].agent_name === 'Claude');
 check('T12 the lead\'s agent records a paid call that made no Version; a member\'s can\'t', ((await tool('group_record_call').run(agent(NATE), { group: 'ep1', run: tr.run, cost_usd: 0.067, what: 'K5, failed the check' })) as { call: number }).call > 0
-  && Number((await sql`select cost_usd from studio.group_runs where id = ${tr.run}`)[0].cost_usd) === 0.134 && await throws(() => tool('group_record_call').run(agent(GARANCE), { group: 'ep1', run: tr.run, cost_usd: 0.01, what: 'x' }), /lead/));
+  && Number((await sql`select cost_usd from studio.group_runs where id = ${tr.run}`)[0].cost_usd) === 0.067 && await throws(() => tool('group_record_call').run(agent(GARANCE), { group: 'ep1', run: tr.run, cost_usd: 0.01, what: 'x' }), /lead/));
 {
   const dir = path.join(STORE, 'private', 'groups', 'versions', 'ep1');
   const files = () => readdirSync(dir).length;
   const before2 = files();
-  const refusedTool = await throws(() => tool('group_add_version').run(agent(NATE), { group: 'ep1', item: pod, run: tr.run, source: 'model', image_base64: b64, recipe: { model: 'openai/gpt-image-2.5-sunburst', prompt: 'no version' }, cost_usd: 0.05 }), /model_version/);
-  check('T13 the tool refuses a recipe without its exact model version, before storing the picture', refusedTool && files() === before2);
+  const refusedTool = await throws(() => tool('group_add_version').run(agent(NATE), { group: 'ep1', item: pod, source: 'code', image_base64: b64, recipe: { code: 'x', inputs: {} } }), /commit/);
+  check('T13 the tool refuses a recipe without what it needs (here a code drawing\'s commit), before storing the picture', refusedTool && files() === before2);
 }
 check('T11 an unknown argument is refused', await throws(() => tool('group_read_notes').run(agent(NATE), { group: 'ep1', publish: true })));
 {

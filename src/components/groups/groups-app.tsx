@@ -34,7 +34,8 @@ type Version = {
   earlierPicks: { refVersionId: number; refItemId: number; currentVersionId: number; currentN: number }[]; notes: Note[]; answers: { noteId: number; body: string }[];
 };
 type ItemData = { item: { id: number; kind: string; label: string; boardId: number; boardTitle: string; boardKind: string }; pick: number | null; versions: Version[]; lead: boolean; me: number; uploads?: { open: boolean } };
-type RunData = { id: number; changes: { change: string; notes: number[] }[]; capUsd: number; costUsd: number; overCap: boolean; calls: number; callsAdded: number; approvedWords: string; agentName: string | null; madeAt: string; versions: { id: number; n: number; itemId: number; label: string; width: number; height: number; costUsd: number }[] };
+type RunData = { id: number; changes: { change: string; notes: number[] }[]; capUsd: number; costUsd: number; overCap: boolean; calls: number; callsAdded: number; approvedWords: string; agentName: string | null; madeAt: string;
+  capApprovedAt: string | null; stoppedAt: string | null; heldUsd: number; leftUsd: number; lead: boolean; versions: { id: number; n: number; itemId: number; label: string; width: number; height: number; costUsd: number }[] };
 
 export const who = (person: number) => (WORKING_GROUPS.handles[person] ? `@${WORKING_GROUPS.handles[person]}` : `person ${person}`);
 const usd = (n: number) => `$${n.toFixed(n < 1 ? 3 : 2)}`;
@@ -177,7 +178,7 @@ function GroupPage({ group, fallback }: { group: string; fallback: ReactNode }) 
       {lead && <NewBoard group={group} onDone={g.reload} />}
       <section className="gr-section" aria-labelledby="h-runs">
         <h2 id="h-runs">Runs</h2>
-        <p className="gr-note gr-muted">A Run makes new Versions from the notes, within a cap the lead approves in chat. Runs are made off the site for now.</p>
+        <p className="gr-note gr-muted">A Run makes new Versions from the notes, within a cap the lead approves. The site makes a Run’s pictures only after the lead approves its cap on the Run’s page; pictures made elsewhere are added to it.</p>
         {d.runs.length === 0 ? <p className="gr-note gr-muted">None yet.</p> : (
           <ul className="gr-list">
             {d.runs.map((r) => (
@@ -462,6 +463,45 @@ function VersionView({ group, v, label, picked, lead, me, large, onChange }: { g
   );
 }
 
+/**
+ * Whether the site may make this Run's pictures (group_make_version): only once the lead approves its cap here with one
+ * tap, until the lead stops it (Nate, 2026-12-13: "Words in chat don't count."). Within the cap and the group's daily cap.
+ */
+function RunSpending({ group, run: r, onChange }: { group: string; run: RunData; onChange: () => void }) {
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const day = (t: string) => new Date(t).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  const act = async (action: 'approve' | 'stop') => {
+    if (action === 'stop' && !window.confirm(`Stop Run ${r.id}? Nothing more will be made on it, and it can't be started again.`)) return;
+    setBusy(true);
+    const res = await send(`/api/groups/${group}/runs/${r.id}`, 'POST', { action });
+    setBusy(false);
+    if (!res.ok) return setErr(String(res.body.error ?? 'Not done.'));
+    setErr(null); onChange();
+  };
+  const daily = usd(WORKING_GROUPS.make.dailyCapUsd);
+  return (
+    <section className="gr-section" aria-labelledby="h-spending">
+      <h2 id="h-spending">Making pictures on the site</h2>
+      {r.stoppedAt ? (
+        <p className="gr-note">Stopped {day(r.stoppedAt)}: nothing more is made on this Run.</p>
+      ) : r.capApprovedAt ? (
+        <p className="gr-note">Cap approved here {day(r.capApprovedAt)}. Left: {usd(r.leftUsd)}{r.heldUsd > 0 ? ` (${usd(r.heldUsd)} held for pictures being made)` : ''}. The group can spend at most {daily} a day.</p>
+      ) : (
+        <p className="gr-note">Not approved here yet. The site makes no picture for this Run until the lead approves its cap on this page; words in chat don’t count.</p>
+      )}
+      {r.lead && !r.stoppedAt && (
+        <div className="gr-row">
+          {!r.capApprovedAt && <button className="gr-btn" data-strong="true" disabled={busy} onClick={() => void act('approve')}>Approve the {usd(r.capUsd)} cap</button>}
+          <button className="gr-btn" disabled={busy} onClick={() => void act('stop')}>Stop this Run</button>
+        </div>
+      )}
+      {r.lead && !r.stoppedAt && !r.capApprovedAt && <p className="gr-note gr-muted">Approving lets your agent have the site make pictures for this Run, up to {usd(r.capUsd)} in all and {daily} a day for the group, until you stop it.</p>}
+      {err && <p className="gr-error" role="alert">{err}</p>}
+    </section>
+  );
+}
+
 function RunPage({ group, id, fallback }: { group: string; id: number; fallback: ReactNode }) {
   const g = useGet<RunData>(`/api/groups/${group}/runs/${id}`, true);
   if (g.status === null) return <div className="gr" aria-busy="true" />;
@@ -474,6 +514,7 @@ function RunPage({ group, id, fallback }: { group: string; id: number; fallback:
       <Private />
       <p className="gr-note">Cap {usd(r.capUsd)}, approved by the lead: “{r.approvedWords}”{/[.!?]$/.test(r.approvedWords.trim()) ? '' : '.'}{r.agentName ? ` Made by ${r.agentName}.` : ''}</p>
       <p className="gr-note">Spent {usd(r.costUsd)} on {r.calls} paid call{r.calls === 1 ? '' : 's'}: {r.callsAdded} added as {r.callsAdded === 1 ? 'a Version' : 'Versions'}{r.calls - r.callsAdded > 0 ? `, ${r.calls - r.callsAdded} set aside or failed` : ''}.</p>
+      <RunSpending group={group} run={r} onChange={g.reload} />
       {r.overCap && <p className="gr-private">Over the cap by {usd(r.costUsd - r.capUsd)}. Spending past the cap is recorded, not refused: the pictures were already made and paid for.</p>}
       <section className="gr-section" aria-labelledby="h-changes">
         <h2 id="h-changes">Changes</h2>
