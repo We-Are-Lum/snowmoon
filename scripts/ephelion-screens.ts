@@ -411,6 +411,12 @@ try {
       log.emptyLine = await page.locator('[role="status"].pb-small').first().innerText();
       log.emptyMarked = await page.locator('.pb-slot-empty').count();
       await shot('pb-12-step2-one-empty');
+      // The picture bar scrolled right over the bottom bar: the bottom bar's buttons stay on top and tappable.
+      await page.evaluate(`(() => { const bar = document.querySelector('.pb-pickbar'); const save = document.querySelector('.pb-save'); window.scrollBy(0, bar.getBoundingClientRect().top - save.getBoundingClientRect().top + 10); })()`);
+      await page.waitForTimeout(400);
+      log.bottomBarOnTop = await page.evaluate(`(() => { const out = []; for (const b of document.querySelectorAll('.pb-save button')) { const r = b.getBoundingClientRect(); const el = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); out.push((b.textContent || '').trim() + ': ' + (el && (el === b || b.contains(el)) ? 'on top' : 'covered by ' + (el ? el.className : 'nothing'))); } return out; })()`);
+      await shot('pb-12c-step2-pickbar-under-bottom-bar');
+      await page.evaluate('window.scrollTo(0, 0)');
       // Reorder: drag slot 1's picture onto slot 3 (the cuts stay).
       const picks = async () => (await page.locator('.pb-slot').evaluateAll((els) => els.map((e) => e.querySelector('img')?.getAttribute('alt') ?? '(empty)')));
       log.beforeReorder = await picks();
