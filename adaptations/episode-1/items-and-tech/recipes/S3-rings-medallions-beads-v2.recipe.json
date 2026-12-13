@@ -1,0 +1,134 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "model_sent": "openai/gpt-image-2.5-sunburst",
+ "model_version": "openai/gpt-image-2.5-sunburst, as sent on 2026-12-13",
+ "response_model": null,
+ "seed": null,
+ "rerun": "a re-run gives a close match, not the same picture",
+ "seed_basis": "OpenAI API reference, Create image (images.generate): the request takes no seed parameter (https://developers.openai.com/api/reference/resources/images/methods/generate, read 2026-12-06)",
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-13T07:10:57.343Z",
+ "purpose": "ep1 Study \"Items and tech\", Version 1",
+ "job": "S3-rings-medallions-beads",
+ "version": "v2",
+ "stage": "v1",
+ "frame": null,
+ "prompt": "Picture 1: guide for drawing style only; do not copy its object, its colours or its layout. Precise fine uniform black linework, flat cel-shaded color. A design sheet of objects with no people, laid out neatly on a plain warm off-white background with soft flat shadows. No text, letters, numbers, labels, arrows or logos anywhere. SHEET: small worn items. A pair of plain broad rings of dark metal, each with a flat inner band of pale contact metal. A thin flexible neck band with a small earpiece. Two round medallions of brass pierced with hundreds of tiny irregular holes, each looking like random static, lying apart; beside them the same two medallions stacked, with a lamp behind, casting onto the surface a clear shape of light: a flower of exactly six petals around a small ring at its centre, the petals alternating large and small: three large petals pointing straight up, down to the left and down to the right, and three small petals pointing straight down, up to the left and up to the right, one in each gap between the large ones; six petals in all, no more. Two matching bracelets of small glass beads, one with several beads crushed to empty sockets.",
+ "why": "v1 failed the check: its light-flower has seven petals, not three large and three small. The retry places each petal.",
+ "assist": null,
+ "references": [
+  {
+   "file": "../snowmoon-ep1-storyboard/images-out/ep1-design-pass-2/raw/X7-case-g2.png",
+   "sha256": "62c0b03727255d2117a9ca6716af83bfa0ca0303e349c3a04b6f5644fbfb3e4e",
+   "what": "Picture 1: X7-case v2 (group Version 151, the Version shown), an ep1 object design sheet, for drawing style only"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-13T07:10:24.734Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M9Q3T43BB6WSRGXV16AZMYTN",
+ "response_meta": {
+  "created": 1797145856,
+  "usage": {
+   "total_tokens": 3177,
+   "input_tokens": 1805,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 269,
+    "image_tokens": 1536
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 1536,
+      "textTokens": 269,
+      "created": 1797145856,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1797145825681,
+         "endTime": 1797145856674,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.054793",
+    "marketCost": "0.054793",
+    "surchargeCost": "0",
+    "gatewayCost": "0.054793",
+    "inferenceCost": "0.054793",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.054793",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M9Q3T43BB6WSRGXV16AZMYTN"
+   }
+  }
+ },
+ "cost_usd": 0.054793,
+ "output": {
+  "file": "images-out/ep1-items-and-tech/raw/S3-rings-medallions-beads-v2.png",
+  "sha256": "68d2589bd23233a24431dfc72a0a7df68be66aeb48b5e3544c3741a3985e8e1d",
+  "bytes": 2094768
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": "Iris flower fixed: three large, three small between, ring at centre. Drawing style from X7-case v2.",
+ "ms": 32820
+}

@@ -1,0 +1,134 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "model_sent": "openai/gpt-image-2.5-sunburst",
+ "model_version": "openai/gpt-image-2.5-sunburst, as sent on 2026-12-13",
+ "response_model": null,
+ "seed": null,
+ "rerun": "a re-run gives a close match, not the same picture",
+ "seed_basis": "OpenAI API reference, Create image (images.generate): the request takes no seed parameter (https://developers.openai.com/api/reference/resources/images/methods/generate, read 2026-12-06)",
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-13T07:09:05.992Z",
+ "purpose": "ep1 Study \"Items and tech\", Version 1",
+ "job": "P12-handover",
+ "version": "v1",
+ "stage": "v1",
+ "frame": null,
+ "prompt": "Picture 1: guide for drawing style and clothing only: dress everyone in clothes of the kinds on this sheet; do not copy its people or layout. Precise fine uniform black linework, flat cel-shaded color. People ordinary and distinctive, not glamorous, not anime: varied ages, bodies, noses, wrinkles. No text, letters, numbers or logos anywhere. No snow, no moon. PANEL: a meeting hall with a round floor and an empty chair at its centre. About twenty people of all ages sit in a ring. Standing, an old man with a white beard holds out a tall dark wooden staff with a clear crystal core in its upper part; fine stacked rings are visible inside the crystal. A woman in her thirties reaches to take it with both hands, her palm pressed to the crystal, where a thin new ring glows faintly. The others watch closely as witnesses.",
+ "why": null,
+ "assist": null,
+ "references": [
+  {
+   "file": "../snowmoon-ep1-storyboard/images-out/ep1-design-pass-2/raw/X19-clothes-g7.png",
+   "sha256": "b0a1a2989f582ae3e2328c34ffffa16971ff3a258d7d566ca64d8ea249c82c8b",
+   "what": "Picture 1: X19-clothes v7 (group Version 364, the Version shown), the drawing style and the clothing"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-13T07:08:31.258Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M9Q3PMZXPX4S9PHM57QMA1P3",
+ "response_meta": {
+  "created": 1797145745,
+  "usage": {
+   "total_tokens": 3106,
+   "input_tokens": 1734,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 198,
+    "image_tokens": 1536
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 1536,
+      "textTokens": 198,
+      "created": 1797145745,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1797145712024,
+         "endTime": 1797145745270,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.054438",
+    "marketCost": "0.054438",
+    "surchargeCost": "0",
+    "gatewayCost": "0.054438",
+    "inferenceCost": "0.054438",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.054438",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M9Q3PMZXPX4S9PHM57QMA1P3"
+   }
+  }
+ },
+ "cost_usd": 0.054438,
+ "output": {
+  "file": "images-out/ep1-items-and-tech/raw/P12-handover-v1.png",
+  "sha256": "65925f7c92cbba496f6de60934fc27c2ce0b269433c19547e0a55e16c66a3a92",
+  "bytes": 2471605
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": "Style and clothing from X19.",
+ "ms": 34844
+}

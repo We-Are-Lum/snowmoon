@@ -1,0 +1,134 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "model_sent": "openai/gpt-image-2.5-sunburst",
+ "model_version": "openai/gpt-image-2.5-sunburst, as sent on 2026-12-13",
+ "response_model": null,
+ "seed": null,
+ "rerun": "a re-run gives a close match, not the same picture",
+ "seed_basis": "OpenAI API reference, Create image (images.generate): the request takes no seed parameter (https://developers.openai.com/api/reference/resources/images/methods/generate, read 2026-12-06)",
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-13T07:06:45.941Z",
+ "purpose": "ep1 Study \"Items and tech\", Version 1",
+ "job": "S2-staff-blade-breaker-standard",
+ "version": "v1",
+ "stage": "v1",
+ "frame": null,
+ "prompt": "Picture 1: guide for drawing style only; do not copy its object, its colours or its layout. Precise fine uniform black linework, flat cel-shaded color. A design sheet of objects with no people, laid out neatly on a plain warm off-white background with soft flat shadows. No text, letters, numbers, labels, arrows or logos anywhere. SHEET: four ceremonial long objects standing upright side by side. First, a staff of dark wood taller than a person with a clear crystal core running through its upper third; inside the crystal are fine stacked rings like tree rings, the lowest ones cloudy with age. Second, a ceremonial sword with a blade of thick clear glass set in a spine of pale metal, the glass filled with fine engraved layers, a plain two-handed grip, no sharp edge. Third, a short heavy breaking tool the length of a forearm: a weighted spike of dark metal with a worn wooden handle wrapped in cord, and a small stone block beside it with a shallow cup on top. Fourth, a tall white spear-like standard with a sharp geometric head holding a sealed faceted module, clean and cold, with no banner.",
+ "why": null,
+ "assist": null,
+ "references": [
+  {
+   "file": "../snowmoon-ep1-storyboard/images-out/ep1-design-pass-2/raw/X7-case-g2.png",
+   "sha256": "62c0b03727255d2117a9ca6716af83bfa0ca0303e349c3a04b6f5644fbfb3e4e",
+   "what": "Picture 1: X7-case v2 (group Version 151, the Version shown), an ep1 object design sheet, for drawing style only"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-13T07:06:17.892Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M9Q3JK3J35E55FM7EN6B42RP",
+ "response_meta": {
+  "created": 1797145605,
+  "usage": {
+   "total_tokens": 3160,
+   "input_tokens": 1788,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 252,
+    "image_tokens": 1536
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 1536,
+      "textTokens": 252,
+      "created": 1797145605,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1797145579021,
+         "endTime": 1797145605465,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.054708",
+    "marketCost": "0.054708",
+    "surchargeCost": "0",
+    "gatewayCost": "0.054708",
+    "inferenceCost": "0.054708",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.054708",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M9Q3JK3J35E55FM7EN6B42RP"
+   }
+  }
+ },
+ "cost_usd": 0.054708,
+ "output": {
+  "file": "images-out/ep1-items-and-tech/raw/S2-staff-blade-breaker-standard-v1.png",
+  "sha256": "9c501b7cadbdd9a8f238e6d6f9ba9464fa4d1afdd3e5da7ce2bb7f8f99d36461",
+  "bytes": 1682303
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": "First pass S2 unchanged except the shared rules. Drawing style from X7-case v2.",
+ "ms": 28197
+}

@@ -1,0 +1,134 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "model_sent": "openai/gpt-image-2.5-sunburst",
+ "model_version": "openai/gpt-image-2.5-sunburst, as sent on 2026-12-13",
+ "response_model": null,
+ "seed": null,
+ "rerun": "a re-run gives a close match, not the same picture",
+ "seed_basis": "OpenAI API reference, Create image (images.generate): the request takes no seed parameter (https://developers.openai.com/api/reference/resources/images/methods/generate, read 2026-12-06)",
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-13T07:08:28.094Z",
+ "purpose": "ep1 Study \"Items and tech\", Version 1",
+ "job": "P11-medallions",
+ "version": "v1",
+ "stage": "v1",
+ "frame": null,
+ "prompt": "Picture 1: guide for drawing style and clothing only: dress everyone in clothes of the kinds on this sheet; do not copy its people or layout. Precise fine uniform black linework, flat cel-shaded color. People ordinary and distinctive, not glamorous, not anime: varied ages, bodies, noses, wrinkles. No text, letters, numbers or logos anywhere. No snow, no moon. PANEL: a dim back room with foil-lined walls. Two people stand face to face, seen from the chest down so that no faces show: one older, one younger, in different clothes of the kinds in Picture 1. Between them, each holds a round brass medallion pierced with hundreds of tiny holes; the two medallions are held together, overlapping, in front of a small lamp. On the table below, the light that passes through both makes a clear bright shape: a flower with exactly three large petals, evenly spaced, and exactly three small petals in the gaps between them, six petals in all, around a ring at the centre; not four petals, not five.",
+ "why": null,
+ "assist": null,
+ "references": [
+  {
+   "file": "../snowmoon-ep1-storyboard/images-out/ep1-design-pass-2/raw/X19-clothes-g7.png",
+   "sha256": "b0a1a2989f582ae3e2328c34ffffa16971ff3a258d7d566ca64d8ea249c82c8b",
+   "what": "Picture 1: X19-clothes v7 (group Version 364, the Version shown), the drawing style and the clothing"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-13T07:07:56.417Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M9Q3NMF7SB0JHSS6WPQ208SS",
+ "response_meta": {
+  "created": 1797145707,
+  "usage": {
+   "total_tokens": 3145,
+   "input_tokens": 1773,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 237,
+    "image_tokens": 1536
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 1536,
+      "textTokens": 237,
+      "created": 1797145707,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1797145678642,
+         "endTime": 1797145707579,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.054633",
+    "marketCost": "0.054633",
+    "surchargeCost": "0",
+    "gatewayCost": "0.054633",
+    "inferenceCost": "0.054633",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.054633",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M9Q3NMF7SB0JHSS6WPQ208SS"
+   }
+  }
+ },
+ "cost_usd": 0.054633,
+ "output": {
+  "file": "images-out/ep1-items-and-tech/raw/P11-medallions-v1.png",
+  "sha256": "27e36f6dd5828f0f6ef6d678d486415f98f68b6ca93546311073639b6c8f4365",
+  "bytes": 2218047
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": "Style and clothing from X19; Iris flower fixed.",
+ "ms": 31770
+}

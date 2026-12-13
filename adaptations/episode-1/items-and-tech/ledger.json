@@ -1,0 +1,120 @@
+{
+ "about": "DRAFT. Every model call of this pass (adaptations/episode-1/items-and-tech) and its reported cost (studio kit, 2026-12-13).",
+ "cap_usd": 3,
+ "spent_usd": 0.983479,
+ "calls": [
+  {
+   "id": "S4-privacy-robe-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054543,
+   "at": "2026-12-13T07:06:07.828Z",
+   "request_id": "gen_01M9Q3HDVKE9AHJN6C9CJHT8HA"
+  },
+  {
+   "id": "S2-staff-blade-breaker-standard-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054708,
+   "at": "2026-12-13T07:06:45.940Z",
+   "request_id": "gen_01M9Q3JK3J35E55FM7EN6B42RP"
+  },
+  {
+   "id": "G1-key-stones-shards-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054618,
+   "at": "2026-12-13T07:06:46.657Z",
+   "request_id": "gen_01M9Q3JK5EW12ES6EAX6TDKD3R"
+  },
+  {
+   "id": "S3-rings-medallions-beads-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054633,
+   "at": "2026-12-13T07:06:49.155Z",
+   "request_id": "gen_01M9Q3JK6TR7A92S4CEVDQ2SH6"
+  },
+  {
+   "id": "L1-lens-forms-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054798,
+   "at": "2026-12-13T07:07:16.069Z",
+   "request_id": "gen_01M9Q3KHAN9M06YSPXEE639DSQ"
+  },
+  {
+   "id": "G2-key-stones-forms-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054538,
+   "at": "2026-12-13T07:07:17.401Z",
+   "request_id": "gen_01M9Q3KJHAAR11ASGMMC27GFSV"
+  },
+  {
+   "id": "G3-memory-and-named-stones-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054923,
+   "at": "2026-12-13T07:07:19.329Z",
+   "request_id": "gen_01M9Q3KJHQKP55FK3FGHM7FWNE"
+  },
+  {
+   "id": "P7-handshake-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.067141,
+   "at": "2026-12-13T07:07:54.308Z",
+   "request_id": "gen_01M9Q3MFK8JZQERFMSBGES9ZF2"
+  },
+  {
+   "id": "P6-engraving-house-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.075488,
+   "at": "2026-12-13T07:07:56.187Z",
+   "request_id": "gen_01M9Q3MGCV6017BEACH7JDJJ4T"
+  },
+  {
+   "id": "P5-question-lamp-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.079824,
+   "at": "2026-12-13T07:07:56.310Z",
+   "request_id": "gen_01M9Q3MGG99Y1AQTJJV9C45SC2"
+  },
+  {
+   "id": "P11-medallions-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054633,
+   "at": "2026-12-13T07:08:28.091Z",
+   "request_id": "gen_01M9Q3NMF7SB0JHSS6WPQ208SS"
+  },
+  {
+   "id": "P9-unrobing-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.067096,
+   "at": "2026-12-13T07:08:30.141Z",
+   "request_id": "gen_01M9Q3NKEBFAFCV6BYM5X1RYM2"
+  },
+  {
+   "id": "P8-smashing-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.067271,
+   "at": "2026-12-13T07:08:31.143Z",
+   "request_id": "gen_01M9Q3NKHJVZNTNAKKF7SZVC18"
+  },
+  {
+   "id": "P12-handover-v1",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054438,
+   "at": "2026-12-13T07:09:05.991Z",
+   "request_id": "gen_01M9Q3PMZXPX4S9PHM57QMA1P3"
+  },
+  {
+   "id": "S3-rings-medallions-beads-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.054793,
+   "at": "2026-12-13T07:10:57.342Z",
+   "request_id": "gen_01M9Q3T43BB6WSRGXV16AZMYTN"
+  },
+  {
+   "id": "P5-question-lamp-v2",
+   "endpoint": "ai-gateway openai/gpt-image-2.5-sunburst (closed model)",
+   "cost_usd": 0.080034,
+   "at": "2026-12-13T07:11:00.995Z",
+   "request_id": "gen_01M9Q3T4KQDCY4HWW5X0T5CN05"
+  }
+ ],
+ "reservations": []
+}

@@ -1,0 +1,134 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "model_sent": "openai/gpt-image-2.5-sunburst",
+ "model_version": "openai/gpt-image-2.5-sunburst, as sent on 2026-12-13",
+ "response_model": null,
+ "seed": null,
+ "rerun": "a re-run gives a close match, not the same picture",
+ "seed_basis": "OpenAI API reference, Create image (images.generate): the request takes no seed parameter (https://developers.openai.com/api/reference/resources/images/methods/generate, read 2026-12-06)",
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-13T07:06:07.829Z",
+ "purpose": "ep1 Study \"Items and tech\", Version 1",
+ "job": "S4-privacy-robe",
+ "version": "v1",
+ "stage": "v1",
+ "frame": null,
+ "prompt": "Picture 1: guide for drawing style only; do not copy its object, its colours or its layout. Precise fine uniform black linework, flat cel-shaded color. A design sheet with no people, laid out neatly on a plain warm off-white background with soft flat shadows. No text, letters, numbers, labels, arrows or logos anywhere. SHEET: a privacy robe shown on three faceless mannequins. The robe is a loose-fitting dark purple dress that covers the full body, with matching purple shoes with thick uneven soles, and a front face cover of fine dark mesh that can be raised. Left: front view, face cover down. Middle: side view, face cover raised onto the head. Right: three small views of the shoulder wrap tied in three different ways, each a different depth of purple, showing that the folds and the shade carry meaning. Elegant, dignified and a little strange; not a graduation gown, not a monk's habit, not a superhero cape.",
+ "why": null,
+ "assist": null,
+ "references": [
+  {
+   "file": "../snowmoon-ep1-storyboard/images-out/ep1-design-pass-2/raw/X7-case-g2.png",
+   "sha256": "62c0b03727255d2117a9ca6716af83bfa0ca0303e349c3a04b6f5644fbfb3e4e",
+   "what": "Picture 1: X7-case v2 (group Version 151, the Version shown), an ep1 object design sheet, for drawing style only"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-13T07:05:40.057Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M9Q3HDVKE9AHJN6C9CJHT8HA",
+ "response_meta": {
+  "created": 1797145567,
+  "usage": {
+   "total_tokens": 3127,
+   "input_tokens": 1755,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 219,
+    "image_tokens": 1536
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 1536,
+      "textTokens": 219,
+      "created": 1797145567,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1797145541126,
+         "endTime": 1797145567355,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.054543",
+    "marketCost": "0.054543",
+    "surchargeCost": "0",
+    "gatewayCost": "0.054543",
+    "inferenceCost": "0.054543",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.054543",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M9Q3HDVKE9AHJN6C9CJHT8HA"
+   }
+  }
+ },
+ "cost_usd": 0.054543,
+ "output": {
+  "file": "images-out/ep1-items-and-tech/raw/S4-privacy-robe-v1.png",
+  "sha256": "e98215384e6ebe0a56967455820798402aedd56f0e2a3ecc081dc92f47a4846c",
+  "bytes": 1491323
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": "First pass S4 unchanged (no people; mannequins). Drawing style from X7-case v2.",
+ "ms": 27982
+}

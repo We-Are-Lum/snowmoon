@@ -1,0 +1,144 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "model_sent": "openai/gpt-image-2.5-sunburst",
+ "model_version": "openai/gpt-image-2.5-sunburst, as sent on 2026-12-13",
+ "response_model": null,
+ "seed": null,
+ "rerun": "a re-run gives a close match, not the same picture",
+ "seed_basis": "OpenAI API reference, Create image (images.generate): the request takes no seed parameter (https://developers.openai.com/api/reference/resources/images/methods/generate, read 2026-12-06)",
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-13T07:07:56.311Z",
+ "purpose": "ep1 Study \"Items and tech\", Version 1",
+ "job": "P5-question-lamp",
+ "version": "v1",
+ "stage": "v1",
+ "frame": null,
+ "prompt": "Picture 1: guide for drawing style and clothing only: dress everyone in clothes of the kinds on this sheet; do not copy its people or layout. Picture 2: Bai as a young woman; in this panel she is younger, about thirteen, with the same dark skin and the same hair, shaved at one side with long purple and magenta on top; draw her in Picture 1's style. Picture 3: Zei's mother: keep her face, her dark hair and her long braid; in this panel she is a few years younger, in her forties, with little grey; draw her in Picture 1's style. Precise fine uniform black linework, flat cel-shaded color. People ordinary and distinctive, not glamorous, not anime: varied ages, bodies, noses, wrinkles. No text, letters, numbers or logos anywhere. No snow, no moon. PANEL: a small windowless room in a home, its walls lined with dull metallic foil printed with a repeating pattern of cute cartoon animals. Zei's mother, the woman of Picture 3, seen from the side, holds a rough stone up to a tiny dim lamp on a table: an uncut lump of cloudy amber the size of a walnut, its skin pitted and cracked, full of flaws, clearly a natural stone and never a cut, faceted or polished jewel. The faint light passes through the stone and throws a wide grainy speckle pattern of bright dots across the foil wall. Bai, about thirteen, seen from behind, watches the wall. Quiet, close, serious.",
+ "why": null,
+ "assist": null,
+ "references": [
+  {
+   "file": "../snowmoon-ep1-storyboard/images-out/ep1-design-pass-2/raw/X19-clothes-g7.png",
+   "sha256": "b0a1a2989f582ae3e2328c34ffffa16971ff3a258d7d566ca64d8ea249c82c8b",
+   "what": "Picture 1: X19-clothes v7 (group Version 364, the Version shown), the drawing style and the clothing"
+  },
+  {
+   "file": "../snowmoon-ep1-storyboard/images-out/ep1-after-cold-open/raw/D8-bai-g3.png",
+   "sha256": "752399060811d0495d4969b8e74bcdb0cec4264848c9e9f082c5cc2f4726dd64",
+   "what": "Picture 2: D8-bai v3 (group Version 278, the Version shown), Bai"
+  },
+  {
+   "file": "../snowmoon-ep1-storyboard/images-out/ep1-after-cold-open/raw/D5-min-g7.png",
+   "sha256": "5deed9b2199a99f3061c8ba95761907d68dd6fb03ece8ceb02116bd867cca987",
+   "what": "Picture 3: D5-min v7 (group Version 321, the Version shown), Zei's mother"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-13T07:07:19.440Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M9Q3MGG99Y1AQTJJV9C45SC2",
+ "response_meta": {
+  "created": 1797145675,
+  "usage": {
+   "total_tokens": 6340,
+   "input_tokens": 4968,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 360,
+    "image_tokens": 4608
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 4608,
+      "textTokens": 360,
+      "created": 1797145675,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1797145642042,
+         "endTime": 1797145675649,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.079824",
+    "marketCost": "0.079824",
+    "surchargeCost": "0",
+    "gatewayCost": "0.079824",
+    "inferenceCost": "0.079824",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.079824",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M9Q3MGG99Y1AQTJJV9C45SC2"
+   }
+  }
+ },
+ "cost_usd": 0.079824,
+ "output": {
+  "file": "images-out/ep1-items-and-tech/raw/P5-question-lamp-v1.png",
+  "sha256": "219387666f3d99752726b7ed69c7bd64bb29e99be0f8077948ecab340b6ba264",
+  "bytes": 2556376
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": "Style and clothing from X19; Bai from D8-bai (younger, seen from behind); Zei's mother from D5-min v7; the stone rough and flawed.",
+ "ms": 36977
+}

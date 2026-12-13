@@ -1,0 +1,144 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "model_sent": "openai/gpt-image-2.5-sunburst",
+ "model_version": "openai/gpt-image-2.5-sunburst, as sent on 2026-12-13",
+ "response_model": null,
+ "seed": null,
+ "rerun": "a re-run gives a close match, not the same picture",
+ "seed_basis": "OpenAI API reference, Create image (images.generate): the request takes no seed parameter (https://developers.openai.com/api/reference/resources/images/methods/generate, read 2026-12-06)",
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-13T07:07:56.188Z",
+ "purpose": "ep1 Study \"Items and tech\", Version 1",
+ "job": "P6-engraving-house",
+ "version": "v1",
+ "stage": "v1",
+ "frame": null,
+ "prompt": "Picture 1: guide for drawing style and clothing only: dress everyone in clothes of the kinds on this sheet; do not copy its people or layout. Picture 2: Zei, a young man: keep his face, his spiky dark purple-black hair and his orange jacket; draw him in Picture 1's style. Picture 3: Zei's mother: keep her face, her dark hair going grey, her long braid and her own clothes; draw her in Picture 1's style. Precise fine uniform black linework, flat cel-shaded color. People ordinary and distinctive, not glamorous, not anime: varied ages, bodies, noses, wrinkles. No text, letters, numbers or logos anywhere. No snow, no moon. PANEL: an engraving house on a busy street: a small open-fronted workshop. Behind a counter an old engraver with heavy eyebrows bends over a compact precision machine; inside it a thin beam of violet light writes into a small clear glass stone held in a clamp. On the customer's side a short queue of ordinary people of different ages wait, each holding a small case or a stone on a cord. Zei, in his orange jacket, stands beside his mother, the woman of Picture 3, at the front of the queue. Warm interior light, cluttered shelves of tools, no signs with writing.",
+ "why": null,
+ "assist": null,
+ "references": [
+  {
+   "file": "../snowmoon-ep1-storyboard/images-out/ep1-design-pass-2/raw/X19-clothes-g7.png",
+   "sha256": "b0a1a2989f582ae3e2328c34ffffa16971ff3a258d7d566ca64d8ea249c82c8b",
+   "what": "Picture 1: X19-clothes v7 (group Version 364, the Version shown), the drawing style and the clothing"
+  },
+  {
+   "file": "../snowmoon-ep1-storyboard/adaptations/episode-1/cold-open-v3/storyboard/sent/zei-at-the-railing.png",
+   "sha256": "bdafd4f02ae5d3ed6b4d00a47dc71d08a82c338435fab1baf2225d68340300f0",
+   "what": "Picture 2: zei-at-the-railing (group Upload 7), the Zei card"
+  },
+  {
+   "file": "../snowmoon-ep1-storyboard/images-out/ep1-after-cold-open/raw/D5-min-g7.png",
+   "sha256": "5deed9b2199a99f3061c8ba95761907d68dd6fb03ece8ceb02116bd867cca987",
+   "what": "Picture 3: D5-min v7 (group Version 321, the Version shown), Zei's mother"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-13T07:07:19.376Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M9Q3MGCV6017BEACH7JDJJ4T",
+ "response_meta": {
+  "created": 1797145675,
+  "usage": {
+   "total_tokens": 5780,
+   "input_tokens": 4408,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 312,
+    "image_tokens": 4096
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 4096,
+      "textTokens": 312,
+      "created": 1797145675,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1797145641905,
+         "endTime": 1797145675576,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.075488",
+    "marketCost": "0.075488",
+    "surchargeCost": "0",
+    "gatewayCost": "0.075488",
+    "inferenceCost": "0.075488",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.075488",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M9Q3MGCV6017BEACH7JDJJ4T"
+   }
+  }
+ },
+ "cost_usd": 0.075488,
+ "output": {
+  "file": "images-out/ep1-items-and-tech/raw/P6-engraving-house-v1.png",
+  "sha256": "e310af93dcb8ff04ab14dcf1a1e3362bfb697b83cc4bd75e78445ad54c657f60",
+  "bytes": 2760478
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": "Style and clothing from X19; Zei from the Zei card; his mother from D5-min v7.",
+ "ms": 36850
+}

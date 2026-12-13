@@ -1,0 +1,231 @@
+{
+ "about": "DRAFT. What goes into ep1 for the Study \"Items and tech\" (Run 10): the Study, its 15 Designs (P10-lens-in-use stays empty), and the 14 pictures that passed the checks as each Design's Version 1. S3 and P5 are their second tries (their first tries failed and are recorded on the Run as calls). Read by scripts/studio/study-to-group.ts.",
+ "group": "ep1",
+ "run": 10,
+ "board": {
+  "kind": "study",
+  "title": "Items and tech"
+ },
+ "items": [
+  "S2-staff-blade-breaker-standard",
+  "S3-rings-medallions-beads",
+  "S4-privacy-robe",
+  "G1-key-stones-shards",
+  "G2-key-stones-forms",
+  "G3-memory-and-named-stones",
+  "L1-lens-forms",
+  "P5-question-lamp",
+  "P6-engraving-house",
+  "P7-handshake",
+  "P8-smashing",
+  "P9-unrobing",
+  "P11-medallions",
+  "P12-handover",
+  "P10-lens-in-use"
+ ],
+ "versions": [
+  {
+   "item": "S4-privacy-robe",
+   "job": "S4-privacy-robe",
+   "version": "v1",
+   "refs": [
+    {
+     "kind": "version",
+     "id": 151,
+     "what": "Picture 1: X7-case v2, an ep1 object design sheet, for drawing style only"
+    }
+   ]
+  },
+  {
+   "item": "S2-staff-blade-breaker-standard",
+   "job": "S2-staff-blade-breaker-standard",
+   "version": "v1",
+   "refs": [
+    {
+     "kind": "version",
+     "id": 151,
+     "what": "Picture 1: X7-case v2, an ep1 object design sheet, for drawing style only"
+    }
+   ]
+  },
+  {
+   "item": "S3-rings-medallions-beads",
+   "job": "S3-rings-medallions-beads",
+   "version": "v2",
+   "refs": [
+    {
+     "kind": "version",
+     "id": 151,
+     "what": "Picture 1: X7-case v2, an ep1 object design sheet, for drawing style only"
+    }
+   ]
+  },
+  {
+   "item": "G1-key-stones-shards",
+   "job": "G1-key-stones-shards",
+   "version": "v1",
+   "refs": [
+    {
+     "kind": "version",
+     "id": 151,
+     "what": "Picture 1: X7-case v2, an ep1 object design sheet, for drawing style only"
+    }
+   ]
+  },
+  {
+   "item": "G2-key-stones-forms",
+   "job": "G2-key-stones-forms",
+   "version": "v1",
+   "refs": [
+    {
+     "kind": "version",
+     "id": 151,
+     "what": "Picture 1: X7-case v2, an ep1 object design sheet, for drawing style only"
+    }
+   ]
+  },
+  {
+   "item": "G3-memory-and-named-stones",
+   "job": "G3-memory-and-named-stones",
+   "version": "v1",
+   "refs": [
+    {
+     "kind": "version",
+     "id": 151,
+     "what": "Picture 1: X7-case v2, an ep1 object design sheet, for drawing style only"
+    }
+   ]
+  },
+  {
+   "item": "L1-lens-forms",
+   "job": "L1-lens-forms",
+   "version": "v1",
+   "refs": [
+    {
+     "kind": "version",
+     "id": 151,
+     "what": "Picture 1: X7-case v2, an ep1 object design sheet, for drawing style only"
+    }
+   ]
+  },
+  {
+   "item": "P5-question-lamp",
+   "job": "P5-question-lamp",
+   "version": "v2",
+   "refs": [
+    {
+     "kind": "version",
+     "id": 364,
+     "what": "Picture 1: X19-clothes v7 (the Version shown), for drawing style and clothing"
+    },
+    {
+     "kind": "version",
+     "id": 278,
+     "what": "Picture 2: D8-bai v3 (the Version shown), Bai"
+    },
+    {
+     "kind": "version",
+     "id": 321,
+     "what": "Picture 3: D5-min v7 (the Version shown), Zei's mother"
+    }
+   ]
+  },
+  {
+   "item": "P6-engraving-house",
+   "job": "P6-engraving-house",
+   "version": "v1",
+   "refs": [
+    {
+     "kind": "version",
+     "id": 364,
+     "what": "Picture 1: X19-clothes v7 (the Version shown), for drawing style and clothing"
+    },
+    {
+     "kind": "upload",
+     "id": 7,
+     "what": "Picture 2: Zei at the railing (Nate's Midjourney picture), the Zei card"
+    },
+    {
+     "kind": "version",
+     "id": 321,
+     "what": "Picture 3: D5-min v7 (the Version shown), Zei's mother"
+    }
+   ]
+  },
+  {
+   "item": "P7-handshake",
+   "job": "P7-handshake",
+   "version": "v1",
+   "refs": [
+    {
+     "kind": "version",
+     "id": 364,
+     "what": "Picture 1: X19-clothes v7 (the Version shown), for drawing style and clothing"
+    },
+    {
+     "kind": "version",
+     "id": 278,
+     "what": "Picture 2: D8-bai v3 (the Version shown), Bai"
+    }
+   ]
+  },
+  {
+   "item": "P8-smashing",
+   "job": "P8-smashing",
+   "version": "v1",
+   "refs": [
+    {
+     "kind": "version",
+     "id": 364,
+     "what": "Picture 1: X19-clothes v7 (the Version shown), for drawing style and clothing"
+    },
+    {
+     "kind": "version",
+     "id": 278,
+     "what": "Picture 2: D8-bai v3 (the Version shown), Bai"
+    }
+   ]
+  },
+  {
+   "item": "P9-unrobing",
+   "job": "P9-unrobing",
+   "version": "v1",
+   "refs": [
+    {
+     "kind": "version",
+     "id": 364,
+     "what": "Picture 1: X19-clothes v7 (the Version shown), for drawing style and clothing"
+    },
+    {
+     "kind": "version",
+     "of": "S4-privacy-robe",
+     "what": "Picture 2: S4-privacy-robe v1, made first in this Run, the robe"
+    }
+   ]
+  },
+  {
+   "item": "P11-medallions",
+   "job": "P11-medallions",
+   "version": "v1",
+   "refs": [
+    {
+     "kind": "version",
+     "id": 364,
+     "what": "Picture 1: X19-clothes v7 (the Version shown), for drawing style and clothing"
+    }
+   ]
+  },
+  {
+   "item": "P12-handover",
+   "job": "P12-handover",
+   "version": "v1",
+   "refs": [
+    {
+     "kind": "version",
+     "id": 364,
+     "what": "Picture 1: X19-clothes v7 (the Version shown), for drawing style and clothing"
+    }
+   ]
+  }
+ ]
+}

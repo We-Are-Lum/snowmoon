@@ -31,7 +31,13 @@
    "prompt": "Picture 1: guide for drawing style only; do not copy its object, its colours or its layout. Precise fine uniform black linework, flat cel-shaded color. A design sheet of objects with no people, laid out neatly on a plain warm off-white background with soft flat shadows. No text, letters, numbers, labels, arrows or logos anywhere. SHEET: small worn items. A pair of plain broad rings of dark metal, each with a flat inner band of pale contact metal. A thin flexible neck band with a small earpiece. Two round medallions of brass pierced with hundreds of tiny irregular holes, each looking like random static, lying apart; beside them the same two medallions stacked, with a lamp behind, casting onto the surface a clear shape of light: a flower with exactly three large petals, evenly spaced, and exactly three small petals in the gaps between them, six petals in all, around a ring at the centre; not four petals, not five. Two matching bracelets of small glass beads, one with several beads crushed to empty sockets.",
    "stage": "v1",
    "round": 1,
-   "draft": true
+   "draft": true,
+   "versions": {
+    "v2": {
+     "prompt": "Picture 1: guide for drawing style only; do not copy its object, its colours or its layout. Precise fine uniform black linework, flat cel-shaded color. A design sheet of objects with no people, laid out neatly on a plain warm off-white background with soft flat shadows. No text, letters, numbers, labels, arrows or logos anywhere. SHEET: small worn items. A pair of plain broad rings of dark metal, each with a flat inner band of pale contact metal. A thin flexible neck band with a small earpiece. Two round medallions of brass pierced with hundreds of tiny irregular holes, each looking like random static, lying apart; beside them the same two medallions stacked, with a lamp behind, casting onto the surface a clear shape of light: a flower of exactly six petals around a small ring at its centre, the petals alternating large and small: three large petals pointing straight up, down to the left and down to the right, and three small petals pointing straight down, up to the left and up to the right, one in each gap between the large ones; six petals in all, no more. Two matching bracelets of small glass beads, one with several beads crushed to empty sockets.",
+     "why": "v1 failed the check: its light-flower has seven petals, not three large and three small. The retry places each petal."
+    }
+   }
   },
   {
    "id": "S4-privacy-robe",
@@ -123,7 +129,13 @@
    "prompt": "Picture 1: guide for drawing style and clothing only: dress everyone in clothes of the kinds on this sheet; do not copy its people or layout. Picture 2: Bai as a young woman; in this panel she is younger, about thirteen, with the same dark skin and the same hair, shaved at one side with long purple and magenta on top; draw her in Picture 1's style. Picture 3: Zei's mother: keep her face, her dark hair and her long braid; in this panel she is a few years younger, in her forties, with little grey; draw her in Picture 1's style. Precise fine uniform black linework, flat cel-shaded color. People ordinary and distinctive, not glamorous, not anime: varied ages, bodies, noses, wrinkles. No text, letters, numbers or logos anywhere. No snow, no moon. PANEL: a small windowless room in a home, its walls lined with dull metallic foil printed with a repeating pattern of cute cartoon animals. Zei's mother, the woman of Picture 3, seen from the side, holds a rough stone up to a tiny dim lamp on a table: an uncut lump of cloudy amber the size of a walnut, its skin pitted and cracked, full of flaws, clearly a natural stone and never a cut, faceted or polished jewel. The faint light passes through the stone and throws a wide grainy speckle pattern of bright dots across the foil wall. Bai, about thirteen, seen from behind, watches the wall. Quiet, close, serious.",
    "stage": "v1",
    "round": 1,
-   "draft": true
+   "draft": true,
+   "versions": {
+    "v2": {
+     "prompt": "Picture 1: guide for drawing style and clothing only: dress everyone in clothes of the kinds on this sheet; do not copy its people or layout. Picture 2: Bai as a young woman; in this panel she is a child of about thirteen: small and slight, a head shorter than the woman, with a child's build, in a plain child's tunic and trousers of the kinds in Picture 1, not the clothes of Picture 2; the same dark skin and the same purple and magenta hair; draw her in Picture 1's style. Picture 3: Zei's mother: keep her face, her dark hair and her long braid; in this panel she is a few years younger, in her forties, her dark hair not yet grey; draw her in Picture 1's style. Precise fine uniform black linework, flat cel-shaded color. People ordinary and distinctive, not glamorous, not anime: varied ages, bodies, noses, wrinkles. No text, letters, numbers or logos anywhere. No snow, no moon. PANEL: a small windowless room in a home, its walls lined with dull metallic foil printed with a repeating pattern of cute cartoon animals. Zei's mother, the woman of Picture 3, seen from the side, holds a rough stone up to a tiny dim lamp on a table: an uncut lump of cloudy amber the size of a walnut, its skin pitted and cracked, full of flaws, clearly a natural stone and never a cut, faceted or polished jewel. The faint light passes through the stone and throws a wide grainy speckle pattern of bright dots across the foil wall. Bai, a child of about thirteen, small beside the woman, seen from behind, watches the wall. Quiet, close, serious.",
+     "why": "v1 failed the check: Bai is drawn as the grown young woman of her card, in her adult clothes, not a child of about thirteen. The retry says how small and in what clothes."
+    }
+   }
   },
   {
    "id": "P6-engraving-house",

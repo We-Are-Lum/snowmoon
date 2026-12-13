@@ -1,0 +1,134 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "model_sent": "openai/gpt-image-2.5-sunburst",
+ "model_version": "openai/gpt-image-2.5-sunburst, as sent on 2026-12-13",
+ "response_model": null,
+ "seed": null,
+ "rerun": "a re-run gives a close match, not the same picture",
+ "seed_basis": "OpenAI API reference, Create image (images.generate): the request takes no seed parameter (https://developers.openai.com/api/reference/resources/images/methods/generate, read 2026-12-06)",
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-13T07:07:16.070Z",
+ "purpose": "ep1 Study \"Items and tech\", Version 1",
+ "job": "L1-lens-forms",
+ "version": "v1",
+ "stage": "v1",
+ "frame": null,
+ "prompt": "Picture 1: guide for drawing style only; do not copy its object, its colours or its layout. Precise fine uniform black linework, flat cel-shaded color. A design sheet of objects with no people, laid out neatly on a plain warm off-white background with soft flat shadows. No text, letters, numbers, labels, arrows or logos anywhere. SHEET: four different small devices for seeing, in a row. None of them is a magnifying glass, none has a round lens on a handle, and none is a phone, a tablet or a flat dark screen. First, a small block the size of a matchbox made of a dozen thin translucent plates stacked with hair-thin gaps between them and bound at the corners by pale metal clips, each plate faintly frosted in an uneven pattern. Second, a slim pale band worn across the brow, with one small square pane of smoky layered glass on a hinge that swings down over one eye. Third, a small hooded hand lantern whose single window is a pane of layered glass, throwing a soft patterned light onto the surface beside it. Fourth, a broad ring that has, in place of a gem, a flat square window of clear layered glass large enough to look through.",
+ "why": null,
+ "assist": null,
+ "references": [
+  {
+   "file": "../snowmoon-ep1-storyboard/images-out/ep1-design-pass-2/raw/X7-case-g2.png",
+   "sha256": "62c0b03727255d2117a9ca6716af83bfa0ca0303e349c3a04b6f5644fbfb3e4e",
+   "what": "Picture 1: X7-case v2 (group Version 151, the Version shown), an ep1 object design sheet, for drawing style only"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-13T07:06:49.229Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M9Q3KHAN9M06YSPXEE639DSQ",
+ "response_meta": {
+  "created": 1797145635,
+  "usage": {
+   "total_tokens": 3178,
+   "input_tokens": 1806,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 270,
+    "image_tokens": 1536
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 1536,
+      "textTokens": 270,
+      "created": 1797145635,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1797145609900,
+         "endTime": 1797145635592,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.054798",
+    "marketCost": "0.054798",
+    "surchargeCost": "0",
+    "gatewayCost": "0.054798",
+    "inferenceCost": "0.054798",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.054798",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M9Q3KHAN9M06YSPXEE639DSQ"
+   }
+  }
+ },
+ "cost_usd": 0.054798,
+ "output": {
+  "file": "images-out/ep1-items-and-tech/raw/L1-lens-forms-v1.png",
+  "sha256": "a4633fb4a4220a2f0aa89b3b43cab10abbeb0190575e56a0c3bde2098d9716ef",
+  "bytes": 1839848
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": "Black slab dropped (reads as a phone); the other four forms kept. Drawing style from X7-case v2.",
+ "ms": 26906
+}

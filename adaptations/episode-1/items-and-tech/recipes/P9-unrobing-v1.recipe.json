@@ -1,0 +1,139 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "model_sent": "openai/gpt-image-2.5-sunburst",
+ "model_version": "openai/gpt-image-2.5-sunburst, as sent on 2026-12-13",
+ "response_model": null,
+ "seed": null,
+ "rerun": "a re-run gives a close match, not the same picture",
+ "seed_basis": "OpenAI API reference, Create image (images.generate): the request takes no seed parameter (https://developers.openai.com/api/reference/resources/images/methods/generate, read 2026-12-06)",
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-13T07:08:30.143Z",
+ "purpose": "ep1 Study \"Items and tech\", Version 1",
+ "job": "P9-unrobing",
+ "version": "v1",
+ "stage": "v1",
+ "frame": null,
+ "prompt": "Picture 1: guide for drawing style and clothing only: dress the crowd in clothes of the kinds on this sheet; do not copy its people or layout. Picture 2: the privacy robe design sheet: dress the five figures on the platform in exactly this robe; do not copy its mannequins or layout. Precise fine uniform black linework, flat cel-shaded color. People ordinary and distinctive, not glamorous, not anime: varied ages, bodies, noses, wrinkles. No text, letters, numbers or logos anywhere. No snow, no moon. PANEL: bright midday in a clean stone plaza in a far-future city: tall buildings shaped like over-sized castle towers with many windows, roof gardens and neat, well-groomed trees and hedges. On a low platform stand five figures in the privacy robe of Picture 2: loose-fitting dark purple full-length robes with face covers of fine dark mesh, the shoulder wraps tied in different ways and in different depths of purple. The middle figure is raising the face cover with both hands, showing the face of a tired, smiling woman in her sixties. A large crowd in everyday clothes watches from below, some pointing, a child on someone's shoulders.",
+ "why": null,
+ "assist": null,
+ "references": [
+  {
+   "file": "../snowmoon-ep1-storyboard/images-out/ep1-design-pass-2/raw/X19-clothes-g7.png",
+   "sha256": "b0a1a2989f582ae3e2328c34ffffa16971ff3a258d7d566ca64d8ea249c82c8b",
+   "what": "Picture 1: X19-clothes v7 (group Version 364, the Version shown), the drawing style and the clothing"
+  },
+  {
+   "file": "images-out/ep1-items-and-tech/raw/S4-privacy-robe-v1.png",
+   "sha256": "e98215384e6ebe0a56967455820798402aedd56f0e2a3ecc081dc92f47a4846c",
+   "what": "Picture 2: S4-privacy-robe v1, made first in this Run, the robe"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-13T07:07:56.378Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M9Q3NKEBFAFCV6BYM5X1RYM2",
+ "response_meta": {
+  "created": 1797145709,
+  "usage": {
+   "total_tokens": 4716,
+   "input_tokens": 3344,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 272,
+    "image_tokens": 3072
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 3072,
+      "textTokens": 272,
+      "created": 1797145709,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1797145677624,
+         "endTime": 1797145709618,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.067096",
+    "marketCost": "0.067096",
+    "surchargeCost": "0",
+    "gatewayCost": "0.067096",
+    "inferenceCost": "0.067096",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.067096",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M9Q3NKEBFAFCV6BYM5X1RYM2"
+   }
+  }
+ },
+ "cost_usd": 0.067096,
+ "output": {
+  "file": "images-out/ep1-items-and-tech/raw/P9-unrobing-v1.png",
+  "sha256": "62fa01bf019424107ff5511ef815d14526f7f5e4bcf61b246998b0a7c613039d",
+  "bytes": 2448357
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": "Style and clothing from X19 for the crowd; the robes from the S4 sheet.",
+ "ms": 33821
+}
