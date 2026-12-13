@@ -393,7 +393,7 @@ const [agentRow] = await sql<{ id: string }[]>`insert into studio.agents (person
 await sql`set role studio_writer`;
 const agent = (person: number) => ({ id: agentRow.id, person, route: 'key' as const, name: 'Claude', scopes: ['read', 'drafts'] as never[], clientId: null, address: null }) as unknown as Parameters<(typeof GROUP_TOOLS)[number]['run']>[0];
 const tool = (n: string) => GROUP_TOOLS.find((t) => t.name === n)!;
-check('T1 four tools: read notes, record a Run, record a paid call, add a Version', GROUP_TOOLS.map((t) => t.name).join() === 'group_read_notes,group_start_run,group_record_call,group_add_version');
+check('T1 six tools: read notes, add a Scene or Study, add a Shot or Design, record a Run, record a paid call, add a Version', GROUP_TOOLS.map((t) => t.name).join() === 'group_read_notes,group_add_board,group_add_item,group_start_run,group_record_call,group_add_version');
 check('T2 listed only to an agent whose person is in a group', GROUP_TOOLS.every((t) => t.listed!(agent(NATE)) && t.listed!(agent(GARANCE)) && !t.listed!(agent(STRANGER))));
 const open1 = await S.addNote(W, 'ep1', v3.id, GARANCE, 'The rail could be brass.', 'change');
 const rn = (await tool('group_read_notes').run(agent(NATE), { group: 'ep1' })) as { notes: { id: number; body: string; person: number }[]; boards: unknown[] };
@@ -418,6 +418,28 @@ check('T12 the lead\'s agent records a paid call that made no Version; a member\
   check('T13 the tool refuses a recipe without its exact model version, before storing the picture', refusedTool && files() === before2);
 }
 check('T11 an unknown argument is refused', await throws(() => tool('group_read_notes').run(agent(NATE), { group: 'ep1', publish: true })));
+{
+  // Scenes, Studies, Shots and Designs from the lead's agent (Nate, 2026-12-12).
+  const ab = (await tool('group_add_board').run(agent(NATE), { group: 'ep1', kind: 'study', title: 'Items of desire' })) as { board: number; kind: string };
+  const [brow] = await sql<{ group_key: string; kind: string; title: string; created_by: string }[]>`select group_key, kind, title, created_by from studio.group_boards where id = ${ab.board}`;
+  check('T14 the lead\'s agent adds a Study, recorded as the lead\'s', ab.board > 0 && brow.group_key === 'ep1' && brow.kind === 'study' && brow.title === 'Items of desire' && Number(brow.created_by) === NATE);
+  const ai = (await tool('group_add_item').run(agent(NATE), { group: 'ep1', board: ab.board, label: 'S2-staff-blade-breaker-standard' })) as { item: number };
+  const [irow] = await sql<{ kind: string; board_id: string; label: string; created_by: string }[]>`select kind, board_id, label, created_by from studio.group_items where id = ${ai.item}`;
+  check('T15 the lead\'s agent adds a Design to it, empty until a Version', ai.item > 0 && irow.kind === 'design' && Number(irow.board_id) === ab.board && irow.label === 'S2-staff-blade-breaker-standard' && Number(irow.created_by) === NATE
+    && Number((await sql`select count(*)::int as n from studio.group_versions where item_id = ${ai.item}`)[0].n) === 0);
+  const sc = (await tool('group_add_board').run(agent(NATE), { group: 'ep1', kind: 'scene', title: 'Scene I: items' })) as { board: number };
+  const shot = (await tool('group_add_item').run(agent(NATE), { group: 'ep1', board: sc.board, label: 'I01' })) as { item: number };
+  check('T16 a Scene takes Shots', (await sql`select kind from studio.group_items where id = ${shot.item}`)[0].kind === 'shot');
+  check('T17 a member\'s agent can\'t add a Scene, Study, Shot or Design (lead\'s agent only)', await throws(() => tool('group_add_board').run(agent(GARANCE), { group: 'ep1', kind: 'study', title: 'Hers' }), /lead/)
+    && await throws(() => tool('group_add_item').run(agent(GARANCE), { group: 'ep1', board: ab.board, label: 'G9' }), /lead/));
+  check('T18 not a member: no such group', await throws(() => tool('group_add_board').run(agent(STRANGER), { group: 'ep1', kind: 'study', title: 'X' }), /no such group/));
+  check('T19 a title already in the group, or a name already in the Study, is refused', await throws(() => tool('group_add_board').run(agent(NATE), { group: 'ep1', kind: 'scene', title: 'Items of desire' }), /already/)
+    && await throws(() => tool('group_add_item').run(agent(NATE), { group: 'ep1', board: ab.board, label: 'S2-staff-blade-breaker-standard' }), /already/));
+  check('T20 a kind other than scene or study, an empty or too long title, or a Scene or Study not in the group is refused', await throws(() => tool('group_add_board').run(agent(NATE), { group: 'ep1', kind: 'shot', title: 'X' }))
+    && await throws(() => tool('group_add_board').run(agent(NATE), { group: 'ep1', kind: 'study', title: '  ' })) && await throws(() => tool('group_add_board').run(agent(NATE), { group: 'ep1', kind: 'study', title: 'x'.repeat(121) }))
+    && await throws(() => tool('group_add_item').run(agent(NATE), { group: 'ep1', board: 999999, label: 'X' }), /no such Scene or Study/));
+  check('T21 an unknown argument is refused (no move, rename or delete through these tools)', await throws(() => tool('group_add_item').run(agent(NATE), { group: 'ep1', board: ab.board, label: 'Y', delete: true }), /unknown argument/));
+}
 
 // --- Principles ---------------------------------------------------------------------------------------------------
 const routes = walk('src/app/api/groups').filter((f) => f.endsWith('route.ts')).map((f) => ({ file: f, src: read(f) }));
