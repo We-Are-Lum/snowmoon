@@ -5,7 +5,7 @@ import { sql, type Agent } from './core';
 import type { AgentTool } from './tools';
 import { groupsOf, isLead, isMember } from '../groups/access';
 import { saveVersionImage } from '../groups/files';
-import { addVersion, CLOSE_MATCH, GroupError, openNotes, overview, recipeProblem, recordCall, startRun, type RefIn } from '../groups/store';
+import { addVersion, CLOSE_MATCH, createBoard, createItem, GroupError, openNotes, overview, recipeProblem, recordCall, startRun, type RefIn } from '../groups/store';
 
 /**
  * Working groups' agent tools (docs/proposals/working-groups-studio.md, phase 1; Nate, 2026-12-03): an agent reads its
@@ -14,6 +14,9 @@ import { addVersion, CLOSE_MATCH, GroupError, openNotes, overview, recipeProblem
  * Starting a Run records the cap the lead approved in chat and his words; the money is spent off the site, through the
  * gateway, by the run that makes the pictures. These tools move no money.
  * Writes are for the lead's agent only in phase 1 (the lead pays for every Run).
+ * The lead's agent can also add a Scene or a Study, and a Shot or a Design to one (Nate, 2026-12-12: "I want a way for
+ * you to regularly create studies and scenes for me"), as the lead can on the site; they are recorded as the lead's, and
+ * nothing is moved, renamed or removed by these tools.
  */
 const inGroup = (agent: Agent) => groupsOf(agent.person).length > 0;
 
@@ -58,6 +61,33 @@ export const GROUP_TOOLS: AgentTool[] = [
         notes: await openNotes(s, group),
         models: WORKING_GROUPS.models.map((m) => `${m.id} (${m.maker}, closed model)`),
       };
+    },
+  },
+  {
+    name: 'group_add_board', title: 'Add a Scene or a Study to a working group', scope: 'drafts', writes: true, counts: 'drafts', listed: inGroup,
+    description: 'Adds a Scene (it holds Shots) or a Study (it holds Designs) to the group, with the title the lead gave, when he asks for one. It is recorded as the lead\'s; the group sees it at once; nothing is public. Titles are unique in a group (1 to 120 characters). Returns its id, for group_add_item. Lead\'s agent only.',
+    inputSchema: { type: 'object', properties: {
+      group: { type: 'string' }, kind: { type: 'string', enum: ['scene', 'study'] }, title: { type: 'string', description: 'The title the lead gave.' },
+    }, required: ['group', 'kind', 'title'], additionalProperties: false },
+    run: async (agent, args) => {
+      only(args, ['group', 'kind', 'title']);
+      const group = groupArg(agent, args.group, true);
+      if (args.kind !== 'scene' && args.kind !== 'study') throw new ToolInputError('kind: "scene" or "study"');
+      const board = await wrap(() => createBoard(db(), group, args.kind, text(args.title, 'title', 120), agent.person));
+      return { board, kind: args.kind, shown: 'to the group only; nothing is public' };
+    },
+  },
+  {
+    name: 'group_add_item', title: 'Add a Shot or a Design to a working group', scope: 'drafts', writes: true, counts: 'drafts', listed: inGroup,
+    description: 'Adds a Shot to a Scene, or a Design to a Study, with the name the lead gave, when he asks for one. It starts empty; its Versions come from group_add_version. Names are unique in a Scene or Study (1 to 80 characters). It is recorded as the lead\'s; the group sees it at once; nothing is public. Returns its id. Lead\'s agent only.',
+    inputSchema: { type: 'object', properties: {
+      group: { type: 'string' }, board: { type: 'number', description: 'The Scene or Study (its id, from group_read_notes or group_add_board).' }, label: { type: 'string', description: 'The name the lead gave.' },
+    }, required: ['group', 'board', 'label'], additionalProperties: false },
+    run: async (agent, args) => {
+      only(args, ['group', 'board', 'label']);
+      const group = groupArg(agent, args.group, true);
+      const item = await wrap(() => createItem(db(), group, id(args.board, 'board'), text(args.label, 'label', 80), agent.person));
+      return { item, shown: 'to the group only; nothing is public' };
     },
   },
   {
