@@ -148,7 +148,8 @@ export const PART_B = {
    * Who Part B is open to: off, the voice pages' own people (admins and testers, while VOICE.open is off); on, everyone
    * signed in. On only on Nate's word, after Part A closes (2026-12-11, 11:59 pm Pacific).
    */
-  open: false,
+  // On (Nate, 2026-12-13: "Make the one-line PR to open Part B to everyone signed in (PART_B.open), merge it").
+  open: true,
   /** At most this many shots on one board. */
   maxShots: 40,
   /** No shot shorter than this (seconds), as the board's drag allows. */

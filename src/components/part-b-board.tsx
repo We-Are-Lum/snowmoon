@@ -3,9 +3,11 @@
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { authFetch, useAuth } from '~/lib/client-auth';
+import { authFetch, useAnySignIn } from '~/lib/client-auth';
 import { sentenceAt, snapToWordEnd, stepCut, type Timeline } from '~/lib/voice/board';
 import { emptySlots, movePick, placementAt, toggleCut, type Placement } from '~/lib/voice/part-b';
+import { PART_B_WORDS } from '~/lib/voice/part-b-words';
+import { SignInChoices } from '~/components/sign-in-choices';
 import '../styles/part-b.css';
 
 /**
@@ -47,8 +49,25 @@ const STEPS: { n: Step; label: string }[] = [
   { n: 5, label: 'Fine-tune' },
 ];
 
+/**
+ * A signed-out visitor to /storyboard/part-b (Nate, 2026-12-13): Part B's heading, one line and the site's sign-in, in
+ * the page. Farcaster, the wallet and Lens sign in without leaving it; Bluesky comes back to it (src/lib/social/client.ts).
+ */
+function PartBSignIn() {
+  const auth = useAnySignIn();
+  return (
+    <main className="pb-page pb-signin" data-slot="part-b-signin">
+      <p className="pb-kicker">Challenge · Lord Ephelion · Part B · draft</p>
+      <h1>Set pictures to the words</h1>
+      <p className="pb-small">{PART_B_WORDS.signIn}</p>
+      <SignInChoices note={false} wallet={auth.kind === 'signed-out' && !auth.inApp} />
+    </main>
+  );
+}
+
+// Any sign-in (useAnySignIn, Nate 2026-12-13): Part B is open to every signed-in person, as its routes are (partBPerson).
 export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
-  const auth = useAuth();
+  const auth = useAnySignIn();
   const [data, setData] = useState<Data | 'none' | null>(null);
   const [list, setList] = useState<ListData | null>(null);
   // A short listen to each speech's take on the Speech step: one player, the speech it is playing.
@@ -97,7 +116,7 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
   }, []);
   // First the list (the Speech and Setting steps); a speech in the address (?speech=) opens on the Setting step.
   useEffect(() => {
-    if (auth.kind === 'signed-out') return setData('none');
+    // Signed out: the sign-in prompt below, in the page, so signing in leaves them here and this runs again.
     if (auth.kind !== 'signed-in') return;
     void (async () => {
       const r = await authFetch('/api/voice/part-b', { cache: 'no-store' }).catch(() => null);
@@ -147,6 +166,7 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
   const t = d?.take.timeline ?? null;
   const pics = useMemo(() => Object.fromEntries((d?.library ?? []).map((p) => [p.id, p])), [d]);
 
+  if (auth.kind === 'signed-out') return <PartBSignIn />;
   if (data === 'none') return <>{fallback}</>;
   if (!list) return <main className="pb-page"><p className="pb-small">Loading…</p></main>;
 
