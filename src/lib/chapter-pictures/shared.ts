@@ -75,6 +75,8 @@ export interface ShownReplacement {
   sheets?: string[];
   /** Whose pictures it was made after (its sheet pictures and picked references, in the order sent), for the caption. */
   credits?: RefCredit[];
+  /** The picture it was made from (its recipe's reference): for a redo, the picture the chapter showed before. */
+  reference?: { url: string; sha256: string | null };
 }
 
 /** What kind of published picture a reference is: a remix-challenge picture, any other reader's picture, a base, a sheet. */

@@ -31,7 +31,7 @@ export async function picturesReady(sql: Sql): Promise<boolean> {
 
 type ShownRow = {
   job_id: string; chapter: number; version_id: string | null; public_url: string | null; by_fid: string; by_handle: string | null; decided_at: Date;
-  sha256: string | null; width: number | null; height: number | null; model: string | null; maker: string | null; open_weights: boolean | null; look: Look | null; note: string | null; prompt: string | null; refs: unknown; picked: unknown; hidden_refs: string[] | null;
+  sha256: string | null; width: number | null; height: number | null; model: string | null; maker: string | null; open_weights: boolean | null; look: Look | null; note: string | null; prompt: string | null; refs: unknown; reference: unknown; picked: unknown; hidden_refs: string[] | null;
 };
 
 type SheetEntry = { sheet?: unknown; name?: unknown; versionId?: unknown; by?: unknown };
@@ -74,11 +74,16 @@ const HIDDEN_REFS = (sql: Sql) => sql`(
   where e.status <> 'published')`;
 const idsIn = (...lists: unknown[]) => lists.flatMap((l) => (Array.isArray(l) ? l : [])).map((x) => String((x as { versionId?: unknown })?.versionId ?? '')).filter(Boolean);
 
+const referenceOf = (x: unknown): { url: string; sha256: string | null } | null => {
+  const o = (x ?? {}) as { url?: unknown; sha256?: unknown };
+  return typeof o.url === 'string' && o.url ? { url: o.url, sha256: typeof o.sha256 === 'string' ? o.sha256 : null } : null;
+};
+
 /** The latest decision per job, joined to its version: a version shown in place of the committed file, or nothing. */
 export async function readReplacements(sql: Sql): Promise<Map<string, ShownReplacement>> {
   const rows = await sql<ShownRow[]>`
     select distinct on (d.job_id) d.job_id, d.chapter, d.version_id, d.public_url, d.by_fid, d.by_handle, d.decided_at,
-      v.sha256, v.width, v.height, v.model, v.maker, v.open_weights, v.look, v.note, v.prompt, v.recipe->'references' as refs, v.recipe->'picked' as picked,
+      v.sha256, v.width, v.height, v.model, v.maker, v.open_weights, v.look, v.note, v.prompt, v.recipe->'references' as refs, v.recipe->'picked' as picked, v.recipe->'reference' as reference,
       ${HIDDEN_REFS(sql)} as hidden_refs
     from studio.chapter_picture_decisions d left join studio.chapter_picture_versions v on v.id = d.version_id
     order by d.job_id, d.decided_at desc, d.id desc`;
@@ -93,6 +98,7 @@ export async function readReplacements(sql: Sql): Promise<Map<string, ShownRepla
       byFid: Number(r.by_fid), byHandle: r.by_handle, at: new Date(r.decided_at).toISOString(),
       ...(Array.isArray(r.refs) ? { sheets: r.refs.map((x) => String((x as { sheet?: unknown })?.sheet ?? '')).filter(Boolean) } : {}),
       ...(credits.length ? { credits } : {}),
+      ...(referenceOf(r.reference) ? { reference: referenceOf(r.reference)! } : {}),
     });
   }
   return out;

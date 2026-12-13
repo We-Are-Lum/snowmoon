@@ -206,6 +206,16 @@ const imgs = withReplacements(loadIllustrations(1), await readReplacements(S), (
 const one = imgs.find((i) => i.id === JOB)!;
 check('R. the chapter shows the kept file, with "Redone by @garance", its time and the model with its maker', one.url === shown!.url && one.replaced!.by === 'Redone by @garance' && one.replaced!.at === shown!.at && one.replaced!.model === 'GPT Image 2.5 Sunburst, a closed model by OpenAI', `${one.replaced?.by} / ${one.replaced?.model}`);
 check('R. the recipe sheet gets the instant, to write it in the reader\'s own time', one.replaced!.view.published?.whenIso === shown!.at);
+// A redo made from the original links the original's recipe too (Nate, 2026-12-08); one made from another picture doesn't.
+const firstFile = loadIllustrations(1).find((i) => i.id === JOB)!;
+check('R. the kept version records the picture it was made from: the original (its file)', shown!.reference?.url === firstFile.url);
+check('R. so the chapter links the original\'s recipe beside the redo\'s', one.replaced!.original?.recipe === firstFile.recipe && one.recipe !== firstFile.recipe);
+const other = new Map((await readReplacements(S)).entries());
+other.set(JOB, { ...other.get(JOB)!, reference: { url: 'https://pictures.snowmoon.party/images/readers/0123456789abcdef0123456789abcdef.jpg', sha256: null } });
+const fromOther = withReplacements(loadIllustrations(1), other, (id) => id).find((i) => i.id === JOB)!;
+check('R. a redo made from another picture doesn\'t claim the original', !fromOther.replaced!.original);
+const chapterSrc = readFileSync(path.join(ROOT, 'src/app/chapter/[n]/page.tsx'), 'utf8');
+check('R. the chapter page shows it as "Made from the original", linking the original\'s recipe', /Made from <RecipeLink file=\{image\.replaced\.original\.recipe\} item=\{image\.id\}>the original<\/RecipeLink>/.test(chapterSrc));
 // Dates in the reader's own time (owner, 2026-11-18): the server's stable form is UTC; the browser's is its own zone.
 const late = '2026-11-19T04:30:00.000Z';
 check('T. the server writes UTC (stable): 19 Nov', day(late) === '19 Nov 2026', day(late));

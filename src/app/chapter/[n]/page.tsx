@@ -217,6 +217,13 @@ export default async function ChapterPage({ params }: Props) {
                     <span className="seed-replaced">
                       {' · '}
                       {image.replaced.by} · <LocalDate iso={image.replaced.at} /> · {image.replaced.model}
+                      {/* A redo made from the original: the original's recipe too (Nate, 2026-12-08). DRAFT wording. */}
+                      {image.replaced.original && (
+                        <>
+                          {' · '}Made from <RecipeLink file={image.replaced.original.recipe} item={image.id}>the original</RecipeLink>
+                          {image.replaced.original.lettering && <> (<RecipeLink file={image.replaced.original.lettering} item={image.id}>its lettering</RecipeLink>)</>}
+                        </>
+                      )}
                     </span>
                   )}
                   {b.idx === firstImageIdx && <span className="ai-not-author"> · {NOT_AUTHOR_VISIBLE}</span>}
