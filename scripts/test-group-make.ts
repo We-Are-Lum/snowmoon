@@ -106,6 +106,12 @@ check('M9 C keeps nothing', (await pg.query<{ n: number }>(`select (select count
   await pg.exec('rollback');
   await pg.exec(mig);
   check('M10 C passes again with the real functions', !(await throws(() => pg.exec(readBack))));
+  await pg.exec(`alter table studio.group_run_holds disable row level security`);
+  proof('C fails when row-level security is off on the holds', await throws(() => pg.exec(readBack), /READ-BACK FAILED/));
+  await pg.exec('rollback');
+  await pg.exec(mig);
+  check('M11 row-level security is on for the holds, with studio_writer\'s read policy, as on every other group table', (await pg.query<{ r: boolean }>(`select relrowsecurity as r from pg_class where oid = 'studio.group_run_holds'::regclass`)).rows[0].r === true
+    && (await pg.query<{ n: number }>(`select count(*)::int as n from pg_policies where schemaname = 'studio' and tablename = 'group_run_holds' and policyname = 'writer_read' and cmd = 'SELECT'`)).rows[0].n === 1);
 }
 
 // --- Stand-ins: the gateway and the sheets' picture domain ------------------------------------------------------------
@@ -272,6 +278,7 @@ check('G9 the Version keeps its references in order, and the Run its cost; the h
   && (await sql`select outcome, cost_usd from studio.group_run_holds where run_id = ${run} and request_key = 'S2-v1-a'`).map((h) => `${h.outcome} ${Number(h.cost_usd)}`).join() === 'made 0.0547');
 seen.length = 0;
 const again = await make({ item: design, run, prompt: S2_PROMPT, refs: refsOk, request_key: 'S2-v1-a' });
+check('W4 under row-level security, the site (studio_writer) reads the Run\'s holds', Number((await sql`select count(*)::int as n from studio.group_run_holds where run_id = ${run}`)[0].n) >= 1);
 check('G10 the same request_key again: the same Version, nothing new made or charged', again.version === m1.version && typeof again.repeated === 'string' && seen.length === 0 && Number((await sql`select cost_usd from studio.group_runs where id = ${run}`)[0].cost_usd) === 0.0547);
 seen.length = 0;
 const m0 = await make({ item: design, run, prompt: 'the same sheet, from words alone', refs: [], request_key: 'S2-v1-text', quality: 'medium' });

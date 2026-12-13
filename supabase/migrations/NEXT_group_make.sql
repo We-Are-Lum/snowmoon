@@ -158,6 +158,10 @@ begin
 end $fn$;
 
 -- 7. Rights: holds read-only for studio_writer, changed only through the functions; nothing for anon or authenticated.
+-- Row-level security on, with studio_writer's read policy, as on every other group table (0060, 0063).
+alter table studio.group_run_holds enable row level security;
+drop policy if exists writer_read on studio.group_run_holds;
+create policy writer_read on studio.group_run_holds for select to studio_writer using (true);
 revoke all on studio.group_run_holds from public, anon, authenticated;
 revoke all on studio.group_run_holds from studio_writer;
 grant select on studio.group_run_holds to studio_writer;
@@ -303,6 +307,10 @@ begin
 end $fn$;
 
 -- 7. Rights: holds read-only for studio_writer, changed only through the functions; nothing for anon or authenticated.
+-- Row-level security on, with studio_writer's read policy, as on every other group table (0060, 0063).
+alter table studio.group_run_holds enable row level security;
+drop policy if exists writer_read on studio.group_run_holds;
+create policy writer_read on studio.group_run_holds for select to studio_writer using (true);
 revoke all on studio.group_run_holds from public, anon, authenticated;
 revoke all on studio.group_run_holds from studio_writer;
 grant select on studio.group_run_holds to studio_writer;
@@ -330,6 +338,9 @@ begin
      or has_table_privilege('studio_writer', 'studio.group_run_holds', 'delete') or has_table_privilege('anon', 'studio.group_run_holds', 'select')
      or has_table_privilege('authenticated', 'studio.group_run_holds', 'select') then
     raise exception 'READ-BACK FAILED: rights on the holds'; end if;
+  if not (select relrowsecurity from pg_class where oid = 'studio.group_run_holds'::regclass)
+     or not exists (select 1 from pg_policies where schemaname = 'studio' and tablename = 'group_run_holds' and policyname = 'writer_read' and cmd = 'SELECT' and 'studio_writer' = any(roles)) then
+    raise exception 'READ-BACK FAILED: row-level security on the holds, with studio_writer''s read policy'; end if;
   if has_table_privilege('studio_writer', 'studio.group_runs', 'update') or has_table_privilege('studio_writer', 'studio.group_runs', 'insert')
      or has_column_privilege('studio_writer', 'studio.group_runs', 'cap_approved_at', 'insert') or has_column_privilege('studio_writer', 'studio.group_runs', 'stopped_at', 'insert')
      or not has_column_privilege('studio_writer', 'studio.group_runs', 'approved_words', 'insert') or not has_table_privilege('studio_writer', 'studio.group_runs', 'select') then
