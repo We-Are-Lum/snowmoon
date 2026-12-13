@@ -51,10 +51,24 @@ export const ADMINS: readonly number[] = [6786, 193912];
  *   behind a custom domain on the zone (Nate, 2026-12-03).
  * - `models`: a picture one of these models makes in a Run is a Version; anything else from outside is an Upload
  *   (Nate, 2026-12-03). Each is a closed model, named with its maker wherever its pictures show.
+ * - `discord`: working groups in Discord (Nate, 2026-12-07; docs/proposals/working-groups-discord.md): /note, /notes,
+ *   /show, /link and /unlink, the "Ask for a change" button and the "Add as note" message app, through the same Discord
+ *   app as X posts and its one Interactions Endpoint (/api/discord/interactions): interactions only, no Gateway bot, no
+ *   polling. OFF: the endpoint answers 404 to anything for working groups. It goes on only in the release whose Privacy
+ *   lines name Discord (docs/legal/working-groups-discord-draft.md), after Nate's reread, with the members' agreement
+ *   (pictures and notes shown or left in Discord are kept by Discord under its own terms). Each member connects their
+ *   own Discord account with a one-time code (/connect; src/lib/discord/connections.ts, Nate 2026-12-08: it replaced
+ *   DISCORD_GROUPS_MEMBERS); anyone else is refused.
+ * - `discordRegisterBy`: who may register the commands in the server (it uses the bot token, kept in Vercel).
+ * - `discordUploadCommand`: the fallback /upload command (a picture as an attachment option), kept ready in case "Add as
+ *   upload" doesn't receive the message's picture in the real app (Nate, 2026-12-09). Off: not registered, and refused.
  */
 export const WORKING_GROUPS = {
   uploads: true as boolean,
   privacyCloudflareLine: false as boolean,
+  discord: false as boolean,
+  discordRegisterBy: [6786] as readonly number[],
+  discordUploadCommand: false as boolean,
   models: [
     { id: 'openai/gpt-image-2.5-sunburst', name: 'GPT Image 2.5 Sunburst', maker: 'OpenAI' },
     { id: 'google/gemini-3.1-flash-image', name: 'Gemini 3.1 Flash Image', maker: 'Google' },

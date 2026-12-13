@@ -104,8 +104,8 @@ export async function itemView(sql: Sql, group: string, itemId: number) {
   const marks = await sql<{ version_id: string; ref_version_id: string; ref_item_id: string; current_version_id: string; current_n: number }[]>`
     select e.version_id, e.ref_version_id, e.ref_item_id, e.current_version_id, cv.n as current_n
     from studio.group_earlier_picks e join studio.group_versions cv on cv.id = e.current_version_id where e.version_id in ${sql(ids)}`;
-  const notes = await sql<{ id: string; version_id: string; person: string; body: string; kind: string; created_at: Date; answered_by: number | null }[]>`
-    select nt.id, nt.version_id, nt.person, nt.body, nt.kind, nt.created_at,
+  const notes = await sql<{ id: string; version_id: string; person: string; body: string; kind: string; via: string; created_at: Date; answered_by: number | null }[]>`
+    select nt.id, nt.version_id, nt.person, nt.body, nt.kind, nt.via, nt.created_at,
       (select min(v.n) from studio.group_version_answers a join studio.group_versions v on v.id = a.version_id where a.note_id = nt.id) as answered_by
     from studio.group_notes nt where nt.version_id in ${sql(ids)} order by nt.created_at`;
   const answers = await sql<{ version_id: string; note_id: string; body: string }[]>`
@@ -121,7 +121,7 @@ export async function itemView(sql: Sql, group: string, itemId: number) {
         upload: r.ref_upload_id ? { id: n(r.ref_upload_id)!, key: r.media_key!, credit: r.credit!, madeHow: r.made_how!, status: r.upload_status!, recipeComplete: r.upload_recipe_complete === true } : null,
         sheetVersion: r.ref_sheet_version_id })),
       earlierPicks: marks.filter((m) => m.version_id === v.id).map((m) => ({ refVersionId: n(m.ref_version_id)!, refItemId: n(m.ref_item_id)!, currentVersionId: n(m.current_version_id)!, currentN: m.current_n })),
-      notes: notes.filter((x) => x.version_id === v.id).map((x) => ({ id: n(x.id)!, person: n(x.person)!, body: x.body, kind: x.kind, createdAt: x.created_at, answeredBy: x.answered_by })),
+      notes: notes.filter((x) => x.version_id === v.id).map((x) => ({ id: n(x.id)!, person: n(x.person)!, body: x.body, kind: x.kind, via: x.via, createdAt: x.created_at, answeredBy: x.answered_by })),
       answers: answers.filter((a) => a.version_id === v.id).map((a) => ({ noteId: n(a.note_id)!, body: a.body })),
     })),
   };
@@ -135,13 +135,18 @@ export async function versionHome(sql: Sql, versionId: number) {
   return v ? { group: v.group_key, imageKey: v.image_key, boardId: n(v.board_id)!, runId: n(v.run_id) } : null;
 }
 
-export async function addNote(sql: Sql, group: string, versionId: unknown, person: number, body: unknown, kind: unknown = 'note') {
+/** Where a note left in Discord came from (NEXT_groups_discord.sql): the command, button or message, its thread, when, and who added it. */
+export type DiscordOrigin = { from: 'note' | 'ask' | 'message'; channel_id: string; interaction_id?: string; message_id?: string; at: string; added_by: number };
+
+export async function addNote(sql: Sql, group: string, versionId: unknown, person: number, body: unknown, kind: unknown = 'note', discord: DiscordOrigin | null = null) {
   const text = typeof body === 'string' ? body.trim() : '';
   if (!text || text.length > 2000) throw new GroupError('a note of 1 to 2,000 characters');
   const k = typeof kind === 'string' && (NOTE_KINDS as readonly string[]).includes(kind) ? kind : 'note';
   const home = await versionHome(sql, Number(versionId));
   if (!home || home.group !== group) throw new GroupError('no such Version', 404);
-  const [r] = await sql<{ id: string }[]>`insert into studio.group_notes (version_id, person, body, kind) values (${Number(versionId)}, ${person}, ${text}, ${k}) returning id`;
+  const [r] = discord
+    ? await sql<{ id: string }[]>`insert into studio.group_notes (version_id, person, body, kind, via, discord) values (${Number(versionId)}, ${person}, ${text}, ${k}, 'discord', ${sql.json(discord)}) returning id`
+    : await sql<{ id: string }[]>`insert into studio.group_notes (version_id, person, body, kind) values (${Number(versionId)}, ${person}, ${text}, ${k}) returning id`;
   return n(r.id)!;
 }
 
@@ -267,12 +272,12 @@ export async function addVersion(sql: Sql, group: string, a: { itemId: number; r
 
 /** Notes not yet answered by any Version: what the agent works from. */
 export async function openNotes(sql: Sql, group: string) {
-  const rows = await sql<{ id: string; version_id: string; n: number; item_id: string; label: string; board_title: string; person: string; body: string; kind: string; created_at: Date }[]>`
-    select nt.id, nt.version_id, v.n, v.item_id, i.label, b.title as board_title, nt.person, nt.body, nt.kind, nt.created_at
+  const rows = await sql<{ id: string; version_id: string; n: number; item_id: string; label: string; board_title: string; person: string; body: string; kind: string; via: string; created_at: Date }[]>`
+    select nt.id, nt.version_id, v.n, v.item_id, i.label, b.title as board_title, nt.person, nt.body, nt.kind, nt.via, nt.created_at
     from studio.group_notes nt join studio.group_versions v on v.id = nt.version_id join studio.group_items i on i.id = v.item_id join studio.group_boards b on b.id = i.board_id
     where b.group_key = ${group} and not exists (select 1 from studio.group_version_answers a where a.note_id = nt.id)
     order by nt.created_at`;
-  return rows.map((r) => ({ id: n(r.id)!, versionId: n(r.version_id)!, versionN: r.n, itemId: n(r.item_id)!, item: r.label, board: r.board_title, person: n(r.person)!, body: r.body, kind: r.kind, createdAt: r.created_at }));
+  return rows.map((r) => ({ id: n(r.id)!, versionId: n(r.version_id)!, versionN: r.n, itemId: n(r.item_id)!, item: r.label, board: r.board_title, person: n(r.person)!, body: r.body, kind: r.kind, via: r.via, createdAt: r.created_at }));
 }
 
 // ---- Review links: unlisted, view only, revocable; only the token's hash is kept ----------------------------------------

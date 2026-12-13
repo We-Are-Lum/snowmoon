@@ -25,5 +25,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ grou
     uploadList: o.uploads.map((u) => ({ ...u, url: u.status === 'live' ? uploadUrl(u.key) : null, canEdit: !u.frozen && u.status === 'live' && (u.uploadedBy === person || role === 'lead') })),
     pictures: await groupPictures(sql, group),
     reviewLinks: role === 'lead' ? await reviewLinks(sql, group) : [],
+    // Working groups in Discord: the lead's "Match Discord roles", only while the switch is on.
+    ...(WORKING_GROUPS.discord ? { discord: true } : {}),
   });
 }
