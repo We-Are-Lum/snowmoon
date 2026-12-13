@@ -19,6 +19,8 @@ export type XEnv = {
   x: OAuthKeys;
   account: string;
   discordApi: string;
+  /** The site's own address, for the signed picture link the card loads (release 3). */
+  base: string;
   xApi: string;
 };
 
@@ -35,6 +37,7 @@ export function xEnv(e: NodeJS.ProcessEnv = process.env): XEnv {
     x: { consumerKey: e.X_API_KEY ?? '', consumerSecret: e.X_API_SECRET ?? '', token: e.X_ACCESS_TOKEN ?? '', tokenSecret: e.X_ACCESS_TOKEN_SECRET ?? '' },
     account: 'snowmoon_party',
     discordApi: e.DISCORD_API_URL || 'https://discord.com/api/v10',
+    base: (e.NEXT_PUBLIC_URL || 'https://snowmoon.party').replace(/\/$/, ''),
     xApi: e.X_API_URL || 'https://api.x.com',
   };
 }
@@ -46,11 +49,11 @@ const TIMEOUT_MS = 8_000;
 /** What X said: posted (with its id), refused (X answered no: nothing was posted), or no answer (it may have posted). */
 export type XPostResult = { ok: true; id: string } | { ok: false; refused: true; reason: string } | { ok: false; refused: false; reason: string };
 
-export async function xCreatePost(env: XEnv, text: string): Promise<XPostResult> {
+export async function xCreatePost(env: XEnv, text: string, mediaIds: string[] = []): Promise<XPostResult> {
   const url = `${env.xApi}/2/tweets`;
   let r: Response;
   try {
-    r = await fetch(url, { method: 'POST', headers: { Authorization: oauthHeader('POST', url, env.x), 'Content-Type': 'application/json' }, body: JSON.stringify({ text }), signal: AbortSignal.timeout(TIMEOUT_MS) });
+    r = await fetch(url, { method: 'POST', headers: { Authorization: oauthHeader('POST', url, env.x), 'Content-Type': 'application/json' }, body: JSON.stringify(mediaIds.length ? { text, media: { media_ids: mediaIds } } : { text }), signal: AbortSignal.timeout(TIMEOUT_MS) });
   } catch (e) {
     return { ok: false, refused: false, reason: (e as Error).name === 'TimeoutError' ? 'no answer in 8 seconds' : 'the connection failed' };
   }
@@ -59,6 +62,33 @@ export async function xCreatePost(env: XEnv, text: string): Promise<XPostResult>
   // A 5xx or a 2xx without an id: X may have posted it. Anything else is X refusing it.
   const reason = (j.detail || j.title || j.errors?.[0]?.message || `HTTP ${r.status}`).slice(0, 300);
   return r.status >= 500 || r.ok ? { ok: false, refused: false, reason } : { ok: false, refused: true, reason };
+}
+
+/**
+ * A picture's upload to X (POST /2/media/upload, media_category tweet_image, the bytes base64 in a JSON body, which
+ * OAuth 1.0a doesn't sign: docs.x.com/x-api/media/upload-media). X's media id, or X's reason. Only while posting is on.
+ */
+export async function xUploadMedia(env: XEnv, bytes: Buffer): Promise<{ ok: true; id: string } | { ok: false; refused: boolean; reason: string }> {
+  const url = `${env.xApi}/2/media/upload`;
+  try {
+    const r = await fetch(url, { method: 'POST', headers: { Authorization: oauthHeader('POST', url, env.x), 'Content-Type': 'application/json' }, body: JSON.stringify({ media: bytes.toString('base64'), media_category: 'tweet_image' }), signal: AbortSignal.timeout(30_000) });
+    const j = (await r.json().catch(() => ({}))) as { data?: { id?: string }; detail?: string; title?: string };
+    if (r.ok && j.data?.id && /^\d{1,25}$/.test(j.data.id)) return { ok: true, id: j.data.id };
+    return { ok: false, refused: r.status < 500 && !r.ok, reason: (j.detail || j.title || `HTTP ${r.status}`).slice(0, 300) };
+  } catch (e) {
+    return { ok: false, refused: false, reason: (e as Error).name === 'TimeoutError' ? 'no answer in 30 seconds' : 'the connection failed' };
+  }
+}
+
+/** The picture's alt text (POST /2/media/metadata; at most 1000 characters). Whether X took it. */
+export async function xSetAlt(env: XEnv, mediaId: string, alt: string): Promise<boolean> {
+  const url = `${env.xApi}/2/media/metadata`;
+  try {
+    const r = await fetch(url, { method: 'POST', headers: { Authorization: oauthHeader('POST', url, env.x), 'Content-Type': 'application/json' }, body: JSON.stringify({ id: mediaId, metadata: { alt_text: { text: alt } } }), signal: AbortSignal.timeout(TIMEOUT_MS) });
+    return r.ok;
+  } catch {
+    return false;
+  }
 }
 
 /** Deleted (or already gone), or X's reason it wasn't. */

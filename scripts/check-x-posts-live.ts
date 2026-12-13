@@ -11,6 +11,7 @@
  * - It is never cached, and only answers POST.
  * - /admin/x-posts and GET /api/admin/x-posts answer 404 signed out, never cached; Register commands answers 401 signed
  *   out.
+ * - The picture link (release 3) answers 404, with no picture, for a made-up card, a wrong signature or none.
  * - /api/version answers, so the report can name the commit it checked.
  */
 import { requireTarget } from './lib/target';
@@ -55,6 +56,16 @@ for (const path of ['/admin/x-posts', '/api/admin/x-posts']) {
   ok(r.status === 404, `${path} signed out: 404`, `got ${r.status}`);
   ok(/no-store/.test(r.headers.get('cache-control') ?? ''), `${path}: never cached`, r.headers.get('cache-control') ?? 'none');
   ok(!/Register commands|this month \$|x_post_log/.test(body), `${path}: nothing of the admin page in the answer`);
+}
+// Release 3: a card's picture only through the signed link the card carries.
+for (const [what, path] of [
+  ['a card that does not exist', '/api/x-posts/picture/999999999?v=0000000000000000&s=' + 'A'.repeat(32)],
+  ['a wrong signature', '/api/x-posts/picture/1?v=0000000000000000&s=' + 'A'.repeat(32)],
+  ['no signature', '/api/x-posts/picture/1'],
+] as const) {
+  const r = await fetch(`${BASE}${path}`, { redirect: 'manual', cache: 'no-store' });
+  ok(r.status === 404, `picture link, ${what}: 404`, `got ${r.status}`);
+  ok(!/^image\//.test(r.headers.get('content-type') ?? ''), `picture link, ${what}: no picture in the answer`);
 }
 const reg = await fetch(`${BASE}/api/admin/x-posts/commands`, { method: 'POST', redirect: 'manual' });
 ok(reg.status === 401, 'Register commands signed out: 401', `got ${reg.status}`);

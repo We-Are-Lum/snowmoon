@@ -1,6 +1,7 @@
 import type postgres from 'postgres';
 import { X_POSTS } from '../config';
 import { linksIn, postText } from './count';
+import type { LinkCard } from './linkcard';
 
 /**
  * The X posts tables (migration 0064_x_posts.sql, applied 2026-11-25): studio.x_proposals (one row per card),
@@ -31,11 +32,22 @@ export type Proposal = {
   created_at: Date;
   posted_at: Date | null;
   deleted_at: Date | null;
+  /** Release 3 (NEXT_x_posts_pictures.sql): the picture (one for now), its alt text, the link's card, X's media id. */
+  picture_key: string | null;
+  picture_sha256: string | null;
+  picture_alt: string | null;
+  picture_width: number | null;
+  picture_height: number | null;
+  picture_bytes: number | null;
+  link_card: LinkCard | null;
+  x_media_id: string | null;
 };
+/** A picture as the card keeps it. */
+export type Picture = { key: string; sha256: string; width: number; height: number; bytes: number; alt: string | null };
 export type Approval = { discord_user_id: string; discord_name: string; approved_at: Date };
 export type LogRow = { id: number; event: string; actor_discord_id: string | null; actor_name: string | null; other_proposal_id: number | null; detail: string | null; cost_usd: string | null; at: Date };
 
-const COLS = 'id, source, proposer_discord_id, proposer_name, body, link, subject_kind, subject_id, status, discord_message_id, x_post_id, redraft_of, created_at, posted_at, deleted_at';
+const COLS = 'id, source, proposer_discord_id, proposer_name, body, link, subject_kind, subject_id, status, discord_message_id, x_post_id, redraft_of, created_at, posted_at, deleted_at, picture_key, picture_sha256, picture_alt, picture_width, picture_height, picture_bytes, link_card, x_media_id';
 const norm = (p: Proposal): Proposal => ({ ...p, id: Number(p.id), redraft_of: p.redraft_of === null ? null : Number(p.redraft_of) });
 
 async function lock(tx: Tx, id: number): Promise<Proposal | null> {
@@ -63,11 +75,13 @@ export const isReady = (approvals: { discord_user_id: string }[], leads: string[
 };
 
 /** What X charges for this post, as priced: a link (explicit, or a bare domain X links by itself) costs more. */
+/** What the picture adds, as priced: the alt text ("Media Metadata"); the upload, once its price is known (X_POSTS). */
+export const picturePriceOf = (p: { picture_key: string | null; picture_alt: string | null }) => (p.picture_key ? (p.picture_alt ? X_POSTS.priceUsd.mediaMetadata : 0) + (X_POSTS.priceUsd.mediaUpload ?? 0) : 0);
 export const priceOf = (body: string, link: string | null) => (linksIn(postText(body, link)).length ? X_POSTS.priceUsd.postWithLink : X_POSTS.priceUsd.post);
 
-const log = (tx: Tx, id: number, event: string, who: Who | null, extra: { body?: string | null; link?: string | null; x_post_id?: string | null; cost_usd?: number | null; other?: number | null; detail?: string | null } = {}) =>
-  tx`insert into studio.x_post_log (proposal_id, event, actor_discord_id, actor_name, body, link, x_post_id, cost_usd, other_proposal_id, detail)
-     values (${id}, ${event}, ${who?.id ?? null}, ${who?.name ?? null}, ${extra.body ?? null}, ${extra.link ?? null}, ${extra.x_post_id ?? null}, ${extra.cost_usd ?? null}, ${extra.other ?? null}, ${extra.detail ?? null})`;
+const log = (tx: Tx, id: number, event: string, who: Who | null, extra: { body?: string | null; link?: string | null; x_post_id?: string | null; cost_usd?: number | null; other?: number | null; detail?: string | null; picture_sha256?: string | null } = {}) =>
+  tx`insert into studio.x_post_log (proposal_id, event, actor_discord_id, actor_name, body, link, x_post_id, cost_usd, other_proposal_id, detail, picture_sha256)
+     values (${id}, ${event}, ${who?.id ?? null}, ${who?.name ?? null}, ${extra.body ?? null}, ${extra.link ?? null}, ${extra.x_post_id ?? null}, ${extra.cost_usd ?? null}, ${extra.other ?? null}, ${extra.detail ?? null}, ${extra.picture_sha256 ?? null})`;
 
 /** A state the card has moved on to: the caller tells the person, and nothing was written. */
 export type Moved = { moved: Status } | { gone: true };
@@ -76,14 +90,21 @@ const moved = (p: Proposal | null): Moved => (p ? { moved: p.status } : { gone: 
 // --- Proposing ----------------------------------------------------------------------------------------------------
 
 /** A team card: the proposal, the proposer's own approval (it counts), the log row. */
-export async function propose(sql: Sql, who: Who, body: string, link: string | null): Promise<number> {
+export async function propose(sql: Sql, who: Who, body: string, link: string | null, picture: Picture | null = null): Promise<number> {
   return sql.begin(async (tx) => {
-    const [r] = await tx<{ id: string }[]>`insert into studio.x_proposals (source, proposer_discord_id, proposer_name, body, link) values ('team', ${who.id}, ${who.name}, ${body}, ${link}) returning id`;
+    const [r] = await tx<{ id: string }[]>`insert into studio.x_proposals (source, proposer_discord_id, proposer_name, body, link, picture_key, picture_sha256, picture_alt, picture_width, picture_height, picture_bytes)
+      values ('team', ${who.id}, ${who.name}, ${body}, ${link}, ${picture?.key ?? null}, ${picture?.sha256 ?? null}, ${picture?.alt ?? null}, ${picture?.width ?? null}, ${picture?.height ?? null}, ${picture?.bytes ?? null}) returning id`;
     const id = Number(r.id);
     await tx`insert into studio.x_approvals (proposal_id, discord_user_id, discord_name) values (${id}, ${who.id}, ${who.name})`;
-    await log(tx, id, 'proposed', who, { body, link });
+    await log(tx, id, 'proposed', who, { body, link, picture_sha256: picture?.sha256 ?? null });
     return id;
   });
+}
+
+/** The link's card, read for the preview. Only a card not yet posted (a posted card is frozen). */
+export async function setLinkCard(sql: Sql, id: number, card: LinkCard | null): Promise<boolean> {
+  const r = await sql`update studio.x_proposals set link_card = ${card ? sql.json(card as unknown as postgres.JSONValue) : null}, updated_at = now() where id = ${id} and status in ('open', 'failed')`;
+  return r.count === 1;
 }
 
 /** The card's Discord message, once it is in the channel. Only an open card that has none yet. */
@@ -128,16 +149,39 @@ export type EditResult = Moved | { notAllowed: true; proposer: string } | { edit
  * A new text and link. A team card: its proposer only. A site suggestion: anyone on the team, who becomes its proposer
  * (owner, 2026-11-25). Approvals start again from the editor's own. An open card, or one X refused (it opens again).
  */
-export async function edit(sql: Sql, id: number, who: Who, body: string, link: string | null): Promise<EditResult> {
+export async function edit(sql: Sql, id: number, who: Who, body: string, link: string | null, alt?: string | null): Promise<EditResult> {
   return sql.begin(async (tx) => {
     const p = await lock(tx, id);
     if (!p || (p.status !== 'open' && p.status !== 'failed')) return moved(p);
     if (p.source === 'team' && p.proposer_discord_id !== who.id) return { notAllowed: true, proposer: p.proposer_name ?? '' };
-    await tx`update studio.x_proposals set body = ${body}, link = ${link}, proposer_discord_id = ${who.id}, proposer_name = ${who.name}, status = 'open', updated_at = now() where id = ${id} and status in ('open', 'failed')`;
+    // The alt text is the picture's, so it changes only on a card with a picture. The link's card is read again (after
+    // the save) when the words or the link changed.
+    const newAlt = alt === undefined || !p.picture_key ? p.picture_alt : alt;
+    const sameLink = body === p.body && link === p.link;
+    await tx`update studio.x_proposals set body = ${body}, link = ${link}, picture_alt = ${newAlt}, link_card = ${sameLink && p.link_card ? tx.json(p.link_card as unknown as postgres.JSONValue) : null}, proposer_discord_id = ${who.id}, proposer_name = ${who.name}, status = 'open', updated_at = now() where id = ${id} and status in ('open', 'failed')`;
     await tx`delete from studio.x_approvals where proposal_id = ${id}`;
     await tx`insert into studio.x_approvals (proposal_id, discord_user_id, discord_name) values (${id}, ${who.id}, ${who.name})`;
     await log(tx, id, 'edited', who, { body, link });
     return { edited: true };
+  });
+}
+
+export type PictureResult = Moved | { notAllowed: true; proposer: string } | { changed: true };
+
+/**
+ * A new picture (or none), with its alt text. The same people as Edit, and like an edit, approvals start again from the
+ * changer's own (owner, 2026-12-09: "Changing the picture resets approvals, like an edit"). An open card, or one X refused.
+ */
+export async function changePicture(sql: Sql, id: number, who: Who, picture: Picture | null): Promise<PictureResult> {
+  return sql.begin(async (tx) => {
+    const p = await lock(tx, id);
+    if (!p || (p.status !== 'open' && p.status !== 'failed')) return moved(p);
+    if (p.source === 'team' && p.proposer_discord_id !== who.id) return { notAllowed: true, proposer: p.proposer_name ?? '' };
+    await tx`update studio.x_proposals set picture_key = ${picture?.key ?? null}, picture_sha256 = ${picture?.sha256 ?? null}, picture_alt = ${picture?.alt ?? null}, picture_width = ${picture?.width ?? null}, picture_height = ${picture?.height ?? null}, picture_bytes = ${picture?.bytes ?? null}, proposer_discord_id = ${who.id}, proposer_name = ${who.name}, status = 'open', updated_at = now() where id = ${id} and status in ('open', 'failed')`;
+    await tx`delete from studio.x_approvals where proposal_id = ${id}`;
+    await tx`insert into studio.x_approvals (proposal_id, discord_user_id, discord_name) values (${id}, ${who.id}, ${who.name})`;
+    await log(tx, id, 'picture_changed', who, { picture_sha256: picture?.sha256 ?? null, detail: picture ? null : 'removed' });
+    return { changed: true };
   });
 }
 
@@ -171,7 +215,7 @@ export async function postsToday(sql: Sql | Tx): Promise<number> {
   return Number(r.n);
 }
 
-export type ClaimResult = Moved | { notReady: true } | { held: 'month' | 'day' } | { claimed: true; text: string; price: number };
+export type ClaimResult = Moved | { notReady: true } | { held: 'month' | 'day' } | { claimed: true; text: string; price: number; picture: { key: string; sha256: string; alt: string | null } | null };
 
 /**
  * Claims a ready card for posting: open (or failed/unknown, to try again) to posting, in one step, so it posts at most
@@ -183,7 +227,7 @@ export async function claim(sql: Sql, id: number, who: Who | null, leads: string
     if (!p || !['open', 'failed', 'unknown'].includes(p.status)) return moved(p);
     if (!isReady(await approvalsOf(tx, id), leads)) return { notReady: true };
     const price = priceOf(p.body, p.link);
-    if ((await spentThisMonth(tx)) + price > X_POSTS.monthlyUsd) {
+    if ((await spentThisMonth(tx)) + price + picturePriceOf(p) > X_POSTS.monthlyUsd) {
       await log(tx, id, 'held', who, { detail: 'month' });
       return { held: 'month' };
     }
@@ -192,17 +236,17 @@ export async function claim(sql: Sql, id: number, who: Who | null, leads: string
       return { held: 'day' };
     }
     await tx`update studio.x_proposals set status = 'posting', updated_at = now() where id = ${id} and status in ('open', 'failed', 'unknown')`;
-    return { claimed: true, text: postText(p.body, p.link), price };
+    return { claimed: true, text: postText(p.body, p.link), price, picture: p.picture_key && p.picture_sha256 ? { key: p.picture_key, sha256: p.picture_sha256, alt: p.picture_alt } : null };
   });
 }
 
 /** X's answer for a claimed card: posted (frozen from now on), refused (nothing posted) or no answer (it may be on X). */
-export async function finishPost(sql: Sql, id: number, who: Who | null, price: number, r: { ok: true; id: string } | { ok: false; refused: boolean; reason: string }): Promise<void> {
+export async function finishPost(sql: Sql, id: number, who: Who | null, price: number, r: { ok: true; id: string } | { ok: false; refused: boolean; reason: string }, mediaId: string | null = null): Promise<void> {
   await sql.begin(async (tx) => {
     const p = await lock(tx, id);
     if (p?.status !== 'posting') return;
     if (r.ok) {
-      await tx`update studio.x_proposals set status = 'posted', x_post_id = ${r.id}, posted_at = now(), updated_at = now() where id = ${id} and status = 'posting'`;
+      await tx`update studio.x_proposals set status = 'posted', x_post_id = ${r.id}, x_media_id = ${mediaId}, posted_at = now(), updated_at = now() where id = ${id} and status = 'posting'`;
       await log(tx, id, 'posted', who, { x_post_id: r.id, cost_usd: price });
     } else if (r.refused) {
       await tx`update studio.x_proposals set status = 'failed', updated_at = now() where id = ${id} and status = 'posting'`;
@@ -213,6 +257,11 @@ export async function finishPost(sql: Sql, id: number, who: Who | null, price: n
       await log(tx, id, 'post_unknown', who, { cost_usd: price, detail: r.reason });
     }
   });
+}
+
+/** The picture's upload to X (and its alt text), logged with what it cost as priced. */
+export async function logMediaUploaded(sql: Sql, id: number, who: Who | null, sha256: string, cost: number, detail: string | null): Promise<void> {
+  await sql`insert into studio.x_post_log (proposal_id, event, actor_discord_id, actor_name, cost_usd, picture_sha256, detail) values (${id}, 'media_uploaded', ${who?.id ?? null}, ${who?.name ?? null}, ${cost}, ${sha256}, ${detail})`;
 }
 
 // --- Deleting and redrafting --------------------------------------------------------------------------------------
@@ -245,8 +294,9 @@ export async function markDeleted(sql: Sql, id: number, who: Who | null, opts: {
     await tx`update studio.x_proposals set status = 'deleted', deleted_at = now() where id = ${id} and status = 'posted'`;
     await log(tx, id, opts.onHide ? 'auto_deleted' : 'deleted', opts.onHide ? null : who, { x_post_id: p.x_post_id, cost_usd: X_POSTS.priceUsd.delete, detail: opts.onHide ? 'hidden on the site' : null });
     if (!opts.redraft || !who) return { deleted: true, redraftId: null };
-    const [r] = await tx<{ id: string }[]>`insert into studio.x_proposals (source, proposer_discord_id, proposer_name, body, link, subject_kind, subject_id, redraft_of)
-      values ('team', ${who.id}, ${who.name}, ${p.body}, ${p.link}, ${p.subject_kind}, ${p.subject_id}, ${id}) returning id`;
+    // The same post again: its words, link, picture and alt text (the picture is already in the private bucket).
+    const [r] = await tx<{ id: string }[]>`insert into studio.x_proposals (source, proposer_discord_id, proposer_name, body, link, subject_kind, subject_id, redraft_of, picture_key, picture_sha256, picture_alt, picture_width, picture_height, picture_bytes)
+      values ('team', ${who.id}, ${who.name}, ${p.body}, ${p.link}, ${p.subject_kind}, ${p.subject_id}, ${id}, ${p.picture_key}, ${p.picture_sha256}, ${p.picture_alt}, ${p.picture_width}, ${p.picture_height}, ${p.picture_bytes}) returning id`;
     const redraftId = Number(r.id);
     await tx`insert into studio.x_approvals (proposal_id, discord_user_id, discord_name) values (${redraftId}, ${who.id}, ${who.name})`;
     await log(tx, id, 'redrafted_to', who, { other: redraftId });
