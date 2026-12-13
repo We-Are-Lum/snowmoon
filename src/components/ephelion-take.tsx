@@ -4,6 +4,7 @@ import { PartABox, ShareTake } from '~/components/part-a';
 import { authFetch, useAnySignIn } from '~/lib/client-auth';
 import { joinAudio } from '~/lib/voice/join-audio';
 import { TAKES_WORDING as W } from '~/lib/voice/takes-wording';
+import '~/styles/take-player.css';
 
 /**
  * The take page's player and actions (PR 6, 2026-11-26): the converted speech, its redone sentences joined in the browser

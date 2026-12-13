@@ -1029,6 +1029,64 @@ async function checkIllustrationReview(page: Page, scheme: string) {
  */
 const REVIEW_API = (u: URL) => u.pathname === '/api/admin/picks/review';
 const PICKS_API = (u: URL) => u.pathname === '/api/admin/picks' && u.searchParams.get('chapter') === '1';
+/**
+ * A voice claim's take on /admin/bounty (Nate, 2026-12-09: its picture overflowed the card and the page, because
+ * TakePlayer's rules lived only in ephelion.css, which that page doesn't load). A fresh page (no /ephelion visited in it),
+ * an admin sign-in stood in, the review's answers stood in with one claim whose take picture is 1200 px wide: at 390 and
+ * 1440 px the picture fits its card and the page, the stage is 16:9, the "AI" badge sits on it, and the audio rule is
+ * loaded.
+ */
+async function checkBountyTake(page: Page, scheme: string) {
+  const ctx = await page.context().browser()!.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme === 'dark' ? 'dark' : 'light' });
+  const p = await ctx.newPage();
+  try {
+    const body = Buffer.from(JSON.stringify({ sub: 6786, exp: 4102444800 })).toString('base64').replace(/=+$/, '');
+    await p.addInitScript({ content: `localStorage.setItem('snowmoon.signin', ${JSON.stringify(JSON.stringify({ token: `x.${body}.y`, fid: 6786, username: 'check', exp: 4102444800 }))});` });
+    await p.route('**/api/chat/status', (r) => r.fulfill({ json: { available: false, model: 'm', host: null, provider: null, route: '', perDay: 30, left: 30 } }));
+    const take = { id: '00000000-0000-4000-8000-000000000002', href: '/ephelion/take/00000000-0000-4000-8000-000000000002', state: 'live', title: 'Doing fine', passage: null, performer: '@check', voice: 'Warm, measured (American)', label: null, publishedAt: '2026-12-08T10:00:00.000Z', picture: `${BASE}/ephelion/share-1200x800.jpg`, audio: [] };
+    const marks = { labels: [], note: null, archived: null };
+    const claim = { kind: 'bounty_claim', subject: '1582:1', id: 1, title: 'A take', description: 'https://snowmoon.party/ephelion/take/00000000-0000-4000-8000-000000000002', claimer: { address: '0x0000000000000000000000000000000000000001', name: null, profile: null, basescan: null, poidh: null }, createdAt: '2026-12-08T10:00:00.000Z', accepted: false, pictureHost: null, pictureHref: null, hasPicture: false, hints: [], linked: [], entries: [], voice: { takes: [take], socials: [], flags: [] }, marks };
+    const view = { bountyKey: 'ephelion', bounties: [{ key: 'ephelion', name: 'Voice Lord Ephelion', archived: false }], bounty: null, bountyError: null, claims: [claim], entries: [], notEntered: [], published: [], labelsReady: true, archiveReady: true };
+    await p.route('**/api/admin/bounty/inline**', (r) => r.fulfill({ json: { claims: {}, entries: {}, farcasterNote: null, readAt: '2026-12-09T00:00:00.000Z' } }));
+    await p.route(/\/api\/admin\/bounty\?/, (r) => r.fulfill({ json: view }));
+    for (const [w, h] of [[390, 844], [1440, 900]] as const) {
+      const where = `/admin/bounty voice take @${w} (${scheme}, fresh load)`;
+      await p.setViewportSize({ width: w, height: h });
+      await open(p, '/admin/bounty');
+      const img = p.locator('.ab-take .eph-take-stage img').first();
+      if (!(await img.waitFor({ timeout: 15000 }).then(() => true, () => false))) { fail(`${where}: no take picture shown`); continue; }
+      await img.evaluate((el) => (el as HTMLImageElement).decode?.().catch(() => {}));
+      const m = await p.evaluate(() => {
+        const im = document.querySelector('.ab-take .eph-take-stage img') as HTMLElement;
+        const stage = im.closest('.eph-take-stage') as HTMLElement;
+        const card = im.closest('.ab-take') as HTMLElement;
+        const badge = stage.querySelector('.eph-ai') as HTMLElement | null;
+        const probe = document.createElement('audio');
+        probe.className = 'eph-take-audio';
+        stage.appendChild(probe);
+        const audio = getComputedStyle(probe);
+        const out = {
+          img: im.getBoundingClientRect().width, stage: stage.getBoundingClientRect(), card: card.getBoundingClientRect().width,
+          page: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth,
+          imgPos: getComputedStyle(im).position, fit: getComputedStyle(im).objectFit,
+          badgePos: badge ? getComputedStyle(badge).position : null, audioPos: audio.position, audioMargin: audio.marginTop,
+        };
+        probe.remove();
+        return { ...out, stage: { w: out.stage.width, h: out.stage.height } };
+      });
+      if (m.img > m.card + 1 || m.img > m.page + 1) fail(`${where}: the picture is ${Math.round(m.img)} px wide in a ${Math.round(m.card)} px card on a ${m.page} px page`);
+      if (m.scroll > m.page + 1) fail(`${where}: the page scrolls sideways (${m.scroll} px wide on ${m.page})`);
+      if (Math.abs(m.stage.w / m.stage.h - 16 / 9) > 0.02) fail(`${where}: the stage isn't 16:9 (${Math.round(m.stage.w)} × ${Math.round(m.stage.h)})`);
+      if (m.imgPos !== 'absolute' || m.fit !== 'cover') fail(`${where}: the picture isn't laid out as the stage's cover (${m.imgPos}, ${m.fit})`);
+      if (m.badgePos !== 'absolute') fail(`${where}: the "AI" badge isn't on the picture (${m.badgePos})`);
+      if (m.audioPos !== 'relative' || m.audioMargin !== '12px') fail(`${where}: the audio player's rule isn't loaded (${m.audioPos}, ${m.audioMargin})`);
+      await shot(p, `${w === 390 ? 'phone-390' : 'desktop-1440'}-admin-bounty-take`, scheme);
+    }
+  } finally {
+    await ctx.close();
+  }
+}
+
 async function checkAdmin(page: Page, scheme: string) {
   const where = `/admin/review/chapter/1 @390 (${scheme})`;
   // The moment the stand-in pick is for: the first project picture chapter 1 shows (an admin may hide or redo any of
@@ -3836,6 +3894,7 @@ try {
     await checkAssistantPanels(page, scheme);
     await checkIllustrationReview(page, scheme);
     await checkAdmin(page, scheme);
+    await checkBountyTake(page, scheme);
     await checkImageZoom(page, scheme);
     await checkReferenceGlossary(page, scheme);
     await checkSupport(page, scheme);
