@@ -484,9 +484,55 @@ try {
       await page.getByText(/is entered\./).waitFor({ timeout: 15_000 }).catch(() => (log.enteredAgain = 'not entered again'));
       log.enteredAgainLine = await page.locator('.pb-note').first().innerText().catch(() => '');
       await shot('pb-16-step3-entered-again', true);
+      // The link from /ephelion (Nate, 2026-12-13), tapped: it opens Part B on the Speech step.
+      await page.goto(`${url}/ephelion`);
+      const pbLink = page.locator('[data-slot="part-b-link"]');
+      await pbLink.waitFor({ timeout: 30_000 });
+      await pbLink.scrollIntoViewIfNeeded();
+      log.ephelionLink = await pbLink.innerText();
+      await shot('pb-17-ephelion-link');
+      await pbLink.locator('a').tap();
+      await page.locator('[data-speech-card]').first().waitFor({ timeout: 30_000 }).catch(() => (log.linkOpened = 'Part B did not open'));
+      log.linkLanded = new URL(page.url()).pathname;
+      await shot('pb-18-from-link');
       for (const [k, v] of Object.entries(log)) console.log(`partb: ${k}`, JSON.stringify(v));
       console.log('partb', errors.length ? `page errors: ${errors.join(' | ')}` : 'no page errors');
       await ctx.close();
+      // Signed out (Nate, 2026-12-13): the sign-in prompt, not "not found"; signing in, in the page, leaves them on Part B.
+      // A person who is neither admin nor tester (PASSING) signs in, as the Farcaster sign-in does (saveWebSession).
+      {
+        const so = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: w, height: h }, hasTouch: true });
+        await so.addInitScript(() => localStorage.setItem('snowmoon.intro-seen', 'v2'));
+        await so.route('**/api/chat/status', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ready":false}' }));
+        const sp = await so.newPage();
+        const soErrors: string[] = [];
+        sp.on('pageerror', (e) => soErrors.push(String(e)));
+        const soLog: Record<string, unknown> = {};
+        const soShot = async (s: string) => { await sp.waitForTimeout(400); await sp.screenshot({ path: name(s) }); shots.push(name(s)); };
+        await sp.goto(`${url}/storyboard/part-b`);
+        const prompt = sp.locator('[data-slot="part-b-signin"]');
+        await prompt.waitFor({ timeout: 30_000 }).catch(() => (soLog.prompt = 'no sign-in prompt'));
+        soLog.promptText = await prompt.locator('h1, p.pb-kicker, p.pb-small').allInnerTexts().catch(() => []);
+        soLog.buttons = await prompt.locator('.signin-choice-btn').allInnerTexts().catch(() => []);
+        soLog.notFound = await sp.getByText(/could not be found|404/i).count();
+        await soShot('pb-19-signed-out');
+        await sp.goto(`${url}/ephelion`);
+        await sp.locator('.vr-signin').waitFor({ timeout: 30_000 }).catch(() => (soLog.ephelion = 'no sign-in'));
+        soLog.ephelionSignedOutHasLink = await sp.locator('[data-slot="part-b-link"]').count();
+        await sp.goto(`${url}/storyboard/part-b`);
+        await prompt.waitFor({ timeout: 30_000 });
+        await sp.evaluate((fid) => {
+          localStorage.setItem('snowmoon.signin', JSON.stringify({ token: `voice-test-${fid}`, fid, username: 'tester', exp: Math.floor(Date.now() / 1000) + 86400 }));
+          window.dispatchEvent(new Event('snowmoon:signin'));
+        }, PASSING);
+        await sp.locator('[data-speech-card]').first().waitFor({ timeout: 30_000 }).catch(() => (soLog.afterSignIn = 'Part B did not open'));
+        soLog.afterSignInPath = new URL(sp.url()).pathname;
+        soLog.afterSignInCards = await sp.locator('[data-speech-card]').count();
+        await soShot('pb-20-signed-in-in-place');
+        for (const [k, v] of Object.entries(soLog)) console.log(`partb signed out: ${k}`, JSON.stringify(v));
+        console.log('partb signed out', soErrors.length ? `page errors: ${soErrors.join(' | ')}` : 'no page errors');
+        await so.close();
+      }
       continue;
     }
     // Phase 2 (2026-12-10, --only=phase2): the take's maker storyboards it: the link, the board, move, retime, play.

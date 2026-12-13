@@ -1,4 +1,6 @@
 'use client';
+import { PART_B_WORDS } from '~/lib/voice/part-b-words';
+import { PART_B } from '~/lib/voice/part-b';
 import { useEffect, useRef, useState } from 'react';
 import { PartABox } from '~/components/part-a';
 import Link from 'next/link';
@@ -253,6 +255,13 @@ export function EphelionLanding({ fallback, signedOut, learn }: { fallback: Reac
         {/* When submissions close (VOICE.closes, Nate 2026-12-04), or that they have. */}
         {/* Part A, the poidh bounty (Nate, 2026-12-04): how to enter while open; after the close, that recording stays open. */}
         <PartABox showClosed />
+        {/* Part B (Nate, 2026-12-13): its line and link, while it is open to everyone signed in. DRAFT words (PART_B_WORDS). */}
+        {PART_B.open && (
+          <p className="eph-under" data-slot="part-b-link">
+            {PART_B_WORDS.line}{' '}
+            <Link href="/storyboard/part-b">{PART_B_WORDS.link} ›</Link>
+          </p>
+        )}
         {/* No credit line under the page (Nate, 2026-12-05: "we don't need it"); the picture links to its own page, with its credit and recipe. */}
       </section>
       <aside className="eph-right" ref={speechesRef}>
