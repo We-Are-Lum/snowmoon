@@ -1794,8 +1794,9 @@ for (const id of Object.values(VOICE.models)) {
   const get = (fid: number, q = '') => pb.GET(as(fid, {}, `http://localhost/api/voice/part-b${q}`));
   let r = await get(NATE);
   {
-    const j = (await r.json()) as { takes: { speechId: string; audio: string | null; seconds: number | null }[]; scenes: { id: string; cover: string | null }[] };
-    check('PB. the Speech step lists the chosen takes it can open (here the one this copy has), with audio and length; the Setting step\'s scenes with covers', r.status === 200 && j.takes.map((x) => x.speechId).join() === 'last-five-years-v3' && j.takes.every((x) => x.audio && x.seconds) && j.scenes.length === 2 && j.scenes.every((x) => x.cover), JSON.stringify(j).slice(0, 300));
+    const j = (await r.json()) as { takes: { speechId: string; line: string | null; audio: string | null; performer?: unknown; seconds?: unknown }[]; scenes: { id: string; cover: string | null }[] };
+    const { speechById } = await import('../src/lib/voice/speech');
+    check('PB. the Speech step lists the chosen takes it can open (here the one this copy has): the title, the speech\'s own opening sentence word for word, the audio; no performer, voice or length (Nate, 2026-12-12)', r.status === 200 && j.takes.map((x) => x.speechId).join() === 'last-five-years-v3' && j.takes.every((x) => x.audio && x.line === speechById(x.speechId)?.sentences[0]?.text && x.performer === undefined && x.seconds === undefined) && j.scenes.map((x) => x.id).join() === 'study,commercial,crowd' && j.scenes.every((x) => x.cover), JSON.stringify(j).slice(0, 300));
     check('PB. Part B\'s speeches are The last five years, Doing fine and The natural way of things, each on Nate\'s take', P.PART_B.takes.map((x) => x.speechId).join() === 'last-five-years-v3,doing-fine-v2,natural-way-v2');
   }
   r = await get(GARANCE, '?speech=last-five-years-v3');

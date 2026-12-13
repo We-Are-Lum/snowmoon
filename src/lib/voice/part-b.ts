@@ -35,7 +35,7 @@ const priv = (id: string, sha256: string): LibraryPicture['src'] => ({ key: `voi
  */
 const lib = (id: string, sha256: string): LibraryPicture['src'] => ({ public: `https://media.snowmoon.party/library/part-b/${id}-${sha256}.jpg` });
 /** Each library picture's recipe, as made (prompt, references, model, cost): the file in the public repository. */
-const VERSIONS: Record<string, string> = { 'study-ecu': 'v2', 'study-profile-medium': 'v2', 'study-profile-close': 'v2', 'study-34-left-medium': 'v2', 'study-34-right-close': 'v2', 'study-low': 'v2', 'study-high': 'v2', 'study-eyes': 'v2', 'study-mouth': 'v2', 'commercial-wide': 'v1', 'commercial-ecu': 'v1', 'commercial-profile-medium': 'v2', 'commercial-profile-close': 'v2', 'commercial-34-left-medium': 'v1', 'commercial-34-right-close': 'v1', 'commercial-low': 'v1', 'commercial-high': 'v1', 'commercial-eyes': 'v1', 'commercial-mouth': 'v1', 'cut-natural-way-dishes': 'v4', 'cut-natural-way-table': 'v2', 'cut-natural-way-clinic': 'v5', 'cut-natural-way-north': 'v4' , 'cut-doing-fine-friend': 'v2', 'cut-doing-fine-desk': 'v2', 'cut-doing-fine-winner': 'v2', 'cut-last-five-years-tower': 'v2', 'cut-last-five-years-rocket': 'v2', 'cut-last-five-years-gardens': 'v2', 'cut-last-five-years-build': 'v1' };
+const VERSIONS: Record<string, string> = { 'study-ecu': 'v2', 'study-profile-medium': 'v2', 'study-profile-close': 'v2', 'study-34-left-medium': 'v2', 'study-34-right-close': 'v2', 'study-low': 'v2', 'study-high': 'v2', 'study-eyes': 'v2', 'study-mouth': 'v2', 'commercial-wide': 'v1', 'commercial-ecu': 'v1', 'commercial-profile-medium': 'v2', 'commercial-profile-close': 'v2', 'commercial-34-left-medium': 'v1', 'commercial-34-right-close': 'v1', 'commercial-low': 'v1', 'commercial-high': 'v1', 'commercial-eyes': 'v1', 'commercial-mouth': 'v1', 'cut-natural-way-dishes': 'v4', 'cut-natural-way-table': 'v2', 'cut-natural-way-clinic': 'v5', 'cut-natural-way-north': 'v4' , 'cut-doing-fine-friend': 'v2', 'cut-doing-fine-desk': 'v2', 'cut-doing-fine-winner': 'v2', 'cut-last-five-years-tower': 'v2', 'cut-last-five-years-rocket': 'v2', 'cut-last-five-years-gardens': 'v2', 'cut-last-five-years-build': 'v1' , 'crowd-wide': 'v3', 'crowd-medium': 'v3', 'crowd-close': 'v1', 'crowd-ecu': 'v1', 'crowd-profile-medium': 'v4', 'crowd-profile-close': 'v2', 'crowd-34-left-medium': 'v3', 'crowd-34-right-close': 'v2', 'crowd-low': 'v3', 'crowd-high': 'v3', 'crowd-eyes': 'v1', 'crowd-mouth': 'v1' };
 export const recipeUrl = (id: string): string | null => {
   const ready: Record<string, string> = { 'study-wide': 'ede704e0-9d1e-44bc-b51b-fbb78740cae7', 'study-medium': '6e971900-b014-4a3b-9d3b-91a4609f4935', 'study-close': '4c6ef8cf-4322-4447-9edf-e8e557d0f33c', 'commercial-medium': '0c840caa-c9ae-488d-aebd-f8b31624e027', 'commercial-close': '7e62ff23-f601-42a4-a3c6-fd0ccae18761' };
   if (ready[id]) return `/image/${ready[id]}`;
@@ -91,6 +91,26 @@ export const PART_B = {
         { id: 'commercial-high', label: 'High angle', kind: 'him', src: lib('commercial-high', 'd3358a5c6901e2e025c20cc053f1f815cb0c8a5202b0e9122473865d4e82e78a') },
         { id: 'commercial-eyes', label: 'Eyes', kind: 'him', src: lib('commercial-eyes', '406e939cb738b051638ebff0929d7554da738270e013b4585accb0e4af94efe3') },
         { id: 'commercial-mouth', label: 'Mouth', kind: 'him', src: lib('commercial-mouth', '2964371c7eeab1cda9384f265b75e2cdced6e15d529e5c02b8459c1ebf42bb61') },
+      ],
+    },
+    // The speech to a crowd (Nate, 2026-12-12: OK'd): redrawn in the study's ink style from the published crowd picture,
+    // one room plan in every prompt, the crowd as Veridians in plain shirts (c1-b46), the guards in Arctic uniform.
+    {
+      id: 'crowd',
+      title: 'Giving a speech to a crowd',
+      pictures: [
+        { id: 'crowd-wide', label: 'Wide', kind: 'him', src: lib('crowd-wide', '891b63075ca231c70914abfa7a7d2154490b6a7ec9b4a5e178ffbc87e25493c3') },
+        { id: 'crowd-medium', label: 'Medium', kind: 'him', src: lib('crowd-medium', '90a7a8d4591e7b9f83c72c70210c10ab9ed253c23faca8a68daddaf97848e2de') },
+        { id: 'crowd-close', label: 'Close-up', kind: 'him', src: lib('crowd-close', '23fdb1e2ccce74123bf704499c769e0029e4a9f2e2b76ccc038e389ebd48c048') },
+        { id: 'crowd-ecu', label: 'Extreme close-up', kind: 'him', src: lib('crowd-ecu', '0a0446bf608025190f6c47d1adb12040e24337a3319f08ed68707a05b9430d2c') },
+        { id: 'crowd-profile-medium', label: 'Profile, medium', kind: 'him', src: lib('crowd-profile-medium', 'b94e513737ee1dc21a68b24ad4ad5c4dee25bf85163c1646da4baad738d4221f') },
+        { id: 'crowd-profile-close', label: 'Profile, close-up', kind: 'him', src: lib('crowd-profile-close', '3a4f9ca9f64bb5cca373bd13e52b4042b7ef5c67ea376cdb21eb0b3c679e5d6b') },
+        { id: 'crowd-34-left-medium', label: 'From his left, medium', kind: 'him', src: lib('crowd-34-left-medium', 'bc7512b2b4e21a32d7d38ed3697f48f1b7aedc360664f4d7caef2184bf6bf753') },
+        { id: 'crowd-34-right-close', label: 'From his right, close-up', kind: 'him', src: lib('crowd-34-right-close', '4bee782043b568ca7192bf055fcc2f513554350cefa61ec6b415549705f3c9c5') },
+        { id: 'crowd-low', label: 'Low angle', kind: 'him', src: lib('crowd-low', 'c17dab93cf9a1c6d7d767d810090ebff19e4c92eb9560714b040e8ab6eba72c7') },
+        { id: 'crowd-high', label: 'High angle', kind: 'him', src: lib('crowd-high', '5f21eb20bec85b64a400c648646b9735c87d8ba142197a3c3e057ae4e528ae0d') },
+        { id: 'crowd-eyes', label: 'Eyes', kind: 'him', src: lib('crowd-eyes', 'd563ed16a1cdb252e76c747a373706d563e02ba0e49fe81511eb46428014a334') },
+        { id: 'crowd-mouth', label: 'Mouth', kind: 'him', src: lib('crowd-mouth', '80487e9d3df9dc6ca9ebf17c27ec8824efaeb71c1bae261ceefa7d2ca464a4a8') },
       ],
     },
   ] as readonly PartBScene[],

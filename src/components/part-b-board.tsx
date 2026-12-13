@@ -33,7 +33,7 @@ type Data = {
 };
 type Step = 1 | 2 | 3 | 4 | 5;
 // The Speech and Setting steps (Nate, 2026-12-12): the chosen takes and the scenes, before a storyboard is open.
-type ListTake = { speechId: string; title: string; audio: string | null; seconds: number | null; performer: string | null; voice: string | null };
+type ListTake = { speechId: string; title: string; line: string | null; audio: string | null };
 type ListData = { takes: ListTake[]; scenes: { id: string; title: string; cover: string | null }[] };
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
@@ -183,7 +183,7 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
             </button>
             <button type="button" className="pb-pickcard-main" onClick={() => void chooseSpeech(tk.speechId)}>
               <strong>{tk.title}</strong>
-              <span className="pb-small">{[tk.performer ? `performed by ${tk.performer}` : null, tk.voice, tk.seconds ? fmt(tk.seconds) : null].filter(Boolean).join(' · ')}</span>
+              {tk.line && <span className="pb-pickcard-line">&ldquo;{tk.line}&rdquo;</span>}
             </button>
           </div>
         ))}
