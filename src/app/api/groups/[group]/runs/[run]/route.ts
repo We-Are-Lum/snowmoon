@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getPerson } from '~/lib/auth';
 import { isLead, isMember } from '~/lib/groups/access';
 import { body, failed, groupDb, idParam, json, noDb, notFound } from '~/lib/groups/http';
-import { approveRunCap, runView, stopRun } from '~/lib/groups/store';
+import { approveRunCap, lapseHolds, runView, stopRun } from '~/lib/groups/store';
 
 /** One Run: its changes, the cap and the lead's words, its approval on the site, its cost, and the Versions it made. Members only. */
 export async function GET(request: Request, { params }: { params: Promise<{ group: string; run: string }> }) {
@@ -13,6 +13,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ grou
   if (!isMember(group, person) || id === null) return notFound();
   const sql = groupDb();
   if (!sql) return noDb();
+  await lapseHolds(sql, group);
   const r = await runView(sql, group, id);
   return r ? json({ ...r, lead: isLead(group, person) }) : notFound();
 }

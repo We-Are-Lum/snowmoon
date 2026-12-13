@@ -5,7 +5,7 @@ import { sql, type Agent } from './core';
 import type { AgentTool } from './tools';
 import { groupsOf, isLead, isMember } from '../groups/access';
 import { saveVersionImage } from '../groups/files';
-import { addVersion, CLOSE_MATCH, createBoard, createItem, GroupError, openNotes, overview, recipeProblem, recordCall, runLink, startRun, type RefIn } from '../groups/store';
+import { addVersion, createBoard, createItem, GroupError, openNotes, overview, recipeProblem, recordCall, runLink, startRun, type RefIn } from '../groups/store';
 import { makeVersion, viewPicture, type MakeRef } from '../groups/make';
 
 /**
@@ -115,7 +115,7 @@ export const GROUP_TOOLS: AgentTool[] = [
       const cap = typeof args.cap_usd === 'number' && args.cap_usd > 0 && args.cap_usd <= 100 ? args.cap_usd : null;
       if (cap === null) throw new ToolInputError('cap_usd: more than 0 and at most 100');
       const run = await wrap(() => startRun(db(), group, { changes, capUsd: cap, approvedBy: agent.person, approvedWords: text(args.approved_words, 'approved_words', 500), agentId: agent.id, agentName: agent.name }));
-      return { run, link: runLink(group, run), shown: 'to the group only', next: 'Give the lead this link. Before the site makes any picture for this Run (group_make_version), the lead approves its cap there with one tap; words in chat don\'t count. Pictures made elsewhere are added with group_add_version.' };
+      return { run, link: runLink(group, run), shown: 'to the group only', next: 'Give the lead this link. Before the site makes any picture for this Run (group_make_version), the lead approves its cap there with one tap; words in chat don\'t count.' };
     },
   },
   {
@@ -136,7 +136,7 @@ export const GROUP_TOOLS: AgentTool[] = [
   },
   {
     name: 'group_add_version', title: 'Add a Version to a working group', scope: 'drafts', writes: true, counts: 'images', listed: inGroup,
-    description: `Adds the next Version of a Shot or Design: the picture (base64 PNG, JPEG or WebP, at most 3 MB), its full recipe, and every picture it used, in order (Picture 1 first): another Version of this group ({"kind":"version","id":…}), an Upload of this group ({"kind":"upload","id":…}) or a published sheet ({"kind":"sheet","id":"<uuid>"}), each with what it was for. A model's picture needs its Run, its cost, and a recipe with "model" (one of the group's models), "model_version" (its exact version, as the maker reports it), "prompt" (word for word), and "seed", or, for a model that takes no seed, "rerun": "${CLOSE_MATCH}". A picture drawn in code has source "code", no cost, and a recipe with "code" (the script), "commit" (the commit it ran at) and "inputs" (what it read; {} if nothing). A Version missing any of these is refused, so every Version can be published later with each step recreatable. Say which notes it answers. The group sees it at once; nothing is public. Lead's agent only.`,
+    description: `Adds the next Version of a Shot or Design drawn in code: the picture (base64 PNG, JPEG or WebP, at most 3 MB), source "code", no cost, and a recipe with "code" (the script), "commit" (the commit it ran at) and "inputs" (what it read; {} if nothing), and every picture it used, in order (Picture 1 first): another Version of this group ({"kind":"version","id":…}), an Upload of this group ({"kind":"upload","id":…}) or a published sheet ({"kind":"sheet","id":"<uuid>"}), each with what it was for. A picture from the group's models is made on the site with group_make_version, never added here; a picture from anywhere else is an Upload. A Version missing any of these is refused, so every Version can be published later with each step recreatable. Say which notes it answers. The group sees it at once; nothing is public. Lead's agent only.`,
     inputSchema: { type: 'object', properties: {
       group: { type: 'string' }, item: { type: 'number', description: 'The Shot or Design.' }, run: { type: 'number' }, parent: { type: 'number', description: 'The Version this one changes, if any.' },
       source: { type: 'string', enum: ['model', 'code'] }, image_base64: { type: 'string' }, recipe: { type: 'object' }, cost_usd: { type: 'number' },
@@ -152,11 +152,11 @@ export const GROUP_TOOLS: AgentTool[] = [
       if (!recipe || JSON.stringify(recipe).length > 20000) throw new ToolInputError('recipe: an object, at most 20,000 characters');
       const cost = args.cost_usd === undefined ? 0 : typeof args.cost_usd === 'number' && args.cost_usd >= 0 && args.cost_usd <= 100 ? args.cost_usd : null;
       if (cost === null) throw new ToolInputError('cost_usd: 0 to 100');
-      if (source === 'model') {
-        if (args.run === undefined) throw new ToolInputError('a model\'s picture needs its Run (group_start_run)');
-        const model = WORKING_GROUPS.models.find((m) => m.id === recipe.model);
-        if (!model) throw new ToolInputError(`recipe.model must be one of the group's models: ${WORKING_GROUPS.models.map((m) => m.id).join(', ')}. A picture from anywhere else is an Upload.`);
-      } else if (cost !== 0) throw new ToolInputError('a picture drawn in code costs nothing');
+      // A group's model pictures are made only on the site, by group_make_version, under a Run whose cap the lead approved
+      // on its page (Nate, 2026-12-13: "No more group Runs through the Mac pipeline on recorded words."). This tool takes
+      // pictures drawn in code; a picture from anywhere else is an Upload.
+      if (source === 'model') throw new ToolInputError('a picture from the group\'s models is made on the site with group_make_version, under a Run whose cap the lead approved on its page; group_add_version takes pictures drawn in code. A picture from anywhere else is an Upload.');
+      if (cost !== 0) throw new ToolInputError('a picture drawn in code costs nothing');
       // Checked before the picture is stored, so a refused Version leaves no file behind.
       const missing = recipeProblem(source, recipe);
       if (missing) throw new ToolInputError(`the recipe needs ${missing}`);
@@ -210,11 +210,12 @@ export const GROUP_TOOLS: AgentTool[] = [
   },
   {
     name: 'group_view', title: 'See a picture of a working group', scope: 'read', writes: false, listed: inGroup,
-    description: `Shows you one picture, as an image you can see (its long side ${WORKING_GROUPS.make.previewPx} px), with its recipe: a Version of the group (version: its number) or a published sheet (sheet: its version's id). Use it to check your own work and to choose references. Not Uploads, for now. Private to the group.`,
+    description: `Shows you one picture, as an image you can see (its long side ${WORKING_GROUPS.make.previewPx} px), with its recipe: a Version of the group (version: its number) or a published sheet (sheet: its version's id). Use it to check your own work and to choose references. Not Uploads, for now. Private to the group. Lead's agent only, for now.`,
     inputSchema: { type: 'object', properties: { group: { type: 'string' }, version: { type: 'number' }, sheet: { type: 'string' } }, required: ['group'], additionalProperties: false },
     run: async (agent, args) => {
       only(args, ['group', 'version', 'sheet']);
-      const group = groupArg(agent, args.group, false);
+      // The lead's agent only in this release (Nate, 2026-12-13: "group_view: lead's agent only for this release").
+      const group = groupArg(agent, args.group, true);
       if ((args.version === undefined) === (args.sheet === undefined)) throw new ToolInputError('say which picture: version (a number) or sheet (a published sheet\'s id), one of them');
       return await wrap(() => viewPicture(db(), group, args.version !== undefined ? { version: id(args.version, 'version') } : { sheet: text(args.sheet, 'sheet', 40) }));
     },

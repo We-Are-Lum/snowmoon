@@ -48,6 +48,8 @@ const check = (label: string, ok: boolean, detail = '') => {
 const proof = (label: string, caught: boolean) => check(`proof: ${label}`, caught);
 const read = (f: string) => readFileSync(path.join(ROOT, f), 'utf8');
 const sha = (b: Buffer) => createHash('sha256').update(b).digest('hex');
+const walkSrc = (dir: string): string[] =>
+  readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? (d.name === 'node_modules' ? [] : walkSrc(`${dir}/${d.name}`)) : /\.(tsx?|mts|sql)$/.test(d.name) ? [`${dir}/${d.name}`] : []));
 let settle = async () => {};
 const throws = async (f: () => Promise<unknown>, re?: RegExp) => {
   try { await f(); return false; } catch (e) { await settle(); return re ? re.test(String((e as Error).message)) : true; }
@@ -175,6 +177,17 @@ const ref = await S.addVersion(W, 'ep1', { itemId: style, runId: r0, parentId: n
 const refSha = (await sql<{ sha256: string }[]>`select sha256 from studio.group_versions where id = ${ref.id}`)[0].sha256;
 const upload = (await sql<{ id: string }[]>`select studio.group_add_upload('ep1', ${NATE}, ${`groups/uploads/ep1/${'7'.repeat(32)}.png`}, ${'7'.repeat(64)}, 10, 10, 'Nate', 'Midjourney', 'If a work that uses this picture is published, the picture is published with it, with my credit and the work''s full recipe. I have the right to publish it this way.', '{"v": 1, "made_by": "Nate", "kind": "ai"}', false) as id`)[0].id;
 
+// --- Who starts a Run: studio_writer, never a superuser ------------------------------------------------------------------
+const granted = ['group_key', 'changes', 'cap_usd', 'approved_by', 'approved_words', 'agent_id', 'agent_name'];
+const insertsOfRuns = [...walkSrc('src'), ...walkSrc('scripts')].filter((f) => f !== 'scripts/test-group-make.ts').flatMap((f) => [...read(f).matchAll(/insert into studio\.group_runs \(([^)]*)\)/g)].map((m) => ({ f, cols: m[1].split(',').map((c) => c.trim()) })));
+check('W1 every insert that starts a Run, in the site and the scripts, names only the seven columns studio_writer may insert', insertsOfRuns.length >= 2 && insertsOfRuns.every((x) => x.cols.every((c) => granted.includes(c))) && insertsOfRuns.some((x) => x.f === 'src/lib/groups/store.ts' && x.cols.join() === granted.join()),
+  insertsOfRuns.filter((x) => !x.cols.every((c) => granted.includes(c))).map((x) => x.f).join(', '));
+check('W2 the site (and the agents\' tools, on the same connection) runs as studio_writer here, not a superuser', (await sql<{ u: string; su: boolean }[]>`select current_user as u, (select rolsuper from pg_roles where rolname = current_user) as su`).map((r) => `${r.u} ${r.su}`).join() === 'studio_writer false');
+check('W3 as studio_writer: a Run can\'t be inserted approved or stopped, and a Run can\'t be updated', await throws(() => sql`insert into studio.group_runs (group_key, changes, cap_usd, approved_by, approved_words, cap_approved_at, cap_approved_by) values ('ep1', '[]', 1, ${NATE}, 'go', now(), ${NATE})`, /permission denied/)
+  && await throws(() => sql`insert into studio.group_runs (group_key, changes, cap_usd, approved_by, approved_words, stopped_at, stopped_by) values ('ep1', '[]', 1, ${NATE}, 'go', now(), ${NATE})`, /permission denied/)
+  && await throws(() => sql`update studio.group_runs set cap_approved_at = now(), cap_approved_by = ${NATE}`, /permission denied/)
+  && await throws(() => sql`insert into studio.group_run_holds (run_id, request_key, hold_usd) values (1, 'x', 0.05)`, /permission denied/));
+
 // --- group_start_run hands over the link ------------------------------------------------------------------------------
 const started = (await tool('group_start_run').run(agent(NATE), { group: 'ep1', changes: [{ change: 'Version 1 of S2' }], cap_usd: 0.2, approved_words: 'I approve up to $3 for this run.' })) as { run: number; link: string; next: string };
 const run = started.run;
@@ -205,6 +218,36 @@ const gotMember = (await (await get(GARANCE)).json()) as { lead: boolean };
 check('G4 the lead approves with one tap (once: a second tap says already); the page shows when, and the lead\'s buttons only to the lead', ap.status === 200 && ((await ap.json()) as { done: string }).done === 'approved' && ((await ap2.json()) as { done: string }).done === 'already'
   && gotLead.capApprovedAt !== null && gotLead.lead === true && gotMember.lead === false && gotLead.leftUsd === 0.2);
 check('G5 an unknown action is refused', (await post(NATE, 'spend')).status === 400);
+
+// --- An agent's credential is never a person's: the approve and stop routes refuse it ------------------------------------
+// The database functions trust the person the route passes, so the route must never take an agent for its person.
+{
+  const { createKey } = await import('../src/lib/agents/accounts');
+  const core = await import('../src/lib/agents/core');
+  const runK = ((await tool('group_start_run').run(agent(NATE), { group: 'ep1', changes: [{ change: 'agent credentials' }], cap_usd: 1, approved_words: 'Go.' })) as { run: number }).run;
+  const key = (await createKey(NATE, 'Claude', 1)).key;
+  await sql`reset role`;
+  const [oa] = await sql<{ id: string }[]>`insert into studio.agents (person, route, name, client_id, scopes, expires_at) values (${NATE}, 'oauth', 'Claude', 'https://claude.ai/oauth/mcp-client', '{read,drafts}', now() + interval '1 day') returning id`;
+  await sql`set role studio_writer`;
+  const access = (await core.issueTokens(sql as never, oa.id, core.resourceUrl(), false)).access_token as string;
+  const as = (h: Record<string, string>) => new Request('http://localhost/mcp', { method: 'POST', headers: h });
+  const live = [await core.agentFromRequest(as({ authorization: `Bearer ${key}` })), await core.agentFromRequest(as({ 'x-snowmoon-key': key })), await core.agentFromRequest(as({ authorization: `Bearer ${access}` }))];
+  check('K1 the control: the key (as a bearer and in X-Snowmoon-Key) and the OAuth access token are live agent credentials acting for Nate', live.every((a) => a !== null && a.person === NATE), live.map((a) => a?.person ?? 'null').join());
+  const tryWith = (h: Record<string, string>, action: string) => route.POST(new Request(`http://localhost/api/groups/ep1/runs/${runK}`, { method: 'POST', headers: { 'content-type': 'application/json', ...h }, body: JSON.stringify({ action }) }), P({ group: 'ep1', run: String(runK) }));
+  const statuses: number[] = [];
+  for (const h of [{ authorization: `Bearer ${key}` }, { 'x-snowmoon-key': key }, { authorization: `Bearer ${access}` }] as Record<string, string>[]) for (const action of ['approve', 'stop']) statuses.push((await tryWith(h, action)).status);
+  const [after] = await sql<{ a: Date | null; s: Date | null }[]>`select cap_approved_at as a, stopped_at as s from studio.group_runs where id = ${runK}`;
+  check('K2 with an agent key (bearer or X-Snowmoon-Key) or an agent\'s OAuth token, approve and stop answer 401 and change nothing', statuses.every((x) => x === 401) && after.a === null && after.s === null, statuses.join());
+  // Proof: a route that took an agent's credential for its person (here: agentFromRequest before getPerson) would pass
+  // an agent key to the database functions; the same calls must catch it.
+  const laxStatus = async (h: Record<string, string>) => ((await core.agentFromRequest(new Request('http://localhost/x', { headers: h }))) ? 200 : 401);
+  const lax: number[] = [];
+  for (const h of [{ authorization: `Bearer ${key}` }, { 'x-snowmoon-key': key }, { authorization: `Bearer ${access}` }] as Record<string, string>[]) lax.push(await laxStatus(h));
+  proof('K2 catches a route that takes an agent for its person', !lax.every((x) => x === 401));
+  const gets = [(await route.GET(new Request(`http://localhost/api/groups/ep1/runs/${runK}`, { headers: { authorization: `Bearer ${key}` } }), P({ group: 'ep1', run: String(runK) }))).status];
+  check('K3 … and the Run page\'s data answers 401 to an agent key too', gets.every((x) => x === 401));
+  check('K4 only the person\'s own sign-in approves: Nate\'s session does', ((await (await post(NATE, 'approve', runK)).json()) as { done: string }).done === 'approved');
+}
 
 // --- Making a picture -------------------------------------------------------------------------------------------------
 seen.length = 0;
@@ -293,14 +336,14 @@ check('G25 a stopped Run makes nothing, and its cap can\'t be approved again', a
 
 // --- group_view ----------------------------------------------------------------------------------------------------
 const view = (who: number, args: Record<string, unknown>) => tool('group_view').run(agent(who), { group: 'ep1', ...args }) as Promise<Record<string, any>>; // eslint-disable-line @typescript-eslint/no-explicit-any
-const vv = await view(GARANCE, { version: m1.version });
+const vv = await view(NATE, { version: m1.version });
 const vimg = vv.__image as { data: string; mimeType: string };
 const vmeta = await sharp(Buffer.from(vimg.data, 'base64')).metadata();
-check('G26 group_view shows a Version as a picture the model can see (JPEG, long side 768 px) with its recipe and what it used; members\' agents too', vimg.mimeType === 'image/jpeg' && Math.max(vmeta.width!, vmeta.height!) === 768
+check('G26 group_view shows a Version as a picture the model can see (JPEG, long side 768 px) with its recipe and what it used', vimg.mimeType === 'image/jpeg' && Math.max(vmeta.width!, vmeta.height!) === 768
   && vv.recipe.prompt === S2_PROMPT && vv.used.length === 2 && vv.label === 'S2-staff-blade-breaker-standard v1' && vv.run === run);
 const vs = await view(NATE, { sheet });
 check('G27 … and a published sheet', (vs.__image as { mimeType: string }).mimeType === 'image/jpeg' && vs.sha256 === sha(SHEET));
-check('G28 not Uploads; one picture at a time; not a member: no such group', await throws(() => view(NATE, { upload: Number(upload) }), /unknown argument/) && await throws(() => view(NATE, { version: m1.version, sheet }), /one of them/) && await throws(() => view(STRANGER, { version: m1.version }), /no such group/));
+check('G28 not Uploads; one picture at a time; the lead\'s agent only (Nate, 2026-12-13); not a member: no such group', await throws(() => view(NATE, { upload: Number(upload) }), /unknown argument/) && await throws(() => view(GARANCE, { version: m1.version }), /lead/) && await throws(() => view(NATE, { version: m1.version, sheet }), /one of them/) && await throws(() => view(STRANGER, { version: m1.version }), /no such group/));
 
 // --- The tools, the route, the page, the words ------------------------------------------------------------------------
 const mk = tool('group_make_version'), gv = tool('group_view');
@@ -312,7 +355,7 @@ const ui = read('src/components/groups/groups-app.tsx');
 check('T4 the Run page: the lead\'s Approve and Stop, what is left, and that words in chat don\'t count', /Approve the \{usd\(r\.capUsd\)\} cap/.test(ui) && /Stop this Run/.test(ui) && /words in chat don’t count/.test(ui) && /Left: \{usd\(r\.leftUsd\)\}/.test(ui));
 const legal = read('src/lib/legal.ts');
 check('L1 Privacy §7: what OpenAI receives for a group\'s pictures, never its uploads, and keeps', /'If you lead a working group, OpenAI receives through Vercel AI Gateway the prompt and the reference pictures for each picture your agent has the site make for the group: pictures made in the group and published sheets, never its uploads\. It receives nothing else about you, and may not train on them\. OpenAI may keep them for up to 30 days to check for abuse, and longer if needed to deal with abuse or required by law\. The gateway keeps no copy\.'/.test(legal));
-check('L2 Privacy §4: the lead\'s approval on the site and stop; agents see the pictures made in the group', /with the cost cap, your words approving it, and when you approve its cap on the site or stop it\)/.test(legal) && /which can read the group\\'s open notes and see the pictures made in the group, with their recipes\./.test(legal));
+check('L2 Privacy §4: the lead\'s approval on the site and stop; the lead\'s agent sees the pictures made in the group', /with the cost cap, your words approving it, and when you approve its cap on the site or stop it\)/.test(legal) && /which can read the group\\'s open notes; the lead\\'s agent can also see the pictures made in the group, with their recipes\./.test(legal));
 check('L3 Terms 6g and the draft\'s Uploads sentence stay as they are (no agent tool reads Uploads)', /If you upload a picture, you agree that if a work using it is published, the picture is published with it/.test(legal) && /no agent tool reads Uploads/.test(read('docs/legal/working-groups-draft.md')));
 check('L4 no dollar amounts or time limits in the new lines (the shortest true sentence)', !/\$\d|minutes|a day/.test(legal.match(/'If you lead a working group[^']*'/)![0]));
 const makeSrc = read('src/lib/groups/make.ts'), agentGroups = read('src/lib/agents/groups.ts');
@@ -321,6 +364,36 @@ check('P2 no agent tool reaches the person-approved spending module (approve.ts)
 check('P3 sheet pictures: fetched with redirect: \'error\', from the site\'s own picture domains only', /redirect: 'error'/.test(makeSrc) && /'https:\/\/media\.snowmoon\.party\/', 'https:\/\/pictures\.snowmoon\.party\/'/.test(makeSrc));
 check('P4 the stand-ins are used only off Vercel', /!process\.env\.VERCEL && process\.env\.GROUPS_TEST_GATEWAY_URL/.test(makeSrc) && /!process\.env\.VERCEL && process\.env\.GROUPS_TEST_SHEETS_URL/.test(makeSrc));
 check('P5 the tools\' header says which one spends, and that no tool moves money', /The one exception\s+\* that spends is a working group's group_make_version/.test(read('src/lib/agents/tools.ts')) && /No tool moves money/.test(read('src/lib/agents/tools.ts')));
+
+check('L5 Terms §8 names a working group\'s lead among those who make pictures with closed models', /by the project or by someone who chooses one when remixing a character or by a working group\\'s lead, or by the owner with Midjourney outside the Service/.test(legal));
+
+// --- A hold that lapses unsettled is logged with its Run and request_key ------------------------------------------------
+{
+  const runL = ((await tool('group_start_run').run(agent(NATE), { group: 'ep1', changes: [{ change: 'a call that died' }], cap_usd: 1, approved_words: 'Go.' })) as { run: number }).run;
+  await post(NATE, 'approve', runL);
+  await sql`reset role`;
+  await sql`insert into studio.group_run_holds (run_id, request_key, hold_usd, agent_name, made_at) values (${runL}, 'P9-v1-died', 0.08, 'Claude', now() - interval '11 minutes')`;
+  await sql`set role studio_writer`;
+  const said: string[] = [];
+  const warn = console.warn;
+  console.warn = (...a: unknown[]) => { said.push(a.map(String).join(' ')); };
+  await make({ item: design, run: runL, prompt: 'after the lapse', refs: [], request_key: 'P9-v1-b' });
+  const again = await route.GET(req(`/api/groups/ep1/runs/${runL}`, NATE), P({ group: 'ep1', run: String(runL) }));
+  console.warn = warn;
+  const line = said.find((x) => x.startsWith('group hold lapsed unsettled'));
+  check('LH1 a hold unsettled after 10 minutes is logged once, with the group, its Run and request_key, and marked lapsed', !!line && line.includes(`"run":${runL}`) && line.includes('"request_key":"P9-v1-died"') && line.includes('"group":"ep1"')
+    && said.filter((x) => x.startsWith('group hold lapsed unsettled')).length === 1 && again.status === 200
+    && (await sql`select outcome from studio.group_run_holds where run_id = ${runL} and request_key = 'P9-v1-died'`)[0].outcome === 'lapsed', said.join(' | '));
+  check('LH2 a lapsed request_key isn\'t reused', await throws(() => make({ item: design, run: runL, prompt: 'x', refs: [], request_key: 'P9-v1-died' }), /made no Version/));
+}
+
+// --- After this, the group's model pictures are made only on the site ----------------------------------------------------
+{
+  const b64 = MADE.toString('base64');
+  check('A1 group_add_version refuses a model\'s picture, even from the group\'s models (Nate, 2026-12-13: no more group Runs through the Mac pipeline on recorded words)', await throws(() => tool('group_add_version').run(agent(NATE), { group: 'ep1', item: design, run, source: 'model', image_base64: b64, recipe: { model: 'openai/gpt-image-2.5-sunburst', model_version: 'x', prompt: 'p', rerun: S.CLOSE_MATCH }, cost_usd: 0.05 }), /group_make_version/));
+  const code = (await tool('group_add_version').run(agent(NATE), { group: 'ep1', item: style, source: 'code', image_base64: (await png(600, 400, '#ffd')).toString('base64'), recipe: { code: 'scripts/groups/iris-flower.ts', commit: 'abcdef1', inputs: {} } })) as { n: number };
+  check('A2 … and still takes a picture drawn in code (the flower for S3 and P11 will be one)', code.n >= 2);
+}
 
 check('G29 no protocol errors between the site and the test database', gate.protocolErrors().length === 0, gate.protocolErrors().join('; '));
 await sql.end({ timeout: 2 });

@@ -199,9 +199,21 @@ export async function stopRun(sql: Sql, group: string, runId: number, by: number
   return r.s as 'stopped' | 'already';
 }
 
+/**
+ * Holds of the group left unsettled for over 10 minutes (a call that died before it could settle): marked lapsed once,
+ * and each logged with its Run and request_key (Nate, 2026-12-13: "Log a line whenever a hold lapses unsettled"). Run
+ * before every hold and whenever a Run's page is read.
+ */
+export async function lapseHolds(sql: Sql, group: string) {
+  const rows = await sql<{ run_id: string; request_key: string; hold_usd: string; made_at: Date }[]>`select * from studio.group_lapse_holds(${group})`;
+  for (const r of rows) console.warn('group hold lapsed unsettled', JSON.stringify({ group, run: Number(r.run_id), request_key: r.request_key, hold_usd: Number(r.hold_usd), made_at: new Date(r.made_at).toISOString() }));
+  return rows.length;
+}
+
 export type Hold = { status: 'held' | 'done' | 'pending' | 'used' | 'no_run' | 'stopped' | 'not_approved' | 'cap' | 'daily'; holdId: number | null; madeVersion: number | null; leftUsd: number | null; todayUsd: number | null };
 /** Holds a picture's worst case on its Run before the model is called (studio.group_hold): see NEXT_group_make.sql. */
 export async function holdForPicture(sql: Sql, group: string, runId: number, requestKey: string, holdUsd: number, dailyCapUsd: number, agentId: string | null, agentName: string | null): Promise<Hold> {
+  await lapseHolds(sql, group);
   const [h] = await sql<{ status: Hold['status']; hold_id: string | null; made_version: string | null; left_usd: string | null; today_usd: string | null }[]>`
     select * from studio.group_hold(${group}, ${runId}, ${requestKey}, ${holdUsd}, ${dailyCapUsd}, ${agentId}, ${agentName})`;
   const num = (x: string | null) => (x === null ? null : Number(x));
