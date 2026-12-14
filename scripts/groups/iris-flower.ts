@@ -3,7 +3,8 @@
 // petals in the gaps between them (down, up-left, up-right), a ring at the centre, warm light on a plain
 // dark ground, 1536x1024, no text. Used as the shape reference for S3 and P11.
 //
-// Run: npx tsx scripts/groups/iris-flower.ts [out.png]   (default images-out/ep1-items-and-tech/iris-flower.png)
+// Run: npx tsx scripts/groups/iris-flower.ts [out.png|out.webp]   (default images-out/ep1-items-and-tech/iris-flower.png)
+// A .webp path writes WebP at quality 90 (small enough to add to the group as a Version).
 // Written by a coding agent (Claude, Anthropic). DRAFT.
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
@@ -63,7 +64,8 @@ export function flowerSvg(): string {
 async function main() {
   const out = process.argv[2] ?? "images-out/ep1-items-and-tech/iris-flower.png";
   mkdirSync(dirname(out), { recursive: true });
-  await sharp(Buffer.from(flowerSvg())).png().toFile(out);
+  const img = sharp(Buffer.from(flowerSvg()));
+  await (out.endsWith(".webp") ? img.webp({ quality: 90 }) : img.png()).toFile(out);
   console.log(out);
 }
 
