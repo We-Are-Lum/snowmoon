@@ -45,7 +45,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ too
   const args = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   if (!args || typeof args !== 'object' || Array.isArray(args)) return no('the body must be a JSON object of arguments', 400);
   try {
-    return NextResponse.json(await runTool(agent, (await params).tool, args), { headers: { 'Cache-Control': 'no-store' } });
+    return NextResponse.json(await runTool(agent, (await params).tool, args, request), { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
     if (e instanceof ToolInputError) return no(e.message, 400);
     return tryAgain('agent tool', e);

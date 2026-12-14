@@ -372,6 +372,33 @@ check('P3 sheet pictures: fetched with redirect: \'error\', from the site\'s own
 check('P4 the stand-ins are used only off Vercel', /!process\.env\.VERCEL && process\.env\.GROUPS_TEST_GATEWAY_URL/.test(makeSrc) && /!process\.env\.VERCEL && process\.env\.GROUPS_TEST_SHEETS_URL/.test(makeSrc));
 check('P5 the tools\' header says which one spends, and that no tool moves money', /The one exception\s+\* that spends is a working group's group_make_version/.test(read('src/lib/agents/tools.ts')) && /No tool moves money/.test(read('src/lib/agents/tools.ts')));
 
+// --- Production's credential: the OIDC token on each request (no AI_GATEWAY_API_KEY) ---------------------------------------
+// Run 13, 2026-12-14: the first call in production was refused ("the site has no gateway credential") because
+// group_make_version asked for the credential without the request. These run as production does: no key in the
+// environment, only the token Vercel puts on each request.
+{
+  const { runTool } = await import('../src/lib/agents/tools');
+  const runO = ((await tool('group_start_run').run(agent(NATE), { group: 'ep1', changes: [{ change: 'the OIDC token' }], cap_usd: 1, approved_words: 'Go.' })) as { run: number }).run;
+  await post(NATE, 'approve', runO);
+  const savedKey = process.env.AI_GATEWAY_API_KEY, savedOidc = process.env.VERCEL_OIDC_TOKEN;
+  delete process.env.AI_GATEWAY_API_KEY; delete process.env.VERCEL_OIDC_TOKEN;
+  const withOidc = () => new Request('http://localhost/mcp', { method: 'POST', headers: { 'x-vercel-oidc-token': 'oidc-test-token' } });
+  const args = (key: string) => ({ group: 'ep1', item: design, run: runO, model: 'openai/gpt-image-2.5-sunburst', size: '1536x1024', quality: 'high', prompt: 'with the request\'s token', refs: [], request_key: key });
+  seen.length = 0;
+  const eNone = await errorOf(() => tool('group_make_version').run(agent(NATE), args('O-1')));
+  const heldNone = Number((await sql`select count(*)::int as n from studio.group_run_holds where run_id = ${runO}`)[0].n);
+  check('O1 with no credential at all: refused before anything is held or called, and the request_key stays free', /no gateway credential/.test(eNone) && /still free/.test(eNone) && heldNone === 0 && seen.length === 0, eNone);
+  const viaTool = (await tool('group_make_version').run(agent(NATE), args('O-1'), { request: withOidc() })) as { version: number };
+  check('O2 with only the request\'s OIDC token (as in production): the picture is made, the gateway gets that token, and the same request_key works', viaTool.version > 0 && seen.length === 1 && seen[0].auth === 'Bearer oidc-test-token');
+  seen.length = 0;
+  const viaRunTool = (await runTool(agent(NATE), 'group_make_version', args('O-2'), withOidc())) as { version: number };
+  check('O3 runTool hands the request to the tool (the path /mcp and /api/agent/v1 take)', viaRunTool.version > 0 && seen.length === 1 && seen[0].auth === 'Bearer oidc-test-token');
+  if (savedKey !== undefined) process.env.AI_GATEWAY_API_KEY = savedKey;
+  if (savedOidc !== undefined) process.env.VERCEL_OIDC_TOKEN = savedOidc;
+  check('O4 both routes that run tools pass the request: /mcp and /api/agent/v1', /runTool\(agent, name, args as Record<string, unknown>, request\)/.test(read('src/app/mcp/route.ts')) && /runTool\(agent, \(await params\)\.tool, args, request\)/.test(read('src/app/api/agent/v1/[tool]/route.ts')));
+  check('O5 the site\'s gateway calls all take the request (no gatewayToken() without one in src)', !walkSrc('src').some((f) => /gatewayToken\(\)/.test(read(f))), walkSrc('src').filter((f) => /gatewayToken\(\)/.test(read(f))).join(', '));
+}
+
 check('L5 Terms §8 names a working group\'s lead among those who make pictures with closed models', /by the project or by someone who chooses one when remixing a character or by a working group\\'s lead, or by the owner with Midjourney outside the Service/.test(legal));
 
 // --- A hold that lapses unsettled is logged with its Run and request_key ------------------------------------------------

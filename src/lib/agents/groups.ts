@@ -190,7 +190,7 @@ export const GROUP_TOOLS: AgentTool[] = [
       parent: { type: 'number', description: 'The Version this one changes, if any.' }, answers: { type: 'array', items: { type: 'number' }, description: 'The notes this Version answers.' },
       request_key: { type: 'string', description: 'Chosen once for this picture, e.g. "S2-v1-a"; reuse it only to get the answer of a call that timed out.' },
     }, required: ['group', 'item', 'run', 'model', 'prompt', 'size', 'quality', 'request_key'], additionalProperties: false },
-    run: async (agent, args) => {
+    run: async (agent, args, ctx) => {
       only(args, ['group', 'item', 'run', 'model', 'prompt', 'size', 'quality', 'refs', 'parent', 'answers', 'request_key']);
       const group = groupArg(agent, args.group, true);
       const refs = (Array.isArray(args.refs) ? args.refs : []).map((r, i) => {
@@ -203,7 +203,7 @@ export const GROUP_TOOLS: AgentTool[] = [
       const out = await wrap(() => makeVersion(db(), group, {
         itemId: id(args.item, 'item'), runId: id(args.run, 'run'), model: str(args.model, 'model'), prompt: str(args.prompt, 'prompt'), size: str(args.size, 'size'), quality: str(args.quality, 'quality'),
         refs, parentId: args.parent === undefined ? null : id(args.parent, 'parent'), answers: Array.isArray(args.answers) ? args.answers.map((x) => id(x, 'a note')) : [],
-        requestKey: str(args.request_key, 'request_key'), directedBy: agent.person, agentId: agent.id, agentName: agent.name,
+        requestKey: str(args.request_key, 'request_key'), directedBy: agent.person, agentId: agent.id, agentName: agent.name, request: ctx?.request ?? null,
       }));
       return { ...out, shown: 'to the group only; nothing is public' };
     },
