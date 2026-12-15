@@ -2,6 +2,7 @@ import 'server-only';
 import { createHash, randomBytes } from 'node:crypto';
 import type postgres from 'postgres';
 import { CLOSE_MATCH, madeHowOf, normalizeRecipe, recipeComplete, recipeMissing, type UploadRecipe } from './upload-recipe';
+import { appUrl } from '../config';
 
 /**
  * Working groups' records (supabase/migrations/0060_working_groups.sql; docs/proposals/working-groups-studio.md,
@@ -161,16 +162,67 @@ export async function pickVersion(sql: Sql, group: string, versionId: unknown, b
 }
 
 export async function runView(sql: Sql, group: string, runId: number) {
-  const [r] = await sql<{ id: string; changes: Change[]; cap_usd: string; cost_usd: string; over_cap: boolean; approved_words: string; agent_name: string | null; made_at: Date }[]>`
-    select id, changes, cap_usd, cost_usd, over_cap, approved_words, agent_name, made_at from studio.group_runs where id = ${runId} and group_key = ${group}`;
+  const [r] = await sql<{ id: string; changes: Change[]; cap_usd: string; cost_usd: string; over_cap: boolean; approved_words: string; agent_name: string | null; made_at: Date;
+    cap_approved_at: Date | null; cap_approved_by: string | null; stopped_at: Date | null; stopped_by: string | null; held: string }[]>`
+    select r.id, r.changes, r.cap_usd, r.cost_usd, r.over_cap, r.approved_words, r.agent_name, r.made_at, r.cap_approved_at, r.cap_approved_by, r.stopped_at, r.stopped_by,
+      (select coalesce(sum(h.hold_usd), 0) from studio.group_run_holds h where h.run_id = r.id and h.settled_at is null and h.made_at > now() - interval '10 minutes') as held
+    from studio.group_runs r where r.id = ${runId} and r.group_key = ${group}`;
   if (!r) return null;
   const [c] = await sql<{ calls: number; added: number }[]>`
     select count(*)::int as calls, count(version_id)::int as added from studio.group_run_calls where run_id = ${runId}`;
   const versions = await sql<{ id: string; n: number; item_id: string; label: string; width: number; height: number; cost_usd: string }[]>`
     select v.id, v.n, v.item_id, i.label, v.width, v.height, v.cost_usd from studio.group_versions v join studio.group_items i on i.id = v.item_id
     where v.run_id = ${runId} order by v.created_at`;
-  return { id: n(r.id)!, changes: r.changes, capUsd: Number(r.cap_usd), costUsd: Number(r.cost_usd), overCap: r.over_cap, calls: c.calls, callsAdded: c.added, approvedWords: r.approved_words, agentName: r.agent_name, madeAt: r.made_at,
+  const cap = Number(r.cap_usd), cost = Number(r.cost_usd), held = Number(r.held);
+  return { id: n(r.id)!, changes: r.changes, capUsd: cap, costUsd: cost, overCap: r.over_cap, calls: c.calls, callsAdded: c.added, approvedWords: r.approved_words, agentName: r.agent_name, madeAt: r.made_at,
+    capApprovedAt: r.cap_approved_at, capApprovedBy: n(r.cap_approved_by), stoppedAt: r.stopped_at, stoppedBy: n(r.stopped_by), heldUsd: held, leftUsd: Math.max(0, Number((cap - cost - held).toFixed(4))),
     versions: versions.map((v) => ({ id: n(v.id)!, n: v.n, itemId: n(v.item_id)!, label: v.label, width: v.width, height: v.height, costUsd: Number(v.cost_usd) })) };
+}
+
+/** Where a Run's page is: the lead approves its cap there, and stops it there. */
+export const runLink = (group: string, runId: number) => `${appUrl()}/groups/${group}/run/${runId}`;
+
+/**
+ * The lead's tap approving a Run's cap on the site (Nate, 2026-12-13: "I approve each Run's cap with one tap on its page
+ * before group_make_version can spend on it. Words in chat don't count."), and the lead's Stop. The route checks that the
+ * person is the lead; the functions record who and when, once.
+ */
+export async function approveRunCap(sql: Sql, group: string, runId: number, by: number): Promise<'approved' | 'already'> {
+  const [r] = await sql<{ s: string }[]>`select studio.group_approve_run_cap(${group}, ${runId}, ${by}) as s`;
+  if (r.s === 'no_run') throw new GroupError('no such Run in this group', 404);
+  if (r.s === 'stopped') throw new GroupError('this Run is stopped', 409);
+  return r.s as 'approved' | 'already';
+}
+export async function stopRun(sql: Sql, group: string, runId: number, by: number): Promise<'stopped' | 'already'> {
+  const [r] = await sql<{ s: string }[]>`select studio.group_stop_run(${group}, ${runId}, ${by}) as s`;
+  if (r.s === 'no_run') throw new GroupError('no such Run in this group', 404);
+  return r.s as 'stopped' | 'already';
+}
+
+/**
+ * Holds of the group left unsettled for over 10 minutes (a call that died before it could settle): marked lapsed once,
+ * and each logged with its Run and request_key (Nate, 2026-12-13: "Log a line whenever a hold lapses unsettled"). Run
+ * before every hold and whenever a Run's page is read.
+ */
+export async function lapseHolds(sql: Sql, group: string) {
+  const rows = await sql<{ run_id: string; request_key: string; hold_usd: string; made_at: Date }[]>`select * from studio.group_lapse_holds(${group})`;
+  for (const r of rows) console.warn('group hold lapsed unsettled', JSON.stringify({ group, run: Number(r.run_id), request_key: r.request_key, hold_usd: Number(r.hold_usd), made_at: new Date(r.made_at).toISOString() }));
+  return rows.length;
+}
+
+export type Hold = { status: 'held' | 'done' | 'pending' | 'used' | 'no_run' | 'stopped' | 'not_approved' | 'cap' | 'daily'; holdId: number | null; madeVersion: number | null; leftUsd: number | null; todayUsd: number | null };
+/** Holds a picture's worst case on its Run before the model is called (studio.group_hold): see 0066_group_make.sql. */
+export async function holdForPicture(sql: Sql, group: string, runId: number, requestKey: string, holdUsd: number, dailyCapUsd: number, agentId: string | null, agentName: string | null): Promise<Hold> {
+  await lapseHolds(sql, group);
+  const [h] = await sql<{ status: Hold['status']; hold_id: string | null; made_version: string | null; left_usd: string | null; today_usd: string | null }[]>`
+    select * from studio.group_hold(${group}, ${runId}, ${requestKey}, ${holdUsd}, ${dailyCapUsd}, ${agentId}, ${agentName})`;
+  const num = (x: string | null) => (x === null ? null : Number(x));
+  return { status: h.status, holdId: n(h.hold_id), madeVersion: n(h.made_version), leftUsd: num(h.left_usd), todayUsd: num(h.today_usd) };
+}
+/** Settles a hold once: made (its Version), charged (its recorded call, no Version), or failed (nothing charged). */
+export async function settleHold(sql: Sql, holdId: number, outcome: 'made' | 'charged' | 'failed', costUsd: number, versionId: number | null, callId: number | null) {
+  const [r] = await sql<{ ok: boolean }[]>`select studio.group_settle_hold(${holdId}, ${outcome}, ${costUsd}, ${versionId}, ${callId}) as ok`;
+  return r.ok;
 }
 
 /** A Run made off the site, recorded with its change list, the cap the lead approved in chat (his words), and who made it. */

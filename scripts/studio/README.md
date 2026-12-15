@@ -42,6 +42,8 @@ npx tsx --env-file-if-exists=.env.local scripts/studio/upload-review.ts /tmp/rou
 
 ## Rules the kit keeps
 
+- **A working group's pictures are made on the site, not with this kit** (Nate, 2026-12-13: "After this is live, group pictures are made only through group_make_version. No more group Runs through the Mac pipeline on recorded words."). The agent records the Run (`group_start_run`), gives the lead the Run's link, and the site makes each picture (`group_make_version`) only after the lead approves the cap there with one tap. `group_add_version` takes only pictures drawn in code. The kit stays for work outside the working groups.
+
 - **Models:** only through `scripts/lib/batch-model.ts`, only allowlisted ones (`config/models.json`). Every recipe names the model and its maker and says "closed model" where it is.
 - **Every recipe records the model's exact version and how close a re-run gets** (Nate, 2026-12-06): the exact model name sent (`model_sent`), the version as that name with the date of the call (`model_version`), the model the response names if any (`response_model`), and the seed, or, for a model that takes none, `rerun`: "a re-run gives a close match, not the same picture" (`seed_basis` says why: its maker's reference). Whether a model takes a seed is in `CLOSED_IMAGE_MODELS` (`takesSeed`, `seedSource`); the runner refuses a model whose answer isn't recorded. The site refuses a group Version without these.
 - **Lettering** is drawn in code, never by the model. No artists, studios or films named in prompts; no real people.

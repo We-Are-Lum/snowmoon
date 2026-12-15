@@ -1,0 +1,139 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "model_sent": "openai/gpt-image-2.5-sunburst",
+ "model_version": "openai/gpt-image-2.5-sunburst, as sent on 2026-12-12",
+ "response_model": null,
+ "seed": null,
+ "rerun": "a re-run gives a close match, not the same picture",
+ "seed_basis": "OpenAI API reference, Create image (images.generate): the request takes no seed parameter (https://developers.openai.com/api/reference/resources/images/methods/generate, read 2026-12-06)",
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-12T02:55:32.418Z",
+ "purpose": "Part B: a ready library per scene, so people set pictures to the words.",
+ "job": "cut-doing-fine-winner",
+ "version": "v1",
+ "stage": "cutaway doing-fine-v2",
+ "frame": null,
+ "prompt": "Camera, a new position, not the framing of the reference pictures: a wide shot of a footrace's finish in a Meldan park, the winner crossing the line arms raised, friends cheering at the side.\nFriends cheering a winner at a finish line.\nThis is Meldan in Veridia, not our world: clean stone with clean joints, trimmed plants, castle-tower apartments on the wooded mountain behind. The people wear Veridia's own clothes: plain matte robes and wraps of soft cloth, nothing of our time (no coats, caps, handbags, sportswear or modern gadgets).\nThe first reference picture is the world: use it for its buildings, materials and light, not its framing or camera position. The second reference picture is the drawing style only.\nColours from the approved Veridia palette: canopy green, moss, new-leaf green, limestone, stone shadow and a soft blue-grey; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No Lord Ephelion, no faces close up, and no one with round gold-rimmed glasses and greying hair.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D.",
+ "why": null,
+ "assist": null,
+ "references": [
+  {
+   "file": "images-out/part-b-libraries/raw/world-meldan-b-v1.png",
+   "sha256": "9e2fabc6a10471e05dbf69af44b94ea8fd71cb334b8931d51e7469bb471b77d6",
+   "what": "W1, Meldan B (picked 2026-12-11): the world's buildings, materials, light and people"
+  },
+  {
+   "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+   "sha256": "e88a11cd3b74084e39c9825c095c930c60376acf0acdf74399ce7f00ec384082",
+   "what": "the study's ready wide picture (ede704e0): its drawing style only"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-12T02:54:54.166Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M9M2SJY10Q6KCZNT6MYDP09M",
+ "response_meta": {
+  "created": 1797044131,
+  "usage": {
+   "total_tokens": 4769,
+   "input_tokens": 3397,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 325,
+    "image_tokens": 3072
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 3072,
+      "textTokens": 325,
+      "created": 1797044131,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1797044096741,
+         "endTime": 1797044131715,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.067361",
+    "marketCost": "0.067361",
+    "surchargeCost": "0",
+    "gatewayCost": "0.067361",
+    "inferenceCost": "0.067361",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.067361",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M9M2SJY10Q6KCZNT6MYDP09M"
+   }
+  }
+ },
+ "cost_usd": 0.067361,
+ "output": {
+  "file": "images-out/part-b-libraries/raw/cut-doing-fine-winner-v1.png",
+  "sha256": "d047b84b31a84aa2e8f371b7a8e92a26755dc3c9396b897d0358519b7aff5828",
+  "bytes": 3925475
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": null,
+ "ms": 39137
+}

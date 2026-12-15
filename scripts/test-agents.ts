@@ -585,7 +585,13 @@ try {
 
   console.log('H  a stuck call fails fast');
   const mcpRoute = await import('../src/app/mcp/route');
-  check('H1 /mcp stops at 60 s, not Vercel\'s 300 (owner, 2026-10-22)', mcpRoute.maxDuration === 60, String(mcpRoute.maxDuration));
+  // The route may run 300 s only for group_make_version, which waits for a model (Nate, 2026-12-13: "the 300 second
+  // limit"); every other tool still answers within 25 s (owner, 2026-10-22).
+  const routeSrc = readFileSync(path.join(process.cwd(), 'src/app/mcp/route.ts'), 'utf8');
+  const { AGENT_TOOLS } = await import('../src/lib/agents/tools');
+  check('H1 /mcp: every tool answers within 25 s (owner, 2026-10-22) except group_make_version, the one that waits for a model; the route runs up to 300 s for it (Nate, 2026-12-13)',
+    (mcpRoute.maxDuration as number) === 300 && /const TOOL_TIMEOUT_MS = 25_000;/.test(routeSrc) && /tool\?\.timeoutMs \?\? TOOL_TIMEOUT_MS/.test(routeSrc)
+    && AGENT_TOOLS.filter((t) => t.timeoutMs !== undefined).map((t) => t.name).join() === 'group_make_version', String(mcpRoute.maxDuration));
 
   console.log('S  story words, in-process');
   const filter = await import('../src/lib/agents/filter');

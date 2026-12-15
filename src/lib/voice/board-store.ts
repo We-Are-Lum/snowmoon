@@ -44,7 +44,8 @@ export async function livePublication(sql: postgres.Sql, fid: number, draftId: s
 }
 
 export async function latestBoard(sql: postgres.Sql, draftId: string, fid: number) {
-  const [b] = await sql`select version, cuts, shots, closing, scene, made_at from studio.voice_boards where draft_id = ${draftId} and fid = ${fid} order by version desc limit 1`;
+  // A Part B board on the same take (scene.partB, 2026-12-10) isn't this storyboard: skipped.
+  const [b] = await sql`select version, cuts, shots, closing, scene, made_at from studio.voice_boards where draft_id = ${draftId} and fid = ${fid} and (scene is null or scene->>'partB' is null) order by version desc limit 1`;
   return b ? { version: b.version as number, cuts: b.cuts as number[], shots: b.shots as Shot[], closing: (b.closing as Closing | null) ?? null, scene: (b.scene as Scene | null) ?? null, madeAt: b.made_at } : null;
 }
 

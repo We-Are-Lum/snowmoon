@@ -1,0 +1,139 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "model_sent": "openai/gpt-image-2.5-sunburst",
+ "model_version": "openai/gpt-image-2.5-sunburst, as sent on 2026-12-12",
+ "response_model": null,
+ "seed": null,
+ "rerun": "a re-run gives a close match, not the same picture",
+ "seed_basis": "OpenAI API reference, Create image (images.generate): the request takes no seed parameter (https://developers.openai.com/api/reference/resources/images/methods/generate, read 2026-12-06)",
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-12T21:16:23.650Z",
+ "purpose": "Part B: a ready library per scene, so people set pictures to the words.",
+ "job": "crowd-high",
+ "version": "v2",
+ "stage": "crowd",
+ "frame": null,
+ "prompt": "Camera, a new position, not the framing of the reference pictures: a high-angle shot from high at the back of the hall, looking down over the crowd's heads to him small at the lectern.\nHigh angle: from the back of the hall over the crowd's heads.\nThe first reference picture is the hall where he speaks: use it for the place, the lectern, the banners, the light, the crowd, his navy suit and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nThe man at the lectern is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture. Keep his face shape, eyes, glasses and build as in the reference, but make him a few years younger, and leave out its moustache, its stubble and its loose strands of hair. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. His suit is deep navy, over an ivory waistcoat, a white shirt and a navy tie, with a small lilac flower on the lapel.\nHe is in the middle of speaking.\nThe crowd wears varied everyday clothes, not matching dark suits: people of different ages and kinds of work, in different colours (a baker in an apron, a nurse in a tunic, an engineer in a work jacket, students in bright coats, an older couple in knitwear, a farmer, a shopkeeper), as an ordinary town would dress to come and listen. The guards at the sides of the stage keep their dark uniforms.\nThe banners and the lectern carry the emblem. Tone the purple down: banners, drapes and fabrics in deep navy, slate blue and ivory with gold details, only a touch of lilac in the flowers; no purple or magenta light. Every emblem is @garance's mark from the first picture, drawn as he drew it: three tall, narrow gold spires like shards of ice, the middle one longest, rising through a flat elliptical gold ring, all inside a thin gold circle. Never a snowflake, a globe, a map, a flag of the real world, or a chart. No words, letters, numbers or logos anywhere in the picture.\nSame raw, scratchy ink graphic-novel style as the first reference picture: bold black ink outlines, dense cross-hatching in the shadows, flat colour washes.",
+ "why": "Nate, 2026-12-12: the crowd in varied everyday clothes, from the wide reference v2.",
+ "assist": null,
+ "references": [
+  {
+   "file": "images-out/part-b-libraries/raw/crowd-wide-v2.png",
+   "sha256": "2eecadb04f06685b605aa9f542d2304f944a24bd432333db712962f8d2c51554",
+   "what": "the crowd scene's wide picture, v2 (2026-12-12, the crowd in everyday clothes): the hall, the light, the crowd, his navy suit and the drawing style"
+  },
+  {
+   "file": "images-out/part-b-commercial/refs/commercial-face-aa06fea3.png",
+   "sha256": "aa06fea3d402ad940e53252d2630460f9880a5133539073918c562b89d7ce071",
+   "what": "his face (the same younger Lord Ephelion): face, glasses and hair only"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-12T21:15:47.846Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M9P1SCKJ0KMJ5M7RKK39Z820",
+ "response_meta": {
+  "created": 1797110183,
+  "usage": {
+   "total_tokens": 4236,
+   "input_tokens": 2864,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 628,
+    "image_tokens": 2236
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 2236,
+      "textTokens": 628,
+      "created": 1797110182,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1797110150270,
+         "endTime": 1797110183022,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.062188",
+    "marketCost": "0.062188",
+    "surchargeCost": "0",
+    "gatewayCost": "0.062188",
+    "inferenceCost": "0.062188",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.062188",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M9P1SCKJ0KMJ5M7RKK39Z820"
+   }
+  }
+ },
+ "cost_usd": 0.062188,
+ "output": {
+  "file": "images-out/part-b-libraries/raw/crowd-high-v2.png",
+  "sha256": "7f36cf315dc00fdddf70367dcc3059df3f1d9a990471f1c99e70a81bb19999ef",
+  "bytes": 3290333
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": null,
+ "ms": 35859
+}

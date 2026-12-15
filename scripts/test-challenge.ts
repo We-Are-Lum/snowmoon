@@ -116,9 +116,11 @@ CHALLENGE.pictureEntries = false;
   // Owner, 2026-12-04: the menu's challenge item is "Voice Lord Ephelion" (/ephelion) until Part A closes, then
   // "Challenges" (/challenges); the remix challenge's page stays, linked from Challenges, not from the menu.
   const beforeVoice = new Date(Date.parse(VOICE.closes) - 1000), afterVoice = new Date(Date.parse(VOICE.closes));
-  const ci = (now: Date) => navItems(1, 0, now).find((i) => i.key === 'challenge');
+  const ci = (now: Date, partB = false) => navItems(1, 0, now, { partB }).find((i) => i.key === 'challenge');
   check('menu: "Voice Lord Ephelion" → /ephelion, "Until 11 Dec" beside it, until Part A closes', ci(beforeVoice)?.label === 'Voice Lord Ephelion' && ci(beforeVoice)?.href === '/ephelion' && ci(beforeVoice)?.meta === 'Until 11 Dec');
   check('menu: from the close, "Challenges" → /challenges, no date', ci(afterVoice)?.label === 'Challenges' && ci(afterVoice)?.href === '/challenges' && !ci(afterVoice)?.meta);
+  // Nate, 2026-12-13: while Part B is open, "Challenges" is a heading over Part B and the past challenges.
+  check('menu: from the close, while Part B is open, "Challenges" holds "Storyboard Lord Ephelion" and "Past challenges"', ci(afterVoice, true)?.label === 'Challenges' && ci(afterVoice, true)?.children?.map((c) => c.href).join(' ') === '/storyboard/part-b /challenges' && !ci(beforeVoice, true)?.children);
   check('menu: no item links to /challenge itself any more', [beforeVoice, afterVoice].every((t) => !navItems(1, 0, t).some((i) => i.href === '/challenge')));
   const refs = navItems(1, 0).find((i) => i.key === 'pictures');
   check('menu: References holds "Remix a character" at an address under /references (not plain "Remix", not /remix)', Boolean(refs?.children?.some((c) => c.label === 'Remix a character' && c.href.startsWith('/references/') && c.href !== '/remix')) && !navItems(1, 0).flatMap((i) => [i, ...(i.children ?? [])]).some((i) => i.label === 'Remix' || i.href === '/remix'));
