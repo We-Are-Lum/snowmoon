@@ -101,7 +101,7 @@ export async function POST(request: Request) {
       console.log('agent tool start', name);
       const done = (outcome: string) => console.log('agent tool', name, outcome, `${Date.now() - started}ms`);
       try {
-        const out = (await withTimeout(runTool(agent, name, args as Record<string, unknown>), tool?.timeoutMs ?? TOOL_TIMEOUT_MS)) as Record<string, unknown>;
+        const out = (await withTimeout(runTool(agent, name, args as Record<string, unknown>, request), tool?.timeoutMs ?? TOOL_TIMEOUT_MS)) as Record<string, unknown>;
         done('ok');
         const { __image: image, ...rest } = out as { __image?: { data: string; mimeType: string } };
         if (image) return reply(msg.id, { content: [{ type: 'image', data: image.data, mimeType: image.mimeType }, { type: 'text', text: JSON.stringify(rest) }], structuredContent: rest, isError: false });

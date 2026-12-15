@@ -40,7 +40,11 @@ export interface AgentTool {
   scope: Scope;
   writes: boolean;
   counts?: Counted;
-  run: (agent: Agent, args: Record<string, unknown>) => Promise<unknown>;
+  /**
+   * `ctx.request` is the incoming request, for a tool that calls the AI Gateway: on Vercel the gateway's credential is the
+   * OIDC token on each request (gatewayToken(request), src/lib/chat/model.ts). Only group_make_version reads it.
+   */
+  run: (agent: Agent, args: Record<string, unknown>, ctx?: { request?: Request }) => Promise<unknown>;
   /** Listed (and runnable) only for some agents: the working groups' tools, for an agent whose person is in a group. */
   listed?: (agent: Agent) => boolean;
   /**
@@ -439,11 +443,11 @@ export const toolListedTo = (t: AgentTool, agent: Agent) => agent.scopes.include
 export const agentToolByName = (name: string) => AGENT_TOOLS.find((t) => t.name === name) ?? null;
 
 /** Runs one tool for an agent: its scope, then its count, then the tool. */
-export async function runTool(agent: Agent, name: string, args: Record<string, unknown>) {
+export async function runTool(agent: Agent, name: string, args: Record<string, unknown>, request?: Request) {
   const tool = agentToolByName(name);
   if (!tool || (tool.listed && !tool.listed(agent))) throw new ToolInputError(`unknown tool: ${name}`);
   if (!agent.scopes.includes(tool.scope)) throw new ToolInputError(`your person didn’t give you the "${tool.scope}" scope`);
   const c = await countOk(agent, tool.counts ?? 'reads');
   if (!c.ok) throw new ToolInputError(c.why);
-  return await tool.run(agent, args);
+  return await tool.run(agent, args, { request });
 }

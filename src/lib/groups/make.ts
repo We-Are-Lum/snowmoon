@@ -124,6 +124,8 @@ export function makeRequest(model: string, prompt: string, size: string, quality
 export type MakeIn = {
   itemId: number; runId: number; model: string; prompt: string; size: string; quality: string; refs: MakeRef[];
   parentId: number | null; answers: number[]; requestKey: string; directedBy: number; agentId: string | null; agentName: string | null;
+  /** The incoming request: on Vercel the gateway's credential is its OIDC token (gatewayToken, src/lib/chat/model.ts). */
+  request?: Request | null;
 };
 
 const leftOn = async (sql: Sql, runId: number) => {
@@ -147,6 +149,11 @@ export async function makeVersion(sql: Sql, group: string, a: MakeIn, send: type
     const [p] = await sql`select id from studio.group_versions where id = ${a.parentId} and item_id = ${a.itemId}`;
     if (!p) throw new GroupError('the parent must be a Version of the same Shot or Design');
   }
+  // The gateway's credential, from the request as every other gateway call in the site takes it (on Vercel, the OIDC token
+  // on each request; production has no AI_GATEWAY_API_KEY). Checked before anything is held, so a missing credential
+  // never uses up a request_key (Run 13, 2026-12-14: the first call was refused for want of it).
+  const token = gatewayToken(a.request ?? undefined);
+  if (!token) throw new GroupError('the site has no gateway credential right now; nothing was made, held or charged, and this request_key is still free', 503);
   const refs = await loadRefs(sql, group, a.refs);
   const holdUsd = holdFor(a.quality, refs.length);
   const link = runLink(group, a.runId);
@@ -171,8 +178,6 @@ export async function makeVersion(sql: Sql, group: string, a: MakeIn, send: type
     await settleHold(sql, holdId, 'charged', cost, null, call);
     return new GroupError(why, 502);
   };
-  const token = gatewayToken();
-  if (!token) throw await failed('the site has no gateway credential right now; nothing was made or charged', 503);
   const req = makeRequest(a.model, prompt, a.size, a.quality, refs);
   const t0 = Date.now();
   const res = await send(req.url, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(req.body), signal: AbortSignal.timeout(240_000) }).catch(() => null);
