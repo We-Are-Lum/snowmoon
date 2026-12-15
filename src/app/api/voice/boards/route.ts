@@ -145,6 +145,10 @@ export async function DELETE(request: Request) {
   const [entries] = await sql`select to_regclass('studio.part_b_entries') is not null as on`;
   if (entries?.on && (await sql`select 1 from studio.part_b_entries where draft_id = ${draftId} and fid = ${who.fid} limit 1`).length)
     return NextResponse.json({ error: 'You entered a storyboard on this take in Part B, so your storyboards on it are kept.' }, { status: 409, headers: noStore });
+  // Part B publications are kept too, unpublished ones as well, and point at their board (Nate, 2026-12-15; DRAFT wording).
+  const [pubs] = await sql`select to_regclass('studio.part_b_publications') is not null as on`;
+  if (pubs?.on && (await sql`select 1 from studio.part_b_publications where draft_id = ${draftId} and fid = ${who.fid} limit 1`).length)
+    return NextResponse.json({ error: 'You published a storyboard on this take in Part B, so your storyboards on it are kept.' }, { status: 409, headers: noStore });
   const [had] = await sql`select 1 from studio.voice_boards where draft_id = ${draftId} and fid = ${who.fid} limit 1`;
   if (!had) return NextResponse.json({ error: 'Not found' }, { status: 404 });
   const keys = (await sql`select k from studio.delete_voice_board(${draftId}::uuid, ${who.fid}::bigint) as k`).map((r) => r.k as string);
