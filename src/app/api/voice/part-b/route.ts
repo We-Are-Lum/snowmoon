@@ -4,6 +4,7 @@ import { noStore } from '~/lib/voice/server';
 import { PART_B, partBScene } from '~/lib/voice/part-b';
 import { entriesOn, entryFor, latestPartB, libraryOut, partBSource, publicationFor, publishingOn, savePartB, scenesOut, startingBoard, partBPerson } from '~/lib/voice/part-b-server';
 import { speechById } from '~/lib/voice/speech';
+import { PART_B_CHOICE } from '~/lib/voice/part-b-words';
 
 /**
  * Part B (Nate, 2026-12-10, DRAFT): set the library's pictures to a chosen take. Open to whom the voice pages are open
@@ -26,6 +27,12 @@ export async function GET(request: Request) {
       const src = await partBSource(sql, t.speechId).catch(() => null);
       // The card's line (Nate, 2026-12-12): the speech's own opening sentence, word for word from its text.
       const speech = speechById(t.speechId);
+      if (t.line === 'transcript' && src) {
+        // Part A's winner (2026-12-15): its take's own title, and its transcript's first sentence that isn't the title.
+        const plain = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        const line = src.take.sentences.find((x) => plain(x.text) !== plain(src.take.title))?.text ?? null;
+        return { speechId: t.speechId, title: src.take.title, line, audio: src.take.audio, credit: t.winner && src.take.performer ? PART_B_CHOICE.winner(src.take.performer) : null };
+      }
       return { speechId: t.speechId, title: speech?.title ?? t.speechId, line: speech?.sentences[0]?.text ?? null, audio: src?.take.audio ?? null };
     }));
     return NextResponse.json({ takes: takes.filter((t) => t.audio), scenes: scenesOut() }, { headers: noStore });

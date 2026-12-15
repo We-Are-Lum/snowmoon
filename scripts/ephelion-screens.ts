@@ -363,6 +363,16 @@ try {
       };
       const log: Record<string, unknown> = {};
       const marks = async () => (await page.locator('.pb-shotmark:not(.pb-shotmark-first)').allInnerTexts()).map((x) => x.trim());
+      // Part A's winning take as a fourth choice (Nate, 2026-12-15): it only exists in production, so a copy of the take
+      // above stands in for it (VOICE_TEST_PART_B_LATEST picks the newest take of its speech, the book's c13-b64), with
+      // the winner's title, its first two transcript sentences and its performer's name.
+      {
+        const [src] = (await pg.query<{ id: string; draft_id: string }>(`select id, draft_id from studio.voice_publications where kind = 'take' and speech_id = 'last-five-years-v3' and taken_down_at is null order by published_at desc limit 1`)).rows;
+        const nd = (await pg.query<{ id: string }>(`insert into studio.voice_drafts select (jsonb_populate_record(null::studio.voice_drafts, to_jsonb(d) || jsonb_build_object('id', gen_random_uuid(), 'fid', 755466, 'speech_id', 'ephelion-c13-b64'))).* from studio.voice_drafts d where id = $1 returning id`, [src.draft_id])).rows[0].id;
+        await pg.query(`insert into studio.voice_publications select (jsonb_populate_record(null::studio.voice_publications, to_jsonb(p) || jsonb_build_object('id', gen_random_uuid(), 'draft_id', $2::uuid, 'fid', 755466, 'speech_id', 'ephelion-c13-b64',
+          'recipe', p.recipe || jsonb_build_object('speech', (p.recipe->'speech') || '{"id":"ephelion-c13-b64","title":"The Dead Hand of Egalitarianism, and the Path of Strength"}'::jsonb,
+            'performer', '{"name":"andryaoe.eth"}'::jsonb, 'spoken', (p.recipe->'spoken') || '{"kind":"improvised","sentences":[{"n":0,"text":"The dead hand of egalitarianism and the path of strength."},{"n":1,"text":"All humans are equal, the schools, the posters, the songs, and everything else in Veridia is telling you."}]}'::jsonb)))).* from studio.voice_publications p where id = $1`, [src.id, nd]);
+      }
       // The Speech and Setting steps (2026-12-12): listen, choose a speech, then a setting.
       await page.goto(`${url}/storyboard/part-b`);
       await page.locator('[data-speech-card]').first().waitFor({ timeout: 60_000 });
@@ -529,6 +539,31 @@ try {
         log.publicErrors = soErrors.length ? soErrors.join(' | ') : 'none';
         await so.close();
       }
+      // Part A's winning take (2026-12-15): its card on the Speech step, then its board on the study: the study's shots of
+      // him only, no cutaways.
+      await page.goto(`${url}/storyboard/part-b`);
+      await page.locator('[data-speech-card="dead-hand-winner"]').waitFor({ timeout: 30_000 }).catch(() => (log.winnerCard = 'no card'));
+      log.cards = await page.locator('[data-speech-card]').evaluateAll((els) => els.map((e) => e.getAttribute('data-speech-card')));
+      log.winnerCardText = await page.locator('[data-speech-card="dead-hand-winner"]').innerText().catch(() => '');
+      await page.locator('[data-speech-card="dead-hand-winner"]').scrollIntoViewIfNeeded();
+      await shot('pb-25-winner-card');
+      await page.locator('[data-speech-card="dead-hand-winner"] .pb-pickcard-main').tap();
+      await page.locator('[data-scene-card="study"]').waitFor({ timeout: 30_000 });
+      await page.locator('[data-scene-card="study"]').tap();
+      await page.locator('.pb-script').waitFor({ timeout: 30_000 }).catch(() => (log.winnerBoard = 'no board'));
+      await page.getByRole('button', { name: /^Next: Pictures/ }).tap();
+      await page.waitForTimeout(800);
+      log.winnerTiles = await page.locator('.pb-tile').count();
+      log.winnerLibrary = await page.evaluate(async (fid) => {
+        const out: Record<string, unknown> = {};
+        for (const sc of ['study', 'commercial', 'crowd']) {
+          const r = await fetch(`/api/voice/part-b?speech=dead-hand-winner&scene=${sc}`, { headers: { authorization: `Bearer voice-test-${fid}` } });
+          const j = (await r.json()) as { library?: { kind: string }[]; take?: { title: string } };
+          out[sc] = { status: r.status, pictures: j.library?.length, cutaways: j.library?.filter((x) => x.kind === 'cutaway').length, title: j.take?.title };
+        }
+        return out;
+      }, NATE);
+      await shot('pb-26-winner-pictures');
       // The link from /ephelion (Nate, 2026-12-13), tapped: it opens Part B on the Speech step.
       await page.goto(`${url}/ephelion`);
       const pbLink = page.locator('[data-slot="part-b-link"]');

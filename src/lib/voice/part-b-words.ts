@@ -15,6 +15,11 @@ export const PART_B_WORDS = {
   menuPast: 'Past challenges',
 } as const;
 
+/** Part A's winning take as a Part B choice (Nate, 2026-12-15): its card's credit line. DRAFT, for Nate's reread. */
+export const PART_B_CHOICE = {
+  winner: (name: string) => `Part A’s winning take, by ${name}`,
+} as const;
+
 /**
  * Publishing a Part B storyboard (Nate, 2026-12-15): the board's Publish step and the public page. Words by the coding
  * agent (Claude, a closed model by Anthropic), reread by Nate on 2026-12-15 with two changes of his ("the pictures you

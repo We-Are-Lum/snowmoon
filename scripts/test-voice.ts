@@ -1792,6 +1792,7 @@ for (const id of Object.values(VOICE.models)) {
     ${sql.json([{ n: 0, key: `takes/${takeId}/audio-0-${'c'.repeat(64)}.mp3`, role: 'audio', sha256: 'c'.repeat(64), seconds: 20 }, { key: `takes/${takeId}/picture-${'d'.repeat(64)}.jpg`, role: 'picture', sha256: 'd'.repeat(64) }])},
     ${sql.json({ source: 'own-scene', key: `takes/${takeId}/picture-${'d'.repeat(64)}.jpg`, sha256: 'd'.repeat(64) })})`;
   const pb = await route('part-b');
+  const S0 = await import('../src/lib/voice/part-b-server');
   const lr = await route('part-b/library/[id]');
   const get = (fid: number, q = '') => pb.GET(as(fid, {}, `http://localhost/api/voice/part-b${q}`));
   let r = await get(NATE);
@@ -1799,7 +1800,23 @@ for (const id of Object.values(VOICE.models)) {
     const j = (await r.json()) as { takes: { speechId: string; line: string | null; audio: string | null; performer?: unknown; seconds?: unknown }[]; scenes: { id: string; cover: string | null }[] };
     const { speechById } = await import('../src/lib/voice/speech');
     check('PB. the Speech step lists the chosen takes it can open (here the one this copy has): the title, the speech\'s own opening sentence word for word, the audio; no performer, voice or length (Nate, 2026-12-12)', r.status === 200 && j.takes.map((x) => x.speechId).join() === 'last-five-years-v3' && j.takes.every((x) => x.audio && x.line === speechById(x.speechId)?.sentences[0]?.text && x.performer === undefined && x.seconds === undefined) && j.scenes.map((x) => x.id).join() === 'study,commercial,crowd' && j.scenes.every((x) => x.cover), JSON.stringify(j).slice(0, 300));
-    check('PB. Part B\'s speeches are The last five years, Doing fine and The natural way of things, each on Nate\'s take', P.PART_B.takes.map((x) => x.speechId).join() === 'last-five-years-v3,doing-fine-v2,natural-way-v2');
+    check('PB. Part B\'s choices are The last five years, Doing fine and The natural way of things on Nate\'s takes, and Part A\'s winning take under its own key (2026-12-15)', P.PART_B.takes.map((x) => x.speechId).join() === 'last-five-years-v3,doing-fine-v2,natural-way-v2,dead-hand-winner');
+  }
+  // Part A's winning take as a fourth choice (Nate, 2026-12-15): a copy of this copy's take stands in for it, under its
+  // publication id and the book's speech (c13-b64), with its title, first transcript sentences and performer.
+  {
+    const W = P.PART_B.takes.find((x) => x.speechId === 'dead-hand-winner')!;
+    const [{ id: wd }] = await sql`insert into studio.voice_drafts select (jsonb_populate_record(null::studio.voice_drafts, to_jsonb(d) || jsonb_build_object('id', gen_random_uuid(), 'fid', 755466, 'speech_id', 'ephelion-c13-b64'))).* from studio.voice_drafts d where id = ${dr} returning id`;
+    await sql`insert into studio.voice_publications select (jsonb_populate_record(null::studio.voice_publications, to_jsonb(p) || jsonb_build_object('id', ${W.publicationId}::uuid, 'draft_id', ${wd}::uuid, 'fid', 755466, 'speech_id', 'ephelion-c13-b64',
+      'recipe', p.recipe || ${sql.json({ speech: { id: 'ephelion-c13-b64', title: 'The Dead Hand of Egalitarianism, and the Path of Strength' }, performer: { name: 'andryaoe.eth' }, spoken: { kind: 'improvised', sentences: [{ n: 0, text: 'The dead hand of egalitarianism and the path of strength.' }, { n: 1, text: 'All humans are equal, the schools, the posters, the songs, and everything else in Veridia is telling you.' }] } })}::jsonb))).* from studio.voice_publications p where id = ${takeId}`;
+    const j = (await (await get(NATE)).json()) as { takes: { speechId: string; title: string; line: string | null; credit?: string | null; audio: string | null }[] };
+    const w = j.takes.find((x) => x.speechId === 'dead-hand-winner');
+    check('PB. the winner\'s card: its take\'s title, its transcript\'s first sentence that isn\'t the title, and "Part A\'s winning take, by andryaoe.eth"', !!w && w.title === 'The Dead Hand of Egalitarianism, and the Path of Strength' && w.line === 'All humans are equal, the schools, the posters, the songs, and everything else in Veridia is telling you.' && w.credit === 'Part A’s winning take, by andryaoe.eth' && !!w.audio, JSON.stringify(w));
+    const lib = await Promise.all(['study', 'commercial', 'crowd'].map(async (sc) => ((await (await get(NATE, `?speech=dead-hand-winner&scene=${sc}`)).json()) as { library: { kind: string }[] }).library));
+    check('PB. the winner uses the three settings\' libraries, 12 shots of him each, and no cutaways', lib.every((l) => l.length === 12 && l.every((x) => x.kind === 'him')));
+    check('PB. ... its key is its own: the book speech it was recorded on is not a Part B choice, and a take of another speech can\'t stand in for it', (await get(NATE, '?speech=ephelion-c13-b64')).status === 404 && (await S0.partBSource(sql, 'dead-hand-winner'))?.take.title === 'The Dead Hand of Egalitarianism, and the Path of Strength');
+    const wsave = await pb.POST(as(NATE, { method: 'POST', body: JSON.stringify({ speech: 'dead-hand-winner', scene: 'study', cuts: [], shots: [{ key: 'p1', pick: 'study-wide', start: 0, end: 20 }] }) }));
+    check('PB. ... a board on it saves under its own take\'s draft, apart from the other speeches', wsave.status === 200 && (await sql`select count(*)::int n from studio.voice_boards where draft_id = ${wd} and fid = ${NATE}`)[0].n === 1);
   }
   r = await get(GARANCE, '?speech=last-five-years-v3');
   const g = (await r.json()) as { take: { audio: string; sentences: unknown[]; timeline: { seconds: number; words: unknown[] } }; scene: string; library: { id: string; url: string }[]; board: { version: number; shots: { pick: string }[] } };
