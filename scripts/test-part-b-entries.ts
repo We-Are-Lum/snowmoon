@@ -103,10 +103,10 @@ try {
   const undo = text.split('-- ===================================================================================================== D. undo')[1].split('\n').filter((l) => l.startsWith('-- ') && !/^-- (Only|exists)/.test(l)).map((l) => l.replace(/^-- ?/, '')).join('\n');
   const d1 = spawnSync(psql, ['-X', '-v', 'ON_ERROR_STOP=1', `${PG}/${DBN}`], { input: undo });
   check('D refuses while entries exist ("UNDO REFUSED"), and the table stays', d1.status !== 0 && /UNDO REFUSED/.test(`${d1.stderr}`) && (await su`select to_regclass('studio.part_b_entries') is not null as x`)[0].x, `${d1.stderr}`.slice(0, 200));
-  // Publications (NEXT_part_b_publications.sql, Nate 2026-12-15): its read-back as written, its rights, then the site's
+  // Publications (0067_part_b_publications.sql, Nate 2026-12-15): its read-back as written, its rights, then the site's
   // own publishPartB / unpublishPartB / publishedPartB through the same pool, many times over.
   {
-    const ptext = readFileSync(path.join(ROOT, 'supabase/migrations/NEXT_part_b_publications.sql'), 'utf8');
+    const ptext = readFileSync(path.join(ROOT, 'supabase/migrations/0067_part_b_publications.sql'), 'utf8');
     const pc = ptext.split('-- ===================================================================================================== C. read-back')[1].split('-- ===================================================================================================== D. undo')[0];
     const pblock = pc.split('\n').filter((l) => l.startsWith('-- ') || l === '--').map((l) => l.replace(/^-- ?/, '')).join('\n');
     const prb = spawnSync(psql, ['-X', '-v', 'ON_ERROR_STOP=1', `${PG}/${DBN}`], { input: pblock });

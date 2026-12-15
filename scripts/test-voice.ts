@@ -1854,7 +1854,7 @@ for (const id of Object.values(VOICE.models)) {
   check('PB. a storyboard someone has entered in Part B can\'t be removed (409, in words), and nothing is deleted', r.status === 409 && (await sql`select count(*)::int n from studio.voice_boards where draft_id = ${dr} and fid = ${GARANCE}`)[0].n === 3);
   r = asResponse(await S.withdrawPartB(sql, GARANCE, 'last-five-years-v3'));
   check('PB. withdrawing leaves no live entry', r.status === 200 && (await sql`select count(*)::int n from studio.part_b_entries where fid = ${GARANCE} and withdrawn_at is null`)[0].n === 0, `${r.status} ${await r.clone().text().catch(() => '')}`);
-  // Publishing (NEXT_part_b_publications; Nate, 2026-12-15): a saved board at a public page, one per person per speech.
+  // Publishing (0067_part_b_publications; Nate, 2026-12-15): a saved board at a public page, one per person per speech.
   const pubRoute = await route('part-b/publish');
   const pageSrc = readFileSync(path.join(ROOT, 'src/app/ephelion/storyboard/[id]/page.tsx'), 'utf8');
   const { partBStoryboardMetadata } = await import('../src/lib/voice/part-b-page');

@@ -146,10 +146,11 @@ export const PART_B = {
   entries: true,
   /**
    * Publishing a saved board at a public page, /ephelion/storyboard/<id> (Nate, 2026-12-15; studio.part_b_publications,
-   * supabase/migrations/NEXT_part_b_publications.sql): off on the site until Nate has applied that migration; the local
+   * supabase/migrations/0067_part_b_publications.sql): off on the site until Nate has applied that migration; the local
    * tests turn it on with the voice test switch. While it is on, the board offers Publish in place of Enter.
    */
-  publishing: false,
+  // On (Nate, 2026-12-15: 0067 applied, A, B and C with Success; "Once C passes, turn PART_B.publishing on").
+  publishing: true,
   /**
    * Who Part B is open to: off, the voice pages' own people (admins and testers, while VOICE.open is off); on, everyone
    * signed in. On only on Nate's word, after Part A closes (2026-12-11, 11:59 pm Pacific).

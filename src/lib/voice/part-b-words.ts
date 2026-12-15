@@ -16,13 +16,14 @@ export const PART_B_WORDS = {
 } as const;
 
 /**
- * Publishing a Part B storyboard (Nate, 2026-12-15): the board's Publish step and the public page. Words: DRAFT, by the
- * coding agent (Claude, a closed model by Anthropic), for Nate's reread.
+ * Publishing a Part B storyboard (Nate, 2026-12-15): the board's Publish step and the public page. Words by the coding
+ * agent (Claude, a closed model by Anthropic), reread by Nate on 2026-12-15 with two changes of his ("the pictures you
+ * chose, over the take"; the post: "My storyboard of Lord Ephelion's speech "…", in the Snowmoon challenge.").
  */
 export const PART_B_PUBLISH = {
   // The board, step 5.
   head: 'Publish your storyboard',
-  intro: 'Publishing makes a page anyone with its link can watch: your pictures over the take, your name, and each picture’s recipe. Only the version you publish is shown; everything else stays private. You can unpublish it at any time.',
+  intro: 'Publishing makes a page anyone with its link can watch: the pictures you chose, over the take, your name, and each picture’s recipe. Only the version you publish is shown; everything else stays private. You can unpublish it at any time.',
   publish: (v: number) => `Publish version ${v}`,
   saveFirst: 'Save first',
   publishedButton: 'Published',
@@ -38,7 +39,7 @@ export const PART_B_PUBLISH = {
   unpublishFailed: 'It could not be unpublished. Try again in a moment.',
   share: {
     head: 'Share your storyboard',
-    text: (speech: string) => `My storyboard of “${speech}”, as Lord Ephelion, in the Snowmoon challenge.`,
+    text: (speech: string) => `My storyboard of Lord Ephelion’s speech “${speech}”, in the Snowmoon challenge.`,
     on: (network: string) => `Post it on ${network}`,
     copy: 'Copy the storyboard’s link',
     field: 'The storyboard’s link',

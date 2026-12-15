@@ -1,7 +1,9 @@
--- NEXT_part_b_publications.sql: Part B's published storyboards (Nate, 2026-12-15: "a 'Publish your storyboard' step for
+-- 0067_part_b_publications.sql: Part B's published storyboards (Nate, 2026-12-15: "a 'Publish your storyboard' step for
 -- a saved Part B storyboard: a public page anyone with the link can watch … The person can unpublish it. Anything not
--- published stays private."). Branch part-b-publish. Unnumbered until it merges: it takes the next free number then,
--- checked against origin/main and production. NOT APPLIED. Drafted by the coding agent (Claude, a closed model by
+-- published stays private."). Branch part-b-publish. Numbered 0067 on 2026-12-15 (was NEXT_part_b_publications.sql): the next
+-- free number after main's 0066, checked against origin/main; the SQL is unchanged by the renumbering. APPLIED by the
+-- owner in production on 2026-12-15 (A, B and C each ran with Success; C raises on any failure or skip, so it passed),
+-- after his own tests of the file. Drafted by the coding agent (Claude, a closed model by
 -- Anthropic). Tested by Claude on in-memory PGlite with every migration on main (npm run test:voice, section PB) and on a
 -- real Postgres 17 (npm run test:part-b-entries, which also runs this file's read-back).
 -- Requires 0044 (studio.voice_boards), 0046 (its per-person version index voice_boards_owner_version) and 0059.
