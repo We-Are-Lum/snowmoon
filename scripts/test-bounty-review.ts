@@ -721,6 +721,16 @@ check('nothing was asked of Base but reads', writes.length === 0);
 check('no protocol errors on the test database', gate.protocolErrors().length === 0);
 await sql.end({ timeout: 1 });
 await server.stop();
+// A voice claim's take (owner, 2026-12-10: "The picture is still huge on the review page"): the player's picture is held
+// to a 16:9 frame the width of the card by the review's own stylesheet (ephelion.css isn't loaded on /admin/bounty).
+{
+  const css = readFileSync('src/styles/admin-bounty.css', 'utf8');
+  const sized = (c: string) => /\.ab-take \.eph-take-stage \{[^}]*overflow: hidden;[^}]*aspect-ratio: 16 \/ 9;[^}]*width: 100%;/.test(c) && /\.ab-take \.eph-take-stage img \{[^}]*position: absolute;[^}]*width: 100%; height: 100%; object-fit: cover;/.test(c);
+  check('take: the picture is a 16:9 frame the width of the card, never its full size', sized(css));
+  check('proof: a take picture without its frame is caught', !sized(css.replace(/\.ab-take \.eph-take-stage img \{[^}]*\}/, '')));
+  check('take: the review page draws the site\'s player (TakePlayer) inside .ab-take', /<div className="ab-live ab-post ab-take" data-state=\{t\.state\}>[\s\S]{0,300}<TakePlayer /.test(readFileSync('src/components/admin-bounty-review.tsx', 'utf8')));
+}
+
 console.log(`\n${passed} passed, ${failures.length} failed`);
 if (failures.length) {
   console.log(failures.map((f) => `  - ${f}`).join('\n'));
