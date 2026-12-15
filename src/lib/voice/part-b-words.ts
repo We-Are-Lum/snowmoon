@@ -1,7 +1,7 @@
 /**
  * Part B's sign-in prompt, its link from /ephelion and its menu items (Nate, 2026-12-13). Words by the coding agent
  * (Claude, a closed model by Anthropic). signIn, line and link: reread by Nate on 2026-12-13 ("both #322 texts are fine
- * as written"). The menu's: DRAFT, for his reread.
+ * as written"); the menu's on 2026-12-13 ("the three menu labels are fine as written").
  */
 export const PART_B_WORDS = {
   /** /storyboard/part-b to a signed-out visitor: one line above the site's sign-in. Reread 2026-12-13. */
@@ -9,8 +9,52 @@ export const PART_B_WORDS = {
   /** /ephelion, under Part A's line: one line, then the link to /storyboard/part-b. Reread 2026-12-13. */
   line: 'Part B is open: set ready-made pictures to a take the team has chosen.',
   link: 'Make a storyboard',
-  /** The menu while Part B is open (Nate, 2026-12-13): a "Challenges" heading over these two. DRAFT. */
+  /** The menu while Part B is open (Nate, 2026-12-13): a "Challenges" heading over these two. Reread 2026-12-13. */
   menuHeading: 'Challenges',
   menuPartB: 'Storyboard Lord Ephelion',
   menuPast: 'Past challenges',
+} as const;
+
+/**
+ * Publishing a Part B storyboard (Nate, 2026-12-15): the board's Publish step and the public page. Words: DRAFT, by the
+ * coding agent (Claude, a closed model by Anthropic), for Nate's reread.
+ */
+export const PART_B_PUBLISH = {
+  // The board, step 5.
+  head: 'Publish your storyboard',
+  intro: 'Publishing makes a page anyone with its link can watch: your pictures over the take, your name, and each picture’s recipe. Only the version you publish is shown; everything else stays private. You can unpublish it at any time.',
+  publish: (v: number) => `Publish version ${v}`,
+  saveFirst: 'Save first',
+  publishedButton: 'Published',
+  empty: (n: number) => `Every shot needs a picture before you publish: ${n} ${n === 1 ? 'is' : 'are'} empty.`,
+  published: (v: number) => `Version ${v} is published.`,
+  newer: (v: number) => `Your newest is version ${v}: publishing it replaces this one, at a new link.`,
+  replace: (v: number) => `Publish version ${v} in its place? The old link stops working, and the new version has its own link.`,
+  open: 'Open its page ›',
+  unpublish: 'Unpublish',
+  unpublishAsk: 'Unpublish it? Its page stops showing it, to anyone. You can publish again later, at a new link.',
+  unpublished: 'It is unpublished.',
+  failed: 'It could not be published. Try again in a moment.',
+  unpublishFailed: 'It could not be unpublished. Try again in a moment.',
+  share: {
+    head: 'Share your storyboard',
+    text: (speech: string) => `My storyboard of “${speech}”, as Lord Ephelion, in the Snowmoon challenge.`,
+    on: (network: string) => `Post it on ${network}`,
+    copy: 'Copy the storyboard’s link',
+    field: 'The storyboard’s link',
+  },
+  // The public page, /ephelion/storyboard/<id>.
+  kicker: 'Challenge · Lord Ephelion · Part B',
+  by: (name: string | null) => (name ? `A storyboard by ${name}` : 'A storyboard'),
+  made: (name: string | null) => `${name ?? 'Its maker'} chose the pictures, their order, and when each starts and ends.`,
+  take: (performer: string | null) => (performer ? `The voice is ${performer}’s take, chosen by the team.` : 'The voice is a take chosen by the team.'),
+  takeLink: 'The take ›',
+  ai: 'The pictures are ready-made with AI for this edition (GPT Image, OpenAI, a closed model). Each one’s recipe is below.',
+  play: 'Play',
+  pause: 'Pause',
+  pictures: 'The pictures',
+  recipe: 'Recipe ›',
+  make: 'Make your own storyboard ›',
+  title: (speech: string, name: string | null) => `${speech}: ${name ? `a storyboard by ${name}` : 'a storyboard'} · Snowmoon`,
+  description: 'Lord Ephelion’s speech, set to pictures, in Part B of the Snowmoon challenge.',
 } as const;

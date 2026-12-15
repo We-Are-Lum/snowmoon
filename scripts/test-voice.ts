@@ -1827,9 +1827,15 @@ for (const id of Object.values(VOICE.models)) {
   // The library is published (2026-12-11): the private route has nothing to serve, to anyone.
   r = await lr.GET(as(GARANCE, {}, 'http://localhost/api/voice/part-b/library/study-ecu'), { params: Promise.resolve({ id: 'study-ecu' }) });
   check('PB. a published library picture isn\'t served by the private route (its tile uses the public address)', r.status === 404 && (await lr.GET(as(NATE, {}, 'http://localhost/api/voice/part-b/library/x'), { params: Promise.resolve({ id: 'x' }) })).status === 404);
-  // Entering (0065_part_b_entries; on since 2026-12-11).
+  // Entering (0065_part_b_entries; on since 2026-12-11). Once publishing is on (here, with the test switch), the route
+  // answers 410 and Part B publishes instead (Nate, 2026-12-15); the entering code itself is checked by calling it.
   const en = await route('part-b/enter');
-  const enter = (fid: number, version: unknown) => en.POST(as(fid, { method: 'POST', body: JSON.stringify({ speech: 'last-five-years-v3', version }) }));
+  const S = await import('../src/lib/voice/part-b-server');
+  check('PB. with publishing on, the Enter route is closed (410, in words) and the board offers no Enter', (await en.POST(as(GARANCE, { method: 'POST', body: JSON.stringify({ speech: 'last-five-years-v3', version: 1 }) }))).status === 410
+    && (await en.DELETE(as(GARANCE, { method: 'DELETE' }, 'http://localhost/api/voice/part-b/enter?speech=last-five-years-v3'))).status === 410
+    && ((await (await get(GARANCE, '?speech=last-five-years-v3')).json()) as { entries: boolean; publishing: boolean }).entries === false);
+  const asResponse = (r: { status: number; json: unknown }) => new Response(JSON.stringify(r.json), { status: r.status, headers: { 'content-type': 'application/json' } });
+  const enter = async (fid: number, version: unknown) => asResponse(await S.enterPartB(sql, fid, { speech: 'last-five-years-v3', version }));
   await save(GARANCE, { cuts: [10], shots: [{ key: 'p1', pick: 'study-wide', start: 0, end: 10 }, { key: 'p2', pick: '', start: 10, end: 20 }] });
   {
     const gap = await enter(GARANCE, 2);
@@ -1846,8 +1852,54 @@ for (const id of Object.values(VOICE.models)) {
   // upsets the next statements).
   r = await boards.DELETE(as(GARANCE, { method: 'DELETE' }, `http://localhost/api/voice/boards?draft=${dr}`));
   check('PB. a storyboard someone has entered in Part B can\'t be removed (409, in words), and nothing is deleted', r.status === 409 && (await sql`select count(*)::int n from studio.voice_boards where draft_id = ${dr} and fid = ${GARANCE}`)[0].n === 3);
-  r = await en.DELETE(as(GARANCE, { method: 'DELETE' }, 'http://localhost/api/voice/part-b/enter?speech=last-five-years-v3'));
+  r = asResponse(await S.withdrawPartB(sql, GARANCE, 'last-five-years-v3'));
   check('PB. withdrawing leaves no live entry', r.status === 200 && (await sql`select count(*)::int n from studio.part_b_entries where fid = ${GARANCE} and withdrawn_at is null`)[0].n === 0, `${r.status} ${await r.clone().text().catch(() => '')}`);
+  // Publishing (NEXT_part_b_publications; Nate, 2026-12-15): a saved board at a public page, one per person per speech.
+  const pubRoute = await route('part-b/publish');
+  const pageSrc = readFileSync(path.join(ROOT, 'src/app/ephelion/storyboard/[id]/page.tsx'), 'utf8');
+  const { partBStoryboardMetadata } = await import('../src/lib/voice/part-b-page');
+  const farcasterWas = process.env.FARCASTER_API_URL;
+  process.env.FARCASTER_API_URL = 'http://127.0.0.1:9'; // no name lookup leaves this machine: the byline comes back empty
+  const publish = (fid: number, version: unknown) => pubRoute.POST(as(fid, { method: 'POST', body: JSON.stringify({ speech: 'last-five-years-v3', version }) }));
+  const unpublish = (fid: number) => pubRoute.DELETE(as(fid, { method: 'DELETE' }, 'http://localhost/api/voice/part-b/publish?speech=last-five-years-v3'));
+  {
+    const gap = await publish(GARANCE, 2);
+    check('PB. publish: a storyboard with an empty shot can\'t be published (400, in words)', gap.status === 400 && ((await gap.json()) as { reason?: string }).reason === 'empty');
+    check('PB. publish: refused, a version never saved or someone else\'s; signed out, 401', (await publish(GARANCE, 9)).status === 400 && (await publish(NATE, 3)).status === 400
+      && (await pubRoute.POST(new Request('http://localhost/api/voice/part-b/publish', { method: 'POST', body: '{}' }))).status === 401);
+    r = await publish(GARANCE, 1);
+    const p1 = ((await r.json()) as { published: { id: string; version: number; href: string } }).published;
+    check('PB. publish: a saved version is published at its own page, and the board says so', r.status === 200 && p1.version === 1 && p1.href === `/ephelion/storyboard/${p1.id}`
+      && ((await (await get(GARANCE, '?speech=last-five-years-v3')).json()) as { published: { id: string } | null }).published?.id === p1.id);
+    const shown = await S.publishedPartB(sql, p1.id);
+    check('PB. its page: the take\'s public audio, the speech, the shots with each picture\'s label, public address and recipe', !!shown && /audio-0-c+\.mp3/.test(shown.take.audio) && shown.title === 'The last five years'
+      && shown.shots.length === 2 && shown.shots.every((x) => /^https:\/\//.test(x.url) && !!x.recipe && !!x.label) && shown.shots[0].start === 0 && shown.shots[1].end === 20);
+    check('PB. ... someone else\'s board, or a made-up id, has no page', (await S.publishedPartB(sql, '11111111-2222-4333-8444-555555555555')) === null && (await S.publishedPartB(sql, 'not-an-id')) === null);
+    check('PB. its page (as written: the touch run renders it) shows the AI label, each picture\'s recipe link and Invented tag, the take\'s link, "Make your own", and is not-found when unpublished',
+      pageSrc.includes('<span className="pb-tag pb-tag-small">AI</span>') && pageSrc.includes('{W.recipe}') && pageSrc.includes('s.invented &&') && pageSrc.includes('href={p.take.href}') && pageSrc.includes('href="/storyboard/part-b"') && /if \(!p\) notFound\(\);/.test(pageSrc) && pageSrc.includes('partBStoryboardMetadata(p)'));
+    const meta = partBStoryboardMetadata(shown!);
+    const og = (meta.openGraph?.images as { url: string }[] | undefined)?.[0]?.url;
+    check('PB. its link preview is its own: its title, its first picture (Open Graph, X, the Farcaster card), never indexed', String(meta.title).startsWith('The last five years: a storyboard') && og === shown!.shots[0].url
+      && (meta.twitter?.images as { url: string }[] | undefined)?.[0]?.url === og && String((meta.other as Record<string, string>)['fc:miniapp']).includes(`/ephelion/storyboard/${p1.id}`) && (meta.robots as { index: boolean }).index === false);
+    r = await publish(GARANCE, 3);
+    const p3 = ((await r.json()) as { published: { id: string; version: number } }).published;
+    check('PB. publishing another version replaces it at a new link; the old link has no page; the log keeps both', r.status === 200 && p3.version === 3 && p3.id !== p1.id && (await S.publishedPartB(sql, p1.id)) === null && !!(await S.publishedPartB(sql, p3.id))
+      && (await sql`select count(*)::int n from studio.part_b_publications where fid = ${GARANCE}`)[0].n === 2 && (await sql`select count(*)::int n from studio.part_b_publications where fid = ${GARANCE} and unpublished_at is null`)[0].n === 1);
+    r = await boards.DELETE(as(GARANCE, { method: 'DELETE' }, `http://localhost/api/voice/boards?draft=${dr}`));
+    check('PB. a storyboard with a publication can\'t be removed (409), and nothing is deleted', r.status === 409 && (await sql`select count(*)::int n from studio.voice_boards where draft_id = ${dr} and fid = ${GARANCE}`)[0].n === 3);
+    r = await unpublish(GARANCE);
+    check('PB. unpublishing: its page is gone, the board says nothing is published, the row is kept', r.status === 200 && (await S.publishedPartB(sql, p3.id)) === null
+      && ((await (await get(GARANCE, '?speech=last-five-years-v3')).json()) as { published: unknown }).published === null && (await sql`select count(*)::int n from studio.part_b_publications where fid = ${GARANCE}`)[0].n === 2);
+    check('PB. ... unpublishing again, or what was never published, is 404', (await unpublish(GARANCE)).status === 404 && (await unpublish(NATE)).status === 404);
+    r = await publish(GARANCE, 3);
+    const again = ((await r.json()) as { published: { id: string } }).published;
+    check('PB. published again: a new link; the unpublished one stays unpublished', r.status === 200 && again.id !== p3.id && (await S.publishedPartB(sql, p3.id)) === null);
+    await sql`update studio.voice_publications set hidden_at = now(), hidden_by = ${GARANCE}, hidden_role = 'moderator' where id = ${takeId}`;
+    check('PB. a hidden take takes its published storyboards\' pages down too', (await S.publishedPartB(sql, again.id)) === null);
+    await sql`update studio.voice_publications set hidden_at = null, hidden_by = null, hidden_role = null where id = ${takeId}`;
+  }
+  if (farcasterWas === undefined) delete process.env.FARCASTER_API_URL;
+  else process.env.FARCASTER_API_URL = farcasterWas;
   await sql`update studio.voice_publications set hidden_at = now(), hidden_by = ${GARANCE}, hidden_role = 'moderator' where id = ${takeId}`;
   check('PB. a hidden take closes Part B on it', (await get(NATE, '?speech=last-five-years-v3')).status === 404);
   await sql`update studio.voice_publications set taken_down_at = now() where id = ${takeId}`;

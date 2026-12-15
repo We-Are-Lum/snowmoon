@@ -472,29 +472,74 @@ try {
       await page.evaluate(`document.querySelector('audio.pb-audio').pause()`);
       await page.getByRole('button', { name: 'Save', exact: true }).tap();
       await page.getByRole('button', { name: /^Saved \(v/ }).waitFor({ timeout: 15_000 }).catch(() => (log.saved = 'not saved'));
-      const enterBtn = page.getByRole('button', { name: /^Enter version/ });
-      await enterBtn.scrollIntoViewIfNeeded();
-      await enterBtn.tap();
-      await page.getByText(/is entered\./).waitFor({ timeout: 15_000 }).catch(() => (log.entered = 'not entered'));
-      log.enteredLine = await page.locator('.pb-note').first().innerText().catch(() => '');
-      await shot('pb-15-step3-entered');
-      await page.getByRole('button', { name: 'Withdraw it' }).tap();
-      await page.getByText(/^Entering sends your saved storyboard/).waitFor({ timeout: 15_000 }).catch(() => (log.withdrawn = 'not withdrawn'));
-      await page.getByRole('button', { name: /^Enter version/ }).tap();
-      await page.getByText(/is entered\./).waitFor({ timeout: 15_000 }).catch(() => (log.enteredAgain = 'not entered again'));
-      log.enteredAgainLine = await page.locator('.pb-note').first().innerText().catch(() => '');
-      await shot('pb-16-step3-entered-again', true);
+      // Publish (Nate, 2026-12-15; Enter before): the card, the page's link, Share; then the page itself, signed out, by
+      // touch: it plays, the pictures change with the take, each picture's recipe; then Unpublish takes it down.
+      page.on('dialog', (dl) => void dl.accept());
+      const pubBtn = page.getByRole('button', { name: /^Publish version/ });
+      await pubBtn.scrollIntoViewIfNeeded();
+      log.publishIntro = await page.locator('[data-slot="part-b-publish"] p.pb-small').first().innerText().catch(() => '');
+      await shot('pb-15-publish-card');
+      await pubBtn.tap();
+      await page.getByText(/is published\./).waitFor({ timeout: 15_000 }).catch(() => (log.published = 'not published'));
+      log.publishedLine = await page.locator('[data-slot="part-b-publish"] .pb-note').innerText().catch(() => '');
+      const href = (await page.locator('[data-slot="part-b-publish"] .pb-note a').getAttribute('href').catch(() => null)) ?? '';
+      log.href = href;
+      log.share = await page.locator('[data-slot="share-take"] a, [data-slot="share-take"] button').allInnerTexts().catch(() => []);
+      await page.locator('[data-slot="part-b-publish"]').scrollIntoViewIfNeeded();
+      await shot('pb-16-published-card');
+      {
+        const so = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: w, height: h }, hasTouch: true });
+        await so.addInitScript(() => localStorage.setItem('snowmoon.intro-seen', 'v2'));
+        await so.route('**/api/chat/status', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ready":false}' }));
+        const sp = await so.newPage();
+        const soErrors: string[] = [];
+        sp.on('pageerror', (e) => soErrors.push(String(e)));
+        await sp.goto(`${url}${href}`);
+        await sp.locator('[data-slot="part-b-published"]').waitFor({ timeout: 30_000 }).catch(() => (log.page = 'no published page'));
+        log.pageHead = await sp.locator('[data-slot="part-b-published"] .pb-kicker, [data-slot="part-b-published"] h1, [data-slot="part-b-published"] .pb-meta').allInnerTexts();
+        log.pageMeta = await sp.evaluate(() => ({ og: document.querySelector('meta[property="og:image"]')?.getAttribute('content'), title: document.title, fc: !!document.querySelector('meta[name="fc:miniapp"]'), x: document.querySelector('meta[name="twitter:image"]')?.getAttribute('content') }));
+        await sp.waitForTimeout(800);
+        await sp.screenshot({ path: name('pb-17-public-page') });
+        shots.push(name('pb-17-public-page'));
+        const before = await sp.locator('.pbp-stage img.pbp-on').getAttribute('src');
+        await sp.locator('[data-slot="part-b-play"]').tap();
+        await sp.waitForTimeout(1500);
+        // Tap the bar near the end: the picture there shows.
+        const bar = await sp.locator('.pbp-bar').boundingBox();
+        if (bar) await sp.touchscreen.tap(bar.x + bar.width * 0.95, bar.y + bar.height / 2);
+        await sp.waitForTimeout(600);
+        log.playing = await sp.evaluate(() => { const a = document.querySelector('[data-slot="part-b-player"] audio') as HTMLAudioElement; return { t: Math.round(a.currentTime * 10) / 10, paused: a.paused }; });
+        log.pictureChanged = before !== (await sp.locator('.pbp-stage img.pbp-on').getAttribute('src'));
+        log.said = await sp.locator('.pbp-said').innerText();
+        await sp.screenshot({ path: name('pb-18-public-playing') });
+        shots.push(name('pb-18-public-playing'));
+        await sp.locator('[data-slot="part-b-play"]').tap();
+        log.lines = await sp.locator('[data-slot="part-b-published"] > p.pb-small').allInnerTexts();
+        log.pictures = await sp.locator('[data-slot="part-b-pictures"] li').count();
+        log.recipes = await sp.locator('[data-slot="part-b-pictures"] a', { hasText: 'Recipe' }).count();
+        await sp.locator('[data-slot="part-b-pictures"]').scrollIntoViewIfNeeded();
+        await sp.screenshot({ path: name('pb-19-public-pictures') });
+        shots.push(name('pb-19-public-pictures'));
+        // Unpublished from the board: the page is gone for everyone.
+        await page.getByRole('button', { name: 'Unpublish' }).tap();
+        await page.getByText(/^It is unpublished\./).waitFor({ timeout: 15_000 }).catch(() => (log.unpublished = 'not unpublished'));
+        await shot('pb-20-unpublished');
+        const gone = await sp.goto(`${url}${href}`);
+        log.afterUnpublish = { status: gone?.status(), page: await sp.locator('[data-slot="part-b-published"]').count() };
+        log.publicErrors = soErrors.length ? soErrors.join(' | ') : 'none';
+        await so.close();
+      }
       // The link from /ephelion (Nate, 2026-12-13), tapped: it opens Part B on the Speech step.
       await page.goto(`${url}/ephelion`);
       const pbLink = page.locator('[data-slot="part-b-link"]');
       await pbLink.waitFor({ timeout: 30_000 });
       await pbLink.scrollIntoViewIfNeeded();
       log.ephelionLink = await pbLink.innerText();
-      await shot('pb-17-ephelion-link');
+      await shot('pb-21-ephelion-link');
       await pbLink.locator('a').tap();
       await page.locator('[data-speech-card]').first().waitFor({ timeout: 30_000 }).catch(() => (log.linkOpened = 'Part B did not open'));
       log.linkLanded = new URL(page.url()).pathname;
-      await shot('pb-18-from-link');
+      await shot('pb-22-from-link');
       for (const [k, v] of Object.entries(log)) console.log(`partb: ${k}`, JSON.stringify(v));
       console.log('partb', errors.length ? `page errors: ${errors.join(' | ')}` : 'no page errors');
       await ctx.close();
@@ -515,7 +560,7 @@ try {
         soLog.promptText = await prompt.locator('h1, p.pb-kicker, p.pb-small').allInnerTexts().catch(() => []);
         soLog.buttons = await prompt.locator('.signin-choice-btn').allInnerTexts().catch(() => []);
         soLog.notFound = await sp.getByText(/could not be found|404/i).count();
-        await soShot('pb-19-signed-out');
+        await soShot('pb-23-signed-out');
         await sp.goto(`${url}/ephelion`);
         await sp.locator('.vr-signin').waitFor({ timeout: 30_000 }).catch(() => (soLog.ephelion = 'no sign-in'));
         soLog.ephelionSignedOutHasLink = await sp.locator('[data-slot="part-b-link"]').count();
@@ -528,7 +573,7 @@ try {
         await sp.locator('[data-speech-card]').first().waitFor({ timeout: 30_000 }).catch(() => (soLog.afterSignIn = 'Part B did not open'));
         soLog.afterSignInPath = new URL(sp.url()).pathname;
         soLog.afterSignInCards = await sp.locator('[data-speech-card]').count();
-        await soShot('pb-20-signed-in-in-place');
+        await soShot('pb-24-signed-in-in-place');
         for (const [k, v] of Object.entries(soLog)) console.log(`partb signed out: ${k}`, JSON.stringify(v));
         console.log('partb signed out', soErrors.length ? `page errors: ${soErrors.join(' | ')}` : 'no page errors');
         await so.close();
