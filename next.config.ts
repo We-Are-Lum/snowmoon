@@ -94,6 +94,8 @@ const nextConfig: NextConfig = {
     '/api/voice/takes': ['./node_modules/ffmpeg-static/ffmpeg'],
     '/api/voice/part-b/publish': ['./node_modules/ffmpeg-static/ffmpeg'],
     '/api/voice/video': ['./node_modules/ffmpeg-static/ffmpeg'],
+    // The videos made after the fact, from /admin/videos (2026-12-16).
+    '/api/admin/videos': ['./node_modules/ffmpeg-static/ffmpeg'],
     '/api/moderate': ['./node_modules/ffmpeg-static/ffmpeg'],
     '/api/images/**': ['./node_modules/ffmpeg-static/ffmpeg'],
     // The owner's image review reads each job's characters (their sheets and facts) on request.
