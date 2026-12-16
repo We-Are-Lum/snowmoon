@@ -324,32 +324,39 @@ export async function cardOf(sql: Sql, group: string, t: Target): Promise<{ kind
   return { kind: tt.kind, label: tt.label, versions };
 }
 
-/** Per Design and per Study of the group: its card's newest Version not removed, and the notes on its card not answered. */
+/** Per Design and per Study of the group: its card's newest Version not removed, and the asks on its card not answered. */
 export async function cardSummaries(sql: Sql, group: string) {
-  const rows = await sql<{ item_id: string | null; board_id: string | null; n: number | null; open_notes: number }[]>`
+  const rows = await sql<{ item_id: string | null; board_id: string | null; n: number | null; open_asks: number }[]>`
     select c.item_id, c.board_id,
       max(c.n) filter (where c.removed_at is null) as n,
       (select count(*)::int from studio.group_notes nt join studio.group_card_versions c2 on c2.id = nt.card_version_id
         where c2.group_key = ${group} and c2.item_id is not distinct from c.item_id and c2.board_id is not distinct from c.board_id
-          and not exists (select 1 from studio.group_card_answers a where a.note_id = nt.id)) as open_notes
+          and nt.kind in ('change', 'question') and not exists (select 1 from studio.group_card_answers a where a.note_id = nt.id)) as open_asks
     from studio.group_card_versions c where c.group_key = ${group} group by c.item_id, c.board_id`;
   return {
-    designs: new Map(rows.filter((r) => r.item_id).map((r) => [n(r.item_id)!, { n: r.n, openNotes: r.open_notes }])),
-    studies: new Map(rows.filter((r) => r.board_id).map((r) => [n(r.board_id)!, { n: r.n, openNotes: r.open_notes }])),
+    designs: new Map(rows.filter((r) => r.item_id).map((r) => [n(r.item_id)!, { n: r.n, openAsks: r.open_asks }])),
+    studies: new Map(rows.filter((r) => r.board_id).map((r) => [n(r.board_id)!, { n: r.n, openAsks: r.open_asks }])),
   };
 }
 
-/** Notes on cards not yet answered by a later card Version: what an agent works from, marked as about the card. */
+/**
+ * The open list's notes on cards, by the picture notes' rule (Nate, 2026-12-16, answer (a); store.ts openNotes): an
+ * ask (Ask for a change, Question) until a later card Version answers it; a Note while its card Version is the card's
+ * newest (removed or not), marked as a Note. Each marked as about the card.
+ */
 export async function openCardNotes(sql: Sql, group: string) {
   const rows = await sql<{ id: string; card_version_id: string; n: number; item_id: string | null; board_id: string | null; label: string; board_title: string; person: string; body: string; kind: string; created_at: Date }[]>`
     select nt.id, nt.card_version_id, c.n, c.item_id, c.board_id, coalesce(i.label, b.title) as label, b.title as board_title, nt.person, nt.body, nt.kind, nt.created_at
     from studio.group_notes nt join studio.group_card_versions c on c.id = nt.card_version_id
     left join studio.group_items i on i.id = c.item_id
     join studio.group_boards b on b.id = coalesce(i.board_id, c.board_id)
-    where c.group_key = ${group} and not exists (select 1 from studio.group_card_answers a where a.note_id = nt.id)
-    order by nt.created_at`;
+    where c.group_key = ${group} and (
+      (nt.kind in ('change', 'question') and not exists (select 1 from studio.group_card_answers a where a.note_id = nt.id))
+      or (nt.kind not in ('change', 'question') and c.n = (select max(c2.n) from studio.group_card_versions c2
+        where (c.item_id is not null and c2.item_id = c.item_id) or (c.board_id is not null and c2.board_id = c.board_id))))
+    order by nt.created_at, nt.id`;
   return rows.map((r) => ({
-    id: n(r.id)!, about: 'card' as const, card: `card v${r.n}`, cardVersionId: n(r.card_version_id)!, cardN: r.n,
+    id: n(r.id)!, about: 'card' as const, ask: r.kind === 'change' || r.kind === 'question', card: `card v${r.n}`, cardVersionId: n(r.card_version_id)!, cardN: r.n,
     ...(r.item_id ? { itemId: n(r.item_id)!, item: r.label } : { studyId: n(r.board_id)!, study: r.label }),
     board: r.board_title, person: n(r.person)!, body: r.body, kind: r.kind, createdAt: r.created_at,
   }));

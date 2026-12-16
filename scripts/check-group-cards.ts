@@ -76,7 +76,7 @@ const floors = async (p: Page, width: number, where: string) => {
   await arena.locator('.gr-cardp').waitFor();
   ok('the Study shows its own card at the top: its summary and its link', /\(demo\) The arena, its pods and the hologram sheets/.test(await arena.locator('.gr-cardp').innerText()) && await arena.locator('.gr-cardp a.gr-cardv-link').isVisible());
   const podTile = arena.locator('.gr-card', { hasText: 'Pod' }).first();
-  ok('the Pod\'s tile says "Card v2" and that one note on its card is open', /Card v2/i.test(await podTile.innerText()) && /1 on the card/.test(await podTile.innerText()), await podTile.innerText());
+  ok('the Pod\'s tile says "Card v2" and that one ask on its card is open', /Card v2/i.test(await podTile.innerText()) && /1 open ask on the card/.test(await podTile.innerText()), await podTile.innerText());
   await shot(page, 'study-card');
   await podTile.click();
   await page.locator('.gr-viewer').waitFor();

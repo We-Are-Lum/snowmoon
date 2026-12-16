@@ -18,9 +18,9 @@ import '../../styles/groups.css';
  * screen: Scene and Study, Shot and Design, Version, Run.
  */
 type Shown = { id: number; n: number; width: number | null; height: number | null } | null;
-/** A Design's or a Study's card on the group's page: its newest Version not removed (n), and notes on it not answered. */
-type CardSum = { n: number | null; openNotes: number } | null;
-export type Item = { id: number; kind: 'shot' | 'design'; label: string; versions: number; shown: Shown; picked: boolean; openNotes: number; marked: boolean; card?: CardSum };
+/** A Design's or a Study's card on the group's page: its newest Version not removed (n), and the asks on it not answered. */
+type CardSum = { n: number | null; openAsks: number } | null;
+export type Item = { id: number; kind: 'shot' | 'design'; label: string; versions: number; shown: Shown; picked: boolean; openAsks: number; marked: boolean; card?: CardSum };
 export type Board = { id: number; kind: 'scene' | 'study'; title: string; items: Item[]; card?: CardSum };
 type Run = { id: number; changes: { change: string; notes: number[] }[]; capUsd: number; costUsd: number; overCap: boolean; calls: number; approvedWords: string; agentName: string | null; madeAt: string; versions: number };
 type Upload = { id: number; key: string; credit: string; madeHow: string; status: string; uploadedBy: number; width: number; height: number; createdAt: string; url: string | null; recipeComplete: boolean; frozen: boolean; canEdit: boolean };
@@ -44,6 +44,9 @@ type RunData = { id: number; changes: { change: string; notes: number[] }[]; cap
   capApprovedAt: string | null; stoppedAt: string | null; heldUsd: number; leftUsd: number; lead: boolean; versions: { id: number; n: number; itemId: number; label: string; width: number; height: number; costUsd: number }[] };
 
 export const who = (person: number) => (WORKING_GROUPS.handles[person] ? `@${WORKING_GROUPS.handles[person]}` : `person ${person}`);
+/** A note's kind in words; only an ask (Ask for a change, Question) is open until answered. */
+export const NOTE_WORDS: Record<string, string> = { note: 'Note', change: 'Ask for a change', question: 'Question', keep: 'Looks right', answer: 'Answer' };
+export const isAsk = (kind: string) => kind === 'change' || kind === 'question';
 export const usd = (n: number) => `$${n.toFixed(n < 1 ? 3 : 2)}`;
 const BOARD = { scene: 'Scene', study: 'Study' } as const;
 const ITEM = { shot: 'Shot', design: 'Design' } as const;
@@ -231,9 +234,10 @@ function BoardView({ group, board, lead, me, open, links, onChange, onOpen }: { 
               {i.shown && <span>v{i.shown.n}</span>}
               {i.picked && <span className="gr-tag" data-kind="pick">Picked</span>}
               {i.marked && <span className="gr-tag" data-kind="earlier">Made with an earlier pick</span>}
-              {i.openNotes > 0 && <span>{i.openNotes} open note{i.openNotes === 1 ? '' : 's'}</span>}
+              {/* Asks only (Ask for a change, Question) until answered; a Note is not an ask (Nate, 2026-12-16). */}
+              {i.openAsks > 0 && <span>{i.openAsks} open ask{i.openAsks === 1 ? '' : 's'}</span>}
               {i.card?.n ? <span className="gr-tag" data-kind="card">Card v{i.card.n}</span> : null}
-              {i.card && i.card.openNotes > 0 && <span>{i.card.openNotes} on the card</span>}
+              {i.card && i.card.openAsks > 0 && <span>{i.card.openAsks} open ask{i.card.openAsks === 1 ? '' : 's'} on the card</span>}
             </span>
           </button>
         ))}
@@ -445,7 +449,7 @@ function VersionView({ group, v, label, picked, lead, me, large, onChange, onVie
                 <li key={n.id}>
                   <p>{n.body}</p>
                   <span className="gr-note-by">
-                    {who(n.person)} · {n.kind}{n.answeredBy ? <> · answered in v{n.answeredBy}</> : <> · open</>}
+                    {who(n.person)} · {NOTE_WORDS[n.kind] ?? n.kind}{isAsk(n.kind) ? (n.answeredBy ? <> · answered in v{n.answeredBy}</> : <> · open</>) : null}
                     {n.person === me && <button className="gr-link-btn" onClick={async () => { await send(`/api/groups/${group}/notes/${n.id}`, 'DELETE'); onChange(); }}>Delete</button>}
                   </span>
                 </li>

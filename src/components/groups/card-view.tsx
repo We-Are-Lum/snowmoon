@@ -161,7 +161,7 @@ function CardNotes({ group, v, me, onChange }: { group: string; v: CardV; me: nu
             <li key={x.id}>
               <p>{x.body}</p>
               <span className="gr-note-by">
-                {who(x.person)} · {KIND_WORDS[x.kind] ?? x.kind}{x.answeredBy ? <> · answered in card v{x.answeredBy}</> : <> · open</>}
+                {who(x.person)} · {KIND_WORDS[x.kind] ?? x.kind}{x.kind === 'change' || x.kind === 'question' ? (x.answeredBy ? <> · answered in card v{x.answeredBy}</> : <> · open</>) : null}
                 {x.person === me && <button type="button" className="gr-link-btn" onClick={async () => { await send(`/api/groups/${group}/notes/${x.id}`, 'DELETE'); onChange(); }}>Delete</button>}
               </span>
             </li>

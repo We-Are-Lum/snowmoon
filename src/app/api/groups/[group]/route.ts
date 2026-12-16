@@ -22,7 +22,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ grou
     group: { key: g.key, name: g.name, lead: g.lead, members: g.members }, role, me: person,
     uploads: { ...uploadsOpen(group), agreement: UPLOAD_AGREEMENT },
     models: WORKING_GROUPS.models,
-    // Each Design's and Study's card: its newest Version not removed, and the notes on it not yet answered.
+    // Each Design's and Study's card: its newest Version not removed, and the asks on it not yet answered.
     boards: o.boards.map((b) => ({ ...b, card: b.kind === 'study' ? cards.studies.get(b.id) ?? null : null, items: b.items.map((i) => ({ ...i, card: i.kind === 'design' ? cards.designs.get(i.id) ?? null : null })) })),
     runs: o.runs,
     uploadList: o.uploads.map((u) => ({ ...u, url: u.status === 'live' ? uploadUrl(u.key) : null, canEdit: !u.frozen && u.status === 'live' && (u.uploadedBy === person || role === 'lead') })),

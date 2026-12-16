@@ -215,9 +215,39 @@ check('R20b a Version that changes its own earlier Version is not marked', pv!.v
 check('R21 another group can\'t read this item', (await S.itemView(W, 'other', pod)) === null);
 const ov1 = await S.overview(W, 'ep1');
 const podCard = ov1.boards.find((b) => b.id === study)!.items.find((i) => i.id === pod)!;
-check('R22 the overview shows the pick, the open notes and the mark', podCard.picked && podCard.shown?.n === 3 && podCard.openNotes === 1 && ov1.boards.find((b) => b.id === study)!.items.find((i) => i.id === clothes)!.marked);
+check('R22 the overview shows the pick, the open asks and the mark', podCard.picked && podCard.shown?.n === 3 && podCard.openAsks === 1 && ov1.boards.find((b) => b.id === study)!.items.find((i) => i.id === clothes)!.marked);
 check('R23 a pick of another group\'s Version is refused', await throws(() => S.pickVersion(W, 'other', v1.id, OTHER_LEAD), /no such Version/));
 check('R24 a member deletes only their own note', await throws(() => S.deleteNote(W, 'ep1', n1, NATE), /no note of yours/) && !(await throws(() => S.deleteNote(W, 'ep1', n2, NATE))));
+// The open list (Nate, 2026-12-16, his answer (a)): a Note is not an open ask, but it isn't dropped: it is listed, marked
+// as a Note, while its Version is the newest; once a newer Version exists it leaves by itself. Asks stay until answered.
+{
+  const ob = await S.createBoard(W, 'ep1', 'study', 'Open list (test)', NATE);
+  const lens = await S.createItem(W, 'ep1', ob, 'Lens', NATE);
+  let shade = 0;
+  const draw = async (parentId: number | null, answers: number[] = []) => S.addVersion(W, 'ep1', { itemId: lens, runId: null, parentId, source: 'code', image: await F.saveVersionImage('ep1', await png(32, 32, ['#1a2b3c', '#2b3c4d', '#3c4d5e', '#4d5e6f'][shade++])), recipe: codeRecipe, costUsd: 0, directedBy: NATE, agentId: null, agentName: 'Claude', refs: [], answers });
+  const l1 = await draw(null), l2 = await draw(l1.id);
+  const nOld = await S.addNote(W, 'ep1', l1.id, GARANCE, 'The first one had better light.', 'note');
+  const qOld = await S.addNote(W, 'ep1', l1.id, GARANCE, 'Why is the rim thinner?', 'question');
+  const nNew = await S.addNote(W, 'ep1', l2.id, GARANCE, 'Love this one.', 'note');
+  const cNew = await S.addNote(W, 'ep1', l2.id, NATE, 'A brass rim.', 'change');
+  let open = await S.openNotes(W, 'ep1');
+  const at = (id: number) => open.find((x) => x.id === id);
+  const o1 = (l: typeof open) => l.find((x) => x.id === nNew)?.kind === 'note' && l.find((x) => x.id === nNew)?.ask === false && !l.some((x) => x.id === nOld);
+  const first = open;
+  check('OL1 a Note on the newest Version is on the open list, marked as a Note, not an ask; a Note on an older Version is not', o1(first));
+  proof('OL1 catches an open list that drops Notes, or keeps one on an older Version', !o1(first.filter((x) => x.ask)) && !o1([...first, { ...first.find((x) => x.id === nNew)!, id: nOld }]));
+  check('OL2 asks are on it, on any Version, marked as asks', at(qOld)?.ask === true && at(cNew)?.ask === true);
+  const tile = (await S.overview(W, 'ep1')).boards.find((b) => b.id === ob)!.items.find((i) => i.id === lens)!;
+  check('OL3 the group page counts open asks only: two, the Notes not among them', tile.openAsks === 2);
+  const l3 = await draw(l2.id, [cNew]);
+  open = await S.openNotes(W, 'ep1');
+  check('OL4 once a newer Version exists, the Note on the older one leaves by itself; the unanswered question stays; the answered ask goes', !at(nNew) && !!at(qOld) && !at(cNew));
+  await draw(l3.id, [qOld]);
+  open = await S.openNotes(W, 'ep1');
+  check('OL5 the question leaves only when a Version answers it', !at(qOld));
+  check('OL6 nothing is dropped: every note is still on its Version\'s page', (await S.itemView(W, 'ep1', lens))!.versions.flatMap((v) => v.notes.map((x) => x.id)).sort().join() === [nOld, qOld, nNew, cNew].sort().join());
+}
+
 // Review links
 const link = await S.createReviewLink(W, 'ep1', { kind: 'board', id: study }, NATE);
 check('R25 only the token\'s hash is kept', (await sql`select count(*)::int as n from studio.group_review_links where token_sha256 = ${link.token}`)[0].n === 0 && /^[A-Za-z0-9_-]{32}$/.test(link.token));

@@ -306,6 +306,26 @@ const cnote = await C.addCardNote(W, 'ep1', newest.id, NATE, 'Say where the lens
   check('N9 a member deletes only their own note on a card', /no note of yours/.test(await errorOf(() => S.deleteNote(W, 'ep1', cnote, GARANCE))) && !(await throws(() => S.deleteNote(W, 'ep1', cnote, NATE))));
 }
 
+// --- The open list on cards (Nate, 2026-12-16, answer (a)): Notes while their card Version is newest; asks until answered --
+{
+  const d = await S.createItem(W, 'ep1', study, 'Open-list design', NATE);
+  const k1 = await C.addCard(W, 'ep1', { design: d }, { origin: 'invented', story: 'First.' }, { person: NATE });
+  const noteOld = await C.addCardNote(W, 'ep1', k1.id, GARANCE, 'Nice start.', 'note');
+  const askOld = await C.addCardNote(W, 'ep1', k1.id, GARANCE, 'Is it from the book?', 'question');
+  const k2 = await C.addCard(W, 'ep1', { design: d }, { origin: 'invented', story: 'Second.' }, { person: NATE }, k1.id);
+  const noteNew = await C.addCardNote(W, 'ep1', k2.id, GARANCE, 'Better.', 'note');
+  let open = await C.openCardNotes(W, 'ep1');
+  const has = (id: number) => open.find((x) => x.id === id);
+  check('CO1 a Note on the card\'s newest Version is listed, about the card, marked as a Note; one on an older card Version is not', has(noteNew)?.ask === false && has(noteNew)?.about === 'card' && has(noteNew)?.kind === 'note' && !has(noteOld));
+  check('CO2 a question on an older card Version stays listed until a card Version answers it', has(askOld)?.ask === true);
+  const sum = (await C.cardSummaries(W, 'ep1')).designs.get(d);
+  check('CO3 the group page counts open asks on the card only (one; the Notes are not asks)', sum?.openAsks === 1 && sum.n === 2);
+  await C.addCard(W, 'ep1', { design: d }, { origin: 'invented', story: 'Third.' }, { person: NATE }, k2.id, [askOld]);
+  open = await C.openCardNotes(W, 'ep1');
+  check('CO4 a newer card Version: the Note leaves by itself; the answered question leaves too; both stay on their card Versions', !has(noteNew) && !has(askOld)
+    && (await C.cardOf(W, 'ep1', { design: d })).versions.flatMap((v) => v.notes.map((x) => x.id)).sort().join() === [noteOld, askOld, noteNew].sort().join());
+}
+
 // --- No spending, no picture changed, nothing fetched ------------------------------------------------------------------
 check('S1 writing, removing and noting cards made no Run, hold, paid call or cost, and changed no picture or pick', (await money()) === money0, `${money0} → ${await money()}`);
 check('S2 it all worked with no gateway credential set', !process.env.AI_GATEWAY_API_KEY);
@@ -349,9 +369,9 @@ check('S5 links open in a new tab with noopener, noreferrer and no referrer', /r
   check('A7 a member\'s note on a card through the route', n.status === 200);
   const it = (await (await item.GET(req(`/api/groups/ep1/items/${l1}`, GARANCE), P({ group: 'ep1', item: String(l1) }))).json()) as { card: { n: number }[] | null };
   const itShot = (await (await item.GET(req(`/api/groups/ep1/items/${shot}`, GARANCE), P({ group: 'ep1', item: String(shot) }))).json()) as { card: unknown };
-  const gr = (await (await grp.GET(req('/api/groups/ep1', GARANCE), P({ group: 'ep1' }))).json()) as { me: number; boards: { title: string; card: unknown; items: { label: string; card: { n: number; openNotes: number } | null }[] }[] };
+  const gr = (await (await grp.GET(req('/api/groups/ep1', GARANCE), P({ group: 'ep1' }))).json()) as { me: number; boards: { title: string; card: unknown; items: { label: string; card: { n: number; openAsks: number } | null }[] }[] };
   const l1Card = gr.boards.find((b) => b.title === 'Items and tech')?.items.find((i) => i.label === 'L1-lens-forms')?.card;
-  check('A8 a Design\'s page carries its card; a Shot\'s has none; the group page names each card Version and its open notes', Array.isArray(it.card) && it.card.length >= 7 && itShot.card === null && gr.me === GARANCE && !!l1Card?.n && l1Card.openNotes >= 1);
+  check('A8 a Design\'s page carries its card; a Shot\'s has none; the group page names each card Version and its open asks', Array.isArray(it.card) && it.card.length >= 7 && itShot.card === null && gr.me === GARANCE && !!l1Card?.n && l1Card.openAsks >= 1);
   // Agent credentials on the members' routes: refused, nothing written.
   const { createKey } = await import('../src/lib/agents/accounts');
   const key = (await createKey(NATE, 'Claude', 1)).key;

@@ -27,13 +27,13 @@ export const NOTE_KINDS = ['note', 'change', 'question', 'answer'] as const;
 export async function overview(sql: Sql, group: string) {
   const boards = await sql<{ id: string; kind: string; title: string; created_at: Date }[]>`
     select id, kind, title, created_at from studio.group_boards where group_key = ${group} order by kind desc, created_at`;
-  const items = await sql<{ id: string; board_id: string; kind: string; label: string; versions: number; shown_id: string | null; shown_n: number | null; picked: boolean; open_notes: number; marked: boolean; width: number | null; height: number | null }[]>`
+  const items = await sql<{ id: string; board_id: string; kind: string; label: string; versions: number; shown_id: string | null; shown_n: number | null; picked: boolean; open_asks: number; marked: boolean; width: number | null; height: number | null }[]>`
     select i.id, i.board_id, i.kind, i.label,
       (select count(*)::int from studio.group_versions v where v.item_id = i.id) as versions,
       coalesce(cp.version_id, lv.id) as shown_id, coalesce(pv.n, lv.n) as shown_n, cp.version_id is not null as picked,
       coalesce(pv.width, lv.width) as width, coalesce(pv.height, lv.height) as height,
       (select count(*)::int from studio.group_notes nt join studio.group_versions v2 on v2.id = nt.version_id
-        where v2.item_id = i.id and not exists (select 1 from studio.group_version_answers a where a.note_id = nt.id)) as open_notes,
+        where v2.item_id = i.id and nt.kind in ('change', 'question') and not exists (select 1 from studio.group_version_answers a where a.note_id = nt.id)) as open_asks,
       exists (select 1 from studio.group_earlier_picks e where e.version_id = coalesce(cp.version_id, lv.id)) as marked
     from studio.group_items i
     join studio.group_boards b on b.id = i.board_id
@@ -53,7 +53,7 @@ export async function overview(sql: Sql, group: string) {
   return {
     boards: boards.map((b) => ({ id: n(b.id)!, kind: b.kind as 'scene' | 'study', title: b.title, items: items.filter((i) => i.board_id === b.id).map((i) => ({
       id: n(i.id)!, kind: i.kind as 'shot' | 'design', label: i.label, versions: i.versions, shown: i.shown_id ? { id: n(i.shown_id)!, n: i.shown_n!, width: i.width, height: i.height } : null,
-      picked: i.picked, openNotes: i.open_notes, marked: i.marked })) })),
+      picked: i.picked, openAsks: i.open_asks, marked: i.marked })) })),
     runs: runs.map((r) => ({ id: n(r.id)!, changes: r.changes, capUsd: Number(r.cap_usd), costUsd: Number(r.cost_usd), overCap: r.over_cap, calls: r.calls, approvedWords: r.approved_words, agentName: r.agent_name, madeAt: r.made_at, versions: r.versions })),
     uploads: uploads.map((u) => ({ id: n(u.id)!, key: u.media_key, credit: u.credit, madeHow: u.made_how, status: u.status, uploadedBy: n(u.uploaded_by)!, width: u.width, height: u.height, createdAt: u.created_at, recipeComplete: u.recipe_complete, frozen: u.frozen })),
   };
@@ -319,14 +319,25 @@ export async function addVersion(sql: Sql, group: string, a: { itemId: number; r
   return { id: n(v.id)!, n: v.n };
 }
 
-/** Notes on pictures not yet answered by any Version: what the agent works from (notes on cards: cards.ts, openCardNotes). */
+/** The kinds of note that ask for something: "Ask for a change" and "Question". Every other kind is a Note. */
+export const ASK_KINDS = ['change', 'question'] as const;
+
+/**
+ * The open list: what the agent works from (Nate, 2026-12-16, his answer (a): "plain Notes are not open asks, but they
+ * are not dropped either"). An ask stays on it until a Version answers it. A Note (any other kind) is on it, marked as
+ * a Note, while its Version is the newest of its Shot or Design; once a newer Version exists it counts as seen and
+ * leaves the list by itself. Nothing is stored for this: it follows from each note's kind and its Version's number.
+ * Notes on pictures here; notes on cards: cards.ts, openCardNotes, by the same rule.
+ */
 export async function openNotes(sql: Sql, group: string) {
   const rows = await sql<{ id: string; version_id: string; n: number; item_id: string; label: string; board_title: string; person: string; body: string; kind: string; created_at: Date }[]>`
     select nt.id, nt.version_id, v.n, v.item_id, i.label, b.title as board_title, nt.person, nt.body, nt.kind, nt.created_at
     from studio.group_notes nt join studio.group_versions v on v.id = nt.version_id join studio.group_items i on i.id = v.item_id join studio.group_boards b on b.id = i.board_id
-    where b.group_key = ${group} and not exists (select 1 from studio.group_version_answers a where a.note_id = nt.id)
-    order by nt.created_at`;
-  return rows.map((r) => ({ id: n(r.id)!, about: 'picture' as const, versionId: n(r.version_id)!, versionN: r.n, itemId: n(r.item_id)!, item: r.label, board: r.board_title, person: n(r.person)!, body: r.body, kind: r.kind, createdAt: r.created_at }));
+    where b.group_key = ${group} and (
+      (nt.kind in ('change', 'question') and not exists (select 1 from studio.group_version_answers a where a.note_id = nt.id))
+      or (nt.kind not in ('change', 'question') and v.n = (select max(v2.n) from studio.group_versions v2 where v2.item_id = v.item_id)))
+    order by nt.created_at, nt.id`;
+  return rows.map((r) => ({ id: n(r.id)!, about: 'picture' as const, ask: (ASK_KINDS as readonly string[]).includes(r.kind), versionId: n(r.version_id)!, versionN: r.n, itemId: n(r.item_id)!, item: r.label, board: r.board_title, person: n(r.person)!, body: r.body, kind: r.kind, createdAt: r.created_at }));
 }
 
 // ---- Review links: unlisted, view only, revocable; only the token's hash is kept ----------------------------------------
