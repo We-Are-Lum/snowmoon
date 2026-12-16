@@ -57,7 +57,8 @@ function PartView({ title, part, v }: { title: string; part: Part | null; v: Car
         <>
           <p className="gr-cardv-text">{part.text}</p>
           {part.link && <p className="gr-cardv-linkline"><Link_ link={part.link} /></p>}
-          {(kept || part.draft) && (
+          {/* A part kept from an earlier Version says whose words it is (an agent's are DRAFT); the Version's own are in its stamp. */}
+          {kept && (
             <p className="gr-note-by">
               {kept ? <>Kept from card v{part.writtenIn} · </> : null}{writer(part.by)}{part.draft && <> · <span className="gr-tag" data-kind="draft">DRAFT</span></>}
             </p>
@@ -117,11 +118,11 @@ export function CardVersionView({ group, v, total, me, lead, onChange, notes = t
                 <p className="gr-muted">{v.origin.removedWith ? `Removed with card v${v.origin.removedWith}.` : 'Not written yet.'}</p>
               ) : (
                 <>
-                  <p className="gr-row"><span className="gr-tag" data-kind={v.origin.kind ?? undefined}>{v.origin.label}</span>
+                  <p className="gr-row gr-cardv-origin"><span className="gr-tag" data-kind={v.origin.kind ?? undefined}>{v.origin.label}</span>
                     {v.origin.kind === 'builds' && <span className="gr-muted">This edition extends the book here.</span>}
                     {v.origin.kind === 'invented' && <span className="gr-muted">Not in the book: this edition’s.</span>}</p>
                   {v.origin.passages.map((p) => <PassageView key={p.cite} p={p} />)}
-                  {(v.origin.writtenIn !== v.n || v.origin.draft) && <p className="gr-note-by">{v.origin.writtenIn !== v.n ? <>Kept from card v{v.origin.writtenIn} · </> : null}{writer(v.origin.by)}{v.origin.draft && <> · <span className="gr-tag" data-kind="draft">DRAFT</span></>}</p>}
+                  {v.origin.writtenIn !== v.n && <p className="gr-note-by">{v.origin.writtenIn !== v.n ? <>Kept from card v{v.origin.writtenIn} · </> : null}{writer(v.origin.by)}{v.origin.draft && <> · <span className="gr-tag" data-kind="draft">DRAFT</span></>}</p>}
                 </>
               )}
             </div>

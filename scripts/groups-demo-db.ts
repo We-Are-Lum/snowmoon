@@ -22,6 +22,7 @@ if (!store || !path.isAbsolute(store) || !pics || !out) throw new Error('--store
 process.env.GROUPS_TEST_STORE = store;
 delete process.env.VERCEL;
 const F = await import('../src/lib/groups/files');
+const CARDS = await import('../src/lib/groups/cards');
 
 const pg = new PGlite();
 await pg.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;`);
@@ -106,7 +107,7 @@ await pg.query(`select studio.group_record_call('ep1', $1, 0.067, '(demo) Pod, s
 // plausible; a note on her card; the Arena map's "Invented" card; the Study's own card. Words marked (demo).
 const cardV = async (itemId: number | null, boardId: number | null, basedOn: number | null, origin: string | null, passages: string[] | null, plausible: string | null, story: string | null, summary: string | null, person: number, agentAsked: string | null) =>
   (await one<{ id: number }>(`select id from studio.group_add_card_version('ep1', $1, $2, $3, $4, $5::text[], $6::text[], $7, $8, $9, null, $10, $11, $12, null, $13, $14, $15, null)`, [
-    itemId, boardId, basedOn, origin, passages, passages ? passages.map(() => 'a'.repeat(64)) : null, plausible, plausible ? 'https://docs.google.com/document/d/demo/edit' : null, story, summary,
+    itemId, boardId, basedOn, origin, passages, passages ? passages.map(CARDS.passageSha) : null, plausible, plausible ? 'https://docs.google.com/document/d/demo/edit' : null, story, summary,
     summary ? 'https://docs.google.com/document/d/demo/edit' : null, person, agentAsked ? 'Claude' : null, agentAsked ? '(demo) the model it named' : null, agentAsked,
   ])).id;
 const podCard1 = await cardV(pod, null, null, 'builds', ['c4-b113', 'c4-b110–b112'], '(demo) Each player plays from a pod in the book\'s arena; its shape here is this edition\'s.', '(demo) Zei and Bai face each other across the floor from their pods.', null, NATE, '(demo) Write the Pod\'s card from the arena notes.');

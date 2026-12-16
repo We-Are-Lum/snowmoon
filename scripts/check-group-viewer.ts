@@ -96,7 +96,7 @@ const floors = async (p: Page, width: number, where: string) => {
   await page.waitForFunction(() => !!document.querySelector('.gr-viewer-pic img'));
   ok('a card opens the viewer full screen on that Design: its name, "2 of 5", the Draft tag, Picked (its pick is its newest), Recipe and Its page', (await text(page, '.gr-viewer-name')) === 'Arena map' && (await place(page)) === '2 of 5'
     && await page.locator('.gr-viewer .gr-tag[data-kind="draft"]').isVisible() && await page.locator('.gr-viewer .gr-tag[data-kind="pick"]').isVisible()
-    && await page.getByRole('button', { name: 'Recipe' }).isVisible() && await page.getByRole('link', { name: 'Its page' }).isVisible(), await place(page));
+    && await page.getByRole('button', { name: 'Recipe' }).isVisible() && await page.getByRole('link', { name: 'Its page', exact: true }).isVisible(), await place(page));
   ok('the place is in the address (?view=)', new URL(page.url()).searchParams.get('view')?.startsWith(String(demo.items.map)) === true, page.url());
   await floors(page, 390, '390 × 844');
   await shot(page, 'viewer-open');
@@ -156,7 +156,7 @@ const floors = async (p: Page, width: number, where: string) => {
   ok('the Recipe opens over the picture with one tap (3D blocking, drawn in code)', await page.getByRole('region', { name: 'Recipe' }).isVisible() && /Code/.test(await text(page, '.gr-viewer-recipe')));
   await shot(page, 'recipe');
   await page.getByRole('button', { name: 'Close the recipe' }).click();
-  await page.getByRole('link', { name: 'Its page' }).click();
+  await page.getByRole('link', { name: 'Its page', exact: true }).click();
   await page.waitForURL(/\/groups\/ep1\/item\/\d+$/);
   await page.locator('main.gr h1').waitFor();
   ok('Its page: the Design\'s own page, the viewer closed', (await page.locator('.gr-viewer').count()) === 0 && (await text(page, 'main.gr h1')) === '3D blocking');

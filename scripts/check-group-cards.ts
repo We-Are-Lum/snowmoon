@@ -83,9 +83,9 @@ const floors = async (p: Page, width: number, where: string) => {
   await card.locator('.gr-cardv').waitFor();
   const ct = await card.innerText();
   ok('under the picture: card v2, "Builds on the book", "This edition extends the book here"', /Card v2/.test(ct) && /Builds on the book/i.test(ct) && /This edition extends the book here/.test(ct), ct.slice(0, 200));
-  ok('the passage\'s words are the book\'s, as the site reads them (c4-b113)', ct.includes(bookWords.slice(0, 120)));
+  ok('the passage\'s words are the book\'s, as the site reads them (c4-b113), with no "changed" warning', ct.includes(bookWords.slice(0, 120)) && !/changed since this was cited/i.test(ct));
   ok('the part Garance kept is credited to the agent, marked DRAFT; the story she wrote is hers', /Kept from card v1 · Claude, agent of @naaate/.test(ct) && /DRAFT/.test(ct) && /Zei, Bai and the crowd/.test(ct));
-  ok('the card\'s notes are apart: "Notes on card v2 (the card, not the picture)", with the demo note; the picture\'s under "Notes on the picture"', /Notes on card v2/.test(ct) && /Say how many pods/.test(ct)
+  ok('the card\'s notes are apart: "Notes on card v2 (the card, not the picture)", with the demo note; the picture\'s under "Notes on the picture"', /Notes on card v2 \(the card, not the picture\)/i.test(ct) && /Say how many pods/.test(ct)
     && /Notes on the picture/i.test(await text(page, '.gr-viewer-notes')) && !/Say how many pods/.test(await text(page, '.gr-viewer-notes')));
   await floors(page, 390, '390 × 844, Pod with its card');
   await shot(page, 'viewer-card');
@@ -95,6 +95,9 @@ const floors = async (p: Page, width: number, where: string) => {
   await drag(cb.x + cb.width / 2, cb.y + 120, cb.x + cb.width / 2, cb.y + 20);
   await drag(cb.x + cb.width - 40, cb.y + 60, cb.x + 40, cb.y + 60);
   ok('dragging on the card (up, or sideways) leaves the viewer on the same picture', (await place(page)) === before, `${before} → ${await place(page)}`);
+  // Back to the top of the viewer (the drag scrolled the card up), then swipe on the picture.
+  await page.locator('.gr-viewer-body').evaluate((e) => { e.scrollTop = 0; });
+  await page.waitForTimeout(150);
   const sb = (await page.locator('.gr-viewer-stage').boundingBox())!;
   await drag(300, sb.y + sb.height / 2, 80, sb.y + sb.height / 2);
   ok('a swipe on the picture still moves on ("2 of 5")', (await place(page)) === '2 of 5', await place(page));
@@ -150,8 +153,8 @@ const floors = async (p: Page, width: number, where: string) => {
   await page.locator('#card-passages').fill('c4-b113');
   await page.locator('#card-plausible').fill(bookWords.split(/\s+/).slice(0, 12).join(' '));
   await page.getByRole('button', { name: 'Save as card v3' }).click();
-  await page.locator('.gr-card-form .gr-error').waitFor();
-  ok('typing the book\'s words is refused, naming the block to cite', /book's words \(c4-b113\)\. Cite the block instead/.test(await text(page, '.gr-card-form .gr-error')));
+  await page.locator('.gr-card-form [role="alert"]').waitFor();
+  ok('typing the book\'s words is refused, naming the block to cite', /book's words \(c4-b113\)\. Cite the block instead/.test(await text(page, '.gr-card-form [role="alert"]')), await text(page, '.gr-card-form [role="alert"]'));
   await shot(page, 'form-refused', true);
   await page.locator('#card-plausible').fill('(demo) In my words: the pods are the players\' seats.');
   await page.locator('#card-story').fill('(demo) Nate\'s story line for the pods.');
@@ -161,9 +164,9 @@ const floors = async (p: Page, width: number, where: string) => {
   ok('card v3 is saved as Nate\'s; v1 and v2 are unchanged and listed under "Other card Versions"', !!v3 && /Nate's story line/.test(v3.story?.text ?? '') && /Other card Versions \(2\)/.test(await text(page, '.gr-cardp details summary')));
   await shot(page, 'design-page-v3', true);
   await page.getByRole('button', { name: 'Remove card v3' }).click();
-  await page.locator('.gr-cardv', { hasText: 'Card v2' }).first().waitFor();
+  await page.waitForFunction(() => /^Card v2/.test(document.querySelector('.gr-cardp > .gr-cardv .gr-cardv-title')?.textContent ?? ''));
   const removed = (await podCard()).find((v) => v.n === 3)!;
-  ok('Remove (after the confirm): v3 keeps only its number, who wrote it and when; the card shows v2 again', !!removed.removed && removed.story === null && /Card v2/.test(await text(page, '.gr-cardp .gr-cardv')));
+  ok('Remove (after the confirm): v3 keeps only its number, who wrote it and when; the card shows v2 again', !!removed.removed && removed.story === null && /^Card v2/.test(await text(page, '.gr-cardp > .gr-cardv .gr-cardv-title')));
   await page.locator('.gr-cardp details summary').click();
   ok('the removed Version says who removed it, and nothing of its words', /Removed by @naaate/.test(await text(page, '.gr-cardp details')) && !/Nate's story line/.test(await text(page, '.gr-cardp details')));
   await shot(page, 'design-page-removed', true);

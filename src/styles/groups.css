@@ -143,6 +143,7 @@ a.gr-btn[data-strong='true'] { color: var(--btn-ink); }
 .gr-cardv-part p { margin: 0; }
 .gr-cardv-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.5; }
 .gr-cardv-linkline { font-size: 14px; }
+.gr-cardv-origin { font-size: 14px; }
 .gr-cardv-link { overflow-wrap: anywhere; }
 .gr-cardv-notes { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px dashed var(--rule); }
 .gr-tag[data-kind='card'] { border-color: var(--ink); color: var(--ink); }
