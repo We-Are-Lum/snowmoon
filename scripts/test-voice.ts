@@ -1849,6 +1849,23 @@ for (const id of Object.values(VOICE.models)) {
     check('PB. the winner uses the three settings\' libraries, 12 shots of him each, and no cutaways', lib.every((l) => l.length === 12 && l.every((x) => x.kind === 'him')));
     check('PB. ... its key is its own: the book speech it was recorded on is not a Part B choice, and a take of another speech can\'t stand in for it', (await get(NATE, '?speech=ephelion-c13-b64')).status === 404 && (await S0.partBSource(sql, 'dead-hand-winner'))?.take.title === 'The Dead Hand of Egalitarianism, and the Path of Strength');
     const wsave = await pb.POST(as(NATE, { method: 'POST', body: JSON.stringify({ speech: 'dead-hand-winner', scene: 'study', cuts: [], shots: [{ key: 'p1', pick: 'study-wide', start: 0, end: 20 }] }) }));
+    {
+      // Videos made after the fact (2026-12-16): /admin/videos lists the live takes, Part A's winner first; one already
+      // made is never made again; the route is for admins only, checked before anything is read.
+      const CU = await import('../src/lib/voice/video-catch-up');
+      const VP = await import('../src/lib/voice/video-plan');
+      const V = await import('../src/lib/voice/server-video');
+      const PS = await import('../src/lib/voice/public-store');
+      const list = await CU.catchUpList(sql);
+      check('VID. catch-up: every live take, Part A\'s winning take first, each with its video or none', list[0]?.kind === 'take' && list[0].id === W.publicationId && list.every((i) => i.url === null) && list.some((i) => i.id === takeId), JSON.stringify(list.slice(0, 3)));
+      const wk = VP.videoKey((await V.takeVideoInput(sql, W.publicationId))!);
+      await PS.putPublic(wk, new Uint8Array([9, 9, 9]));
+      const again = await CU.catchUpOne(sql, 'take', W.publicationId);
+      check('VID. catch-up: a video already there is not made again', again?.made === false && again.url === PS.publicUrl(wk) && (await CU.catchUpList(sql))[0].url === PS.publicUrl(wk));
+      await PS.deletePublic(wk);
+      const rsrc = readFileSync(path.join(ROOT, 'src/app/api/admin/videos/route.ts'), 'utf8');
+      check('VID. catch-up: /api/admin/videos answers 404 to anyone not an admin before reading anything; the page is the usual not-found', (rsrc.match(/if \(!isAdmin\(fid\)\) return NextResponse\.json\(\{ error: 'Not found' \}, \{ status: 404/g) ?? []).length === 2 && /notFound\(\)/.test(readFileSync(path.join(ROOT, 'src/app/admin/videos/page.tsx'), 'utf8')));
+    }
     check('PB. ... a board on it saves under its own take\'s draft, apart from the other speeches', wsave.status === 200 && (await sql`select count(*)::int n from studio.voice_boards where draft_id = ${wd} and fid = ${NATE}`)[0].n === 1);
   }
   r = await get(GARANCE, '?speech=last-five-years-v3');
