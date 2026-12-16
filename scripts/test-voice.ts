@@ -1946,6 +1946,8 @@ for (const id of Object.values(VOICE.models)) {
     check('PB. video: a published storyboard\'s plan is its shots over the take, with the take\'s words, a credit and the label; its key is under part-b/<id>/', !!vin && vin.shots.length === 1 && vin.words.length === 20 && vin.credit.at(-1) === 'snowmoon.party' && vkey.startsWith(`part-b/${p3.id}/video-`) && PS.PUBLIC_KEY.test(vkey), vkey);
     check('PB. video: none yet, so none offered', (await V.videoFor(vin)) === null);
     await PS.putPublic(vkey, new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112]));
+    check('PB. video: its maker is told it is theirs (the page then shows them its button); anyone else, signed in or not, is not', ((await (await (await route('video')).GET(as(GARANCE, {}, `http://localhost/api/voice/video?kind=part-b&id=${p3.id}`))).json()) as { mine: boolean }).mine === true
+      && ((await (await (await route('video')).GET(as(NATE, {}, `http://localhost/api/voice/video?kind=part-b&id=${p3.id}`))).json()) as { mine: boolean }).mine === false && ((await (await (await route('video')).GET(new Request(`http://localhost/api/voice/video?kind=part-b&id=${p3.id}`))).json()) as { mine: boolean }).mine === false);
     check('PB. video: once it is there, its address is offered (GET /api/voice/video, to anyone, as the storyboard is public)', (await V.videoFor(vin)) === PS.publicUrl(vkey) && ((await (await (await route('video')).GET(new Request(`http://localhost/api/voice/video?kind=part-b&id=${p3.id}`))).json()) as { url: string | null }).url === PS.publicUrl(vkey));
     {
       const vr = await route('video');

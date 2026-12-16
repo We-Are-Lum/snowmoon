@@ -26,7 +26,10 @@ export async function GET(request: Request) {
   if (!kind || !/^[0-9a-f-]{36}$/.test(id)) return NextResponse.json({ error: 'Not found' }, { status: 404 });
   const input = await inputFor(sql, kind, id);
   if (!input) return NextResponse.json({ error: 'Not found' }, { status: 404, headers: noStore });
-  return NextResponse.json({ url: await videoFor(input) }, { headers: noStore });
+  // Whether the one asking made it (2026-12-16): its page then offers its maker the video (and "Try again").
+  const who = voiceTestPerson(request) ?? (await getPerson(request).catch(() => null));
+  const mine = who !== null && (await videoOwner(sql, kind, id)) === who;
+  return NextResponse.json({ url: await videoFor(input), mine }, { headers: noStore });
 }
 
 export async function POST(request: Request) {

@@ -19,6 +19,16 @@ export const VIDEO_CREDIT = {
 export const VIDEO_WORDS = {
   download: 'Download the video',
   making: 'The video is being made. It’s ready in a minute or two.',
+  // The big button (Nate, 2026-12-16): DRAFT, for his reread.
+  makingButton: 'Making your video…',
+  wait: 'Usually under a minute. You can stay here or come back.',
+  share: 'Save or share the video',
+  file: 'Download the file instead',
+  openInBrowser: 'Open the video',
+  openNote: 'It opens in your phone’s browser, where you can save it.',
+  failedShort: 'The video couldn’t be made.',
+  tryAgain: 'Try again',
+  ready: (v: number) => `Version ${v} is published. Its video:`,
   note: 'For posting: the pictures you chose, over the take, with its words as subtitles and a credit at the end.',
   failed: 'The video couldn’t be made. Try again in a moment.',
   retry: 'Make the video',
