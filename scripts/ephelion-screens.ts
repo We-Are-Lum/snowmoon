@@ -378,13 +378,7 @@ try {
     }
     await page.locator('.er-entered').waitFor({ timeout: 20_000 });
     await shot('26-entered', w === 390);
-    if (only === 'partb') {
-      // The take's video (2026-12-15): made after publishing, downloaded on the phone.
-      const vlog: Record<string, unknown> = {};
-      await videoCheck(page, '', vlog, 'take');
-      await shot('26b-take-video');
-      for (const [k, v] of Object.entries(vlog)) console.log(`video: ${k}`, JSON.stringify(v));
-    }
+    // Takes have no video (Nate, 2026-12-16): only a published Part B storyboard's is checked, below.
     const href = await page.getByRole('link', { name: 'Share it' }).getAttribute('href');
     await page.goto(`${url}${href}`);
     await page.locator('.eph-take').waitFor({ timeout: 20_000 });

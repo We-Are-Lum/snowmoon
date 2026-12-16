@@ -1,8 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { PartABox, ShareTake } from '~/components/part-a';
-import { VideoDownload } from '~/components/video-download';
-import { VIDEO_WORDS } from '~/lib/voice/video-wording';
 import { authFetch, useAnySignIn } from '~/lib/client-auth';
 import { joinAudio } from '~/lib/voice/join-audio';
 import { TAKES_WORDING as W } from '~/lib/voice/takes-wording';
@@ -94,7 +92,6 @@ export function TakeActions({ id, title }: { id: string; title: string }) {
       {note && <span className="eph-meta">{note}</span>}
       {/* Its maker: how to enter Part A with it, while open (Nate, 2026-12-04). */}
       {mine && <ShareTake path={`/ephelion/take/${id}`} speech={title} withCopy={false} />}
-      {mine && <VideoDownload kind="take" id={id} buttonClass="eph-btn eph-btn-small" note={VIDEO_WORDS.noteTake} />}
       {mine && <PartABox />}
     </>
   );

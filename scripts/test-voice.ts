@@ -1849,23 +1849,6 @@ for (const id of Object.values(VOICE.models)) {
     check('PB. the winner uses the three settings\' libraries, 12 shots of him each, and no cutaways', lib.every((l) => l.length === 12 && l.every((x) => x.kind === 'him')));
     check('PB. ... its key is its own: the book speech it was recorded on is not a Part B choice, and a take of another speech can\'t stand in for it', (await get(NATE, '?speech=ephelion-c13-b64')).status === 404 && (await S0.partBSource(sql, 'dead-hand-winner'))?.take.title === 'The Dead Hand of Egalitarianism, and the Path of Strength');
     const wsave = await pb.POST(as(NATE, { method: 'POST', body: JSON.stringify({ speech: 'dead-hand-winner', scene: 'study', cuts: [], shots: [{ key: 'p1', pick: 'study-wide', start: 0, end: 20 }] }) }));
-    {
-      // Videos made after the fact (2026-12-16): /admin/videos lists the live takes, Part A's winner first; one already
-      // made is never made again; the route is for admins only, checked before anything is read.
-      const CU = await import('../src/lib/voice/video-catch-up');
-      const VP = await import('../src/lib/voice/video-plan');
-      const V = await import('../src/lib/voice/server-video');
-      const PS = await import('../src/lib/voice/public-store');
-      const list = await CU.catchUpList(sql);
-      check('VID. catch-up: every live take, Part A\'s winning take first, each with its video or none', list[0]?.kind === 'take' && list[0].id === W.publicationId && list.every((i) => i.url === null) && list.some((i) => i.id === takeId), JSON.stringify(list.slice(0, 3)));
-      const wk = VP.videoKey((await V.takeVideoInput(sql, W.publicationId))!);
-      await PS.putPublic(wk, new Uint8Array([9, 9, 9]));
-      const again = await CU.catchUpOne(sql, 'take', W.publicationId);
-      check('VID. catch-up: a video already there is not made again', again?.made === false && again.url === PS.publicUrl(wk) && (await CU.catchUpList(sql))[0].url === PS.publicUrl(wk));
-      await PS.deletePublic(wk);
-      const rsrc = readFileSync(path.join(ROOT, 'src/app/api/admin/videos/route.ts'), 'utf8');
-      check('VID. catch-up: /api/admin/videos answers 404 to anyone not an admin before reading anything; the page is the usual not-found', (rsrc.match(/if \(!isAdmin\(fid\)\) return NextResponse\.json\(\{ error: 'Not found' \}, \{ status: 404/g) ?? []).length === 2 && /notFound\(\)/.test(readFileSync(path.join(ROOT, 'src/app/admin/videos/page.tsx'), 'utf8')));
-    }
     check('PB. ... a board on it saves under its own take\'s draft, apart from the other speeches', wsave.status === 200 && (await sql`select count(*)::int n from studio.voice_boards where draft_id = ${wd} and fid = ${NATE}`)[0].n === 1);
   }
   r = await get(GARANCE, '?speech=last-five-years-v3');
@@ -2016,11 +1999,25 @@ for (const id of Object.values(VOICE.models)) {
       const VP = await import('../src/lib/voice/video-plan');
       const PS = await import('../src/lib/voice/public-store');
       const pin = await V.partBVideoInput(sql, again.id);
-      const tin = await V.takeVideoInput(sql, takeId);
-      for (const k of [VP.videoKey(pin!), VP.videoKey(tin!)]) await PS.putPublic(k, new Uint8Array([1, 2, 3]));
-      check('PB. video: a take\'s plan is its picture held over its audio, its key under takes/<id>/', tin!.shots.length === 1 && tin!.shots[0].end === tin!.seconds && VP.videoKey(tin!).startsWith(`takes/${takeId}/video-`));
+      const stray = `takes/${takeId}/video-${'a'.repeat(64)}.mp4`;
+      // Videos made after the fact (2026-12-16), storyboards only: /admin/videos lists the published storyboards; one
+      // already made is never made again; take video files left are counted and removed; the route is for admins only.
+      const CU = await import('../src/lib/voice/video-catch-up');
+      const list = await CU.catchUpList(sql);
+      check('VID. catch-up: only published storyboards, each with its video or none (takes have no videos, 2026-12-16)', list.length >= 1 && list.every((i) => i.kind === 'part-b') && list.some((i) => i.id === again.id && i.url === null), JSON.stringify(list));
+      await PS.putPublic(VP.videoKey(pin!), new Uint8Array([9, 9, 9]));
+      const one = await CU.catchUpOne(sql, again.id);
+      check('VID. catch-up: a video already there is not made again', one?.made === false && one.url === PS.publicUrl(VP.videoKey(pin!)));
+      await PS.putPublic(stray, new Uint8Array([1, 2, 3]));
+      const left = await CU.takeVideoFiles(sql);
+      check('VID. catch-up: a take video file left is counted, and removed on the admin\'s word', left.includes(stray) && (await CU.deleteTakeVideos(sql)) === left.length && !(await PS.headPublic(stray)) && (await CU.takeVideoFiles(sql)).length === 0);
+      const rsrc = readFileSync(path.join(ROOT, 'src/app/api/admin/videos/route.ts'), 'utf8');
+      check('VID. catch-up: /api/admin/videos answers 401 signed out and 404 to anyone not an admin before reading anything; the page is the usual not-found', (rsrc.match(/if \(!isAdmin\(fid\)\) return NextResponse\.json\(\{ error: 'Not found' \}, \{ status: 404/g) ?? []).length === 2 && /notFound\(\)/.test(readFileSync(path.join(ROOT, 'src/app/admin/videos/page.tsx'), 'utf8')));
+      check('VID. a take has no video: the video route answers 404 for ?kind=take, and the take pages offer no download', (await (await route('video')).GET(new Request(`http://localhost/api/voice/video?kind=take&id=${takeId}`))).status === 404
+        && !/VideoDownload/.test(readFileSync(path.join(ROOT, 'src/components/ephelion-take.tsx'), 'utf8') + readFileSync(path.join(ROOT, 'src/components/ephelion-entry.tsx'), 'utf8')));
+      await PS.putPublic(stray, new Uint8Array([1, 2, 3]));
       await V.takeGone(sql, takeId);
-      check('PB. video: a take gone takes its video and its Part B storyboards\' videos with it', !(await PS.headPublic(VP.videoKey(pin!))) && !(await PS.headPublic(VP.videoKey(tin!))));
+      check('PB. video: a take gone takes the videos of the Part B storyboards made on it (and any take video file) with it', !(await PS.headPublic(VP.videoKey(pin!))) && !(await PS.headPublic(stray)));
     }
     await sql`update studio.voice_publications set hidden_at = now(), hidden_by = ${GARANCE}, hidden_role = 'moderator' where id = ${takeId}`;
     check('PB. a hidden take takes its published storyboards\' pages down too', (await S.publishedPartB(sql, again.id)) === null);

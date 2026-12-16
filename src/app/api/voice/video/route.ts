@@ -3,18 +3,19 @@ import { db } from '~/lib/db';
 import { getPerson } from '~/lib/auth';
 import { voiceTestPerson } from '~/lib/voice/flag';
 import { noStore } from '~/lib/voice/server';
-import { ensureVideo, later, partBVideoInput, takeVideoInput, videoFor, videoOwner } from '~/lib/voice/server-video';
+import { ensureVideo, later, partBVideoInput, videoFor, videoOwner } from '~/lib/voice/server-video';
 
 /**
- * A published take's or Part B storyboard's video (Nate, 2026-12-15). GET ?kind=take|part-b&id=: its address once made
+ * A published Part B storyboard's video (Nate, 2026-12-15; storyboards only since 2026-12-16). GET ?kind=part-b&id=: its address once made
  * ({ url }), or { url: null } while it is being made; 404 if it isn't live (never published, unpublished, taken down or
  * hidden). Videos are public, as the take or storyboard is. POST {kind, id}: its owner asks for it to be made when it
  * isn't there (a video that failed, or a take published before videos), once: never made again if it exists.
  */
 export const maxDuration = 300;
 
-const kindOf = (k: unknown) => (k === 'take' || k === 'part-b' ? k : null);
-const inputFor = async (sql: NonNullable<ReturnType<typeof db>>, kind: 'take' | 'part-b', id: string) => (kind === 'take' ? takeVideoInput(sql, id) : partBVideoInput(sql, id));
+// Part B storyboards only (Nate, 2026-12-16): a take has no video; ?kind=take answers 404.
+const kindOf = (k: unknown) => (k === 'part-b' ? k : null);
+const inputFor = async (sql: NonNullable<ReturnType<typeof db>>, _kind: 'part-b', id: string) => partBVideoInput(sql, id);
 
 export async function GET(request: Request) {
   const sql = db();
