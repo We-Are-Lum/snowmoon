@@ -28,6 +28,6 @@ export const spokenEmbed = (id: string) => embed(SPOKEN_BUTTON, `${appUrl()}/sto
 export const partBEmbed = (id: string, picture: string) => embed(SPOKEN_BUTTON, `${appUrl()}/ephelion/storyboard/${id}`, picture);
 export const takeEmbed = (id: string, picture: string | null) => embed(TAKE_BUTTON, `${appUrl()}/ephelion/take/${id}`, picture ?? undefined);
 /** Both meta names, as the root layout and /challenge set them. */
-/** Part B's share (2026-12-16): its sheet, and a button that opens /storyboard/part-b (PART_B_SHARE.button, DRAFT). */
+/** Part B's share (2026-12-16): its sheet, and a button that opens /storyboard/part-b (PART_B_SHARE.button, reread). */
 export const partBShareEmbed = (imageUrl: string, title = 'Make a storyboard') => embed(title, `${appUrl()}/storyboard/part-b`, imageUrl);
 export const embedMeta = (e: string) => ({ 'fc:miniapp': e, 'fc:frame': e });

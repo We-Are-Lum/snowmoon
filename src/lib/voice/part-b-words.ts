@@ -68,8 +68,8 @@ export const PART_B_PUBLISH = {
 /**
  * Part B's poidh bounty (Nate, 2026-12-16): poidh.xyz's 1606 ("Snowmoon: Lord Ephelion (Part B)", bounty 620 on
  * PoidhV3), until Wednesday 23 December, 11:59 pm Pacific. Claims are made on poidh, not here; the site says how and
- * links to it, as Part A's did (src/lib/voice/part-a.ts). Words: DRAFT, by the coding agent (Claude, a closed model by
- * Anthropic), for Nate's reread.
+ * links to it, as Part A's did (src/lib/voice/part-a.ts). Words by the coding agent (Claude, a closed model by
+ * Anthropic), reread by Nate on 2026-12-16 ("all texts fine as written").
  */
 export const PART_B_BOUNTY = {
   url: 'https://poidh.xyz/base/bounty/1606',

@@ -10,7 +10,8 @@ import { partBBountyOpen } from './part-b-words';
  * embed; 1.91:1 (the same layout) for Open Graph and X's large card, which would crop a 3:2 one. Served from the media
  * host with its recipe (the six pictures with their sha256, the layout, the composer), not from git. On
  * /storyboard/part-b, and on /ephelion while Part B is open; a published storyboard keeps its own first-picture preview.
- * Words: DRAFT, by the coding agent (Claude, a closed model by Anthropic), for Nate's reread.
+ * Words by the coding agent (Claude, a closed model by Anthropic), reread by Nate on 2026-12-16 ("all texts fine as
+ * written"; on /ephelion too, "Make a storyboard" as the button and "Storyboard Lord Ephelion" as the title).
  */
 const M = 'https://media.snowmoon.party/share/part-b';
 export const PART_B_SHARE = {
@@ -19,11 +20,11 @@ export const PART_B_SHARE = {
   closed: { embed: `${M}/closed-3x2-2400-14cccdb66c59438cb9b78b31446bc3d5874f6cde623fc09f066012d1f1b25a1a.jpg`, og: `${M}/closed-x-2400-f036ac044b8880be7c93b269e152f3b02602318c5ca9c4e0b061bf8b7da218b7.jpg` },
   // 2400 wide: within Farcaster's embed limit (3000 × 2000), and light for every preview.
   size: { embed: { width: 2400, height: 1600 }, og: { width: 2400, height: 1256 } },
-  // DRAFT words.
+  // Reread 2026-12-16.
   title: 'Storyboard Lord Ephelion',
   description: 'Set ready-made pictures to one of Lord Ephelion’s speeches, then publish it: Part B of the Snowmoon challenge.',
   alt: 'Storyboard Lord Ephelion: six numbered panels of Lord Ephelion, in his study, in a commercial and before a crowd. Pictures made with AI.',
-  /** The Farcaster embed's button (it opens /storyboard/part-b). DRAFT. */
+  /** The Farcaster embed's button (it opens /storyboard/part-b). Reread 2026-12-16. */
   button: 'Make a storyboard',
 } as const;
 

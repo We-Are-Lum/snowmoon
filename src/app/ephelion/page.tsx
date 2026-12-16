@@ -6,7 +6,6 @@ import { learnMoreView } from '~/lib/challenge/learn-more-view';
 import { EPHELION_LEARN_MORE } from '~/lib/voice/learn-more';
 import { PART_B } from '~/lib/voice/part-b';
 import { partBShareMetadata } from '~/lib/voice/part-b-share';
-import { EPHELION_SHARE } from '~/lib/voice/ephelion-share';
 import { appUrl } from '~/lib/config';
 
 /**
@@ -19,11 +18,12 @@ import { appUrl } from '~/lib/config';
  * Its metadata (the miniapp embed, never indexed) is in ./layout.tsx.
  */
 export const dynamic = 'force-dynamic';
-// While Part B is open (Nate, 2026-12-16): Part B's share image and embed (src/lib/voice/part-b-share.ts), with
-// /ephelion's own title and words; otherwise its layout's (the poster). Its record and take pages keep their own.
+// While Part B is open (Nate, 2026-12-16): Part B's share image, embed and title, "Storyboard Lord Ephelion" (Nate's
+// reread: "use 'Storyboard Lord Ephelion' as its preview title while Part B is open"); otherwise its layout's (the
+// poster). Its record and take pages keep their own.
 export function generateMetadata(): Metadata {
   if (!PART_B.open) return { robots: { index: false, follow: false } };
-  return partBShareMetadata({ title: EPHELION_SHARE.title, description: EPHELION_SHARE.description, url: `${appUrl()}/ephelion` });
+  return partBShareMetadata({ url: `${appUrl()}/ephelion` });
 }
 
 export default function EphelionPage() {
