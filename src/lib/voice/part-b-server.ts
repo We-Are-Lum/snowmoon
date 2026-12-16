@@ -23,11 +23,12 @@ export async function partBSource(sql: Sql, speechId: string) {
   // of the speech stands in for the team's chosen one, which only exists in production.
   let publicationId = choice.publicationId;
   if (voiceTestOn() && process.env.VOICE_TEST_PART_B_LATEST === '1') {
-    const [t] = await sql`select id from studio.voice_publications where kind = 'take' and speech_id = ${speechId} and taken_down_at is null order by published_at desc limit 1`;
+    const [t] = await sql`select id from studio.voice_publications where kind = 'take' and speech_id = ${choice.speech ?? speechId} and taken_down_at is null order by published_at desc limit 1`;
     if (t) publicationId = String(t.id);
   }
   const p = await takePublication(sql, publicationId);
-  if (!p || p.hidden || p.speechId !== speechId) return null;
+  // A choice keyed apart from its speech (Part A's winner) checks the take's own speech.
+  if (!p || p.hidden || p.speechId !== (choice.speech ?? speechId)) return null;
   const [row] = await sql`select draft_id from studio.voice_publications where id = ${p.id}`;
   const [d] = await sql`select recipe->'timeline' as timeline from studio.voice_drafts where id = ${row.draft_id}`;
   const timeline = (d?.timeline ?? null) as Timeline | null;
@@ -116,6 +117,72 @@ export async function withdrawPartB(sql: Sql, fid: number, speechId: string) {
   if (!entriesOn()) return { status: 403, json: { error: 'Entering isn’t open yet.' } };
   const r = await sql`update studio.part_b_entries set withdrawn_at = now() where fid = ${fid} and speech_id = ${speechId} and withdrawn_at is null returning id`;
   return r.length ? { status: 200, json: { withdrawn: true } } : { status: 404, json: { error: 'Not entered' } };
+}
+
+/**
+ * Publishing (Nate, 2026-12-15): a saved board, every shot with a picture, at a public page anyone with the link can
+ * watch, /ephelion/storyboard/<id>. One live publication per person per speech: publishing a newer version unpublishes
+ * the one before, in the same transaction; unpublishing takes the page down. Rows are kept (unpublished_at), so a link
+ * that was unpublished stays unpublished. On the site once the migration is applied (PART_B.publishing).
+ */
+export const publishingOn = () => PART_B.publishing || voiceTestOn();
+
+export async function publicationFor(sql: Sql, fid: number, speechId: string) {
+  if (!publishingOn()) return null;
+  const [p] = await sql`select id, board_version as version, published_at::text as at from studio.part_b_publications where fid = ${fid} and speech_id = ${speechId} and unpublished_at is null`;
+  return p ? { id: String(p.id), version: Number(p.version), at: String(p.at), href: `/ephelion/storyboard/${p.id}` } : null;
+}
+
+/** Publish one of this person's saved Part B board versions on this speech's take, unpublishing the one before. */
+export async function publishPartB(sql: Sql, fid: number, raw: { speech?: unknown; version?: unknown }, name: string | null) {
+  if (!publishingOn()) return { status: 403, json: { error: 'Publishing isn’t open yet.' } };
+  const speechId = String(raw.speech ?? '');
+  const src = await partBSource(sql, speechId);
+  if (!src) return { status: 404, json: { error: 'Not found' } };
+  const version = Number(raw.version);
+  const [b] = Number.isInteger(version) ? await sql`select scene->>'partB' as scene, shots from studio.voice_boards where draft_id = ${src.draftId} and fid = ${fid} and version = ${version} and scene->>'partB' is not null` : [];
+  if (!b) return { status: 400, json: { error: 'Save the storyboard first, then publish it.' } };
+  // No publishing with gaps (as entering, Nate 2026-12-11): every shot needs a picture. DRAFT wording.
+  const empty = (b.shots as Placement[]).filter((s) => !s.pick).length;
+  if (empty) return { status: 400, json: { error: `Every shot needs a picture before you publish: ${empty} ${empty === 1 ? 'is' : 'are'} empty.`, reason: 'empty' } };
+  const byline = name && name.trim() ? name.trim().slice(0, 100) : null;
+  try {
+    await sql.begin(async (tx) => {
+      await tx`update studio.part_b_publications set unpublished_at = now() where fid = ${fid} and speech_id = ${speechId} and unpublished_at is null`;
+      await tx`insert into studio.part_b_publications (fid, speech_id, scene, draft_id, board_version, name) values (${fid}, ${speechId}, ${String(b.scene)}, ${src.draftId}, ${version}, ${byline})`;
+    });
+  } catch (e) {
+    // Two taps at once: the other one published first (the database allows one live publication). It stands.
+    if ((e as { code?: string }).code !== '23505') throw e;
+  }
+  return { status: 200, json: { published: await publicationFor(sql, fid, speechId) } };
+}
+
+export async function unpublishPartB(sql: Sql, fid: number, speechId: string) {
+  if (!publishingOn()) return { status: 403, json: { error: 'Publishing isn’t open yet.' } };
+  const r = await sql`update studio.part_b_publications set unpublished_at = now() where fid = ${fid} and speech_id = ${speechId} and unpublished_at is null returning id`;
+  return r.length ? { status: 200, json: { unpublished: true } } : { status: 404, json: { error: 'Not published' } };
+}
+
+/**
+ * A published storyboard, for its public page: the team's take (its audio, words and sentences), the board's shots with
+ * each picture's label, address and recipe, the byline and the date. Null when it isn't published (never was, was
+ * unpublished, or its take was taken down or hidden), so the page answers not-found.
+ */
+export async function publishedPartB(sql: Sql, id: string) {
+  if (!publishingOn() || !/^[0-9a-f-]{36}$/.test(id)) return null;
+  const [p] = await sql`select p.speech_id, p.scene, p.name, p.published_at::text as at, b.shots from studio.part_b_publications p
+    join studio.voice_boards b on b.draft_id = p.draft_id and b.fid = p.fid and b.version = p.board_version
+    where p.id = ${id} and p.unpublished_at is null`;
+  if (!p) return null;
+  const speechId = String(p.speech_id);
+  const src = await partBSource(sql, speechId);
+  if (!src) return null;
+  const sceneId = String(p.scene);
+  const pics = Object.fromEntries(libraryOut(sceneId, speechId).map((x) => [x.id, x]));
+  const shots = (p.shots as Placement[]).filter((s) => pics[s.pick]).map((s) => ({ start: s.start, end: s.end, id: s.pick, label: pics[s.pick].label, url: pics[s.pick].url, recipe: pics[s.pick].recipe, invented: pics[s.pick].invented }));
+  if (!shots.length) return null;
+  return { id, speechId, title: src.take.title, scene: partBScene(sceneId)?.title ?? sceneId, name: (p.name as string | null) ?? null, publishedAt: String(p.at), take: { href: src.take.href, audio: src.take.audio, seconds: src.take.timeline.seconds, performer: src.take.performer, sentences: src.take.sentences, timeline: src.take.timeline }, shots };
 }
 
 /** The person Part B is for: anyone signed in once PART_B.open is on; before that, whom the voice pages are open to. */

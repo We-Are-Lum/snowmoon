@@ -3,10 +3,11 @@
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { authFetch, useAnySignIn } from '~/lib/client-auth';
+import { authFetch, useAnySignIn, webNameProof } from '~/lib/client-auth';
+import { ShareTake } from '~/components/part-a';
 import { sentenceAt, snapToWordEnd, stepCut, type Timeline } from '~/lib/voice/board';
 import { emptySlots, movePick, placementAt, toggleCut, type Placement } from '~/lib/voice/part-b';
-import { PART_B_WORDS } from '~/lib/voice/part-b-words';
+import { PART_B_PUBLISH as PW, PART_B_WORDS } from '~/lib/voice/part-b-words';
 import { SignInChoices } from '~/components/sign-in-choices';
 import '../styles/part-b.css';
 
@@ -17,7 +18,7 @@ import '../styles/part-b.css';
  *   2. Pictures: each shot is a slot showing its words: tap a slot then a picture, or drag a picture onto it; drag a
  *      picture from one slot to another to reorder (the cuts stay). Empty slots are marked; no entering with gaps.
  *      (Room is left for a later "Make a new picture", 2 or 3 per person with credits: not built.)
- *   3. Fine-tune: the strip, its cuts snapping to the take's words, play-through, then Enter.
+ *   3. Fine-tune: the strip, its cuts snapping to the take's words, play-through, then Publish (Enter before 2026-12-15).
  * Who may use it is the server's to say (its routes answer 404 to anyone it doesn't let in; the page then shows the
  * site's usual not-found). Every line on screen is a DRAFT for Nate's reread.
  */
@@ -31,11 +32,15 @@ type Data = {
   board: { version: number; cuts: number[]; shots: Placement[] };
   entries: boolean;
   entered: { version: number; scene: string; at: string } | null;
+  // Publishing (Nate, 2026-12-15): on, the step ends in Publish, not Enter.
+  publishing?: boolean;
+  published?: Published | null;
   limits: { maxShots: number; minShot: number };
 };
+type Published = { id: string; version: number; at: string; href: string };
 type Step = 1 | 2 | 3 | 4 | 5;
 // The Speech and Setting steps (Nate, 2026-12-12): the chosen takes and the scenes, before a storyboard is open.
-type ListTake = { speechId: string; title: string; line: string | null; audio: string | null };
+type ListTake = { speechId: string; title: string; line: string | null; audio: string | null; credit?: string | null };
 type ListData = { takes: ListTake[]; scenes: { id: string; title: string; cover: string | null }[] };
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
@@ -85,6 +90,7 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [entered, setEntered] = useState<Data['entered']>(null);
+  const [published, setPublished] = useState<Published | null>(null);
   const [now, setNow] = useState(0);
   const [playing, setPlaying] = useState(false);
   const audio = useRef<HTMLAudioElement | null>(null);
@@ -111,6 +117,7 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
     setShots(d.board.shots);
     setSaved(d.board.version);
     setEntered(d.entered);
+    setPublished(d.published ?? null);
     setCurrent(0);
     setDirty(false);
   }, []);
@@ -204,6 +211,7 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
             <button type="button" className="pb-pickcard-main" onClick={() => void chooseSpeech(tk.speechId)}>
               <strong>{tk.title}</strong>
               {tk.line && <span className="pb-pickcard-line">&ldquo;{tk.line}&rdquo;</span>}
+              {tk.credit && <span className="pb-small pb-pickcard-credit">{tk.credit}</span>}
             </button>
           </div>
         ))}
@@ -315,6 +323,27 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
     setBusy(false);
     if (r?.ok && j.entered) setEntered(j.entered);
     else setMessage(j.error ?? 'It could not be entered. Try again in a moment.');
+  };
+  const publish = async () => {
+    if (published && !window.confirm(PW.replace(saved))) return;
+    setBusy(true);
+    const r = await authFetch('/api/voice/part-b/publish', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ speech: d.speechId, version: saved, nameProof: webNameProof() }) }).catch(() => null);
+    const j = r ? ((await r.json().catch(() => ({}))) as { published?: Published | null; error?: string }) : {};
+    setBusy(false);
+    if (r?.ok && j.published) {
+      setPublished(j.published);
+      setMessage(null);
+    } else setMessage(j.error ?? PW.failed);
+  };
+  const unpublish = async () => {
+    if (!window.confirm(PW.unpublishAsk)) return;
+    setBusy(true);
+    const r = await authFetch(`/api/voice/part-b/publish?speech=${encodeURIComponent(d.speechId)}`, { method: 'DELETE' }).catch(() => null);
+    setBusy(false);
+    if (r?.ok) {
+      setPublished(null);
+      setMessage(PW.unpublished);
+    } else setMessage(PW.unpublishFailed);
   };
   const withdraw = async () => {
     setBusy(true);
@@ -665,6 +694,27 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
                 <button type="button" className="pb-btn pb-quiet" onClick={() => retime(current, 1)} disabled={current >= cuts.length || !stepCut(t, cuts, current, 1)}>End a word later</button>
               </div>
             </div>
+          )}
+          {d.publishing && (
+            <section className="pb-card" aria-labelledby="pb-publish-h" data-slot="part-b-publish">
+              <h3 id="pb-publish-h">{PW.head}</h3>
+              {published ? (
+                <p className="pb-note">
+                  {PW.published(published.version)} <a href={published.href}>{PW.open}</a>
+                  {published.version !== saved && saved ? ` ${PW.newer(saved)}` : ''}
+                </p>
+              ) : (
+                <p className="pb-small">{PW.intro}</p>
+              )}
+              {empty > 0 && <p className="pb-small pb-warn">{PW.empty(empty)}</p>}
+              <div className="pb-row">
+                <button type="button" className="pb-btn" onClick={publish} disabled={busy || dirty || !saved || empty > 0 || published?.version === saved}>
+                  {dirty || !saved ? PW.saveFirst : published?.version === saved ? PW.publishedButton : PW.publish(saved)}
+                </button>
+                {published && <button type="button" className="pb-btn pb-quiet" onClick={unpublish} disabled={busy}>{PW.unpublish}</button>}
+              </div>
+              {published && <ShareTake path={published.href} speech={d.take.title} buttonClass="pb-btn pb-quiet" words={PW.share} />}
+            </section>
           )}
           {d.entries && (
             <section className="pb-card" aria-labelledby="pb-enter-h">

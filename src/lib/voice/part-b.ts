@@ -25,7 +25,13 @@ export type LibraryPicture = {
   src: { public: string } | { key: string; sha256: string };
 };
 export type PartBScene = { id: string; title: string; pictures: LibraryPicture[] };
-export type PartBTake = { speechId: string; publicationId: string };
+/**
+ * A Part B choice: `speechId` is the choice's own key (boards, publications and entries are kept per person per key), the
+ * take's publication, and, for a choice that isn't one of the speeches as Part B offers them (Part A's winning take,
+ * 2026-12-15), `speech`: the speech its take was recorded on, and `line: 'transcript'`: its card's line is its own
+ * transcript's opening sentence (the first that isn't its title), not the speech's text.
+ */
+export type PartBTake = { speechId: string; publicationId: string; speech?: string; line?: 'transcript'; winner?: true };
 
 const priv = (id: string, sha256: string): LibraryPicture['src'] => ({ key: `voice-library/part-b/${id}-${sha256}.jpg`, sha256 });
 /**
@@ -53,6 +59,11 @@ export const PART_B = {
     { speechId: 'doing-fine-v2', publicationId: 'c5a62a0a-45bf-42dd-8a9b-fbc473a94e67' },
     // Back in (Nate, 2026-12-12): a third speech, his take, with its published world shots.
     { speechId: 'natural-way-v2', publicationId: '9e5f7952-c825-4945-bd75-cc1017c57677' },
+    // Part A's winning take (Nate, 2026-12-15): "The Dead Hand of Egalitarianism, and the Path of Strength", improvised on
+    // the book's speech (c13-b64) by andryaoe.eth. Its own key, so it never mixes with that speech; the three settings'
+    // libraries, no cutaways (none are listed under its key). Used under its GPL-3.0 licence, credited (Nate, 2026-12-15:
+    // Terms §6h says so).
+    { speechId: 'dead-hand-winner', publicationId: 'd22c4b6a-68a1-4a14-9c23-8b2b4bbf2f69', speech: 'ephelion-c13-b64', line: 'transcript', winner: true },
   ] as readonly PartBTake[],
   /** The study and the commercial (Nate, 2026-12-11); the speech to a crowd is left out (its style isn't the study's ink). The eyes and mouth shots go last (Nate: "weird to me, but could still be worth having"). */
   scenes: [
@@ -144,6 +155,13 @@ export const PART_B = {
    */
   // On (Nate, 2026-12-11: "I applied 0065 … Switch entering on (still admins and testers only)").
   entries: true,
+  /**
+   * Publishing a saved board at a public page, /ephelion/storyboard/<id> (Nate, 2026-12-15; studio.part_b_publications,
+   * supabase/migrations/0067_part_b_publications.sql): off on the site until Nate has applied that migration; the local
+   * tests turn it on with the voice test switch. While it is on, the board offers Publish in place of Enter.
+   */
+  // On (Nate, 2026-12-15: 0067 applied, A, B and C with Success; "Once C passes, turn PART_B.publishing on").
+  publishing: true,
   /**
    * Who Part B is open to: off, the voice pages' own people (admins and testers, while VOICE.open is off); on, everyone
    * signed in. On only on Nate's word, after Part A closes (2026-12-11, 11:59 pm Pacific).

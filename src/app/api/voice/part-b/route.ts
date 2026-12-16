@@ -2,8 +2,9 @@ import { NextResponse } from 'next/server';
 import { db } from '~/lib/db';
 import { noStore } from '~/lib/voice/server';
 import { PART_B, partBScene } from '~/lib/voice/part-b';
-import { entriesOn, entryFor, latestPartB, libraryOut, partBSource, savePartB, scenesOut, startingBoard, partBPerson } from '~/lib/voice/part-b-server';
+import { entriesOn, entryFor, latestPartB, libraryOut, partBSource, publicationFor, publishingOn, savePartB, scenesOut, startingBoard, partBPerson } from '~/lib/voice/part-b-server';
 import { speechById } from '~/lib/voice/speech';
+import { PART_B_CHOICE } from '~/lib/voice/part-b-words';
 
 /**
  * Part B (Nate, 2026-12-10, DRAFT): set the library's pictures to a chosen take. Open to whom the voice pages are open
@@ -26,6 +27,12 @@ export async function GET(request: Request) {
       const src = await partBSource(sql, t.speechId).catch(() => null);
       // The card's line (Nate, 2026-12-12): the speech's own opening sentence, word for word from its text.
       const speech = speechById(t.speechId);
+      if (t.line === 'transcript' && src) {
+        // Part A's winner (2026-12-15): its take's own title, and its transcript's first sentence that isn't the title.
+        const plain = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        const line = src.take.sentences.find((x) => plain(x.text) !== plain(src.take.title))?.text ?? null;
+        return { speechId: t.speechId, title: src.take.title, line, audio: src.take.audio, credit: t.winner && src.take.performer ? PART_B_CHOICE.winner(src.take.performer) : null };
+      }
       return { speechId: t.speechId, title: speech?.title ?? t.speechId, line: speech?.sentences[0]?.text ?? null, audio: src?.take.audio ?? null };
     }));
     return NextResponse.json({ takes: takes.filter((t) => t.audio), scenes: scenesOut() }, { headers: noStore });
@@ -36,7 +43,7 @@ export async function GET(request: Request) {
   const asked = q.get('scene');
   const sceneId = asked && partBScene(asked) ? asked : (saved?.sceneId ?? PART_B.scenes[0].id);
   const board = saved && saved.sceneId === sceneId ? saved : { version: 0, ...startingBoard(src.take.timeline.seconds, sceneId) };
-  return NextResponse.json({ speechId, take: src.take, scenes: scenesOut(), scene: sceneId, library: libraryOut(sceneId, speechId), board, entries: entriesOn(), entered: await entryFor(sql, who.fid, speechId), limits: { maxShots: PART_B.maxShots, minShot: PART_B.minShot } }, { headers: noStore });
+  return NextResponse.json({ speechId, take: src.take, scenes: scenesOut(), scene: sceneId, library: libraryOut(sceneId, speechId), board, entries: entriesOn() && !publishingOn(), entered: await entryFor(sql, who.fid, speechId), publishing: publishingOn(), published: await publicationFor(sql, who.fid, speechId), limits: { maxShots: PART_B.maxShots, minShot: PART_B.minShot } }, { headers: noStore });
 }
 
 export async function POST(request: Request) {
