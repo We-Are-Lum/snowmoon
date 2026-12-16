@@ -164,3 +164,7 @@
 .pb-pickcard-credit { display: block; margin-top: 4px; }
 /* A link styled as a button (the video's Download, 2026-12-15). */
 .pb-page a.pb-btn { display: inline-flex; align-items: center; text-decoration: none; }
+/* Part B's bounty box (2026-12-16), as Part A's on /ephelion. */
+.pb-page .pb-bounty { font-size: var(--text-small, 14px); }
+.pb-page .pb-bounty h3 { margin: 0 0 6px; }
+.pb-page .pb-bounty p { margin: 0 0 6px; }

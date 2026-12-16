@@ -1569,6 +1569,30 @@ for (const id of Object.values(VOICE.models)) {
   {
     const { PART_A, partAOpen } = await import('../src/lib/voice/part-a');
     const src2 = (f: string) => readFileSync(path.join(ROOT, f), 'utf8');
+    {
+      const { PART_B_BOUNTY: PBB, partBBountyOpen } = await import('../src/lib/voice/part-b-words');
+      const { REVIEW_BOUNTIES } = await import('../src/lib/config');
+      check('PB. Part B\'s bounty (Nate, 2026-12-16): poidh\'s 1606, up to 4 claims one per speech, the two links, the close Wed 23 Dec 11:59 pm Pacific; in the review as bounty 620', PBB.url === 'https://poidh.xyz/base/bounty/1606' && /up to 4 claims on poidh, one per speech/.test(PBB.rule) && /2 links: your published storyboard on snowmoon\.party, and a post sharing it on Farcaster, Bluesky, Lens or X/.test(PBB.rule)
+        && PBB.closes === 'Closes Wednesday 23 December, 11:59 pm Pacific.' && partBBountyOpen(new Date('2026-12-24T07:59:00Z')) && !partBBountyOpen(new Date('2026-12-24T08:00:00Z')) && REVIEW_BOUNTIES.partb.bountyId === 620 && REVIEW_BOUNTIES.partb.poidhUrl === PBB.url);
+    }
+    {
+      // Part B's share image (Nate, 2026-12-16): the sheet from the media host, 1.91:1 for Open Graph and X, 3:2 for the
+      // Farcaster embed opening Part B; without the close after it; on /storyboard/part-b and /ephelion (while open).
+      const SH = await import('../src/lib/voice/part-b-share');
+      const before = SH.partBShareMetadata({ now: new Date('2026-12-24T07:59:00Z') });
+      const after = SH.partBShareMetadata({ now: new Date('2026-12-24T08:00:00Z') });
+      const og = (m: typeof before) => (m.openGraph?.images as { url: string; width: number; height: number }[])[0];
+      const fc = (m: typeof before) => JSON.parse(String((m.other as Record<string, string>)['fc:miniapp'])) as { imageUrl: string; button: { title: string; action: { url: string } } };
+      check('PB. share: Open Graph and X use the 1.91:1 sheet, the Farcaster embed the 3:2 one with "Make a storyboard" opening Part B; all from media.snowmoon.party/share/part-b/, never indexed', og(before).url === SH.PART_B_SHARE.open.og && og(before).width / og(before).height > 1.9 && og(before).width / og(before).height < 1.92
+        && (before.twitter as { card: string; images: { url: string }[] }).card === 'summary_large_image' && (before.twitter as { images: { url: string }[] }).images[0].url === SH.PART_B_SHARE.open.og
+        && fc(before).imageUrl === SH.PART_B_SHARE.open.embed && fc(before).button.title === 'Make a storyboard' && fc(before).button.action.url.endsWith('/storyboard/part-b')
+        && [SH.PART_B_SHARE.open.og, SH.PART_B_SHARE.open.embed, SH.PART_B_SHARE.closed.og, SH.PART_B_SHARE.closed.embed, SH.PART_B_SHARE.recipe].every((u) => /^https:\/\/media\.snowmoon\.party\/share\/part-b\/[a-z0-9-]+-[0-9a-f]{64}\.(jpg|json)$/.test(u)) && (before.robots as { index: boolean }).index === false);
+      check('PB. share: after Wed 23 Dec, 11:59 pm Pacific, the versions without the close, on their own', og(after).url === SH.PART_B_SHARE.closed.og && fc(after).imageUrl === SH.PART_B_SHARE.closed.embed);
+      const pbPage = readFileSync(path.join(ROOT, 'src/app/storyboard/part-b/page.tsx'), 'utf8');
+      const ephPage = readFileSync(path.join(ROOT, 'src/app/ephelion/page.tsx'), 'utf8');
+      check('PB. share: /storyboard/part-b answers 200 with the board (a preview needs it) and carries the share; /ephelion carries it while Part B is open, with Part B\'s title too (Nate, 2026-12-16)', !/notFound\(\)/.test(pbPage) && /<PartBBoard fallback=\{<NotFound \/>\} \/>/.test(pbPage) && /return partBShareMetadata\(\)/.test(pbPage)
+        && /if \(!PART_B\.open\) return/.test(ephPage) && /return partBShareMetadata\(\{ url: `\$\{appUrl\(\)\}\/ephelion` \}\)/.test(ephPage) && !existsSync(path.join(ROOT, 'src/app/storyboard/part-b/not-found.tsx')));
+    }
     check('PA. Part A: the poidh bounty, the two-link rule and the close (Nate, 2026-12-04)', PART_A.url === 'https://poidh.xyz/base/bounty/1582' && /2 links/.test(PART_A.rule) && /Farcaster, Bluesky, Lens or X/.test(PART_A.rule) && /up to 3/.test(PART_A.rule) && /Friday 11 December, 11:59 pm Pacific/.test(PART_A.closes) && partAOpen(new Date('2026-12-12T07:59:59Z')) && !partAOpen(new Date('2026-12-12T08:00:00Z')));
     check('PA. ... shown on /ephelion (and its after-close line), on the take\'s page to its maker, and on the entered card with the take\'s link to copy', /<PartABox showClosed \/>/.test(src2('src/components/ephelion-landing.tsx')) && /\{mine && <PartABox \/>\}/.test(src2('src/components/ephelion-take.tsx')) && /<CopyTakeLink path=\{`\/ephelion\/take\/\$\{t\.id\}`\} \/>/.test(src2('src/app/ephelion/take/[id]/page.tsx')) && /<ShareTake path=\{entered\.url\}/.test(src2('src/components/ephelion-entry.tsx')) && /<PartABox \/>/.test(src2('src/components/ephelion-entry.tsx')));
     const share = src2('src/components/part-a.tsx');
@@ -1936,6 +1960,39 @@ for (const id of Object.values(VOICE.models)) {
     r = await publish(GARANCE, 3);
     const again = ((await r.json()) as { published: { id: string } }).published;
     check('PB. published again: a new link; the unpublished one stays unpublished', r.status === 200 && again.id !== p3.id && (await S.publishedPartB(sql, p3.id)) === null);
+    {
+      // Part B's bounty review (2026-12-16): a claim's storyboard read from the site's records, and the review's flags.
+      const PBR = await import('../src/lib/review/part-b');
+      const R = await import('../src/lib/review/review');
+      const sb = await PBR.storyboardsById(sql, [again.id, p3.id, '5b000000-0000-4000-8000-0000000000ff']);
+      check('PB. bounty review: a published storyboard (its speech, maker, first picture, shots), an unpublished one, and none', sb.get(again.id)?.state === 'live' && sb.get(again.id)!.speechId === 'last-five-years-v3' && sb.get(again.id)!.title === 'The last five years' && !!sb.get(again.id)!.picture && sb.get(again.id)!.shots === 1
+        && sb.get(p3.id)?.state === 'unpublished' && sb.get(p3.id)!.picture === null && sb.get('5b000000-0000-4000-8000-0000000000ff')?.state === 'not-found', JSON.stringify([...sb.values()]));
+      const TEXT = 'To enter, submit up to 4 claims here, one per speech. Each claim is 2 links:\n1. your published storyboard on snowmoon.party\n2. a post sharing it on Farcaster, Bluesky, Lens or X\n\nCloses Wednesday 23 December, 11:59 pm Pacific.';
+      const CREATED = Math.floor(Date.parse('2026-12-16T18:28:20Z') / 1000);
+      const A = '0x' + 'a1'.repeat(20);
+      const CL = [
+        { id: 7001, name: 'Good', description: `https://snowmoon.party/ephelion/storyboard/${again.id}\nhttps://farcaster.xyz/zeimaker/0xabcdef12`, at: '2026-12-17T10:00:00Z' },
+        { id: 7002, name: 'Unpublished', description: `https://snowmoon.party/ephelion/storyboard/${p3.id} https://x.com/someone/status/1234567890`, at: '2026-12-17T10:05:00Z' },
+        { id: 7003, name: 'Same speech again', description: `https://snowmoon.party/ephelion/storyboard/${again.id} https://bsky.app/profile/a.bsky.social/post/3kabc`, at: '2026-12-17T10:10:00Z' },
+      ];
+      const reader = {
+        readContract: async (x: { args: readonly bigint[] }) => [BigInt(x.args[0]), '0x5bE8bDC96c423f265FC589ff8611e4C72eE94dCA', 'Snowmoon: Lord Ephelion (Part B)', TEXT, 30000000000000000n, '0x0000000000000000000000000000000000000000', BigInt(CREATED), 0n],
+        multicall: async (x: { contracts: { functionName: string; args: readonly bigint[] }[] }) => x.contracts.map((c) => {
+          if (c.functionName === 'bountyClaims') { const i = Number(c.args[1]); return i < CL.length ? { status: 'success', result: BigInt(CL[i].id) } : { status: 'failure', error: new Error('revert') }; }
+          const cl = CL.find((y) => y.id === Number(c.args[0]));
+          if (!cl) return { status: 'failure', error: new Error('revert') };
+          if (c.functionName === 'claims') return { status: 'success', result: [BigInt(cl.id), A, 620n, '0x5bE8bDC96c423f265FC589ff8611e4C72eE94dCA', cl.name, cl.description, BigInt(Math.floor(Date.parse(cl.at) / 1000)), false] };
+          return { status: 'failure', error: new Error('no uri') };
+        }),
+      };
+      const rv = await R.reviewView(sql, NATE, { reader: reader as never, bounty: 'partb', fresh: true });
+      const body = (rv as { body: import('../src/lib/review/types').ReviewView }).body;
+      const cl = (id: number) => body.claims.find((c) => c.id === id)!;
+      check('PB. bounty review: Part B\'s claims with their storyboard and post, newest first', rv.status === 200 && body.bountyKey === 'partb' && body.bounty?.poidhUrl === 'https://poidh.xyz/base/bounty/1606' && body.claims.map((c) => c.id).join() === '7003,7002,7001' && cl(7001).voice?.storyboards?.[0]?.state === 'live', JSON.stringify(body).slice(0, 400));
+      check('PB. bounty review: an unpublished storyboard is flagged (and doesn\'t count for one per speech); two claims on one published speech are flagged on both', JSON.stringify(cl(7002).voice?.flags) === JSON.stringify(['The storyboard isn’t published on the site'])
+        && [7001, 7003].every((id) => JSON.stringify(cl(id).voice?.flags) === JSON.stringify(['Another claim from this address is on the same speech'])), JSON.stringify(body.claims.map((c) => [c.id, c.voice?.flags])));
+      check('PB. bounty review: 404 to someone who isn\'t an admin', (await R.reviewView(sql, GARANCE + 1, { reader: reader as never, bounty: 'partb' })).status === 404);
+    }
     {
       // A take hidden (or taken down): its video goes, and the videos of Part B storyboards made on it (2026-12-15).
       const V = await import('../src/lib/voice/server-video');

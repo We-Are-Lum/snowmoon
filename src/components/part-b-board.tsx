@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { authFetch, useAnySignIn, webNameProof } from '~/lib/client-auth';
 import { ShareTake } from '~/components/part-a';
 import { VideoDownload } from '~/components/video-download';
+import { PartBBountyBox } from '~/components/part-b-bounty';
 import { VIDEO_WORDS } from '~/lib/voice/video-wording';
 import { sentenceAt, snapToWordEnd, stepCut, type Timeline } from '~/lib/voice/board';
 import { emptySlots, movePick, placementAt, toggleCut, type Placement } from '~/lib/voice/part-b';
@@ -203,6 +204,7 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
     <section aria-labelledby="pb-speech-h">
       <h2 id="pb-speech-h">1. Speech</h2>
       <p className="pb-small">Choose the speech you want to set pictures to. Tap ▶ to listen first.</p>
+      <PartBBountyBox className="pb-card pb-bounty" />
       <audio ref={preview} onEnded={() => setListening(null)} onPause={() => setListening(null)} hidden />
       <div className="pb-pickcards">
         {list.takes.map((tk) => (
@@ -716,6 +718,7 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
                 {published && <button type="button" className="pb-btn pb-quiet" onClick={unpublish} disabled={busy}>{PW.unpublish}</button>}
               </div>
               {published && <ShareTake path={published.href} speech={d.take.title} buttonClass="pb-btn pb-quiet" words={PW.share} />}
+              {published && <PartBBountyBox className="pb-bounty" />}
               {published && <VideoDownload key={published.id} kind="part-b" id={published.id} buttonClass="pb-btn" note={VIDEO_WORDS.note} />}
             </section>
           )}

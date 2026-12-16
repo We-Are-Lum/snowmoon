@@ -30,6 +30,15 @@ if (!url || !out || !/^http:\/\/127\.0\.0\.1:\d+$/.test(url)) throw new Error('-
 if (existsSync(path.join(ROOT, '.env.local'))) throw new Error('move .env.local aside first: the server must not read production settings');
 mkdirSync(out, { recursive: true });
 const PORT = Number(new URL(url).port);
+// A page's link preview as Farcaster and X read it (2026-12-16): its status, and the Open Graph, X and Farcaster tags.
+async function previewOf(pathname: string) {
+  const r = await fetch(`${url}${pathname}`, { headers: { 'user-agent': 'facebookexternalhit/1.1' } });
+  const html = await r.text();
+  const meta = (attr: string, v: string) => new RegExp(`<meta[^>]*${attr}="${v.replace(/[:]/g, '\\$&')}"[^>]*content="([^"]*)"`).exec(html)?.[1] ?? null;
+  const fc = meta('name', 'fc:miniapp');
+  const parsed = fc ? (JSON.parse(fc.replace(/&quot;/g, '"').replace(/&amp;/g, '&')) as { imageUrl?: string; button?: { title?: string; action?: { url?: string } } }) : null;
+  return { status: r.status, title: /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? null, ogImage: meta('property', 'og:image'), ogW: meta('property', 'og:image:width'), ogH: meta('property', 'og:image:height'), xCard: meta('name', 'twitter:card'), xImage: meta('name', 'twitter:image'), fcImage: parsed?.imageUrl ?? null, fcButton: parsed?.button?.title ?? null, fcUrl: parsed?.button?.action?.url ?? null };
+}
 // A published take's or storyboard's video (2026-12-15): wait until its Download button shows, then tap it as a phone
 // does and read the file back with the bundled ffmpeg: its streams, size and length.
 async function videoCheck(page: import('playwright-core').Page, scope: string, log: Record<string, unknown>, tag: string) {
@@ -409,6 +418,12 @@ try {
       // The Speech and Setting steps (2026-12-12): listen, choose a speech, then a setting.
       await page.goto(`${url}/storyboard/part-b`);
       await page.locator('[data-speech-card]').first().waitFor({ timeout: 60_000 });
+      // Part B's bounty (2026-12-16): its box on the Speech step.
+      log.bountyBox = await page.locator('[data-slot="part-b-bounty"]').first().innerText().catch(() => 'no box');
+      log.bountyLink = await page.locator('[data-slot="part-b-bounty"] a').first().getAttribute('href').catch(() => null);
+      await page.locator('[data-slot="part-b-bounty"]').first().scrollIntoViewIfNeeded().catch(() => {});
+      await shot('pb-07-bounty-speech-step');
+      await page.evaluate(() => window.scrollTo(0, 0));
       log.speeches = await page.locator('[data-speech-card]').evaluateAll((els) => els.map((e) => (e.textContent ?? '').replace(/\s+/g, ' ').trim()));
       log.stepsBefore = await page.locator('.pb-step').evaluateAll((els) => els.map((e) => `${e.textContent?.trim()}${(e as HTMLButtonElement).disabled ? ' (off)' : ''}`));
       await page.locator('[data-speech-card="last-five-years-v3"] .pb-listen').tap();
@@ -530,6 +545,13 @@ try {
       log.share = await page.locator('[data-slot="share-take"] a, [data-slot="share-take"] button').allInnerTexts().catch(() => []);
       await page.locator('[data-slot="part-b-publish"]').scrollIntoViewIfNeeded();
       await shot('pb-16-published-card');
+      log.publishCardBounty = await page.locator('[data-slot="part-b-publish"] [data-slot="part-b-bounty"]').innerText().catch(() => 'no box');
+      await page.locator('[data-slot="part-b-publish"] [data-slot="part-b-bounty"]').scrollIntoViewIfNeeded().catch(() => {});
+      await shot('pb-16c-publish-bounty');
+      // The previews (2026-12-16): Part B and /ephelion carry Part B's share; a published storyboard and a take keep their own.
+      log.previewPartB = await previewOf('/storyboard/part-b');
+      log.previewEphelion = await previewOf('/ephelion');
+      log.previewStoryboard = await previewOf(href);
       // Its video (2026-12-15): made after publishing, downloaded on the phone.
       await videoCheck(page, '[data-slot="part-b-publish"]', log, 'partb');
       await shot('pb-16b-video-ready');
@@ -607,6 +629,10 @@ try {
       await pbLink.waitFor({ timeout: 30_000 });
       await pbLink.scrollIntoViewIfNeeded();
       log.ephelionLink = await pbLink.innerText();
+      log.ephelionBounty = await page.locator('[data-slot="part-b-bounty"]').innerText().catch(() => 'no box');
+      await page.locator('[data-slot="part-b-bounty"]').scrollIntoViewIfNeeded().catch(() => {});
+      await shot('pb-21b-ephelion-bounty');
+      await pbLink.scrollIntoViewIfNeeded();
       await shot('pb-21-ephelion-link');
       await pbLink.locator('a').tap();
       await page.locator('[data-speech-card]').first().waitFor({ timeout: 30_000 }).catch(() => (log.linkOpened = 'Part B did not open'));
