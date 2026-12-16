@@ -66,7 +66,8 @@ export const LEGAL: {
   // #287 (ETH through the payment contract): its merge day, 2026-12-08 (PT).
   // Part B (branch part-b): its merge day, planned 2026-12-11 (PT); moves if the merge does.
   // groups-make-version (the site makes a group's pictures; Terms §8, Privacy §4 and §7): its merge day, 2026-12-13 (PT).
-  // Part B publishing (#326; Terms §6h, Privacy §4): its merge day, planned 2026-12-15 (PT); moves if the merge does.
+  // Part B publishing (#326; Terms §6h, Privacy §4): merged 2026-12-15 (PT). Part A's winner in Part B (#327; Terms §6h,
+  // the take's licence and credit): its merge day, 2026-12-15 (PT); moves if the merge does.
   effective: '2026-12-15',
   // The owner said "Reread" on 2026-10-10 (words 3iuvyo, 1r2aajz), and on 2026-10-18 of the drafted
   // changes ("I've read the drafted Terms and Privacy changes and approve them: this is my 'reread'"),
@@ -222,7 +223,10 @@ export const LEGAL: {
     // 2026-12-15, owner's reread for Part B publishing (branch part-b-publish), typed in his session: "#326 reread … Terms
     // §6h and the Privacy item are fine as written." §6h: entering becomes publishing ("You can publish one storyboard for
     // each speech, … or unpublish it, at any time."). The words before were vbp8bb.
-    terms: { words: '1034pli', on: '2026-12-15', by: 'FID 6786' },
+    // 2026-12-15, owner's reread for Part A's winning take in Part B (#327), typed in his session: §6h's "the take is its
+    // performer's, used with their agreement" becomes "the take is its performer's, published here under GPL-3.0 (section
+    // 5) and credited to them" ("That's my reread of the new words"). The words before were 1034pli.
+    terms: { words: 'jormj7', on: '2026-12-15', by: 'FID 6786' },
     // Plus one sentence the drafted list missed (Privacy §4, images): "your name (Farcaster name or wallet
     // address)", the owner's own words for tonight's publish (2026-10-18), so the page stays true for wallet accounts.
     // 2026-10-19, the owner's "Reread is done" for push 3, at these words: My picks in §4 (the owner's own sentence),
@@ -513,7 +517,7 @@ export const TERMS: LegalDoc = {
     // storyboard for each speech, enter another in its place, or withdraw it, at any time while entries are open. The
     // challenge page says when entries close and what happens after." becomes "You can publish one storyboard for each
     // speech, … or unpublish it, at any time." Ships with publishing.
-    { n: '6h', head: 'Part B: storyboards.', body: ['In Part B of the Ephelion challenge you set ready-made pictures to a take the team has chosen: you choose the pictures, their order and when each starts and ends. The pictures are made with AI for this edition; the take is its performer\'s, used with their agreement. Taking part is free. You can publish one storyboard for each speech, on its own page that anyone with the link can watch; it is public and credited to you (section 5). You can publish another in its place, at a new link, or unpublish it, at any time. We may change or end Part B, and the page will say so.'] },
+    { n: '6h', head: 'Part B: storyboards.', body: ['In Part B of the Ephelion challenge you set ready-made pictures to a take the team has chosen: you choose the pictures, their order and when each starts and ends. The pictures are made with AI for this edition; the take is its performer\'s, published here under GPL-3.0 (section 5) and credited to them. Taking part is free. You can publish one storyboard for each speech, on its own page that anyone with the link can watch; it is public and credited to you (section 5). You can publish another in its place, at a new link, or unpublish it, at any time. We may change or end Part B, and the page will say so.'] },
     { n: 7, head: 'Hiding and removal.', body: ['Nothing on the Service is official or canonical. We may hide content that breaks these Terms. Admins may also hide the images the project made itself, its starting points, for any reason. Admins may also add or replace a picture the project made for a chapter; the new one shows who made it and when, and an earlier one is kept and can be shown again. A new one may use pictures people have published here as references, and names who made them. You may hide your own work yourself where the Service offers "Hide", or ask us to hide it, at any time. A post you add to a version\'s page must be one that links there; you or a moderator can remove it, and we remove a post on its writer\'s request. How this works is set out in our removal policy, linked from About. Admins (the site\'s owner and people the owner names) may pick which image shows first for a moment of the book or a glossary item; it is labelled with who picked it, and you can switch to the most liked, the newest or the images you liked, and every other image stays one tap away.'] },
     { n: 8, head: 'AI-made material.', body: ['The narration, many pictures (every frame made in Remix among them), the characters\' voices in storyboards and the assistant\'s answers are produced by AI models and are labelled as such. They can be wrong. The assistant\'s commentary is not the book and is not advice of any kind. Some pictures are made with closed models by OpenAI and Google, by the project or by someone who chooses one when remixing a character or by a working group\'s lead, or by the owner with Midjourney outside the Service, named with their maker on each picture\'s recipe; they are offered under the licence in section 3, as far as anyone holds rights in them, and their makers\' terms bind us, not you. A closed model can draw words you put in quotation marks wrongly. Each such picture is read back by its maker, and one whose words aren\'t exactly the ones asked for isn\'t kept; making it again counts as another picture.'] },
     { n: 9, head: 'Outside services.', body: ['The Service relies on other companies\' services, listed in the Privacy Policy. Their terms apply to their part.'] },
