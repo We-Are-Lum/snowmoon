@@ -15,7 +15,7 @@ export const PART_B_WORDS = {
   menuPast: 'Past challenges',
 } as const;
 
-/** Part A's winning take as a Part B choice (Nate, 2026-12-15): its card's credit line. DRAFT, for Nate's reread. */
+/** Part A's winning take as a Part B choice (Nate, 2026-12-15): its card's credit line. Reread by Nate on 2026-12-15 ("The credit line reads right"). */
 export const PART_B_CHOICE = {
   winner: (name: string) => `Part A’s winning take, by ${name}`,
 } as const;

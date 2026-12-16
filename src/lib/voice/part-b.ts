@@ -61,7 +61,8 @@ export const PART_B = {
     { speechId: 'natural-way-v2', publicationId: '9e5f7952-c825-4945-bd75-cc1017c57677' },
     // Part A's winning take (Nate, 2026-12-15): "The Dead Hand of Egalitarianism, and the Path of Strength", improvised on
     // the book's speech (c13-b64) by andryaoe.eth. Its own key, so it never mixes with that speech; the three settings'
-    // libraries, no cutaways (none are listed under its key). Waits for andryaoe.eth's yes before it merges.
+    // libraries, no cutaways (none are listed under its key). Used under its GPL-3.0 licence, credited (Nate, 2026-12-15:
+    // Terms §6h says so).
     { speechId: 'dead-hand-winner', publicationId: 'd22c4b6a-68a1-4a14-9c23-8b2b4bbf2f69', speech: 'ephelion-c13-b64', line: 'transcript', winner: true },
   ] as readonly PartBTake[],
   /** The study and the commercial (Nate, 2026-12-11); the speech to a crowd is left out (its style isn't the study's ink). The eyes and mouth shots go last (Nate: "weird to me, but could still be worth having"). */
