@@ -66,7 +66,9 @@ export const LEGAL: {
   // #287 (ETH through the payment contract): its merge day, 2026-12-08 (PT).
   // Part B (branch part-b): its merge day, planned 2026-12-11 (PT); moves if the merge does.
   // groups-make-version (the site makes a group's pictures; Terms §8, Privacy §4 and §7): its merge day, 2026-12-13 (PT).
-  effective: '2026-12-13',
+  // Part B publishing (#326; Terms §6h, Privacy §4): merged 2026-12-15 (PT). Part A's winner in Part B (#327; Terms §6h,
+  // the take's licence and credit): its merge day, 2026-12-15 (PT); moves if the merge does.
+  effective: '2026-12-15',
   // The owner said "Reread" on 2026-10-10 (words 3iuvyo, 1r2aajz), and on 2026-10-18 of the drafted
   // changes ("I've read the drafted Terms and Privacy changes and approve them: this is my 'reread'"),
   // covering both pages at these words.
@@ -218,7 +220,13 @@ export const LEGAL: {
     // 2026-12-13, owner's reread for the site making a group's pictures (branch groups-make-version), typed in his session:
     // "I've reread the Privacy and Terms lines in v2 and they're OK. Merge." §8 adds "or by a working group's lead" to who
     // makes pictures with closed models (docs/legal/working-groups-make-draft.md, v2). The words before were xw4gom.
-    terms: { words: 'vbp8bb', on: '2026-12-13', by: 'FID 6786' },
+    // 2026-12-15, owner's reread for Part B publishing (branch part-b-publish), typed in his session: "#326 reread … Terms
+    // §6h and the Privacy item are fine as written." §6h: entering becomes publishing ("You can publish one storyboard for
+    // each speech, … or unpublish it, at any time."). The words before were vbp8bb.
+    // 2026-12-15, owner's reread for Part A's winning take in Part B (#327), typed in his session: §6h's "the take is its
+    // performer's, used with their agreement" becomes "the take is its performer's, published here under GPL-3.0 (section
+    // 5) and credited to them" ("That's my reread of the new words"). The words before were 1034pli.
+    terms: { words: 'jormj7', on: '2026-12-15', by: 'FID 6786' },
     // Plus one sentence the drafted list missed (Privacy §4, images): "your name (Farcaster name or wallet
     // address)", the owner's own words for tonight's publish (2026-10-18), so the page stays true for wallet accounts.
     // 2026-10-19, the owner's "Reread is done" for push 3, at these words: My picks in §4 (the owner's own sentence),
@@ -482,7 +490,9 @@ export const LEGAL: {
     // when you approve its cap on the site or stop it" and "; the lead's agent can also see the pictures made in the group,
     // with their recipes"; §7 adds "If you lead a working group, OpenAI receives through Vercel AI Gateway … The gateway
     // keeps no copy." (docs/legal/working-groups-make-draft.md, v2). The words before were 1u1hncg.
-    privacy: { words: '11s1or5', on: '2026-12-13', by: 'FID 6786' },
+    // 2026-12-15, the same reread of his (part-b-publish): §4's Part B item adds the entries made before entering closed and
+    // "If you publish one: the version you published, your name and when. … no longer shown." The words before were 11s1or5.
+    privacy: { words: 'ee6rzg', on: '2026-12-15', by: 'FID 6786' },
   },
 };
 
@@ -503,7 +513,11 @@ export const TERMS: LegalDoc = {
     { n: '6f', head: 'The Ephelion challenge.', body: ['The challenge page sets out its speeches, when entries close and what happens after. Anyone signed in can enter. If your account, or an account linked to it, passes the site\'s check, your first take is free: its conversion and a few redone sentences, once per person, as the recording page says; a conversion that fails doesn\'t count. Otherwise, or to try again, you buy extra generations (section 6a). An entered take is public and credited to you (section 5), with its picture; you can have one live take of each speech, enter another in its place, and take it down at any time. Each account can make one free picture of its own scene; one that\'s refused or doesn\'t come back doesn\'t count. We may change or end the challenge, and the page will say so.'] },
     { n: '6g', head: 'Working groups.', body: ['Working groups are open only to people we invite. Only a group\'s members see its pages, except a review page, which shows one of its scenes, studies or runs to anyone with its link until the group\'s lead revokes it. Nothing a group makes is published. Members of a group we have approved can upload pictures to it, each with a recipe saying who made it and how. If you upload a picture, you agree that if a work using it is published, the picture is published with it, with its credit, its recipe and the work\'s full recipe; upload only pictures you have the right to publish that way. A work can\'t be published while a picture it uses lacks that agreement or a complete recipe.'] },
     // Part B (Nate, 2026-12-11), reread by the owner on 2026-12-11 (docs/legal/part-b-draft.md); ships with Part B. §6h: §6g is Working groups.
-    { n: '6h', head: 'Part B: storyboards.', body: ['In Part B of the Ephelion challenge you set ready-made pictures to a take the team has chosen: you choose the pictures, their order and when each starts and ends. The pictures are made with AI for this edition; the take is its performer\'s, used with their agreement. Taking part is free. You can enter one storyboard for each speech, enter another in its place, or withdraw it, at any time while entries are open. The challenge page says when entries close and what happens after. We may change or end Part B, and the page will say so.'] },
+    // 2026-12-15 (branch part-b-publish), reread by Nate on 2026-12-15: publishing replaces entering. "You can enter one
+    // storyboard for each speech, enter another in its place, or withdraw it, at any time while entries are open. The
+    // challenge page says when entries close and what happens after." becomes "You can publish one storyboard for each
+    // speech, … or unpublish it, at any time." Ships with publishing.
+    { n: '6h', head: 'Part B: storyboards.', body: ['In Part B of the Ephelion challenge you set ready-made pictures to a take the team has chosen: you choose the pictures, their order and when each starts and ends. The pictures are made with AI for this edition; the take is its performer\'s, published here under GPL-3.0 (section 5) and credited to them. Taking part is free. You can publish one storyboard for each speech, on its own page that anyone with the link can watch; it is public and credited to you (section 5). You can publish another in its place, at a new link, or unpublish it, at any time. We may change or end Part B, and the page will say so.'] },
     { n: 7, head: 'Hiding and removal.', body: ['Nothing on the Service is official or canonical. We may hide content that breaks these Terms. Admins may also hide the images the project made itself, its starting points, for any reason. Admins may also add or replace a picture the project made for a chapter; the new one shows who made it and when, and an earlier one is kept and can be shown again. A new one may use pictures people have published here as references, and names who made them. You may hide your own work yourself where the Service offers "Hide", or ask us to hide it, at any time. A post you add to a version\'s page must be one that links there; you or a moderator can remove it, and we remove a post on its writer\'s request. How this works is set out in our removal policy, linked from About. Admins (the site\'s owner and people the owner names) may pick which image shows first for a moment of the book or a glossary item; it is labelled with who picked it, and you can switch to the most liked, the newest or the images you liked, and every other image stays one tap away.'] },
     { n: 8, head: 'AI-made material.', body: ['The narration, many pictures (every frame made in Remix among them), the characters\' voices in storyboards and the assistant\'s answers are produced by AI models and are labelled as such. They can be wrong. The assistant\'s commentary is not the book and is not advice of any kind. Some pictures are made with closed models by OpenAI and Google, by the project or by someone who chooses one when remixing a character or by a working group\'s lead, or by the owner with Midjourney outside the Service, named with their maker on each picture\'s recipe; they are offered under the licence in section 3, as far as anyone holds rights in them, and their makers\' terms bind us, not you. A closed model can draw words you put in quotation marks wrongly. Each such picture is read back by its maker, and one whose words aren\'t exactly the ones asked for isn\'t kept; making it again counts as another picture.'] },
     { n: 9, head: 'Outside services.', body: ['The Service relies on other companies\' services, listed in the Privacy Policy. Their terms apply to their part.'] },
@@ -544,7 +558,8 @@ export const PRIVACY: LegalDoc = {
           'If you describe your own scene for the Ephelion challenge, your description is checked against the published rules and sent, with Lord Ephelion\'s published sheet and the challenge\'s emblem, to the model that makes the picture. Each account can make one free picture; we keep that you made it. A refused or failed one doesn\'t count.',
           'If you use your free take in the Ephelion challenge: how much of it you have used, and when.',
           // Part B (Nate, 2026-12-11), reread by the owner on 2026-12-11 (docs/legal/part-b-draft.md).
-          'If you take part in Part B of the Ephelion challenge: each storyboard you save (the scene, the pictures you chose, in order, and when each starts and ends) and the one you enter, with when; an entry you withdraw is kept, marked withdrawn. These are not public.',
+          // 2026-12-15 (branch part-b-publish), reread by Nate on 2026-12-15: publishing in place of entering. Ships with it.
+          'If you take part in Part B of the Ephelion challenge: each storyboard you save (the scene, the pictures you chose, in order, and when each starts and ends), and any you entered before entering closed, with when; an entry you withdrew is kept, marked withdrawn. These are not public. If you publish one: the version you published, your name and when. Anyone with its link can watch it, with the take and each picture\'s recipe, until you unpublish it; an unpublished one is kept, marked unpublished, and no longer shown.',
           'If you buy an extra generation or another conversion in the Ephelion challenge: what you bought, when, the wallet it was charged to, and how much of it you have used. With a Lens or Bluesky account, the wallet you paid with is kept with your purchase.',
           'Your conversation with the storyboard guide: what you asked and what it drafted, kept with your storyboard until you remove it. When you publish the storyboard, each picture\'s request and the prompt it was made with are published with it.',
           'The styles and character sheets you choose to use in your pictures ("My picks"), kept until you clear them and seen only by you. An image you publish shows the ones it used, in its recipe.',

@@ -30,14 +30,16 @@ export function PartABox({ showClosed = false }: { showClosed?: boolean }) {
 }
 
 /** The take's link, shown and copied in one tap (Nate, 2026-12-04: "Make the take's link easy to copy"). */
-export function CopyTakeLink({ path, buttonClass = 'eph-btn eph-btn-quiet eph-btn-small' }: { path: string; buttonClass?: string }) {
+/** `words`: another thing's link (Part B's storyboard, 2026-12-15); a take's own words otherwise. */
+export type LinkWords = { head: string; text: (speech: string) => string; on: (network: string) => string; copy: string; field: string };
+export function CopyTakeLink({ path, buttonClass = 'eph-btn eph-btn-quiet eph-btn-small', words }: { path: string; buttonClass?: string; words?: Pick<LinkWords, 'copy' | 'field'> }) {
   const [done, setDone] = useState(false);
   const [url, setUrl] = useState(`https://snowmoon.party${path}`);
   useEffect(() => setUrl(`${window.location.origin}${path}`), [path]);
   return (
     <div className="copy-link" data-slot="copy-link">
       {/* The link as text, not a text box (nothing typed here is published): one tap selects it all. */}
-      <code className="copy-link-url" aria-label="The take’s link">{url}</code>
+      <code className="copy-link-url" aria-label={words?.field ?? 'The take’s link'}>{url}</code>
       <button
         type="button"
         className={buttonClass}
@@ -50,7 +52,7 @@ export function CopyTakeLink({ path, buttonClass = 'eph-btn eph-btn-quiet eph-bt
           }
         }}
       >
-        {done ? PART_A.copied : PART_A.copy}
+        {done ? PART_A.copied : (words?.copy ?? PART_A.copy)}
       </button>
     </div>
   );
@@ -61,14 +63,15 @@ export function CopyTakeLink({ path, buttonClass = 'eph-btn eph-btn-quiet eph-bt
  * compose page), Bluesky, Lens (Hey) and X, each prefilled with the line and the take's link, as the remix challenge's
  * share does: links to each network's own page, no script or request of theirs on ours (P6a). Then the link to copy.
  */
-export function ShareTake({ path, speech, buttonClass = 'eph-btn eph-btn-quiet eph-btn-small', withCopy = true }: { path: string; speech: string; buttonClass?: string; withCopy?: boolean }) {
+export function ShareTake({ path, speech, buttonClass = 'eph-btn eph-btn-quiet eph-btn-small', withCopy = true, words }: { path: string; speech: string; buttonClass?: string; withCopy?: boolean; words?: LinkWords }) {
+  const W = words ?? { head: SHARE_TAKE.head, text: SHARE_TAKE.text, on: SHARE_TAKE.on, copy: PART_A.copy, field: 'The take’s link' };
   const [url, setUrl] = useState(`https://snowmoon.party${path}`);
   const [inApp, setInApp] = useState(false);
   useEffect(() => {
     setUrl(`${window.location.origin}${path}`);
     void inMiniApp().then(setInApp, () => setInApp(false));
   }, [path]);
-  const text = SHARE_TAKE.text(speech);
+  const text = W.text(speech);
   const farcaster = (() => {
     const u = new URL('https://farcaster.xyz/~/compose');
     u.searchParams.set('text', text);
@@ -82,24 +85,24 @@ export function ShareTake({ path, speech, buttonClass = 'eph-btn eph-btn-quiet e
   ];
   return (
     <section className="share-take" data-slot="share-take" aria-labelledby="share-take-h">
-      <h3 id="share-take-h">{SHARE_TAKE.head}</h3>
+      <h3 id="share-take-h">{W.head}</h3>
       <div className="share-take-row">
         {inApp ? (
-          <button type="button" className={buttonClass} onClick={() => void sdk.actions.composeCast({ text, embeds: [url] }).catch(() => null)} aria-label={SHARE_TAKE.on('Farcaster')}>
+          <button type="button" className={buttonClass} onClick={() => void sdk.actions.composeCast({ text, embeds: [url] }).catch(() => null)} aria-label={W.on('Farcaster')}>
             Farcaster
           </button>
         ) : (
-          <a className={buttonClass} href={farcaster} target="_blank" rel="noopener noreferrer" aria-label={SHARE_TAKE.on('Farcaster')}>
+          <a className={buttonClass} href={farcaster} target="_blank" rel="noopener noreferrer" aria-label={W.on('Farcaster')}>
             Farcaster
           </a>
         )}
         {links.map(([name, href]) => (
-          <a key={name} className={buttonClass} href={href} target="_blank" rel="noopener noreferrer" aria-label={SHARE_TAKE.on(name)}>
+          <a key={name} className={buttonClass} href={href} target="_blank" rel="noopener noreferrer" aria-label={W.on(name)}>
             {name}
           </a>
         ))}
       </div>
-      {withCopy && <CopyTakeLink path={path} buttonClass={buttonClass} />}
+      {withCopy && <CopyTakeLink path={path} buttonClass={buttonClass} words={words ? { copy: words.copy, field: words.field } : undefined} />}
     </section>
   );
 }

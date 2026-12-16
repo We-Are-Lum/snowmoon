@@ -24,6 +24,8 @@ export const RECORD_PATH = '/ephelion';
 export const recordEmbed = (imageUrl?: string) => embed(RECORD_BUTTON, `${appUrl()}${RECORD_PATH}`, imageUrl);
 export const spokenEmbed = (id: string) => embed(SPOKEN_BUTTON, `${appUrl()}/storyboard/spoken/${id}`);
 /** A take's own embed: its picture, and a button that opens its page. */
+/** A published Part B storyboard (2026-12-15): its first picture, and "Watch this storyboard" opening its page. */
+export const partBEmbed = (id: string, picture: string) => embed(SPOKEN_BUTTON, `${appUrl()}/ephelion/storyboard/${id}`, picture);
 export const takeEmbed = (id: string, picture: string | null) => embed(TAKE_BUTTON, `${appUrl()}/ephelion/take/${id}`, picture ?? undefined);
 /** Both meta names, as the root layout and /challenge set them. */
 export const embedMeta = (e: string) => ({ 'fc:miniapp': e, 'fc:frame': e });
