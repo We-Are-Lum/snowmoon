@@ -20,7 +20,7 @@ import { removalConfirm } from '~/lib/groups/card-removal';
  *   it and when stay.
  * Members only; nothing here is published.
  */
-type Writer = { person: number | null; agent: { name: string; model: string; asked: string | null } | null };
+type Writer = { person: number | null; agent: { name: string | null; model: string; asked: string | null } | null };
 type Part = { text: string | null; link: string | null; writtenIn: number; by: Writer; draft: boolean; removedWith: number | null };
 type Passage = { cite: string; href: string; blocks: { id: string; text: string }[]; changed: boolean };
 type CardNote = { id: number; person: number; body: string; kind: string; createdAt: string; answeredBy: number | null };
@@ -37,7 +37,7 @@ const KIND_WORDS: Record<string, string> = { note: 'Note', change: 'Ask for a ch
 const day = (t: string) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 /** A member by handle; "a former member" once their name was taken off (an account's deletion). */
 const who = (person: number | null) => (person === null ? 'a former member' : whoIs(person));
-const writer = (w: Writer) => (w.agent ? `${w.agent.name}, agent of ${who(w.person)}` : who(w.person));
+const writer = (w: Writer) => (w.agent ? (w.agent.name ? `${w.agent.name}, agent of ${who(w.person)}` : `an agent of ${who(w.person)}`) : who(w.person));
 const host = (link: string) => { try { return new URL(link).host; } catch { return link; } };
 
 /** The newest Version not removed: the one a card shows. */

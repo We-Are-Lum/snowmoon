@@ -400,9 +400,11 @@ check('S5 links open in a new tab with noopener, noreferrer and no referrer', /r
 {
   const e0 = await errorOf(() => sql`select studio.group_erase_card_person(${GARANCE})`);
   check('E1 the site (studio_writer) can\'t erase anyone: only the owner, as postgres', /permission denied/.test(e0), e0);
-  const mineBefore = (await sql<{ n: number }[]>`select count(*)::int as n from studio.group_card_versions where person = ${GARANCE}`)[0].n;
   const chainId = (await sql<{ id: string }[]>`select id from studio.group_items where label = 'R-chain'`)[0].id;
   const v3story = (await C.cardOf(W, 'ep1', { design: Number(chainId) })).versions.find((w) => w.n === 3)?.story?.text;
+  // A Version her agent wrote (in the library, as a member's agent could if a later release lets it).
+  const hers = await C.addCard(W, 'ep1', { design: Number(chainId) }, { origin: 'invented', story: 'Her agent\'s story.' }, { person: GARANCE, agent: { id: gAgentRow.id, name: 'Helper', model: 'a closed model (demo)', asked: 'Write the card.' } }, 'newest');
+  const mineBefore = (await sql<{ n: number }[]>`select count(*)::int as n from studio.group_card_versions where person = ${GARANCE}`)[0].n;
   await sql`reset role`;
   const [{ k }] = await sql<{ k: number }[]>`select studio.group_erase_card_person(${GARANCE}) as k`;
   await sql`set role studio_writer`;
@@ -414,6 +416,10 @@ check('S5 links open in a new tab with noopener, noreferrer and no referrer', /r
   check('E3 the story v3 kept from her v2 goes too; v3 stays Nate\'s', v3story === 'Fin uses it first.' && n3.story?.text === null && n3.story?.removedWith === 2 && n3.by.person === NATE);
   const agentSays = JSON.stringify(await tool('group_read_card').run(agent(NATE), { group: 'ep1', design: Number(chainId) }));
   check('E4 agents and the page show "a former member" where her name was; nothing of her words', agentSays.includes('a former member') && !agentSays.includes('Her own words') && !agentSays.includes('@garance'));
+  const hv = chainAfter.find((w) => w.id === hers.id)!;
+  const [raw] = await sql<Record<string, unknown>[]>`select person, agent_name, agent_id, agent_model, agent_asked, removed_at, story from studio.group_card_versions where id = ${hers.id}`;
+  check('E6 the Version her agent wrote is removed too; her name and the agent\'s name and id come off; the model it named stays (it shows "an agent of a former member")', !!hv.removed && raw.person === null && raw.agent_name === null && raw.agent_id === null && raw.agent_asked === null && raw.story === null
+    && raw.agent_model === 'a closed model (demo)' && hv.by.agent?.name === null && agentSays.includes('an agent (agent of a former member') && !agentSays.includes('Helper') && !agentSays.includes('Her agent'));
   check('E5 the card page names her "a former member"', /person === null \? 'a former member'/.test(read('src/components/groups/card-view.tsx')));
 }
 
@@ -424,8 +430,8 @@ check('P3 the card code calls no model and no paid service', !/gateway|openai|ma
 {
   const { PRIVACY, TERMS, LEGAL, legalKey } = await import('../src/lib/legal');
   const all = JSON.stringify(PRIVACY);
-  const line = 'If you write a card for one of the group\'s designs or studies, we keep each version of it, with your name and when you wrote it; for a card your agent writes, also the agent\'s name, the model it names and what it says it was asked. We keep a card\'s links as written and never open them. Only the group\'s members, and the agents they use here, see cards; notes on a card are kept like notes on pictures. You can remove a version you wrote, and the group\'s lead can remove any: its words, passages and links, and what an agent was asked, are deleted, with any of its words, passages and links that a later version kept unchanged; we keep its number, who wrote it and when, and who removed it and when. If you leave the group, your cards stay in it with your name, and its lead can still remove them. If you ask us to delete your account, we remove every card version you wrote and take your name off every card version.';
-  check('G1 Privacy §4 says what a card keeps, that links are never opened, who sees cards, how a card is removed and what goes, and what happens on leaving the group or an account\'s deletion', all.includes(JSON.stringify(line).slice(1, -1)));
+  const line = 'If you write a card for one of the group\'s designs or studies, we keep each version of it, with your name and when you wrote it; for a card your agent writes, also the agent\'s name, the model it names and what it says it was asked. We keep a card\'s links as written and never open them. Only the group\'s members, and the agents they use here, see cards and the notes on them; notes on a card are kept like notes on pictures. You can remove a version you or your agent wrote, and the group\'s lead can remove any: its words, passages and links, and what an agent was asked, are deleted, with any of its words, passages and links that a later version kept unchanged; we keep its number, who wrote it and when, and who removed it and when. If you leave the group, your cards stay in it with your name, and its lead can still remove them. If you ask us to delete your account, we remove every card version you or your agent wrote, and take your name and your agent\'s off every card version.';
+  check('G1 Privacy §4 says what a card keeps, that links are never opened, who sees cards and their notes, how a card is removed and what goes, and what happens on leaving the group or an account\'s deletion (yours and your agent\'s)', all.includes(JSON.stringify(line).slice(1, -1)));
   check('G2 the cards sentences sit after "A review link shows only the pictures", untouched by #303\'s changes to the same item', all.includes('A review link shows only the pictures, with their titles. If you write a card'));
   check('G3 Terms are unchanged (the words reread on 2026-12-13)', legalKey(TERMS) === LEGAL.ownerReread.terms?.words);
   check('G4 the Privacy words await the owner\'s reread (P6k shows "Draft wording" until then)', legalKey(PRIVACY) !== LEGAL.ownerReread.privacy?.words);

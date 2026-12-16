@@ -268,7 +268,7 @@ type Row = {
   person: string | null; agent_name: string | null; agent_model: string | null; agent_asked: string | null; created_at: Date; removed_at: Date | null; removed_by: string | null;
 };
 /** The member who wrote it, or whose agent did; null once their name was taken off (an account's deletion). */
-export type CardWriter = { person: number | null; agent: { name: string; model: string; asked: string | null } | null };
+export type CardWriter = { person: number | null; agent: { name: string | null; model: string; asked: string | null } | null };
 /** A part: its words (null if empty, or removed with the Version it was written in), the Version it was written in, by whom. */
 export type CardPart = { text: string | null; link: string | null; writtenIn: number; by: CardWriter; draft: boolean; removedWith: number | null };
 export type CardPassage = { cite: string; href: string; blocks: { id: string; text: string }[]; changed: boolean };
@@ -281,7 +281,7 @@ export type CardVersion = {
   notes: CardNote[]; answers: { noteId: number; body: string }[];
 };
 
-const writerOf = (r: Row): CardWriter => ({ person: n(r.person), agent: r.agent_name ? { name: r.agent_name, model: r.agent_model ?? '', asked: r.agent_asked } : null });
+const writerOf = (r: Row): CardWriter => ({ person: n(r.person), agent: r.agent_model ? { name: r.agent_name, model: r.agent_model, asked: r.agent_asked } : null });
 
 /** Every Version of a Design's or a Study's card, newest first, with its notes; quotes read from the book now. */
 export async function cardOf(sql: Sql, group: string, t: Target): Promise<{ kind: 'design' | 'study'; label: string; versions: CardVersion[] }> {

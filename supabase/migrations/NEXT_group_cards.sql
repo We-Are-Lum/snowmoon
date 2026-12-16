@@ -31,8 +31,9 @@
 --  5. group_add_card_version and group_remove_card_version (new, security definer): the only ways to add or remove a
 --     card Version; they number Versions per Design or Study under a lock and check that everything is the group's own.
 --  6. group_erase_card_person (new, security definer, for the owner only): on an account's deletion (Privacy §9, on
---     request), removes every card Version the person wrote and takes their name off every card Version, as writer and
---     as remover. The owner runs it as postgres: select studio.group_erase_card_person(<FID>);
+--     request), removes every card Version the person or their agent wrote and takes their name and their agent's off
+--     every card Version (as writer, and their name as remover); the model an agent named stays. The owner runs it as
+--     postgres: select studio.group_erase_card_person(<FID>);
 --  7. Rights: studio_writer reads the new tables and runs group_add_card_version and group_remove_card_version; it can't
 --     insert, change or delete a card Version or an answer itself, nor erase anyone. anon and authenticated get nothing.
 
@@ -101,7 +102,9 @@ create table if not exists studio.group_card_versions (
     (plausible_link is null or plausible is not null) and (story_link is null or story is not null) and (summary_link is null or summary is not null)),
   constraint group_card_versions_writer check (
     (agent_name is null and agent_model is null and agent_asked is null and agent_id is null)
-    or (agent_name is not null and agent_model is not null and (agent_asked is not null or removed_at is not null))),
+    or (agent_name is not null and agent_model is not null and (agent_asked is not null or removed_at is not null))
+    -- An agent's Version after its person's account was deleted: no name, no agent; the model it named stays.
+    or (writer_erased_at is not null and agent_name is null and agent_id is null and agent_asked is null and agent_model is not null)),
   constraint group_card_versions_removed check ((removed_at is null and removed_by is null and remover_erased_at is null)
     or (removed_at is not null and (removed_by is null) = (remover_erased_at is not null))),
   constraint group_card_versions_erased check ((person is null) = (writer_erased_at is not null) and (writer_erased_at is null or removed_at is not null)),
@@ -195,8 +198,9 @@ begin
 end $fn$;
 
 -- 7. An account's deletion (Privacy §9, on request; the owner runs it as postgres, in the Supabase SQL Editor): every
--- card Version the person wrote is removed as above, and their name is taken off every card Version, as writer and as
--- remover (their agent too). Returns how many Versions they had written. Not for studio_writer.
+-- card Version the person or their agent wrote (the person is its writer either way) is removed as above, and the
+-- person's name is taken off every card Version, as writer and as remover, with their agent's name and id; the model an
+-- agent named stays, so the record still says an agent wrote it. Returns how many Versions. Not for studio_writer.
 create or replace function studio.group_erase_card_person(p_person bigint) returns int
 language plpgsql security definer set search_path = studio, pg_temp as $fn$
 declare c record; k int;
@@ -205,7 +209,7 @@ begin
   for c in select cv.id, cv.group_key from studio.group_card_versions cv where cv.person = p_person and cv.removed_at is null order by cv.id loop
     perform studio.group_remove_card_version(c.group_key, c.id, p_person, false);
   end loop;
-  update studio.group_card_versions cv set person = null, writer_erased_at = now(), agent_id = null where cv.person = p_person;
+  update studio.group_card_versions cv set person = null, writer_erased_at = now(), agent_id = null, agent_name = null where cv.person = p_person;
   get diagnostics k = row_count;
   update studio.group_card_versions cv set removed_by = null, remover_erased_at = now() where cv.removed_by = p_person;
   return k;
@@ -309,7 +313,9 @@ create table if not exists studio.group_card_versions (
     (plausible_link is null or plausible is not null) and (story_link is null or story is not null) and (summary_link is null or summary is not null)),
   constraint group_card_versions_writer check (
     (agent_name is null and agent_model is null and agent_asked is null and agent_id is null)
-    or (agent_name is not null and agent_model is not null and (agent_asked is not null or removed_at is not null))),
+    or (agent_name is not null and agent_model is not null and (agent_asked is not null or removed_at is not null))
+    -- An agent's Version after its person's account was deleted: no name, no agent; the model it named stays.
+    or (writer_erased_at is not null and agent_name is null and agent_id is null and agent_asked is null and agent_model is not null)),
   constraint group_card_versions_removed check ((removed_at is null and removed_by is null and remover_erased_at is null)
     or (removed_at is not null and (removed_by is null) = (remover_erased_at is not null))),
   constraint group_card_versions_erased check ((person is null) = (writer_erased_at is not null) and (writer_erased_at is null or removed_at is not null)),
@@ -403,8 +409,9 @@ begin
 end $fn$;
 
 -- 7. An account's deletion (Privacy §9, on request; the owner runs it as postgres, in the Supabase SQL Editor): every
--- card Version the person wrote is removed as above, and their name is taken off every card Version, as writer and as
--- remover (their agent too). Returns how many Versions they had written. Not for studio_writer.
+-- card Version the person or their agent wrote (the person is its writer either way) is removed as above, and the
+-- person's name is taken off every card Version, as writer and as remover, with their agent's name and id; the model an
+-- agent named stays, so the record still says an agent wrote it. Returns how many Versions. Not for studio_writer.
 create or replace function studio.group_erase_card_person(p_person bigint) returns int
 language plpgsql security definer set search_path = studio, pg_temp as $fn$
 declare c record; k int;
@@ -413,7 +420,7 @@ begin
   for c in select cv.id, cv.group_key from studio.group_card_versions cv where cv.person = p_person and cv.removed_at is null order by cv.id loop
     perform studio.group_remove_card_version(c.group_key, c.id, p_person, false);
   end loop;
-  update studio.group_card_versions cv set person = null, writer_erased_at = now(), agent_id = null where cv.person = p_person;
+  update studio.group_card_versions cv set person = null, writer_erased_at = now(), agent_id = null, agent_name = null where cv.person = p_person;
   get diagnostics k = row_count;
   update studio.group_card_versions cv set removed_by = null, remover_erased_at = now() where cv.removed_by = p_person;
   return k;
@@ -581,6 +588,15 @@ begin
   select * into w from studio.group_card_versions where id = s1;
   if w.person is not null or w.removed_by <> lead then raise exception 'READ-BACK FAILED: her Study card (the lead removed it)'; end if;
   if exists (select 1 from studio.group_card_versions where person = member or removed_by = member) then raise exception 'READ-BACK FAILED: her name is left on a card Version'; end if;
+  -- The lead's account too: v1 and v3, written by the lead's agent, are removed; the lead's name and the agent's come
+  -- off them, the model it named stays; the lead's name comes off as remover (v1, and Garance's Study card).
+  if studio.group_erase_card_person(lead) <> 2 then raise exception 'READ-BACK FAILED: erasing the lead counted the wrong Versions'; end if;
+  select * into w from studio.group_card_versions where id = v3;
+  if w.removed_at is null or w.person is not null or w.agent_name is not null or w.agent_id is not null or w.agent_model is null or w.origin is not null then
+    raise exception 'READ-BACK FAILED: the lead''s agent''s v3 after the lead''s account''s deletion'; end if;
+  if exists (select 1 from studio.group_card_versions cv join studio.group_items i on i.id = cv.item_id where i.board_id = st and (cv.person = lead or cv.removed_by = lead or cv.agent_name is not null))
+     or (select removed_by from studio.group_card_versions where id = s1) is not null then
+    raise exception 'READ-BACK FAILED: a name is left after the lead''s account''s deletion'; end if;
 
   -- Removed: the note on the card (realistic rows delete cleanly); its answer goes with it.
   delete from studio.group_notes where id = note1;
