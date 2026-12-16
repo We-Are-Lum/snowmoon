@@ -187,7 +187,7 @@ function CardNotes({ group, v, me, onChange }: { group: string; v: CardV; me: nu
 }
 
 /** Writing the card's next Version, starting from the one shown. */
-export function CardForm({ group, target, start, onDone, onCancel }: { group: string; target: CardTarget; start: CardV | null; onDone: () => void; onCancel: () => void }) {
+export function CardForm({ group, target, start, next, onDone, onCancel }: { group: string; target: CardTarget; start: CardV | null; next: number; onDone: () => void; onCancel: () => void }) {
   const study = 'study' in target;
   const [origin, setOrigin] = useState<'book' | 'builds' | 'invented' | null>(start?.origin?.kind ?? null);
   const [passages, setPassages] = useState((start?.origin?.passages ?? []).map((p) => p.cite).join('\n'));
@@ -228,7 +228,7 @@ export function CardForm({ group, target, start, onDone, onCancel }: { group: st
   };
   return (
     <form className="gr-form gr-card-form" onSubmit={(e) => { e.preventDefault(); void save(); }}>
-      <h3>{start ? `Card v${start.n + 1}?` : 'A new card'}: {study ? 'the Study’s summary' : 'this Design’s card'}</h3>
+      <h3>Card v{next}: {study ? 'the Study’s summary' : 'this Design’s card'}</h3>
       <p className="gr-note gr-muted">{start ? `It starts from card v${start.n}; parts you leave as they are keep their writer. ` : ''}Short: long research goes in a linked doc. The site never opens links.</p>
       {study ? (
         <>
@@ -263,7 +263,7 @@ export function CardForm({ group, target, start, onDone, onCancel }: { group: st
       <p className="gr-note gr-muted">Don’t type the book’s words: {L.bookRun} words in a row from the book are refused. Cite the block instead.</p>
       {err && <p className="gr-error" role="alert">{err}</p>}
       <div className="gr-row">
-        <button className="gr-btn" data-strong="true" disabled={busy || (study ? !summary.trim() : !origin)}>Save as card v{(start?.n ?? 0) + 1}</button>
+        <button className="gr-btn" data-strong="true" disabled={busy || (study ? !summary.trim() : !origin)}>Save as card v{next}</button>
         <button type="button" className="gr-link-btn" onClick={onCancel}>Cancel</button>
       </div>
     </form>
@@ -289,7 +289,7 @@ export function CardPanel({ group, target, versions, me, lead, onChange, viewer 
       {viewer ? (
         pageHref && <p className="gr-note"><a href={pageHref}>{shown ? 'Its other Versions, and writing a new one: on its page' : 'Write one on its page'}</a></p>
       ) : writing ? (
-        <CardForm group={group} target={target} start={shown} onDone={() => { setWriting(false); onChange(); }} onCancel={() => setWriting(false)} />
+        <CardForm group={group} target={target} start={shown} next={(versions[0]?.n ?? 0) + 1} onDone={() => { setWriting(false); onChange(); }} onCancel={() => setWriting(false)} />
       ) : (
         <div><button type="button" className="gr-btn" onClick={() => setWriting(true)}>{shown ? `Write card v${(versions[0]?.n ?? 0) + 1}` : 'Write the card'}</button></div>
       )}
