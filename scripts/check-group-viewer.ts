@@ -129,7 +129,7 @@ const floors = async (p: Page, width: number, where: string) => {
   const box = page.locator('#viewer-note');
   await box.click();
   await box.fill('(demo) The light from the viewer.');
-  await page.getByRole('button', { name: 'Send' }).click();
+  await page.getByRole('button', { name: 'Send', exact: true }).click();
   await page.locator('.gr-viewer [role="status"]', { hasText: 'Sent' }).waitFor();
   const first = await text(page, '.gr-viewer-notes li p');
   const onServer = ((await api(`/api/groups/ep1/items/${demo.items.pod}`)).body as { versions: { id: number; notes: { body: string; kind: string }[] }[] }).versions.find((v) => v.id === podV(2))!.notes;
@@ -143,8 +143,8 @@ const floors = async (p: Page, width: number, where: string) => {
   const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }));
   ok('a draft belongs to its Version (empty on v1, back on v2) and is kept only in the page\'s memory, not in the browser\'s storage', onV1 === '' && (await box.inputValue()) === '(demo) draft for v2' && !stored.includes('draft for v2'));
   await box.fill('');
-  await page.getByRole('radio', { name: 'Question' }).click();
-  ok('the chips: Note by default; Ask for a change and Question one tap each', (await page.getByRole('radio', { name: 'Question' }).getAttribute('aria-checked')) === 'true');
+  await page.locator('.gr-viewer-bar').getByRole('radio', { name: 'Question' }).click();
+  ok('the chips: Note by default; Ask for a change and Question one tap each', (await page.locator('.gr-viewer-bar').getByRole('radio', { name: 'Question' }).getAttribute('aria-checked')) === 'true');
   for (let i = 0; i < 4; i++) await swipe(300, 80);
   ok('the last: the Design with no Version shows as an empty slot with its name ("5 of 5"), and no note box', (await place(page)) === '5 of 5' && (await text(page, '.gr-viewer-name')) === 'Lens in use (demo, empty)'
     && await page.locator('.gr-viewer-empty').isVisible() && await page.getByText('No Version to leave a note on yet.').isVisible(), await place(page));

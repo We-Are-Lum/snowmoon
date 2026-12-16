@@ -1830,9 +1830,9 @@ add({
   },
 });
 // Working groups (0060_working_groups.sql, phase 1): a member's notes and uploads, and the group's versions, are the group's only.
-const PRIVATE_FID_TABLES = ['ratings', 'likes', 'take_likes', 'picks', 'contributor_consents', 'image_asks', 'removal_log', 'image_scores', 'wallet_links', 'challenge_marks', 'version_posts', 'challenge_eligibility', 'check_decisions', 'sheet_remix_asks', 'social_links', 'group_notes', 'group_uploads', 'group_versions', 'group_picks', 'group_upload_recipe_edits'];
+const PRIVATE_FID_TABLES = ['ratings', 'likes', 'take_likes', 'picks', 'contributor_consents', 'image_asks', 'removal_log', 'image_scores', 'wallet_links', 'challenge_marks', 'version_posts', 'challenge_eligibility', 'check_decisions', 'sheet_remix_asks', 'social_links', 'group_notes', 'group_uploads', 'group_versions', 'group_picks', 'group_upload_recipe_edits', 'group_card_versions'];
 /** How each private table names the person: a FID, except check_decisions (the account, as text) and the group tables. */
-const GROUP_PERSON: Record<string, string> = { group_notes: 'person = 42', group_uploads: 'uploaded_by = 42', group_versions: 'directed_by = 42', group_picks: 'picked_by = 42', group_upload_recipe_edits: 'edited_by = 42' };
+const GROUP_PERSON: Record<string, string> = { group_notes: 'person = 42', group_uploads: 'uploaded_by = 42', group_versions: 'directed_by = 42', group_picks: 'picked_by = 42', group_upload_recipe_edits: 'edited_by = 42', group_card_versions: 'person = 42' };
 const personIs42 = (t: string) => (t === 'check_decisions' ? `account = '42'` : GROUP_PERSON[t] ?? 'fid = 42');
 add({
   id: 'P6b',
@@ -1890,6 +1890,11 @@ add({
       do $$ begin if to_regclass('studio.group_upload_recipe_edits') is not null then
         insert into studio.group_upload_recipe_edits (upload_id, recipe, complete, edited_by)
           select id, '{"v": 1, "made_by": "someone", "kind": "hand", "made_with": "pencil"}', true, 42 from studio.group_uploads where uploaded_by = 42 limit 1;
+      end if; end $$;
+      -- Cards (NEXT_group_cards.sql): a Design's card written by person 42.
+      do $$ begin if to_regclass('studio.group_card_versions') is not null then
+        perform studio.group_add_card_version('ep1', (select id from studio.group_items where label = 'Pod' and created_by = 42 limit 1), null, null, 'invented', null, null,
+          'A pod for one, as the arena needs.', null, null, null, null, null, 42, null, null, null, null, null);
       end if; end $$;`);
     const problems: string[] = [];
     for (const role of ['anon', 'authenticated']) {

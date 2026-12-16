@@ -146,10 +146,12 @@ export async function addNote(sql: Sql, group: string, versionId: unknown, perso
   return n(r.id)!;
 }
 
-/** A member deletes their own note (and only their own). */
+/** A member deletes their own note (and only their own), on a picture or on a card. */
 export async function deleteNote(sql: Sql, group: string, noteId: unknown, person: number) {
-  const r = await sql`delete from studio.group_notes nt using studio.group_versions v, studio.group_items i, studio.group_boards b
-    where nt.id = ${Number(noteId)} and nt.person = ${person} and v.id = nt.version_id and i.id = v.item_id and b.id = i.board_id and b.group_key = ${group}`;
+  const r = await sql`delete from studio.group_notes nt where nt.id = ${Number(noteId)} and nt.person = ${person} and (
+    exists (select 1 from studio.group_versions v join studio.group_items i on i.id = v.item_id join studio.group_boards b on b.id = i.board_id
+            where v.id = nt.version_id and b.group_key = ${group})
+    or exists (select 1 from studio.group_card_versions c where c.id = nt.card_version_id and c.group_key = ${group}))`;
   if (!r.count) throw new GroupError('no note of yours with that number', 404);
 }
 
@@ -317,14 +319,14 @@ export async function addVersion(sql: Sql, group: string, a: { itemId: number; r
   return { id: n(v.id)!, n: v.n };
 }
 
-/** Notes not yet answered by any Version: what the agent works from. */
+/** Notes on pictures not yet answered by any Version: what the agent works from (notes on cards: cards.ts, openCardNotes). */
 export async function openNotes(sql: Sql, group: string) {
   const rows = await sql<{ id: string; version_id: string; n: number; item_id: string; label: string; board_title: string; person: string; body: string; kind: string; created_at: Date }[]>`
     select nt.id, nt.version_id, v.n, v.item_id, i.label, b.title as board_title, nt.person, nt.body, nt.kind, nt.created_at
     from studio.group_notes nt join studio.group_versions v on v.id = nt.version_id join studio.group_items i on i.id = v.item_id join studio.group_boards b on b.id = i.board_id
     where b.group_key = ${group} and not exists (select 1 from studio.group_version_answers a where a.note_id = nt.id)
     order by nt.created_at`;
-  return rows.map((r) => ({ id: n(r.id)!, versionId: n(r.version_id)!, versionN: r.n, itemId: n(r.item_id)!, item: r.label, board: r.board_title, person: n(r.person)!, body: r.body, kind: r.kind, createdAt: r.created_at }));
+  return rows.map((r) => ({ id: n(r.id)!, about: 'picture' as const, versionId: n(r.version_id)!, versionN: r.n, itemId: n(r.item_id)!, item: r.label, board: r.board_title, person: n(r.person)!, body: r.body, kind: r.kind, createdAt: r.created_at }));
 }
 
 // ---- Review links: unlisted, view only, revocable; only the token's hash is kept ----------------------------------------

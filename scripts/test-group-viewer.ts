@@ -19,6 +19,7 @@ import os from 'node:os';
 import { mkdtempSync, readFileSync, readdirSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
+import { groupCardsMigration } from './lib/group-cards-migration';
 import sharp from 'sharp';
 import { gatePglite } from './lib/pglite-gate';
 
@@ -42,6 +43,8 @@ await pg.exec(`create role anon nologin; create role authenticated nologin; crea
 for (const f of readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort()) await pg.exec(read(`supabase/migrations/${f}`));
 await pg.exec(`insert into studio.works values ('snowmoon','Snowmoon','GPL-3.0','x') on conflict do nothing`);
 const gate = gatePglite(pg);
+// The group's page and a Design's page read cards too (NEXT_group_cards.sql).
+await pg.exec(groupCardsMigration(ROOT));
 const server = new PGLiteSocketServer({ db: pg, port: 0, host: '127.0.0.1' });
 await server.start();
 process.env.STUDIO_DATABASE_URL = `postgres://studio_writer@127.0.0.1:${(server as unknown as { port: number }).port}/postgres`;

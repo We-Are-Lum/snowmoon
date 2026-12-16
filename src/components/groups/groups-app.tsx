@@ -8,6 +8,7 @@ import { GroupTextField } from './group-text-field';
 import { queuePicture } from './picture-queue';
 import { IncompleteTag, UploadNewPage, UploadPage } from './upload-screens';
 import { findSlot, PictureViewer, slotsOf, useViewerPlace } from './picture-viewer';
+import { CardPanel, StudyCard, type CardV } from './card-view';
 import '../../styles/groups.css';
 
 /**
@@ -17,13 +18,15 @@ import '../../styles/groups.css';
  * screen: Scene and Study, Shot and Design, Version, Run.
  */
 type Shown = { id: number; n: number; width: number | null; height: number | null } | null;
-export type Item = { id: number; kind: 'shot' | 'design'; label: string; versions: number; shown: Shown; picked: boolean; openNotes: number; marked: boolean };
-export type Board = { id: number; kind: 'scene' | 'study'; title: string; items: Item[] };
+/** A Design's or a Study's card on the group's page: its newest Version not removed (n), and notes on it not answered. */
+type CardSum = { n: number | null; openNotes: number } | null;
+export type Item = { id: number; kind: 'shot' | 'design'; label: string; versions: number; shown: Shown; picked: boolean; openNotes: number; marked: boolean; card?: CardSum };
+export type Board = { id: number; kind: 'scene' | 'study'; title: string; items: Item[]; card?: CardSum };
 type Run = { id: number; changes: { change: string; notes: number[] }[]; capUsd: number; costUsd: number; overCap: boolean; calls: number; approvedWords: string; agentName: string | null; madeAt: string; versions: number };
 type Upload = { id: number; key: string; credit: string; madeHow: string; status: string; uploadedBy: number; width: number; height: number; createdAt: string; url: string | null; recipeComplete: boolean; frozen: boolean; canEdit: boolean };
 type ReviewLink = { id: number; targetKind: string; boardId: number | null; runId: number | null; title: string | null; createdAt: string; revoked: boolean };
 type GroupData = {
-  group: { key: string; name: string; lead: number; members: number[] }; role: 'lead' | 'member';
+  group: { key: string; name: string; lead: number; members: number[] }; role: 'lead' | 'member'; me: number;
   uploads: { open: boolean; why?: string; agreement: string }; models: { id: string; name: string; maker: string }[];
   boards: Board[]; runs: Run[]; uploadList: Upload[]; reviewLinks: ReviewLink[];
 };
@@ -34,7 +37,9 @@ export type Version = {
   costUsd: number; directedBy: number; agentName: string | null; createdAt: string; refs: Ref[];
   earlierPicks: { refVersionId: number; refItemId: number; currentVersionId: number; currentN: number }[]; notes: Note[]; answers: { noteId: number; body: string }[];
 };
-export type ItemData = { item: { id: number; kind: string; label: string; boardId: number; boardTitle: string; boardKind: string }; pick: number | null; versions: Version[]; lead: boolean; me: number; uploads?: { open: boolean } };
+export type ItemData = { item: { id: number; kind: string; label: string; boardId: number; boardTitle: string; boardKind: string }; pick: number | null; versions: Version[]; lead: boolean; me: number; uploads?: { open: boolean };
+  /** A Design's written card, every Version newest first (card-view.tsx); null for a Shot. */
+  card?: CardV[] | null };
 type RunData = { id: number; changes: { change: string; notes: number[] }[]; capUsd: number; costUsd: number; overCap: boolean; calls: number; callsAdded: number; approvedWords: string; agentName: string | null; madeAt: string;
   capApprovedAt: string | null; stoppedAt: string | null; heldUsd: number; leftUsd: number; lead: boolean; versions: { id: number; n: number; itemId: number; label: string; width: number; height: number; costUsd: number }[] };
 
@@ -176,7 +181,7 @@ function GroupPage({ group, fallback }: { group: string; fallback: ReactNode }) 
         <section className="gr-section" key={kind as string} aria-labelledby={`h-${kind}`}>
           <h2 id={`h-${kind}`}>{title as string}</h2>
           {(list as Board[]).length === 0 && <p className="gr-note gr-muted">None yet.</p>}
-          {(list as Board[]).map((b) => <BoardView key={b.id} group={group} board={b} lead={lead} open={b.id === firstBoard} links={d.reviewLinks.filter((l) => l.boardId === b.id)} onChange={g.reload} onOpen={(itemId) => viewer.open(itemId)} />)}
+          {(list as Board[]).map((b) => <BoardView key={b.id} group={group} board={b} lead={lead} me={d.me} open={b.id === firstBoard} links={d.reviewLinks.filter((l) => l.boardId === b.id)} onChange={g.reload} onOpen={(itemId) => viewer.open(itemId)} />)}
         </section>
       ))}
       {lead && <NewBoard group={group} onDone={g.reload} />}
@@ -205,7 +210,7 @@ function GroupPage({ group, fallback }: { group: string; fallback: ReactNode }) 
   );
 }
 
-function BoardView({ group, board, lead, open, links, onChange, onOpen }: { group: string; board: Board; lead: boolean; open: boolean; links: ReviewLink[]; onChange: () => void; onOpen: (itemId: number) => void }) {
+function BoardView({ group, board, lead, me, open, links, onChange, onOpen }: { group: string; board: Board; lead: boolean; me: number; open: boolean; links: ReviewLink[]; onChange: () => void; onOpen: (itemId: number) => void }) {
   const n = board.items.length, unit = board.kind === 'scene' ? 'Shot' : 'Design';
   return (
     <details className="gr-board" open={open}>
@@ -213,6 +218,8 @@ function BoardView({ group, board, lead, open, links, onChange, onOpen }: { grou
         <h3>{board.title} <span className="gr-tag">{BOARD[board.kind]}</span> <span className="gr-board-count">{n} {unit}{n === 1 ? '' : 's'}</span></h3>
       </summary>
       {lead && <div className="gr-row"><ReviewLinkButton group={group} kind="board" id={board.id} links={links} onChange={onChange} /></div>}
+      {/* The Study's own card (Nate, 2026-12-15): a short summary and a link to its long doc. Not on a Review link. */}
+      {board.kind === 'study' && <StudyCard group={group} study={board.id} me={me} lead={lead} />}
       {board.items.length === 0 && <p className="gr-note gr-muted">No {board.kind === 'scene' ? 'Shots' : 'Designs'} yet.</p>}
       <div className="gr-grid">
         {board.items.map((i) => (
@@ -225,6 +232,8 @@ function BoardView({ group, board, lead, open, links, onChange, onOpen }: { grou
               {i.picked && <span className="gr-tag" data-kind="pick">Picked</span>}
               {i.marked && <span className="gr-tag" data-kind="earlier">Made with an earlier pick</span>}
               {i.openNotes > 0 && <span>{i.openNotes} open note{i.openNotes === 1 ? '' : 's'}</span>}
+              {i.card?.n ? <span className="gr-tag" data-kind="card">Card v{i.card.n}</span> : null}
+              {i.card && i.card.openNotes > 0 && <span>{i.card.openNotes} on the card</span>}
             </span>
           </button>
         ))}
@@ -379,6 +388,8 @@ function ItemPage({ group, id, fallback }: { group: string; id: number; fallback
           <VersionView key={shown.id} group={group} v={shown} label={d.item.label} picked={d.pick === shown.id} lead={d.lead} me={d.me} large onChange={g.reload} onView={(v) => viewer.open(d.item.id, v)} />
         </div>
       )}
+      {/* A Design's written card, beside its picture (Nate, 2026-12-15), with its own notes. */}
+      {d.item.kind === 'design' && d.card && <CardPanel group={group} target={{ design: d.item.id }} versions={d.card} me={d.me} lead={d.lead} onChange={g.reload} />}
       {others.length > 0 && (
         <details className="gr-older">
           <summary className="gr-btn">{others.every((v) => v.n < shown!.n) ? `Show older (${others.length})` : `Show the other Versions (${others.length})`}</summary>

@@ -102,10 +102,22 @@ const upB = await upload('ep1-design-pass-2/raw/X19-clothes-g2.png', NATE, { v: 
   anything_else: '(demo) traced over a printout of the street style' }, true, 'By hand: (demo) pencil and marker, scanned');
 // A second try that failed its check: recorded against the Run, which goes over its cap (marked, not refused).
 await pg.query(`select studio.group_record_call('ep1', $1, 0.067, '(demo) Pod, second try, failed the check', null, 'Claude')`, [r3]);
+// Cards (NEXT_group_cards.sql): the Pod's card by the agent ("Builds on the book"), then Garance's v2 keeping why it's
+// plausible; a note on her card; the Arena map's "Invented" card; the Study's own card. Words marked (demo).
+const cardV = async (itemId: number | null, boardId: number | null, basedOn: number | null, origin: string | null, passages: string[] | null, plausible: string | null, story: string | null, summary: string | null, person: number, agentAsked: string | null) =>
+  (await one<{ id: number }>(`select id from studio.group_add_card_version('ep1', $1, $2, $3, $4, $5::text[], $6::text[], $7, $8, $9, null, $10, $11, $12, null, $13, $14, $15, null)`, [
+    itemId, boardId, basedOn, origin, passages, passages ? passages.map(() => 'a'.repeat(64)) : null, plausible, plausible ? 'https://docs.google.com/document/d/demo/edit' : null, story, summary,
+    summary ? 'https://docs.google.com/document/d/demo/edit' : null, person, agentAsked ? 'Claude' : null, agentAsked ? '(demo) the model it named' : null, agentAsked,
+  ])).id;
+const podCard1 = await cardV(pod, null, null, 'builds', ['c4-b113', 'c4-b110–b112'], '(demo) Each player plays from a pod in the book\'s arena; its shape here is this edition\'s.', '(demo) Zei and Bai face each other across the floor from their pods.', null, NATE, '(demo) Write the Pod\'s card from the arena notes.');
+const podCard2 = await cardV(pod, null, podCard1, 'builds', ['c4-b113', 'c4-b110–b112'], '(demo) Each player plays from a pod in the book\'s arena; its shape here is this edition\'s.', '(demo) Zei, Bai and the crowd: the pods ring the floor.', null, GARANCE, null);
+await pg.query(`insert into studio.group_notes (card_version_id, person, body, kind) values ($1, ${NATE}, '(demo) Say how many pods the arena holds.', 'change')`, [podCard2]);
+const mapCard = await cardV(map, null, null, 'invented', null, '(demo) A layout that reads at a glance from above.', null, null, NATE, null);
+await cardV(null, arena, null, null, null, null, null, '(demo) The arena, its pods and the hologram sheets for Episode 1: what the book gives, and what this edition adds.', GARANCE, null);
 const token = randomBytes(24).toString('base64url');
 await pg.query(`insert into studio.group_review_links (group_key, token_sha256, target_kind, board_id, created_by) values ('ep1', $1, 'study', $2, ${NATE})`, [createHash('sha256').update(token).digest('hex'), arena]);
 const runToken = randomBytes(24).toString('base64url');
 await pg.query(`insert into studio.group_review_links (group_key, token_sha256, target_kind, run_id, created_by) values ('ep1', $1, 'run', $2, ${NATE})`, [createHash('sha256').update(runToken).digest('hex'), r2]);
-writeFileSync(out, JSON.stringify({ port, items: { pod, map, k5, k7, street }, runs: [r1, r2, r3], versions: { pod3, kk5, kk7 }, uploads: { incomplete: upA, complete: upB }, review: token, reviewRun: runToken }, null, 2));
+writeFileSync(out, JSON.stringify({ port, items: { pod, map, k5, k7, street }, studies: { arena }, cards: { podCard1, podCard2, mapCard }, runs: [r1, r2, r3], versions: { pod3, kk5, kk7 }, uploads: { incomplete: upA, complete: upB }, review: token, reviewRun: runToken }, null, 2));
 await new PGLiteSocketServer({ db: pg, port, host: '127.0.0.1' }).start();
 console.log(`groups demo database on 127.0.0.1:${port}; ${out}`);
