@@ -115,8 +115,11 @@ const [agentRow] = await sql<{ id: string }[]>`insert into studio.agents (person
 await sql`set role studio_writer`;
 const agent = { id: agentRow.id, person: NATE, route: 'key' as const, name: 'Claude', scopes: ['read', 'drafts'] as never[], clientId: null, address: null } as unknown as Parameters<(typeof GROUP_TOOLS)[number]['run']>[0];
 const rn = (await GROUP_TOOLS.find((t) => t.name === 'group_read_notes')!.run(agent, { group: 'ep1' })) as { notes: { versionId: number; kind: string; body: string; item: string }[] };
-check('V8 the agent reads them with group_read_notes: each with its Version, its Design and its kind, so the next Run starts from them', rn.notes.length === 3
-  && rn.notes.some((n) => n.versionId === s3v2.id && n.kind === 'note' && n.item === 'S3-rings-medallions-beads') && rn.notes.some((n) => n.versionId === s3v3.id && n.kind === 'change'));
+// The open list (Nate, 2026-12-16, answer (a)): the two asks on v3, each with its Version, its Design and its kind; the
+// plain Note on v2 counts as seen (v3 is newer) and isn't listed, but stays on v2's page (V6).
+check('V8 the agent reads the asks with group_read_notes, each with its Version, its Design and its kind; the Note on the older v2 is not listed (seen)', rn.notes.length === 2
+  && rn.notes.every((n) => n.versionId === s3v3.id && n.item === 'S3-rings-medallions-beads') && rn.notes.some((n) => n.kind === 'change') && rn.notes.some((n) => n.kind === 'question')
+  && !rn.notes.some((n) => n.versionId === s3v2.id));
 
 // --- The viewer's rules, in its source --------------------------------------------------------------------------------
 const src = read('src/components/groups/picture-viewer.tsx'), css = read('src/styles/groups.css'), app = read('src/components/groups/groups-app.tsx');

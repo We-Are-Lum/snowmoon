@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { authFetch } from '~/lib/client-auth';
 import { GroupTextField } from './group-text-field';
-import { modelName, RecipeFields, send, VersionPicture, who, type ItemData, type Version } from './groups-app';
+import { isAsk, modelName, NOTE_WORDS, RecipeFields, send, VersionPicture, who, type ItemData, type Version } from './groups-app';
 import type { ViewerSlot } from '~/lib/groups/viewer-set';
 export { findSlot, slotsOf, type ViewerSlot } from '~/lib/groups/viewer-set';
 
@@ -30,7 +30,7 @@ type Cur = { slot: ViewerSlot; data: ItemData | null; version: Version | null };
 
 const EDGE = 24;
 const MAX_ZOOM = 4;
-const KIND_WORDS: Record<string, string> = { note: 'Note', change: 'Ask for a change', question: 'Question', keep: 'Looks right', answer: 'Answer' };
+const KIND_WORDS = NOTE_WORDS;
 const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
 
 export function PictureViewer({ group, title, slots, start, startVersion, onClose, onMove, onLeave, actions, onShow }: {
@@ -289,7 +289,7 @@ export function PictureViewer({ group, title, slots, start, startVersion, onClos
               {notes.map((n) => (
                 <li key={n.id}>
                   <p>{n.body}</p>
-                  <span className="gr-note-by">{who(n.person)} · {KIND_WORDS[n.kind] ?? n.kind}{n.answeredBy ? <> · answered in v{n.answeredBy}</> : <> · open</>}</span>
+                  <span className="gr-note-by">{who(n.person)} · {KIND_WORDS[n.kind] ?? n.kind}{isAsk(n.kind) ? (n.answeredBy ? <> · answered in v{n.answeredBy}</> : <> · open</>) : null}</span>
                 </li>
               ))}
             </ul>
