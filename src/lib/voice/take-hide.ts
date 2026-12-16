@@ -16,6 +16,7 @@ import type { ModerationDeps } from './moderation';
  * goes through the owner's functions, which check in the database that this person made the picture (or their linked
  * wallet did), and bring back only the takes their own hide hid.
  */
+import { takeBack, takeGone } from './server-video';
 type Sql = postgres.Sql;
 
 async function versionsOf(sql: Sql, elementId: string): Promise<string[]> {
@@ -42,6 +43,8 @@ export async function hideReachesTakes(sql: Sql, elementId: string, by: number, 
           failed++;
         }
       }
+      // Its video goes too (2026-12-15): it shows the hidden picture.
+      await takeGone(sql, id);
       await sql`insert into studio.voice_publication_log ${sql({ publication_id: id, step: 'moved_private', by_fid: by, role, note: failed ? `${failed} of ${keys.length} files not moved` : 'its picture was hidden' })}`;
       takes++;
     }
@@ -71,6 +74,8 @@ export async function unhideReachesTakes(sql: Sql, elementId: string, by: number
         }
       }
       await sql`insert into studio.voice_publication_log ${sql({ publication_id: id, step: 'restored_public', by_fid: by, role, note: failed ? `${failed} of ${keys.length} files not restored` : 'its picture was restored' })}`;
+      // Shown again: its video is made again, after the response (2026-12-15).
+      if (!failed) takeBack(sql, id);
       takes++;
     }
   }

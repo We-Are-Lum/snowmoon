@@ -17,5 +17,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ key:
     if (start >= size || start > end) return new Response(null, { status: 416, headers: { 'content-range': `bytes */${size}` } });
     return new Response(bytes.slice(start, end + 1), { status: 206, headers: { 'content-type': f.type, 'cache-control': 'no-store', 'accept-ranges': 'bytes', 'content-range': `bytes ${start}-${end}/${size}` } });
   }
-  return new Response(bytes, { headers: { 'content-type': f.type, 'cache-control': 'no-store', 'accept-ranges': 'bytes' } });
+  // A video downloads as a file, as the public bucket sends it (2026-12-15).
+  const headers: Record<string, string> = { 'content-type': f.type, 'cache-control': 'no-store', 'accept-ranges': 'bytes' };
+  if (f.type === 'video/mp4') headers['content-disposition'] = 'attachment; filename="snowmoon-video.mp4"';
+  return new Response(bytes, { headers });
 }

@@ -5,6 +5,7 @@ import { IMAGES } from '../config';
 import { REASONS } from '../images/reasons';
 import { recheckMaker } from '../checks/decisions';
 import { hiddenKeyFor } from './store';
+import { takeBack, takeGone } from './server-video';
 
 /**
  * Reporting and hiding published storyboards (Nate, 2026-11-23; docs/proposals/storyboard-moderation.md, approved with
@@ -92,6 +93,8 @@ export async function hideStoryboard(sql: Sql, id: string, by: number, role: 'mo
     }
   }
   await sql`insert into studio.voice_publication_log ${sql({ publication_id: id, step: 'moved_private', by_fid: by, role, note: failed ? `${failed} of ${keys.length} files not moved` : null })}`;
+  // Its video goes too, and the videos of Part B storyboards made on it (2026-12-15).
+  await takeGone(sql, id);
   const [m] = await sql`select fid from studio.voice_publications where id = ${id}`;
   if (m) await recheckMaker(sql, Number(m.fid));
   return { hidden: true, moved, failed };
@@ -123,6 +126,8 @@ export async function unhideStoryboard(sql: Sql, id: string, by: number, role: '
     }
   }
   await sql`insert into studio.voice_publication_log ${sql({ publication_id: id, step: 'restored_public', by_fid: by, role, note: failed ? `${failed} of ${keys.length} files not restored` : null })}`;
+  // Shown again: its videos are made again, after the response (2026-12-15).
+  if (!failed) takeBack(sql, id);
   return { shown: true, restored, failed };
 }
 

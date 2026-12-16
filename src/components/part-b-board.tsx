@@ -5,6 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { authFetch, useAnySignIn, webNameProof } from '~/lib/client-auth';
 import { ShareTake } from '~/components/part-a';
+import { VideoDownload } from '~/components/video-download';
+import { VIDEO_WORDS } from '~/lib/voice/video-wording';
 import { sentenceAt, snapToWordEnd, stepCut, type Timeline } from '~/lib/voice/board';
 import { emptySlots, movePick, placementAt, toggleCut, type Placement } from '~/lib/voice/part-b';
 import { PART_B_PUBLISH as PW, PART_B_WORDS } from '~/lib/voice/part-b-words';
@@ -714,6 +716,7 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
                 {published && <button type="button" className="pb-btn pb-quiet" onClick={unpublish} disabled={busy}>{PW.unpublish}</button>}
               </div>
               {published && <ShareTake path={published.href} speech={d.take.title} buttonClass="pb-btn pb-quiet" words={PW.share} />}
+              {published && <VideoDownload key={published.id} kind="part-b" id={published.id} buttonClass="pb-btn" note={VIDEO_WORDS.note} />}
             </section>
           )}
           {d.entries && (

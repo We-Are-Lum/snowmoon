@@ -162,3 +162,5 @@
 .pb-page .share-take-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .pb-page .copy-link-url { display: block; overflow-wrap: anywhere; font-size: 13px; padding: 10px; margin: 8px 0; border: 1px solid var(--rule, #dad6cc); border-radius: 6px; background: var(--card, #faf9f5); user-select: all; }
 .pb-pickcard-credit { display: block; margin-top: 4px; }
+/* A link styled as a button (the video's Download, 2026-12-15). */
+.pb-page a.pb-btn { display: inline-flex; align-items: center; text-decoration: none; }

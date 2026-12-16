@@ -10,7 +10,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { startStub } from './lib/elevenlabs-stub';
@@ -30,6 +30,30 @@ if (!url || !out || !/^http:\/\/127\.0\.0\.1:\d+$/.test(url)) throw new Error('-
 if (existsSync(path.join(ROOT, '.env.local'))) throw new Error('move .env.local aside first: the server must not read production settings');
 mkdirSync(out, { recursive: true });
 const PORT = Number(new URL(url).port);
+// A published take's or storyboard's video (2026-12-15): wait until its Download button shows, then tap it as a phone
+// does and read the file back with the bundled ffmpeg: its streams, size and length.
+async function videoCheck(page: import('playwright-core').Page, scope: string, log: Record<string, unknown>, tag: string) {
+  const box = page.locator(`${scope} [data-slot="video-download"]`);
+  await box.waitFor({ timeout: 30_000 }).catch(() => (log[`${tag}Box`] = 'no download box'));
+  log[`${tag}First`] = await box.getAttribute('data-state').catch(() => null);
+  const t0 = Date.now();
+  await box.locator('a[download]').waitFor({ timeout: 240_000 }).catch(() => (log[`${tag}Ready`] = 'not ready in 4 minutes'));
+  log[`${tag}ReadyAfter`] = `${Math.round((Date.now() - t0) / 1000)} s`;
+  log[`${tag}Text`] = await box.innerText().catch(() => '');
+  await box.scrollIntoViewIfNeeded().catch(() => {});
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 30_000 }).catch(() => null), box.locator('a[download]').tap().catch(() => null)]);
+  if (!dl) return void (log[`${tag}Download`] = 'no download');
+  const file = path.join(os.tmpdir(), `screens-${tag}-${Date.now()}.mp4`);
+  await dl.saveAs(file);
+  const { execFileSync } = await import('node:child_process');
+  let info = '';
+  try { execFileSync(path.join(ROOT, 'node_modules/ffmpeg-static/ffmpeg'), ['-hide_banner', '-i', file], { stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { info = String((e as { stderr?: Buffer }).stderr ?? ''); }
+  log[`${tag}Download`] = { name: dl.suggestedFilename(), bytes: statSync(file).size, streams: info.split('\n').filter((l) => /Duration|Stream/.test(l)).map((l) => l.trim().slice(0, 110)) };
+  // A frame from the middle, to look at: the picture, a subtitle, the label.
+  const still = path.join(path.dirname(file), `screens-${tag}-frame.png`);
+  try { execFileSync(path.join(ROOT, 'node_modules/ffmpeg-static/ffmpeg'), ['-v', 'error', '-y', '-ss', '1.5', '-i', file, '-frames:v', '1', still]); log[`${tag}Frame`] = still; } catch { /* none */ }
+  try { execFileSync(path.join(ROOT, 'node_modules/ffmpeg-static/ffmpeg'), ['-v', 'error', '-y', '-sseof', '-1.5', '-i', file, '-frames:v', '1', still.replace('frame', 'credit')]); log[`${tag}Credit`] = still.replace('frame', 'credit'); } catch { /* none */ }
+}
 const NATE = 6786;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -123,6 +147,8 @@ const env = {
   ...(only === 'paid' || only === 'topup' || only === 'gate' ? { VOICE_TEST_PAID: '1', IMAGES_TICKET_SECRET: TICKET_SECRET } : {}),
   ...(only === 'partb' ? { VOICE_TEST_PART_B_LATEST: '1' } : {}),
   VOICE_TEST_STORE: STORE,
+  // Videos (2026-12-15): the server fetches the take's local public files from itself.
+  VOICE_TEST_BASE_URL: url,
   ELEVENLABS_BASE_URL: 'http://127.0.0.1:54397',
   VOICE_TICKET_SECRET: 'ephelion-screens-secret-0123456789',
 } as NodeJS.ProcessEnv;
@@ -343,6 +369,13 @@ try {
     }
     await page.locator('.er-entered').waitFor({ timeout: 20_000 });
     await shot('26-entered', w === 390);
+    if (only === 'partb') {
+      // The take's video (2026-12-15): made after publishing, downloaded on the phone.
+      const vlog: Record<string, unknown> = {};
+      await videoCheck(page, '', vlog, 'take');
+      await shot('26b-take-video');
+      for (const [k, v] of Object.entries(vlog)) console.log(`video: ${k}`, JSON.stringify(v));
+    }
     const href = await page.getByRole('link', { name: 'Share it' }).getAttribute('href');
     await page.goto(`${url}${href}`);
     await page.locator('.eph-take').waitFor({ timeout: 20_000 });
@@ -497,6 +530,9 @@ try {
       log.share = await page.locator('[data-slot="share-take"] a, [data-slot="share-take"] button').allInnerTexts().catch(() => []);
       await page.locator('[data-slot="part-b-publish"]').scrollIntoViewIfNeeded();
       await shot('pb-16-published-card');
+      // Its video (2026-12-15): made after publishing, downloaded on the phone.
+      await videoCheck(page, '[data-slot="part-b-publish"]', log, 'partb');
+      await shot('pb-16b-video-ready');
       {
         const so = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: w, height: h }, hasTouch: true });
         await so.addInitScript(() => localStorage.setItem('snowmoon.intro-seen', 'v2'));
@@ -536,6 +572,7 @@ try {
         await shot('pb-20-unpublished');
         const gone = await sp.goto(`${url}${href}`);
         log.afterUnpublish = { status: gone?.status(), page: await sp.locator('[data-slot="part-b-published"]').count() };
+        log.videoAfterUnpublish = (await fetch(`${url}/api/voice/video?kind=part-b&id=${href.split('/').pop()}`)).status;
         log.publicErrors = soErrors.length ? soErrors.join(' | ') : 'none';
         await so.close();
       }
