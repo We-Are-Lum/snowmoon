@@ -41,6 +41,8 @@ const NATE = 6786;
 const GARANCE = 193912;
 const STRANGER = 4242;
 const PG_PORT = 54381;
+// Background video work off (2026-12-15): section VID makes one video directly; the route checks look at the files.
+process.env.VOICE_VIDEO_OFF = '1';
 const STUB_PORT = 54391;
 
 const pg = new PGlite();
@@ -902,8 +904,15 @@ check('D. the status lists the draft for its person only', st.drafts.some((x) =>
     check('K. ... the private draft files are untouched', existsSync(path.join(STORE, `voice-boards/${acc.id}/${NATE}/end-${bg.sha256}.png`)) && storeFiles().filter((f) => f.startsWith(`voice-drafts/${acc.id}/`)).length === 2);
     await pg.query(`update studio.voice_drafts set recipe = jsonb_set(recipe, '{check,unmatched}', $2::jsonb) where id = $1`, [acc.id, JSON.stringify(realUnmatched)]);
     check('K. P2, by reading the code: no closing text comes from the request, and nothing writes a description', !/description\s*[:=]\s*['"`][^'"`]/.test(readFileSync(path.join(ROOT, 'src/lib/voice/closing.ts'), 'utf8')) && !/body\.|request\./.test(readFileSync(path.join(ROOT, 'src/lib/voice/closing-card.ts'), 'utf8')));
-    check('K. public copies have their own store file, under storyboards/ and takes/ only; the draft store stays private', /R2_BUCKET/.test(readFileSync(path.join(ROOT, 'src/lib/voice/public-store.ts'), 'utf8')) && /\^\(storyboards\|takes\)/.test(readFileSync(path.join(ROOT, 'src/lib/voice/public-store.ts'), 'utf8')) && !/R2_PRIVATE_BUCKET/.test(readFileSync(path.join(ROOT, 'src/lib/voice/public-store.ts'), 'utf8')));
-  check('K. "Save as a video" is in the browser only: no server route records, uploads or calls a video model', !existsSync(path.join(ROOT, 'src/app/api/voice/video')) && !/fetch\([^)]*(upload|api\/)/.test(readFileSync(path.join(ROOT, 'src/lib/voice/video.ts'), 'utf8')) && /MediaRecorder/.test(readFileSync(path.join(ROOT, 'src/lib/voice/video.ts'), 'utf8')));
+    check('K. public copies have their own store file, under storyboards/, takes/ and part-b/ (Part B storyboards\' videos, 2026-12-15) only; the draft store stays private', /R2_BUCKET/.test(readFileSync(path.join(ROOT, 'src/lib/voice/public-store.ts'), 'utf8')) && /\^\(storyboards\|takes\|part-b\)/.test(readFileSync(path.join(ROOT, 'src/lib/voice/public-store.ts'), 'utf8')) && !/R2_PRIVATE_BUCKET/.test(readFileSync(path.join(ROOT, 'src/lib/voice/public-store.ts'), 'utf8')));
+  {
+    // The older storyboard's "Save as a video" stays in the browser. The published take's or Part B storyboard's video
+    // (Nate, 2026-12-15) is made on the site's own server, from its published files only, by ffmpeg: no video model,
+    // no other service, nothing the person uploads.
+    const sv = readFileSync(path.join(ROOT, 'src/lib/voice/server-video.ts'), 'utf8') + readFileSync(path.join(ROOT, 'src/app/api/voice/video/route.ts'), 'utf8');
+    check('K. "Save as a video" (the older storyboard\'s) is in the browser only: it records, uploads or calls nothing', !/fetch\([^)]*(upload|api\/)/.test(readFileSync(path.join(ROOT, 'src/lib/voice/video.ts'), 'utf8')) && /MediaRecorder/.test(readFileSync(path.join(ROOT, 'src/lib/voice/video.ts'), 'utf8')));
+    check('K. a published take\'s or storyboard\'s video is made on the server from its published files by ffmpeg: no video model, gateway or other service, no upload from the person', /ffmpeg-static\/ffmpeg/.test(sv) && /takePublication|publishedPartB/.test(sv) && !/fal\.ai|fal-ai|gateway|openai|elevenlabs|replicate|generateVideo|request\.formData|arrayBuffer\(\)\s*\)\s*;?\s*\/\/\s*upload/i.test(sv) && !/formData/.test(sv));
+  }
   }
 }
 
@@ -1904,13 +1913,41 @@ for (const id of Object.values(VOICE.models)) {
       && (await sql`select count(*)::int n from studio.part_b_publications where fid = ${GARANCE}`)[0].n === 2 && (await sql`select count(*)::int n from studio.part_b_publications where fid = ${GARANCE} and unpublished_at is null`)[0].n === 1);
     r = await boards.DELETE(as(GARANCE, { method: 'DELETE' }, `http://localhost/api/voice/boards?draft=${dr}`));
     check('PB. a storyboard with a publication can\'t be removed (409), and nothing is deleted', r.status === 409 && (await sql`select count(*)::int n from studio.voice_boards where draft_id = ${dr} and fid = ${GARANCE}`)[0].n === 3);
+    // Its video (2026-12-15): found once it is there, beside the publication's files; unpublishing deletes it.
+    const V = await import('../src/lib/voice/server-video');
+    const VP = await import('../src/lib/voice/video-plan');
+    const PS = await import('../src/lib/voice/public-store');
+    const vin = await V.partBVideoInput(sql, p3.id);
+    const vkey = vin ? VP.videoKey(vin) : '';
+    check('PB. video: a published storyboard\'s plan is its shots over the take, with the take\'s words, a credit and the label; its key is under part-b/<id>/', !!vin && vin.shots.length === 1 && vin.words.length === 20 && vin.credit.at(-1) === 'snowmoon.party' && vkey.startsWith(`part-b/${p3.id}/video-`) && PS.PUBLIC_KEY.test(vkey), vkey);
+    check('PB. video: none yet, so none offered', (await V.videoFor(vin)) === null);
+    await PS.putPublic(vkey, new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112]));
+    check('PB. video: once it is there, its address is offered (GET /api/voice/video, to anyone, as the storyboard is public)', (await V.videoFor(vin)) === PS.publicUrl(vkey) && ((await (await (await route('video')).GET(new Request(`http://localhost/api/voice/video?kind=part-b&id=${p3.id}`))).json()) as { url: string | null }).url === PS.publicUrl(vkey));
+    {
+      const vr = await route('video');
+      const ask = (fid: number) => vr.POST(as(fid, { method: 'POST', body: JSON.stringify({ kind: 'part-b', id: p3.id }) }));
+      check('PB. video: only its owner may ask for it to be made (someone else: 404); made already, it is never made again', (await ask(NATE)).status === 404 && ((await (await ask(GARANCE)).json()) as { making: boolean }).making === false);
+    }
     r = await unpublish(GARANCE);
+    check('PB. video: unpublishing deletes it, and the video route answers 404', !(await PS.headPublic(vkey)) && (await (await route('video')).GET(new Request(`http://localhost/api/voice/video?kind=part-b&id=${p3.id}`))).status === 404);
     check('PB. unpublishing: its page is gone, the board says nothing is published, the row is kept', r.status === 200 && (await S.publishedPartB(sql, p3.id)) === null
       && ((await (await get(GARANCE, '?speech=last-five-years-v3')).json()) as { published: unknown }).published === null && (await sql`select count(*)::int n from studio.part_b_publications where fid = ${GARANCE}`)[0].n === 2);
     check('PB. ... unpublishing again, or what was never published, is 404', (await unpublish(GARANCE)).status === 404 && (await unpublish(NATE)).status === 404);
     r = await publish(GARANCE, 3);
     const again = ((await r.json()) as { published: { id: string } }).published;
     check('PB. published again: a new link; the unpublished one stays unpublished', r.status === 200 && again.id !== p3.id && (await S.publishedPartB(sql, p3.id)) === null);
+    {
+      // A take hidden (or taken down): its video goes, and the videos of Part B storyboards made on it (2026-12-15).
+      const V = await import('../src/lib/voice/server-video');
+      const VP = await import('../src/lib/voice/video-plan');
+      const PS = await import('../src/lib/voice/public-store');
+      const pin = await V.partBVideoInput(sql, again.id);
+      const tin = await V.takeVideoInput(sql, takeId);
+      for (const k of [VP.videoKey(pin!), VP.videoKey(tin!)]) await PS.putPublic(k, new Uint8Array([1, 2, 3]));
+      check('PB. video: a take\'s plan is its picture held over its audio, its key under takes/<id>/', tin!.shots.length === 1 && tin!.shots[0].end === tin!.seconds && VP.videoKey(tin!).startsWith(`takes/${takeId}/video-`));
+      await V.takeGone(sql, takeId);
+      check('PB. video: a take gone takes its video and its Part B storyboards\' videos with it', !(await PS.headPublic(VP.videoKey(pin!))) && !(await PS.headPublic(VP.videoKey(tin!))));
+    }
     await sql`update studio.voice_publications set hidden_at = now(), hidden_by = ${GARANCE}, hidden_role = 'moderator' where id = ${takeId}`;
     check('PB. a hidden take takes its published storyboards\' pages down too', (await S.publishedPartB(sql, again.id)) === null);
     await sql`update studio.voice_publications set hidden_at = null, hidden_by = null, hidden_role = null where id = ${takeId}`;
@@ -1920,6 +1957,45 @@ for (const id of Object.values(VOICE.models)) {
   await sql`update studio.voice_publications set hidden_at = now(), hidden_by = ${GARANCE}, hidden_role = 'moderator' where id = ${takeId}`;
   check('PB. a hidden take closes Part B on it', (await get(NATE, '?speech=last-five-years-v3')).status === 404);
   await sql`update studio.voice_publications set taken_down_at = now() where id = ${takeId}`;
+}
+
+// VID. A published take's or storyboard's video (Nate, 2026-12-15): the plan, and one real video made with the bundled ffmpeg.
+{
+  const VP = await import('../src/lib/voice/video-plan');
+  const words = 'Nobody is better than anyone else, and if you even dare claim that one human being is better than another, then you are cast out.'.split(' ').map((t, i) => ({ text: t, start: 1 + i * 0.4, end: 1 + i * 0.4 + 0.3 }));
+  const cap = VP.captionsFor(words, [{ n: 0, start: 1, end: 12 }]);
+  check('VID. subtitles: the take\'s own words, in chunks of at most two lines of 34 characters, all of them, in order', cap.length >= 2 && cap.every((c) => c.lines.length <= 2 && c.lines.every((l) => l.length <= VP.LINE)) && cap.flatMap((c) => c.lines).join(' ') === words.map((w) => w.text).join(' '), JSON.stringify(cap));
+  check('VID. ... each shows from its first word until the next starts (the last a little after its last word)', cap.every((c, i) => i === cap.length - 1 ? c.end > c.start : c.end === cap[i + 1].start) && cap[0].start === 1);
+  const shots = [{ start: 0, end: 5, url: 'a' }, { start: 5, end: 13, url: 'b' }];
+  const seg = VP.segmentsFor(shots, cap, 13);
+  check('VID. cuts: where the picture or the subtitle changes, no gaps, nothing past the end', seg[0].start === 0 && seg.at(-1)!.end === 13 && seg.every((x, i) => i === 0 || x.start === seg[i - 1].end) && seg.some((x) => x.shot === 1 && x.start === 5));
+  const base = { kind: 'take' as const, id: '11111111-2222-4333-8444-555555555555', audio: [{ url: 'a.mp3', sha256: 'c'.repeat(64), part: 'take', replaces: null }], seconds: 13, words, sentences: [{ n: 0, start: 1, end: 12 }], shots, credit: ['Take by naaate', 'Picture made with AI', 'snowmoon.party'], label: 'x' };
+  const { VIDEO_LABEL, VIDEO_CREDIT } = await import('../src/lib/voice/video-wording');
+  const browser = readFileSync(path.join(ROOT, 'src/lib/voice/video.ts'), 'utf8');
+  check('VID. the key is a fingerprint of all that goes in: the same plan, the same key; a changed word or shot, a new one', VP.videoKey(base) === VP.videoKey({ ...base }) && VP.videoKey(base) !== VP.videoKey({ ...base, words: words.slice(1) }) && VP.videoKey(base) !== VP.videoKey({ ...base, shots: [shots[1]] }));
+  check('VID. the label on every frame is the browser video\'s own words; the credit names the maker, the take\'s performer, "Pictures made with AI" and snowmoon.party', browser.includes(`export const VIDEO_LABEL = '${VIDEO_LABEL}'`) && JSON.stringify(VIDEO_CREDIT.partB('a', 'b')) === JSON.stringify(['Storyboard by a', 'Take by b', 'Pictures made with AI', 'snowmoon.party']));
+  // One real video: a picture and a tone made here, the bundled ffmpeg, then its streams read back.
+  const FF = path.join(ROOT, 'node_modules/ffmpeg-static/ffmpeg');
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'vid-test-'));
+  const { execFileSync } = await import('node:child_process');
+  execFileSync(FF, ['-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=330:duration=13', '-ac', '1', path.join(dir, 'tone.wav')]);
+  const sharp = (await import('sharp')).default;
+  const pic = (c: string) => sharp({ create: { width: 1536, height: 1024, channels: 3, background: c } }).jpeg().toBuffer();
+  const files: Record<string, Uint8Array> = { 'a.mp3': new Uint8Array(readFileSync(path.join(dir, 'tone.wav'))), a: new Uint8Array(await pic('#336699')), b: new Uint8Array(await pic('#996633')) };
+  const V = await import('../src/lib/voice/server-video');
+  const t0 = Date.now();
+  const mp4 = await V.makeVideo(base, { fetchBytes: async (u) => files[u] }).catch((e) => { console.log('makeVideo failed:', e instanceof Error ? e.message : e); return null; });
+  const ms = Date.now() - t0;
+  let info = '';
+  if (mp4) {
+    writeFileSync(path.join(dir, 'v.mp4'), mp4);
+    try { execFileSync(FF, ['-hide_banner', '-i', path.join(dir, 'v.mp4')], { stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { info = String((e as { stderr?: Buffer }).stderr ?? ''); }
+  }
+  const dur = /Duration: (\d+):(\d+):([\d.]+)/.exec(info);
+  const secs = dur ? Number(dur[1]) * 3600 + Number(dur[2]) * 60 + Number(dur[3]) : 0;
+  check('VID. a real video: H.264 (High, yuv420p) at 1536 × 1024 and AAC, faststart, as long as the take plus the credit', !!mp4 && /Video: h264 \(High\)/.test(info) && /yuv420p/.test(info) && /1536x1024/.test(info) && /Audio: aac/.test(info) && Math.abs(secs - (13 + V.CREDIT_SECONDS)) < 0.15, `${ms} ms; ${info.split('\n').filter((l) => /Duration|Stream/.test(l)).join(' | ')}`);
+  check('VID. ... and moov comes first (it plays while it downloads)', !!mp4 && Buffer.from(mp4).indexOf('moov') < Buffer.from(mp4).indexOf('mdat'));
+  rmSync(dir, { recursive: true, force: true });
 }
 
 check('T. every transcript made in this run was deleted at ElevenLabs (none left)', stub.kept().length === 0 && stub.deletedTranscripts.length >= 2, `kept ${stub.kept().length}`);
