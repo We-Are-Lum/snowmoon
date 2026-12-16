@@ -11,7 +11,7 @@
 -- exactly one thing, ending in `rollback;`: it changes nothing; it ends by showing one row, the number of notes checked),
 -- B. the migration (ending in `commit;`), and C. the read-back (rights by has_*_privilege; a realistic Study and Designs
 -- of ep1 with cards written by an agent and by members, a note on a card added and deleted, a card answered, removed by
--- its writer, and refusals, inside a transaction that ends in `rollback;`; it ends "READ-BACK PASSED"). Safe to run twice.
+-- its writer, a member's name taken off on an account's deletion, and refusals, inside a transaction that ends in `rollback;`; it ends "READ-BACK PASSED"). Safe to run twice.
 --
 -- What it changes:
 --  1. studio.group_card_versions (new): each Version of a Design's card (where it comes from: "From the book" or
@@ -30,8 +30,11 @@
 --  4. studio.group_card_answers (new): the notes on a card that a later card Version answers.
 --  5. group_add_card_version and group_remove_card_version (new, security definer): the only ways to add or remove a
 --     card Version; they number Versions per Design or Study under a lock and check that everything is the group's own.
---  6. Rights: studio_writer reads the new tables and runs the two functions; it can't insert, change or delete a card
---     Version or an answer itself. anon and authenticated get nothing.
+--  6. group_erase_card_person (new, security definer, for the owner only): on an account's deletion (Privacy §9, on
+--     request), removes every card Version the person wrote and takes their name off every card Version, as writer and
+--     as remover. The owner runs it as postgres: select studio.group_erase_card_person(<FID>);
+--  7. Rights: studio_writer reads the new tables and runs group_add_card_version and group_remove_card_version; it can't
+--     insert, change or delete a card Version or an answer itself, nor erase anyone. anon and authenticated get nothing.
 
 -- A. DRY RUN: the migration below, then the check of every note, ending in rollback; nothing is kept. Expect no error,
 -- and one row at the end: the number of notes checked.
@@ -74,7 +77,7 @@ create table if not exists studio.group_card_versions (
   summary_from bigint references studio.group_card_versions(id),
   -- Who wrote it: the member, or the person whose agent wrote it, with the agent's name, the model it names and what it
   -- says it was asked.
-  person bigint not null check (person <> 0),
+  person bigint check (person is null or person <> 0),
   agent_id uuid references studio.agents(id),
   agent_name text check (agent_name is null or length(btrim(agent_name)) between 1 and 80),
   agent_model text check (agent_model is null or length(btrim(agent_model)) between 1 and 80),
@@ -82,6 +85,9 @@ create table if not exists studio.group_card_versions (
   created_at timestamptz not null default now(),
   removed_at timestamptz,
   removed_by bigint check (removed_by is null or removed_by <> 0),
+  -- On an account's deletion (group_erase_card_person): the person's name taken off, as writer and as remover.
+  writer_erased_at timestamptz,
+  remover_erased_at timestamptz,
   constraint group_card_versions_target check (num_nonnulls(item_id, board_id) = 1),
   constraint group_card_versions_parts check (
     (item_id is not null and summary is null and summary_link is null and summary_from is null)
@@ -96,7 +102,9 @@ create table if not exists studio.group_card_versions (
   constraint group_card_versions_writer check (
     (agent_name is null and agent_model is null and agent_asked is null and agent_id is null)
     or (agent_name is not null and agent_model is not null and (agent_asked is not null or removed_at is not null))),
-  constraint group_card_versions_removed check ((removed_at is null) = (removed_by is null)),
+  constraint group_card_versions_removed check ((removed_at is null and removed_by is null and remover_erased_at is null)
+    or (removed_at is not null and (removed_by is null) = (remover_erased_at is not null))),
+  constraint group_card_versions_erased check ((person is null) = (writer_erased_at is not null) and (writer_erased_at is null or removed_at is not null)),
   constraint group_card_versions_removed_empty check (removed_at is null or (origin is null and passages is null and passage_sha256 is null
     and plausible is null and plausible_link is null and story is null and story_link is null and summary is null and summary_link is null and agent_asked is null)),
   constraint group_card_versions_written check (removed_at is not null
@@ -186,7 +194,24 @@ begin
   return 'removed';
 end $fn$;
 
--- 7. Rights: read only for studio_writer; card Versions and answers only through the two functions; nothing for anon.
+-- 7. An account's deletion (Privacy §9, on request; the owner runs it as postgres, in the Supabase SQL Editor): every
+-- card Version the person wrote is removed as above, and their name is taken off every card Version, as writer and as
+-- remover (their agent too). Returns how many Versions they had written. Not for studio_writer.
+create or replace function studio.group_erase_card_person(p_person bigint) returns int
+language plpgsql security definer set search_path = studio, pg_temp as $fn$
+declare c record; k int;
+begin
+  if p_person is null or p_person = 0 then raise exception 'refused: no person' using errcode = '22023'; end if;
+  for c in select cv.id, cv.group_key from studio.group_card_versions cv where cv.person = p_person and cv.removed_at is null order by cv.id loop
+    perform studio.group_remove_card_version(c.group_key, c.id, p_person, false);
+  end loop;
+  update studio.group_card_versions cv set person = null, writer_erased_at = now(), agent_id = null where cv.person = p_person;
+  get diagnostics k = row_count;
+  update studio.group_card_versions cv set removed_by = null, remover_erased_at = now() where cv.removed_by = p_person;
+  return k;
+end $fn$;
+
+-- 8. Rights: read only for studio_writer; card Versions and answers only through the two functions; nothing for anon.
 alter table studio.group_card_versions enable row level security;
 alter table studio.group_card_answers enable row level security;
 drop policy if exists writer_read on studio.group_card_versions;
@@ -200,6 +225,7 @@ revoke all on function studio.group_card_link_ok(text) from public, anon, authen
 revoke all on function studio.group_card_shas_ok(text[], int) from public, anon, authenticated;
 revoke all on function studio.group_add_card_version(text, bigint, bigint, bigint, text, text[], text[], text, text, text, text, text, text, bigint, uuid, text, text, text, bigint[]) from public, anon, authenticated;
 revoke all on function studio.group_remove_card_version(text, bigint, bigint, boolean) from public, anon, authenticated;
+revoke all on function studio.group_erase_card_person(bigint) from public, anon, authenticated, studio_writer;
 grant execute on function studio.group_card_passages_ok(text[]) to studio_writer;
 grant execute on function studio.group_card_link_ok(text) to studio_writer;
 grant execute on function studio.group_card_shas_ok(text[], int) to studio_writer;
@@ -259,7 +285,7 @@ create table if not exists studio.group_card_versions (
   summary_from bigint references studio.group_card_versions(id),
   -- Who wrote it: the member, or the person whose agent wrote it, with the agent's name, the model it names and what it
   -- says it was asked.
-  person bigint not null check (person <> 0),
+  person bigint check (person is null or person <> 0),
   agent_id uuid references studio.agents(id),
   agent_name text check (agent_name is null or length(btrim(agent_name)) between 1 and 80),
   agent_model text check (agent_model is null or length(btrim(agent_model)) between 1 and 80),
@@ -267,6 +293,9 @@ create table if not exists studio.group_card_versions (
   created_at timestamptz not null default now(),
   removed_at timestamptz,
   removed_by bigint check (removed_by is null or removed_by <> 0),
+  -- On an account's deletion (group_erase_card_person): the person's name taken off, as writer and as remover.
+  writer_erased_at timestamptz,
+  remover_erased_at timestamptz,
   constraint group_card_versions_target check (num_nonnulls(item_id, board_id) = 1),
   constraint group_card_versions_parts check (
     (item_id is not null and summary is null and summary_link is null and summary_from is null)
@@ -281,7 +310,9 @@ create table if not exists studio.group_card_versions (
   constraint group_card_versions_writer check (
     (agent_name is null and agent_model is null and agent_asked is null and agent_id is null)
     or (agent_name is not null and agent_model is not null and (agent_asked is not null or removed_at is not null))),
-  constraint group_card_versions_removed check ((removed_at is null) = (removed_by is null)),
+  constraint group_card_versions_removed check ((removed_at is null and removed_by is null and remover_erased_at is null)
+    or (removed_at is not null and (removed_by is null) = (remover_erased_at is not null))),
+  constraint group_card_versions_erased check ((person is null) = (writer_erased_at is not null) and (writer_erased_at is null or removed_at is not null)),
   constraint group_card_versions_removed_empty check (removed_at is null or (origin is null and passages is null and passage_sha256 is null
     and plausible is null and plausible_link is null and story is null and story_link is null and summary is null and summary_link is null and agent_asked is null)),
   constraint group_card_versions_written check (removed_at is not null
@@ -371,7 +402,24 @@ begin
   return 'removed';
 end $fn$;
 
--- 7. Rights: read only for studio_writer; card Versions and answers only through the two functions; nothing for anon.
+-- 7. An account's deletion (Privacy §9, on request; the owner runs it as postgres, in the Supabase SQL Editor): every
+-- card Version the person wrote is removed as above, and their name is taken off every card Version, as writer and as
+-- remover (their agent too). Returns how many Versions they had written. Not for studio_writer.
+create or replace function studio.group_erase_card_person(p_person bigint) returns int
+language plpgsql security definer set search_path = studio, pg_temp as $fn$
+declare c record; k int;
+begin
+  if p_person is null or p_person = 0 then raise exception 'refused: no person' using errcode = '22023'; end if;
+  for c in select cv.id, cv.group_key from studio.group_card_versions cv where cv.person = p_person and cv.removed_at is null order by cv.id loop
+    perform studio.group_remove_card_version(c.group_key, c.id, p_person, false);
+  end loop;
+  update studio.group_card_versions cv set person = null, writer_erased_at = now(), agent_id = null where cv.person = p_person;
+  get diagnostics k = row_count;
+  update studio.group_card_versions cv set removed_by = null, remover_erased_at = now() where cv.removed_by = p_person;
+  return k;
+end $fn$;
+
+-- 8. Rights: read only for studio_writer; card Versions and answers only through the two functions; nothing for anon.
 alter table studio.group_card_versions enable row level security;
 alter table studio.group_card_answers enable row level security;
 drop policy if exists writer_read on studio.group_card_versions;
@@ -385,6 +433,7 @@ revoke all on function studio.group_card_link_ok(text) from public, anon, authen
 revoke all on function studio.group_card_shas_ok(text[], int) from public, anon, authenticated;
 revoke all on function studio.group_add_card_version(text, bigint, bigint, bigint, text, text[], text[], text, text, text, text, text, text, bigint, uuid, text, text, text, bigint[]) from public, anon, authenticated;
 revoke all on function studio.group_remove_card_version(text, bigint, bigint, boolean) from public, anon, authenticated;
+revoke all on function studio.group_erase_card_person(bigint) from public, anon, authenticated, studio_writer;
 grant execute on function studio.group_card_passages_ok(text[]) to studio_writer;
 grant execute on function studio.group_card_link_ok(text) to studio_writer;
 grant execute on function studio.group_card_shas_ok(text[], int) to studio_writer;
@@ -414,7 +463,8 @@ begin
   if not has_function_privilege('studio_writer', 'studio.group_add_card_version(text, bigint, bigint, bigint, text, text[], text[], text, text, text, text, text, text, bigint, uuid, text, text, text, bigint[])', 'execute')
      or not has_function_privilege('studio_writer', 'studio.group_remove_card_version(text, bigint, bigint, boolean)', 'execute')
      or has_function_privilege('anon', 'studio.group_add_card_version(text, bigint, bigint, bigint, text, text[], text[], text, text, text, text, text, text, bigint, uuid, text, text, text, bigint[])', 'execute')
-     or has_function_privilege('authenticated', 'studio.group_remove_card_version(text, bigint, bigint, boolean)', 'execute') then
+     or has_function_privilege('authenticated', 'studio.group_remove_card_version(text, bigint, bigint, boolean)', 'execute')
+     or has_function_privilege('studio_writer', 'studio.group_erase_card_person(bigint)', 'execute') or has_function_privilege('anon', 'studio.group_erase_card_person(bigint)', 'execute') then
     raise exception 'READ-BACK FAILED: rights on the functions'; end if;
   -- Notes: members still add and delete their own (on a card too), and every note is about exactly one thing.
   if not has_table_privilege('studio_writer', 'studio.group_notes', 'insert') or not has_table_privilege('studio_writer', 'studio.group_notes', 'delete')
@@ -519,6 +569,18 @@ begin
     raise exception 'READ-BACK FAILED: a new Version from a removed one'; exception when invalid_parameter_value then null; end;
   begin update studio.group_card_versions set plausible = 'back again' where id = v1;
     raise exception 'READ-BACK FAILED: words written back into a removed Version'; exception when check_violation then null; end;
+
+  -- An account's deletion (Garance's, here): her Versions removed (v2, and her Study card, already removed by the lead),
+  -- the story v3 kept from her v2 goes with it, and her name comes off both, as writer; the lead's name stays as remover.
+  if studio.group_erase_card_person(member) <> 2 then raise exception 'READ-BACK FAILED: erasing counted the wrong Versions'; end if;
+  select * into w from studio.group_card_versions where id = v2;
+  if w.person is not null or w.writer_erased_at is null or w.removed_at is null or w.removed_by is not null or w.remover_erased_at is null or w.story is not null then
+    raise exception 'READ-BACK FAILED: Garance''s v2 after her account''s deletion'; end if;
+  select * into w from studio.group_card_versions where id = v3;
+  if w.story is not null or w.person <> lead then raise exception 'READ-BACK FAILED: the story v3 kept from her v2'; end if;
+  select * into w from studio.group_card_versions where id = s1;
+  if w.person is not null or w.removed_by <> lead then raise exception 'READ-BACK FAILED: her Study card (the lead removed it)'; end if;
+  if exists (select 1 from studio.group_card_versions where person = member or removed_by = member) then raise exception 'READ-BACK FAILED: her name is left on a card Version'; end if;
 
   -- Removed: the note on the card (realistic rows delete cleanly); its answer goes with it.
   delete from studio.group_notes where id = note1;

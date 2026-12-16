@@ -369,6 +369,54 @@ check('S5 links open in a new tab with noopener, noreferrer and no referrer', /r
     && /no such group/.test(await errorOf(() => tool('group_read_card').run(agent(GARANCE), { group: 'other', design: otherDesign }))));
 }
 
+// --- The removal confirm: it names every later Version that loses a part, and which ------------------------------------------
+{
+  const RM = await import('../src/lib/groups/card-removal');
+  const chain = await S.createItem(W, 'ep1', study, 'R-chain', NATE);
+  const T = { design: chain };
+  const P1 = 'A lens is plausible here: the cases have them.', S1 = 'Zei uses it first.', S2 = 'Fin uses it first.';
+  const c1 = await C.addCard(W, 'ep1', T, { origin: 'builds', passages: ['c4-b113'], plausible: P1, story: S1 }, { person: NATE, agent: { id: agentRow.id, name: 'Claude', model: 'Claude (Anthropic, closed model)', asked: 'Write it.' } });
+  const c2 = await C.addCard(W, 'ep1', T, { origin: 'builds', passages: ['c4-b113'], plausible: P1, story: S2 }, { person: GARANCE }, c1.id);
+  const c3 = await C.addCard(W, 'ep1', T, { origin: 'invented', plausible: P1, story: S2 }, { person: NATE }, c2.id);
+  await C.addCard(W, 'ep1', T, { origin: 'invented', plausible: 'Her own words.', story: 'Her own story.' }, { person: GARANCE }, c3.id);
+  const vs = (await C.cardOf(W, 'ep1', T)).versions;
+  const loss1 = RM.removalLosses(vs, 1), loss2 = RM.removalLosses(vs, 2), loss4 = RM.removalLosses(vs, 4);
+  check('X1 removing v1 would take Where it comes from and Why it\'s plausible from v2, and Why it\'s plausible from v3; v4 loses nothing', JSON.stringify(loss1) === JSON.stringify([{ n: 2, parts: ['origin', 'plausible'] }, { n: 3, parts: ['plausible'] }]), JSON.stringify(loss1));
+  check('X2 removing v2 would take How the story uses it from v3; removing the newest takes nothing from any other', JSON.stringify(loss2) === JSON.stringify([{ n: 3, parts: ['story'] }]) && loss4.length === 0, JSON.stringify(loss2));
+  const msg1 = RM.removalConfirm(vs, 1), msg4 = RM.removalConfirm(vs, 4);
+  check('X3 the confirm names each Version and part, says what is deleted, and that it can\'t be undone', msg1.includes('card v2 (Where it comes from, Why it’s plausible); card v3 (Why it’s plausible)')
+    && /words, passages and links, and what an agent was asked, are deleted/.test(msg1) && /can’t be undone/.test(msg1) && /No later Version kept any of them/.test(msg4) && /can’t be undone/.test(msg4), msg1);
+  check('X4 the page asks with these words before removing', /window\.confirm\(removalConfirm\(all, v\.n\)\)/.test(read('src/components/groups/card-view.tsx')));
+  // What the confirm says is what the database does: remove v1, then every part that went is exactly the ones named.
+  await C.removeCard(W, 'ep1', c1.id, NATE, false);
+  const after = (await C.cardOf(W, 'ep1', T)).versions;
+  const went = after.filter((w) => w.n > 1).map((w) => ({ n: w.n, parts: (['origin', 'plausible', 'story', 'summary'] as const).filter((k) => w[k]?.removedWith === 1) })).filter((x) => x.parts.length).sort((a, b) => a.n - b.n);
+  check('X5 the parts removed with v1 are exactly the ones the confirm named; the rest are untouched', JSON.stringify(went) === JSON.stringify(loss1) && after.find((w) => w.n === 2)?.story?.text === S2 && after.find((w) => w.n === 4)?.plausible?.text === 'Her own words.', JSON.stringify(went));
+  const lax = (v: typeof vs, k: number) => RM.removalLosses(v.map((w) => ({ ...w, origin: null })), k);
+  proof('X5 catches a confirm that leaves out a part (here: Where it comes from)', JSON.stringify(lax(vs, 1)) !== JSON.stringify(went));
+}
+
+// --- An account's deletion: every card Version the person wrote removed, their name taken off -----------------------------------
+{
+  const e0 = await errorOf(() => sql`select studio.group_erase_card_person(${GARANCE})`);
+  check('E1 the site (studio_writer) can\'t erase anyone: only the owner, as postgres', /permission denied/.test(e0), e0);
+  const mineBefore = (await sql<{ n: number }[]>`select count(*)::int as n from studio.group_card_versions where person = ${GARANCE}`)[0].n;
+  const chainId = (await sql<{ id: string }[]>`select id from studio.group_items where label = 'R-chain'`)[0].id;
+  const v3story = (await C.cardOf(W, 'ep1', { design: Number(chainId) })).versions.find((w) => w.n === 3)?.story?.text;
+  await sql`reset role`;
+  const [{ k }] = await sql<{ k: number }[]>`select studio.group_erase_card_person(${GARANCE}) as k`;
+  await sql`set role studio_writer`;
+  const left = (await sql<{ n: number }[]>`select count(*)::int as n from studio.group_card_versions where person = ${GARANCE} or removed_by = ${GARANCE}`)[0].n;
+  const chainAfter = (await C.cardOf(W, 'ep1', { design: Number(chainId) })).versions;
+  const g2 = chainAfter.find((w) => w.n === 2)!, g4 = chainAfter.find((w) => w.n === 4)!, n3 = chainAfter.find((w) => w.n === 3)!;
+  check('E2 on her account\'s deletion every card Version Garance wrote is removed and her name is off every one (as writer and as remover)', k === mineBefore && mineBefore >= 4 && left === 0
+    && g2.removed !== null && g2.by.person === null && g4.removed !== null && g4.story === null && g4.plausible === null, `${k} of ${mineBefore}; left ${left}`);
+  check('E3 the story v3 kept from her v2 goes too; v3 stays Nate\'s', v3story === 'Fin uses it first.' && n3.story?.text === null && n3.story?.removedWith === 2 && n3.by.person === NATE);
+  const agentSays = JSON.stringify(await tool('group_read_card').run(agent(NATE), { group: 'ep1', design: Number(chainId) }));
+  check('E4 agents and the page show "a former member" where her name was; nothing of her words', agentSays.includes('a former member') && !agentSays.includes('Her own words') && !agentSays.includes('@garance'));
+  check('E5 the card page names her "a former member"', /person === null \? 'a former member'/.test(read('src/components/groups/card-view.tsx')));
+}
+
 // --- The rules, the tools, the legal lines --------------------------------------------------------------------------------
 check('P1 P4a: the agent tools only draft (no publish or keep)', agentToolProblems(read).length === 0, agentToolProblems(read).join('; '));
 check('P2 the card tools are listed to group members only, and only group_add_card writes', ['group_read_card', 'group_add_card'].every((t) => tool(t)?.listed !== undefined) && tool('group_add_card').writes === true && tool('group_read_card').writes === false && !tool('group_add_card').counts?.includes('images'));
@@ -376,8 +424,8 @@ check('P3 the card code calls no model and no paid service', !/gateway|openai|ma
 {
   const { PRIVACY, TERMS, LEGAL, legalKey } = await import('../src/lib/legal');
   const all = JSON.stringify(PRIVACY);
-  const line = 'If you write a card for one of the group\'s designs or studies, we keep each version of it, with your name and when you wrote it; for a card your agent writes, also the agent\'s name, the model it names and what it says it was asked. We keep a card\'s links as written and never open them. Only the group\'s members, and the agents they use here, see cards; notes on a card are kept like notes on pictures. You can remove a version you wrote, and the group\'s lead can remove any: its words and links are deleted, and so are any of them a later version kept unchanged; we keep its number, who wrote it and when, and who removed it and when.';
-  check('G1 Privacy §4 says what a card keeps, that links are never opened, who sees cards, and how a card is removed', all.includes(JSON.stringify(line).slice(1, -1)));
+  const line = 'If you write a card for one of the group\'s designs or studies, we keep each version of it, with your name and when you wrote it; for a card your agent writes, also the agent\'s name, the model it names and what it says it was asked. We keep a card\'s links as written and never open them. Only the group\'s members, and the agents they use here, see cards; notes on a card are kept like notes on pictures. You can remove a version you wrote, and the group\'s lead can remove any: its words, passages and links, and what an agent was asked, are deleted, with any of its words, passages and links that a later version kept unchanged; we keep its number, who wrote it and when, and who removed it and when. If you leave the group, your cards stay in it with your name, and its lead can still remove them. If you ask us to delete your account, we remove every card version you wrote and take your name off every card version.';
+  check('G1 Privacy §4 says what a card keeps, that links are never opened, who sees cards, how a card is removed and what goes, and what happens on leaving the group or an account\'s deletion', all.includes(JSON.stringify(line).slice(1, -1)));
   check('G2 the cards sentences sit after "A review link shows only the pictures", untouched by #303\'s changes to the same item', all.includes('A review link shows only the pictures, with their titles. If you write a card'));
   check('G3 Terms are unchanged (the words reread on 2026-12-13)', legalKey(TERMS) === LEGAL.ownerReread.terms?.words);
   check('G4 the Privacy words await the owner\'s reread (P6k shows "Draft wording" until then)', legalKey(PRIVACY) !== LEGAL.ownerReread.privacy?.words);

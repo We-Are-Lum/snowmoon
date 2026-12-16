@@ -37,12 +37,14 @@ const podCard = async () => ((await api(`/api/groups/ep1/cards?design=${demo.ite
 const bookWords = ((await api('/api/groups/ep1/passages?cite=c4-b113')).body as { blocks: { text: string }[] }).blocks[0].text;
 const picNotes = async () => ((await api(`/api/groups/ep1/items/${demo.items.pod}`)).body as { versions: { notes: unknown[] }[] }).versions.reduce((k, v) => k + v.notes.length, 0);
 
+const dialogs: string[] = [];
+let acceptDialogs = true;
 const browser: Browser = await chromium.launch();
 async function phone(width: number, height: number) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await ctx.addInitScript((s: string) => localStorage.setItem('snowmoon.signin', s), session);
   const page = await ctx.newPage();
-  page.on('dialog', (d) => void d.accept());
+  page.on('dialog', (d) => { dialogs.push(d.message()); void (acceptDialogs ? d.accept() : d.dismiss()); });
   const cdp: CDPSession = await ctx.newCDPSession(page);
   const touches = (type: string, pts: { x: number; y: number }[]) => cdp.send('Input.dispatchTouchEvent', { type: type as 'touchStart', touchPoints: pts.map((p, id) => ({ ...p, id })) });
   const drag = async (x0: number, y0: number, x1: number, y1: number) => {
@@ -163,11 +165,20 @@ const floors = async (p: Page, width: number, where: string) => {
   const v3 = (await podCard()).find((v) => v.n === 3)!;
   ok('card v3 is saved as Nate\'s; v1 and v2 are unchanged and listed under "Other card Versions"', !!v3 && /Nate's story line/.test(v3.story?.text ?? '') && /Other card Versions \(2\)/.test(await text(page, '.gr-cardp details summary')));
   await shot(page, 'design-page-v3', true);
+  dialogs.length = 0;
   await page.getByRole('button', { name: 'Remove card v3' }).click();
   await page.waitForFunction(() => /^Card v2/.test(document.querySelector('.gr-cardp > .gr-cardv .gr-cardv-title')?.textContent ?? ''));
   const removed = (await podCard()).find((v) => v.n === 3)!;
   ok('Remove (after the confirm): v3 keeps only its number, who wrote it and when; the card shows v2 again', !!removed.removed && removed.story === null && /^Card v2/.test(await text(page, '.gr-cardp > .gr-cardv .gr-cardv-title')));
+  ok('the confirm before removing v3 said nothing later loses a part, what is deleted, and that it can\'t be undone', dialogs.length === 1 && /^Remove card v3\?/.test(dialogs[0]) && /No later Version kept any of them/.test(dialogs[0]) && /can’t be undone/.test(dialogs[0]), dialogs.join(' | '));
   await page.locator('.gr-cardp details summary').click();
+  // Removing v1 (the agent's): the confirm names card v2 and the two parts it kept from v1. Cancelled here: nothing goes.
+  dialogs.length = 0; acceptDialogs = false;
+  await page.getByRole('button', { name: 'Remove card v1' }).click();
+  await page.waitForTimeout(300);
+  acceptDialogs = true;
+  const v1after = (await podCard()).find((v) => v.n === 1)!;
+  ok('the confirm before removing v1 names card v2 and the parts it would lose (Where it comes from, Why it’s plausible); Cancel removes nothing', dialogs.length === 1 && dialogs[0].includes('card v2 (Where it comes from, Why it’s plausible)') && !v1after.removed, dialogs.join(' | '));
   ok('the removed Version says who removed it, and nothing of its words', /Removed by @naaate/.test(await text(page, '.gr-cardp details')) && !/Nate's story line/.test(await text(page, '.gr-cardp details')));
   await shot(page, 'design-page-removed', true);
   await ctx.close();

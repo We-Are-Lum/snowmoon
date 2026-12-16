@@ -31,7 +31,7 @@ import { addCard, cardOf, cardSummaries, openCardNotes, ORIGINS, type CardVersio
 const inGroup = (agent: Agent) => groupsOf(agent.person).length > 0;
 const CL = WORKING_GROUPS.cards;
 const cardLabel = (c?: { n: number | null }) => (c?.n ? `card v${c.n}` : null);
-const named = (person: number) => (WORKING_GROUPS.handles[person] ? `@${WORKING_GROUPS.handles[person]}` : `person ${person}`);
+const named = (person: number | null) => (person === null ? 'a former member' : WORKING_GROUPS.handles[person] ? `@${WORKING_GROUPS.handles[person]}` : `person ${person}`);
 const writer = (w: CardVersion['by']) => (w.agent ? `${w.agent.name} (agent of ${named(w.person)}; model as it said: ${w.agent.model})` : named(w.person));
 /** A card Version as an agent reads it: the book's own words for each passage, who wrote each part, its notes. */
 function cardForAgent(v: CardVersion) {

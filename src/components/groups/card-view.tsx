@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import { authFetch } from '~/lib/client-auth';
 import { WORKING_GROUPS } from '~/lib/config';
 import { GroupTextField } from './group-text-field';
-import { send, who } from './groups-app';
+import { send, who as whoIs } from './groups-app';
+import { removalConfirm } from '~/lib/groups/card-removal';
 
 /**
  * A Design's or a Study's written card (Nate, 2026-12-15), on the Design's page, at the top of a Study, and under the
@@ -19,12 +20,12 @@ import { send, who } from './groups-app';
  *   it and when stay.
  * Members only; nothing here is published.
  */
-type Writer = { person: number; agent: { name: string; model: string; asked: string | null } | null };
+type Writer = { person: number | null; agent: { name: string; model: string; asked: string | null } | null };
 type Part = { text: string | null; link: string | null; writtenIn: number; by: Writer; draft: boolean; removedWith: number | null };
 type Passage = { cite: string; href: string; blocks: { id: string; text: string }[]; changed: boolean };
 type CardNote = { id: number; person: number; body: string; kind: string; createdAt: string; answeredBy: number | null };
 export type CardV = {
-  id: number; n: number; basedOn: number | null; createdAt: string; by: Writer; draft: boolean; removed: { at: string; by: number } | null;
+  id: number; n: number; basedOn: number | null; createdAt: string; by: Writer; draft: boolean; removed: { at: string; by: number | null } | null;
   origin: (Part & { kind: 'book' | 'builds' | 'invented' | null; label: string | null; passages: Passage[] }) | null;
   plausible: Part | null; story: Part | null; summary: Part | null; notes: CardNote[]; answers: { noteId: number; body: string }[];
 };
@@ -34,6 +35,8 @@ const L = WORKING_GROUPS.cards;
 const ORIGIN_WORDS = { book: 'From the book', builds: 'Builds on the book', invented: 'Invented' } as const;
 const KIND_WORDS: Record<string, string> = { note: 'Note', change: 'Ask for a change', question: 'Question' };
 const day = (t: string) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+/** A member by handle; "a former member" once their name was taken off (an account's deletion). */
+const who = (person: number | null) => (person === null ? 'a former member' : whoIs(person));
 const writer = (w: Writer) => (w.agent ? `${w.agent.name}, agent of ${who(w.person)}` : who(w.person));
 const host = (link: string) => { try { return new URL(link).host; } catch { return link; } };
 
@@ -87,12 +90,14 @@ function PassageView({ p }: { p: Passage }) {
 }
 
 /** One card Version: its parts, who wrote it, and (on the page and in the viewer) its notes and a note box. */
-export function CardVersionView({ group, v, total, me, lead, onChange, notes = true, compact = false }: {
-  group: string; v: CardV; total: number; me: number; lead: boolean; onChange: () => void; notes?: boolean; compact?: boolean;
+export function CardVersionView({ group, v, all, me, lead, onChange, notes = true, compact = false }: {
+  group: string; v: CardV; all: CardV[]; me: number; lead: boolean; onChange: () => void; notes?: boolean; compact?: boolean;
 }) {
+  const total = all.length;
   const [err, setErr] = useState<string | null>(null);
   const remove = async () => {
-    if (!window.confirm(`Remove card v${v.n}? Its words, passages and links are deleted for everyone, with any of them a later Version kept unchanged. Its number, who wrote it and when stay. This can't be undone.`)) return;
+    // Names every later Version that loses a part, and which (card-removal.ts), before anything is removed.
+    if (!window.confirm(removalConfirm(all, v.n))) return;
     const r = await send(`/api/groups/${group}/cards/${v.id}`, 'DELETE');
     if (!r.ok) return setErr(String(r.body.error ?? 'Not removed.'));
     setErr(null); onChange();
@@ -286,7 +291,7 @@ export function CardPanel({ group, target, versions, me, lead, onChange, viewer 
     <section className="gr-cardp" aria-label={`The ${what}’s card`} data-viewer={viewer}>
       <h2 className="gr-cardp-head">{'study' in target ? 'Study card' : 'Card'}</h2>
       {!shown && !writing && <p className="gr-note gr-muted">{versions.length ? 'Every Version of this card was removed.' : `No card yet: where it comes from, why it’s plausible, how the story uses it.`}</p>}
-      {shown && !writing && <CardVersionView group={group} v={shown} total={versions.length} me={me} lead={lead} onChange={onChange} compact={viewer} />}
+      {shown && !writing && <CardVersionView group={group} v={shown} all={versions} me={me} lead={lead} onChange={onChange} compact={viewer} />}
       {viewer ? (
         pageHref && <p className="gr-note"><a href={pageHref}>{shown ? 'Its other Versions, and writing a new one: on its page' : 'Write one on its page'}</a></p>
       ) : writing ? (
@@ -297,7 +302,7 @@ export function CardPanel({ group, target, versions, me, lead, onChange, viewer 
       {!viewer && others.length > 0 && (
         <details className="gr-older">
           <summary className="gr-btn">Other card Versions ({others.length})</summary>
-          {others.map((v) => <CardVersionView key={v.id} group={group} v={v} total={versions.length} me={me} lead={lead} onChange={onChange} />)}
+          {others.map((v) => <CardVersionView key={v.id} group={group} v={v} all={versions} me={me} lead={lead} onChange={onChange} />)}
         </details>
       )}
     </section>
