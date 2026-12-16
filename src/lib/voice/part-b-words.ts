@@ -64,3 +64,24 @@ export const PART_B_PUBLISH = {
   title: (speech: string, name: string | null) => `${speech}: ${name ? `a storyboard by ${name}` : 'a storyboard'} · Snowmoon`,
   description: 'Lord Ephelion’s speech, set to pictures, in Part B of the Snowmoon challenge.',
 } as const;
+
+/**
+ * Part B's poidh bounty (Nate, 2026-12-16): poidh.xyz's 1606 ("Snowmoon: Lord Ephelion (Part B)", bounty 620 on
+ * PoidhV3), until Wednesday 23 December, 11:59 pm Pacific. Claims are made on poidh, not here; the site says how and
+ * links to it, as Part A's did (src/lib/voice/part-a.ts). Words: DRAFT, by the coding agent (Claude, a closed model by
+ * Anthropic), for Nate's reread.
+ */
+export const PART_B_BOUNTY = {
+  url: 'https://poidh.xyz/base/bounty/1606',
+  /** The close: 11:59 pm Pacific on Wednesday 23 December (PST, UTC−8). */
+  closesAt: '2026-12-24T07:59:59Z',
+  head: 'Enter Part B',
+  rule: 'Submit up to 4 claims on poidh, one per speech. Each claim is 2 links: your published storyboard on snowmoon.party, and a post sharing it on Farcaster, Bluesky, Lens or X.',
+  republish: 'If you republish a storyboard, it gets a new link: submit the new one.',
+  closes: 'Closes Wednesday 23 December, 11:59 pm Pacific.',
+  link: 'Open the bounty on poidh ›',
+  closed: 'Part B’s bounty closed on Wednesday 23 December.',
+} as const;
+
+/** Whether Part B's bounty takes claims now (until PART_B_BOUNTY.closesAt). */
+export const partBBountyOpen = (now: Date = new Date()) => now.getTime() < Date.parse(PART_B_BOUNTY.closesAt);
