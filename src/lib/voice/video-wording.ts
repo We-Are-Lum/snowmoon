@@ -14,14 +14,12 @@ export const VIDEO_CREDIT = {
     'Pictures made with AI',
     'snowmoon.party',
   ],
-  take: (performer: string | null) => [performer ? `Take by ${performer}` : 'A take', 'Picture made with AI', 'snowmoon.party'],
 };
 
 export const VIDEO_WORDS = {
   download: 'Download the video',
   making: 'The video is being made. It’s ready in a minute or two.',
   note: 'For posting: the pictures you chose, over the take, with its words as subtitles and a credit at the end.',
-  noteTake: 'For posting: your take over its picture, with its words as subtitles and a credit at the end.',
   failed: 'The video couldn’t be made. Try again in a moment.',
   retry: 'Make the video',
 } as const;

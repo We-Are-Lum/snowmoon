@@ -2,8 +2,6 @@
 import { useEffect, useState } from 'react';
 import { PART_A, partAOpen } from '~/lib/voice/part-a';
 import { PartABox, ShareTake } from '~/components/part-a';
-import { VideoDownload } from '~/components/video-download';
-import { VIDEO_WORDS } from '~/lib/voice/video-wording';
 import Link from 'next/link';
 import { authFetch } from '~/lib/client-auth';
 import { PublishedTextField } from '~/components/publish-words';
@@ -105,7 +103,6 @@ export function EphelionEntry({ fid, draftId, speechTitle, voiceName, wide, take
           <Link className="er-btn" href="/ephelion">{W.back}</Link>
         </div>
         <ShareTake path={entered.url} speech={speechTitle} buttonClass="er-btn er-quiet er-small" />
-        <VideoDownload kind="take" id={entered.url.split('/').pop()!} buttonClass="er-btn er-small" note={VIDEO_WORDS.noteTake} />
         <PartABox />
       </section>
     );

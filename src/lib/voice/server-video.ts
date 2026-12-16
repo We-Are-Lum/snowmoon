@@ -10,15 +10,16 @@ import { after } from 'next/server';
 import { createElement as h } from 'react';
 import { captionsFor, segmentsFor, videoKey, type Caption, type VideoInput } from './video-plan';
 import { VIDEO_CREDIT, VIDEO_LABEL } from './video-wording';
-import { takePublication } from './takes';
 import { publishedPartB } from './part-b-server';
+import { takePublication } from './takes';
 import { PART_B } from './part-b';
 import { deletePublic, headPublic, listPublic, publicUrl, putPublic } from './public-store';
 
 type Sql = postgres.Sql;
 
 /**
- * A published take's or Part B storyboard's video (Nate, 2026-12-15): made once, on the site's own servers (Vercel),
+ * A published Part B storyboard's video (Nate, 2026-12-15; takes had videos too until 2026-12-16, when Nate kept them for
+ * Part B storyboards only): made once, on the site's own servers (Vercel),
  * right after it is published, and kept beside its other public files until it is taken down, hidden or unpublished.
  * The pictures cut over the take as published (a take: its one picture held), 3:2 at 1536 × 1024; the take's own words
  * burned in as subtitles, timed from its transcript; a small label on every frame (as the older browser-made video's,
@@ -150,19 +151,6 @@ export async function makeVideo(input: VideoInput, deps: VideoDeps = { fetchByte
 
 type Timeline = { seconds: number; words: { text: string; start: number; end: number }[]; sentences: { n: number; start: number; end: number }[] };
 
-/** A live, shown take's video plan: its picture held over its (joined) audio, its words from its draft's timeline. */
-export async function takeVideoInput(sql: Sql, id: string): Promise<VideoInput | null> {
-  const t = await takePublication(sql, id);
-  if (!t || t.hidden) return null;
-  const [d] = await sql`select d.recipe->'timeline' as timeline from studio.voice_publications p join studio.voice_drafts d on d.id = p.draft_id where p.id = ${id}`;
-  const tl = (d?.timeline ?? null) as Timeline | null;
-  const pic = t.files.find((f) => f.role === 'picture');
-  const audio = t.files.filter((f) => f.role === 'audio').map((f) => ({ url: f.url, sha256: f.sha256, part: String(f.part ?? 'take'), replaces: (f.replaces ?? null) as [number, number] | null }));
-  if (!tl || !pic || !audio.length) return null;
-  const performer = (t.recipe.performer as { name?: string | null } | undefined)?.name ?? null;
-  return { kind: 'take', id: t.id, audio, seconds: tl.seconds, words: tl.words, sentences: tl.sentences ?? [], shots: [{ start: 0, end: tl.seconds, url: pic.url }], credit: VIDEO_CREDIT.take(performer), label: VIDEO_LABEL };
-}
-
 /** A live Part B publication's video plan: its pictures cut as published over the team's take. */
 export async function partBVideoInput(sql: Sql, id: string): Promise<VideoInput | null> {
   const p = await publishedPartB(sql, id);
@@ -229,16 +217,15 @@ async function partBOnTake(sql: Sql, takeId: string): Promise<string[]> {
   return (await sql`select id::text from studio.part_b_publications where speech_id = any(${keys}) and unpublished_at is null`).map((r) => String(r.id));
 }
 
-/** A take hidden or taken down: its video goes, and the videos of the Part B storyboards made on it. */
+/** A take hidden or taken down: any video under it goes (none are made since 2026-12-16), and the videos of the Part B storyboards made on it. */
 export async function takeGone(sql: Sql, takeId: string) {
   await deleteVideos('take', takeId).catch(() => {});
   for (const id of await partBOnTake(sql, takeId).catch(() => [] as string[])) await deleteVideos('part-b', id).catch(() => {});
 }
 
-/** A take shown again: its video, and its Part B storyboards' videos, are made again after the response. */
+/** A take shown again: the videos of the Part B storyboards made on it are made again after the response (a take has none of its own since 2026-12-16). */
 export function takeBack(sql: Sql, takeId: string) {
   later(async () => {
-    await ensureVideo(await takeVideoInput(sql, takeId));
     for (const id of await partBOnTake(sql, takeId)) await ensureVideo(await partBVideoInput(sql, id));
   });
 }

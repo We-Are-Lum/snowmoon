@@ -8,7 +8,7 @@ import { VIDEO_WORDS as W } from '~/lib/voice/video-wording';
  * once, on the site's servers, right after publishing; until it is there, a line says so and the page asks again every
  * few seconds. After a while, its owner may ask for it to be made (a video that failed, or a take from before videos).
  */
-export function VideoDownload({ kind, id, buttonClass, note }: { kind: 'take' | 'part-b'; id: string; buttonClass: string; note: string }) {
+export function VideoDownload({ kind, id, buttonClass, note }: { kind: 'part-b'; id: string; buttonClass: string; note: string }) {
   const [url, setUrl] = useState<string | null>(null);
   const [state, setState] = useState<'asking' | 'making' | 'ready' | 'stuck' | 'gone'>('asking');
   useEffect(() => {
