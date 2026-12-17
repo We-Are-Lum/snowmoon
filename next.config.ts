@@ -89,6 +89,15 @@ const nextConfig: NextConfig = {
     '/api/mcp': ['./public/editor/*/v*/data.json'],
     // A moment page reads each version's shot (its frame, times and lines) from the same data.
     '/adaptation/**': ['./public/editor/*/v*/data.json'],
+    // A published take's or Part B storyboard's video is made on the server (src/lib/voice/server-video.ts, Nate
+    // 2026-12-15) by the ffmpeg-static package's program: only in the routes that make one.
+    '/api/voice/takes': ['./node_modules/ffmpeg-static/ffmpeg'],
+    '/api/voice/part-b/publish': ['./node_modules/ffmpeg-static/ffmpeg'],
+    '/api/voice/video': ['./node_modules/ffmpeg-static/ffmpeg'],
+    // The videos made after the fact, from /admin/videos (2026-12-16).
+    '/api/admin/videos': ['./node_modules/ffmpeg-static/ffmpeg'],
+    '/api/moderate': ['./node_modules/ffmpeg-static/ffmpeg'],
+    '/api/images/**': ['./node_modules/ffmpeg-static/ffmpeg'],
     // The owner's image review reads each job's characters (their sheets and facts) on request.
     '/api/you/illustrations': ['./content/snowmoon/designs/characters/**'],
   },

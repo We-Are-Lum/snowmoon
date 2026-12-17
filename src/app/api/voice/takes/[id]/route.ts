@@ -4,6 +4,7 @@ import { noStore, voicePerson } from '~/lib/voice/server';
 import { takeDown } from '~/lib/voice/publish';
 import { moderationDeps, publishDeps, takesOn } from '~/lib/voice/publish-deps';
 import { takePublication } from '~/lib/voice/takes';
+import { takeGone } from '~/lib/voice/server-video';
 
 /** DELETE: take down one's own take (0046's take-down): its public files go, its private copies too if hidden; its draft stays. */
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -15,6 +16,8 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
   const [k] = /^[0-9a-f-]{36}$/.test(id) ? await sql`select kind from studio.voice_publications where id = ${id} and fid = ${who.fid}` : [];
   if (!k || k.kind !== 'take') return NextResponse.json({ error: 'Not found' }, { status: 404, headers: noStore });
   const r = await takeDown(sql, who.fid, id, { ...publishDeps(), deletePrivate: moderationDeps().deletePrivate });
+  // Taken down: its video goes with it (Nate, 2026-12-15).
+  if (r.status === 200) await takeGone(sql, id);
   return NextResponse.json(r.json, { status: r.status, headers: noStore });
 }
 

@@ -41,6 +41,8 @@ const NATE = 6786;
 const GARANCE = 193912;
 const STRANGER = 4242;
 const PG_PORT = 54381;
+// Background video work off (2026-12-15): section VID makes one video directly; the route checks look at the files.
+process.env.VOICE_VIDEO_OFF = '1';
 const STUB_PORT = 54391;
 
 const pg = new PGlite();
@@ -197,8 +199,9 @@ const sharpPng = async () => (await import('sharp')).default({ create: { width: 
       check('E. ... Privacy §3 carries the edited words, as Nate reread it on 2026-11-26 (the reread record matches these words)', p3.includes('a speech you record, and its words if you edit them, until you remove them or record again, or your browser clears them (the recording is sent to us only to be converted, and we keep only its fingerprint, never the recording; words you edit are never sent)') && (LEGAL.ownerReread.privacy?.words === legalKey(PRIVACY) ? LEGAL.ownerReread.privacy.on >= '2026-11-26' : draftNote(`Privacy ${legalKey(PRIVACY)}`)));
     }
     // Its one storyboard link is Part B's, shown only while Part B is open to everyone signed in (Nate, 2026-12-13).
-    const landCode = land.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
-    check('E. the landing asks the gated status route, draws the not-found for anyone it doesn\'t let in, and links no storyboard but Part B, only while PART_B.open', /authFetch\('\/api\/voice\/status'/.test(land) && /status === 'none'\) return <>\{fallback\}<\/>/.test(land) && !/storyboard/i.test(landCode.replace(/\{PART_B\.open && \(\s*<p className="eph-under" data-slot="part-b-link">[\s\S]*?<Link href="\/storyboard\/part-b">[\s\S]*?<\/p>\s*\)\}/, '')));
+    // And the published storyboards' list (2026-12-17), under the same switch.
+    const landCode = land.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '').replace("import { PublishedStoryboards } from '~/components/published-storyboards';", '').replace('{PART_B.open && <PublishedStoryboards className="eph-pbl" />}', '');
+    check('E. the landing asks the gated status route, draws the not-found for anyone it doesn\'t let in, and links no storyboard but Part B (its link and its published list), only while PART_B.open', /authFetch\('\/api\/voice\/status'/.test(land) && /status === 'none'\) return <>\{fallback\}<\/>/.test(land) && !/storyboard/i.test(landCode.replace(/\{PART_B\.open && \(\s*<p className="eph-under" data-slot="part-b-link">[\s\S]*?<Link href="\/storyboard\/part-b">[\s\S]*?<\/p>\s*\)\}/, '')));
     check('E. ... two equal buttons on one line each ("Record your own", "Listen to his speeches"), a card per speech with its own "Record your own" at step 2', /\.eph-two \{ display: grid; grid-template-columns: 1fr 1fr;/.test(landCss) && /white-space: nowrap/.test(landCss) && /status\.speeches\.map\(\(s\) =>/.test(land) && /\/ephelion\/record\?speech=\$\{encodeURIComponent\(s\.id\)\}/.test(land));
     check('E. ... two panes from 760 px of page (Nate, 2026-11-26: the 1440 screen with the assistant panel open), by container query, not the window', /\.eph-wrap \{ container: page \/ inline-size; \}/.test(landCss) && /@container page \(min-width: 760px\) \{\s*\.eph \{ flex-direction: row;/.test(landCss) && /@container page \(min-width: 1100px\)/.test(landCss) && !/@media/.test(landCss));
     check('E. ... its sign-in uses the full size, styled by the site (menu-signin)', /<SignInChoices note=\{false\} wallet=/.test(si) && !/size="small"/.test(si));
@@ -902,8 +905,15 @@ check('D. the status lists the draft for its person only', st.drafts.some((x) =>
     check('K. ... the private draft files are untouched', existsSync(path.join(STORE, `voice-boards/${acc.id}/${NATE}/end-${bg.sha256}.png`)) && storeFiles().filter((f) => f.startsWith(`voice-drafts/${acc.id}/`)).length === 2);
     await pg.query(`update studio.voice_drafts set recipe = jsonb_set(recipe, '{check,unmatched}', $2::jsonb) where id = $1`, [acc.id, JSON.stringify(realUnmatched)]);
     check('K. P2, by reading the code: no closing text comes from the request, and nothing writes a description', !/description\s*[:=]\s*['"`][^'"`]/.test(readFileSync(path.join(ROOT, 'src/lib/voice/closing.ts'), 'utf8')) && !/body\.|request\./.test(readFileSync(path.join(ROOT, 'src/lib/voice/closing-card.ts'), 'utf8')));
-    check('K. public copies have their own store file, under storyboards/ and takes/ only; the draft store stays private', /R2_BUCKET/.test(readFileSync(path.join(ROOT, 'src/lib/voice/public-store.ts'), 'utf8')) && /\^\(storyboards\|takes\)/.test(readFileSync(path.join(ROOT, 'src/lib/voice/public-store.ts'), 'utf8')) && !/R2_PRIVATE_BUCKET/.test(readFileSync(path.join(ROOT, 'src/lib/voice/public-store.ts'), 'utf8')));
-  check('K. "Save as a video" is in the browser only: no server route records, uploads or calls a video model', !existsSync(path.join(ROOT, 'src/app/api/voice/video')) && !/fetch\([^)]*(upload|api\/)/.test(readFileSync(path.join(ROOT, 'src/lib/voice/video.ts'), 'utf8')) && /MediaRecorder/.test(readFileSync(path.join(ROOT, 'src/lib/voice/video.ts'), 'utf8')));
+    check('K. public copies have their own store file, under storyboards/, takes/ and part-b/ (Part B storyboards\' videos, 2026-12-15) only; the draft store stays private', /R2_BUCKET/.test(readFileSync(path.join(ROOT, 'src/lib/voice/public-store.ts'), 'utf8')) && /\^\(storyboards\|takes\|part-b\)/.test(readFileSync(path.join(ROOT, 'src/lib/voice/public-store.ts'), 'utf8')) && !/R2_PRIVATE_BUCKET/.test(readFileSync(path.join(ROOT, 'src/lib/voice/public-store.ts'), 'utf8')));
+  {
+    // The older storyboard's "Save as a video" stays in the browser. The published take's or Part B storyboard's video
+    // (Nate, 2026-12-15) is made on the site's own server, from its published files only, by ffmpeg: no video model,
+    // no other service, nothing the person uploads.
+    const sv = readFileSync(path.join(ROOT, 'src/lib/voice/server-video.ts'), 'utf8') + readFileSync(path.join(ROOT, 'src/app/api/voice/video/route.ts'), 'utf8');
+    check('K. "Save as a video" (the older storyboard\'s) is in the browser only: it records, uploads or calls nothing', !/fetch\([^)]*(upload|api\/)/.test(readFileSync(path.join(ROOT, 'src/lib/voice/video.ts'), 'utf8')) && /MediaRecorder/.test(readFileSync(path.join(ROOT, 'src/lib/voice/video.ts'), 'utf8')));
+    check('K. a published take\'s or storyboard\'s video is made on the server from its published files by ffmpeg: no video model, gateway or other service, no upload from the person', /ffmpeg-static\/ffmpeg/.test(sv) && /takePublication|publishedPartB/.test(sv) && !/fal\.ai|fal-ai|gateway|openai|elevenlabs|replicate|generateVideo|request\.formData|arrayBuffer\(\)\s*\)\s*;?\s*\/\/\s*upload/i.test(sv) && !/formData/.test(sv));
+  }
   }
 }
 
@@ -1560,6 +1570,30 @@ for (const id of Object.values(VOICE.models)) {
   {
     const { PART_A, partAOpen } = await import('../src/lib/voice/part-a');
     const src2 = (f: string) => readFileSync(path.join(ROOT, f), 'utf8');
+    {
+      const { PART_B_BOUNTY: PBB, partBBountyOpen } = await import('../src/lib/voice/part-b-words');
+      const { REVIEW_BOUNTIES } = await import('../src/lib/config');
+      check('PB. Part B\'s bounty (Nate, 2026-12-16): poidh\'s 1606, up to 4 claims one per speech, the two links, the close Wed 23 Dec 11:59 pm Pacific; in the review as bounty 620', PBB.url === 'https://poidh.xyz/base/bounty/1606' && /up to 4 claims on poidh, one per speech/.test(PBB.rule) && /2 links: your published storyboard on snowmoon\.party, and a post sharing it on Farcaster, Bluesky, Lens or X/.test(PBB.rule)
+        && PBB.closes === 'Closes Wednesday 23 December, 11:59 pm Pacific.' && partBBountyOpen(new Date('2026-12-24T07:59:00Z')) && !partBBountyOpen(new Date('2026-12-24T08:00:00Z')) && REVIEW_BOUNTIES.partb.bountyId === 620 && REVIEW_BOUNTIES.partb.poidhUrl === PBB.url);
+    }
+    {
+      // Part B's share image (Nate, 2026-12-16): the sheet from the media host, 1.91:1 for Open Graph and X, 3:2 for the
+      // Farcaster embed opening Part B; without the close after it; on /storyboard/part-b and /ephelion (while open).
+      const SH = await import('../src/lib/voice/part-b-share');
+      const before = SH.partBShareMetadata({ now: new Date('2026-12-24T07:59:00Z') });
+      const after = SH.partBShareMetadata({ now: new Date('2026-12-24T08:00:00Z') });
+      const og = (m: typeof before) => (m.openGraph?.images as { url: string; width: number; height: number }[])[0];
+      const fc = (m: typeof before) => JSON.parse(String((m.other as Record<string, string>)['fc:miniapp'])) as { imageUrl: string; button: { title: string; action: { url: string } } };
+      check('PB. share: Open Graph and X use the 1.91:1 sheet, the Farcaster embed the 3:2 one with "Make a storyboard" opening Part B; all from media.snowmoon.party/share/part-b/, never indexed', og(before).url === SH.PART_B_SHARE.open.og && og(before).width / og(before).height > 1.9 && og(before).width / og(before).height < 1.92
+        && (before.twitter as { card: string; images: { url: string }[] }).card === 'summary_large_image' && (before.twitter as { images: { url: string }[] }).images[0].url === SH.PART_B_SHARE.open.og
+        && fc(before).imageUrl === SH.PART_B_SHARE.open.embed && fc(before).button.title === 'Make a storyboard' && fc(before).button.action.url.endsWith('/storyboard/part-b')
+        && [SH.PART_B_SHARE.open.og, SH.PART_B_SHARE.open.embed, SH.PART_B_SHARE.closed.og, SH.PART_B_SHARE.closed.embed, SH.PART_B_SHARE.recipe].every((u) => /^https:\/\/media\.snowmoon\.party\/share\/part-b\/[a-z0-9-]+-[0-9a-f]{64}\.(jpg|json)$/.test(u)) && (before.robots as { index: boolean }).index === false);
+      check('PB. share: after Wed 23 Dec, 11:59 pm Pacific, the versions without the close, on their own', og(after).url === SH.PART_B_SHARE.closed.og && fc(after).imageUrl === SH.PART_B_SHARE.closed.embed);
+      const pbPage = readFileSync(path.join(ROOT, 'src/app/storyboard/part-b/page.tsx'), 'utf8');
+      const ephPage = readFileSync(path.join(ROOT, 'src/app/ephelion/page.tsx'), 'utf8');
+      check('PB. share: /storyboard/part-b answers 200 with the board (a preview needs it) and carries the share; /ephelion carries it while Part B is open, with Part B\'s title too (Nate, 2026-12-16)', !/notFound\(\)/.test(pbPage) && /<PartBBoard fallback=\{<NotFound \/>\} \/>/.test(pbPage) && /return partBShareMetadata\(\)/.test(pbPage)
+        && /if \(!PART_B\.open\) return/.test(ephPage) && /return partBShareMetadata\(\{ url: `\$\{appUrl\(\)\}\/ephelion` \}\)/.test(ephPage) && !existsSync(path.join(ROOT, 'src/app/storyboard/part-b/not-found.tsx')));
+    }
     check('PA. Part A: the poidh bounty, the two-link rule and the close (Nate, 2026-12-04)', PART_A.url === 'https://poidh.xyz/base/bounty/1582' && /2 links/.test(PART_A.rule) && /Farcaster, Bluesky, Lens or X/.test(PART_A.rule) && /up to 3/.test(PART_A.rule) && /Friday 11 December, 11:59 pm Pacific/.test(PART_A.closes) && partAOpen(new Date('2026-12-12T07:59:59Z')) && !partAOpen(new Date('2026-12-12T08:00:00Z')));
     check('PA. ... shown on /ephelion (and its after-close line), on the take\'s page to its maker, and on the entered card with the take\'s link to copy', /<PartABox showClosed \/>/.test(src2('src/components/ephelion-landing.tsx')) && /\{mine && <PartABox \/>\}/.test(src2('src/components/ephelion-take.tsx')) && /<CopyTakeLink path=\{`\/ephelion\/take\/\$\{t\.id\}`\} \/>/.test(src2('src/app/ephelion/take/[id]/page.tsx')) && /<ShareTake path=\{entered\.url\}/.test(src2('src/components/ephelion-entry.tsx')) && /<PartABox \/>/.test(src2('src/components/ephelion-entry.tsx')));
     const share = src2('src/components/part-a.tsx');
@@ -1904,14 +1938,110 @@ for (const id of Object.values(VOICE.models)) {
       && (await sql`select count(*)::int n from studio.part_b_publications where fid = ${GARANCE}`)[0].n === 2 && (await sql`select count(*)::int n from studio.part_b_publications where fid = ${GARANCE} and unpublished_at is null`)[0].n === 1);
     r = await boards.DELETE(as(GARANCE, { method: 'DELETE' }, `http://localhost/api/voice/boards?draft=${dr}`));
     check('PB. a storyboard with a publication can\'t be removed (409), and nothing is deleted', r.status === 409 && (await sql`select count(*)::int n from studio.voice_boards where draft_id = ${dr} and fid = ${GARANCE}`)[0].n === 3);
+    // Its video (2026-12-15): found once it is there, beside the publication's files; unpublishing deletes it.
+    const V = await import('../src/lib/voice/server-video');
+    const VP = await import('../src/lib/voice/video-plan');
+    const PS = await import('../src/lib/voice/public-store');
+    const vin = await V.partBVideoInput(sql, p3.id);
+    const vkey = vin ? VP.videoKey(vin) : '';
+    check('PB. video: a published storyboard\'s plan is its shots over the take, with the take\'s words, a credit and the label; its key is under part-b/<id>/', !!vin && vin.shots.length === 1 && vin.words.length === 20 && vin.credit.at(-1) === 'snowmoon.party' && vkey.startsWith(`part-b/${p3.id}/video-`) && PS.PUBLIC_KEY.test(vkey), vkey);
+    check('PB. video: none yet, so none offered', (await V.videoFor(vin)) === null);
+    await PS.putPublic(vkey, new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112]));
+    check('PB. video: its maker is told it is theirs (the page then shows them its button); anyone else, signed in or not, is not', ((await (await (await route('video')).GET(as(GARANCE, {}, `http://localhost/api/voice/video?kind=part-b&id=${p3.id}`))).json()) as { mine: boolean }).mine === true
+      && ((await (await (await route('video')).GET(as(NATE, {}, `http://localhost/api/voice/video?kind=part-b&id=${p3.id}`))).json()) as { mine: boolean }).mine === false && ((await (await (await route('video')).GET(new Request(`http://localhost/api/voice/video?kind=part-b&id=${p3.id}`))).json()) as { mine: boolean }).mine === false);
+    check('PB. video: once it is there, its address is offered (GET /api/voice/video, to anyone, as the storyboard is public)', (await V.videoFor(vin)) === PS.publicUrl(vkey) && ((await (await (await route('video')).GET(new Request(`http://localhost/api/voice/video?kind=part-b&id=${p3.id}`))).json()) as { url: string | null }).url === PS.publicUrl(vkey));
+    {
+      const vr = await route('video');
+      const ask = (fid: number) => vr.POST(as(fid, { method: 'POST', body: JSON.stringify({ kind: 'part-b', id: p3.id }) }));
+      check('PB. video: only its owner may ask for it to be made (someone else: 404); made already, it is never made again', (await ask(NATE)).status === 404 && ((await (await ask(GARANCE)).json()) as { making: boolean }).making === false);
+    }
     r = await unpublish(GARANCE);
+    check('PB. video: unpublishing deletes it, and the video route answers 404', !(await PS.headPublic(vkey)) && (await (await route('video')).GET(new Request(`http://localhost/api/voice/video?kind=part-b&id=${p3.id}`))).status === 404);
     check('PB. unpublishing: its page is gone, the board says nothing is published, the row is kept', r.status === 200 && (await S.publishedPartB(sql, p3.id)) === null
       && ((await (await get(GARANCE, '?speech=last-five-years-v3')).json()) as { published: unknown }).published === null && (await sql`select count(*)::int n from studio.part_b_publications where fid = ${GARANCE}`)[0].n === 2);
     check('PB. ... unpublishing again, or what was never published, is 404', (await unpublish(GARANCE)).status === 404 && (await unpublish(NATE)).status === 404);
     r = await publish(GARANCE, 3);
     const again = ((await r.json()) as { published: { id: string } }).published;
     check('PB. published again: a new link; the unpublished one stays unpublished', r.status === 200 && again.id !== p3.id && (await S.publishedPartB(sql, p3.id)) === null);
+    {
+      // Part B's bounty review (2026-12-16): a claim's storyboard read from the site's records, and the review's flags.
+      const PBR = await import('../src/lib/review/part-b');
+      const R = await import('../src/lib/review/review');
+      const sb = await PBR.storyboardsById(sql, [again.id, p3.id, '5b000000-0000-4000-8000-0000000000ff']);
+      check('PB. bounty review: a published storyboard (its speech, maker, first picture, shots), an unpublished one, and none', sb.get(again.id)?.state === 'live' && sb.get(again.id)!.speechId === 'last-five-years-v3' && sb.get(again.id)!.title === 'The last five years' && !!sb.get(again.id)!.picture && sb.get(again.id)!.shots === 1
+        && sb.get(p3.id)?.state === 'unpublished' && sb.get(p3.id)!.picture === null && sb.get('5b000000-0000-4000-8000-0000000000ff')?.state === 'not-found', JSON.stringify([...sb.values()]));
+      const TEXT = 'To enter, submit up to 4 claims here, one per speech. Each claim is 2 links:\n1. your published storyboard on snowmoon.party\n2. a post sharing it on Farcaster, Bluesky, Lens or X\n\nCloses Wednesday 23 December, 11:59 pm Pacific.';
+      const CREATED = Math.floor(Date.parse('2026-12-16T18:28:20Z') / 1000);
+      const A = '0x' + 'a1'.repeat(20);
+      const CL = [
+        { id: 7001, name: 'Good', description: `https://snowmoon.party/ephelion/storyboard/${again.id}\nhttps://farcaster.xyz/zeimaker/0xabcdef12`, at: '2026-12-17T10:00:00Z' },
+        { id: 7002, name: 'Unpublished', description: `https://snowmoon.party/ephelion/storyboard/${p3.id} https://x.com/someone/status/1234567890`, at: '2026-12-17T10:05:00Z' },
+        { id: 7003, name: 'Same speech again', description: `https://snowmoon.party/ephelion/storyboard/${again.id} https://bsky.app/profile/a.bsky.social/post/3kabc`, at: '2026-12-17T10:10:00Z' },
+      ];
+      const reader = {
+        readContract: async (x: { args: readonly bigint[] }) => [BigInt(x.args[0]), '0x5bE8bDC96c423f265FC589ff8611e4C72eE94dCA', 'Snowmoon: Lord Ephelion (Part B)', TEXT, 30000000000000000n, '0x0000000000000000000000000000000000000000', BigInt(CREATED), 0n],
+        multicall: async (x: { contracts: { functionName: string; args: readonly bigint[] }[] }) => x.contracts.map((c) => {
+          if (c.functionName === 'bountyClaims') { const i = Number(c.args[1]); return i < CL.length ? { status: 'success', result: BigInt(CL[i].id) } : { status: 'failure', error: new Error('revert') }; }
+          const cl = CL.find((y) => y.id === Number(c.args[0]));
+          if (!cl) return { status: 'failure', error: new Error('revert') };
+          if (c.functionName === 'claims') return { status: 'success', result: [BigInt(cl.id), A, 620n, '0x5bE8bDC96c423f265FC589ff8611e4C72eE94dCA', cl.name, cl.description, BigInt(Math.floor(Date.parse(cl.at) / 1000)), false] };
+          return { status: 'failure', error: new Error('no uri') };
+        }),
+      };
+      const rv = await R.reviewView(sql, NATE, { reader: reader as never, bounty: 'partb', fresh: true });
+      const body = (rv as { body: import('../src/lib/review/types').ReviewView }).body;
+      const cl = (id: number) => body.claims.find((c) => c.id === id)!;
+      check('PB. bounty review: Part B\'s claims with their storyboard and post, newest first', rv.status === 200 && body.bountyKey === 'partb' && body.bounty?.poidhUrl === 'https://poidh.xyz/base/bounty/1606' && body.claims.map((c) => c.id).join() === '7003,7002,7001' && cl(7001).voice?.storyboards?.[0]?.state === 'live', JSON.stringify(body).slice(0, 400));
+      check('PB. bounty review: an unpublished storyboard is flagged (and doesn\'t count for one per speech); two claims on one published speech are flagged on both', JSON.stringify(cl(7002).voice?.flags) === JSON.stringify(['The storyboard isn’t published on the site'])
+        && [7001, 7003].every((id) => JSON.stringify(cl(id).voice?.flags) === JSON.stringify(['Another claim from this address is on the same speech'])), JSON.stringify(body.claims.map((c) => [c.id, c.voice?.flags])));
+      check('PB. bounty review: 404 to someone who isn\'t an admin', (await R.reviewView(sql, GARANCE + 1, { reader: reader as never, bounty: 'partb' })).status === 404);
+    }
+    {
+      // A take hidden (or taken down): its video goes, and the videos of Part B storyboards made on it (2026-12-15).
+      const V = await import('../src/lib/voice/server-video');
+      const VP = await import('../src/lib/voice/video-plan');
+      const PS = await import('../src/lib/voice/public-store');
+      const pin = await V.partBVideoInput(sql, again.id);
+      {
+        // Home's "Just made" (2026-12-17): a no-passage image that isn't a remix picture links its own /image page, never
+        // /challenge/p/<id> (which knows remix pictures only).
+        const NP = await import('../src/lib/images/no-passage');
+        const home = readFileSync(path.join(ROOT, 'src/app/page.tsx'), 'utf8');
+        check('HOME. a remix picture links its challenge page; any other no-passage image its own /image page', NP.noPassageHref('x', 'bai') === '/challenge/p/x' && NP.noPassageHref('x', null) === null && /noPassageHref\(im\.versionId, im\.challengeCharacter\) : null\) \?\? `\/image\/\$\{im\.versionId\}`/.test(home));
+      }
+      // "Published storyboards" (Nate, 2026-12-17): live published ones only, newest first, each with its first picture,
+      // speech and maker, filterable by speech; public.
+      {
+        const listed = await S.listPublishedPartB(sql);
+        const one = listed.find((x) => x.id === again.id);
+        check('PB. published list: the live one with its page, first picture (AI), speech and maker; an unpublished one is not listed', !!one && one.href === `/ephelion/storyboard/${again.id}` && !!one.picture && one.title === 'The last five years' && one.speechId === 'last-five-years-v3' && !listed.some((x) => x.id === p3.id), JSON.stringify(listed));
+        check('PB. published list: newest first, and by speech (another speech lists none of these)', listed.every((x, i) => i === 0 || x.publishedAt <= listed[i - 1].publishedAt) && (await S.listPublishedPartB(sql, { speech: 'doing-fine-v2' })).every((x) => x.speechId === 'doing-fine-v2') && (await S.listPublishedPartB(sql, { speech: 'last-five-years-v3' })).some((x) => x.id === again.id));
+        const lr2 = await (await route('part-b/published')).GET(new Request('http://localhost/api/voice/part-b/published'));
+        const lj = (await lr2.json()) as { items: { id: string }[]; speeches: { id: string }[] };
+        check('PB. published list: its route is public (signed out) and offers the speeches to filter by', lr2.status === 200 && lj.items.some((x) => x.id === again.id) && lj.speeches.some((x) => x.id === 'last-five-years-v3'));
+      }
+      const stray = `takes/${takeId}/video-${'a'.repeat(64)}.mp4`;
+      // Videos made after the fact (2026-12-16), storyboards only: /admin/videos lists the published storyboards; one
+      // already made is never made again; take video files left are counted and removed; the route is for admins only.
+      const CU = await import('../src/lib/voice/video-catch-up');
+      const list = await CU.catchUpList(sql);
+      check('VID. catch-up: only published storyboards, each with its video or none (takes have no videos, 2026-12-16)', list.length >= 1 && list.every((i) => i.kind === 'part-b') && list.some((i) => i.id === again.id && i.url === null), JSON.stringify(list));
+      await PS.putPublic(VP.videoKey(pin!), new Uint8Array([9, 9, 9]));
+      const one = await CU.catchUpOne(sql, again.id);
+      check('VID. catch-up: a video already there is not made again', one?.made === false && one.url === PS.publicUrl(VP.videoKey(pin!)));
+      await PS.putPublic(stray, new Uint8Array([1, 2, 3]));
+      const left = await CU.takeVideoFiles(sql);
+      check('VID. catch-up: a take video file left is counted, and removed on the admin\'s word', left.includes(stray) && (await CU.deleteTakeVideos(sql)) === left.length && !(await PS.headPublic(stray)) && (await CU.takeVideoFiles(sql)).length === 0);
+      const rsrc = readFileSync(path.join(ROOT, 'src/app/api/admin/videos/route.ts'), 'utf8');
+      check('VID. catch-up: /api/admin/videos answers 401 signed out and 404 to anyone not an admin before reading anything; the page is the usual not-found', (rsrc.match(/if \(!isAdmin\(fid\)\) return NextResponse\.json\(\{ error: 'Not found' \}, \{ status: 404/g) ?? []).length === 2 && /notFound\(\)/.test(readFileSync(path.join(ROOT, 'src/app/admin/videos/page.tsx'), 'utf8')));
+      check('VID. a take has no video: the video route answers 404 for ?kind=take, and the take pages offer no download', (await (await route('video')).GET(new Request(`http://localhost/api/voice/video?kind=take&id=${takeId}`))).status === 404
+        && !/VideoDownload/.test(readFileSync(path.join(ROOT, 'src/components/ephelion-take.tsx'), 'utf8') + readFileSync(path.join(ROOT, 'src/components/ephelion-entry.tsx'), 'utf8')));
+      await PS.putPublic(stray, new Uint8Array([1, 2, 3]));
+      await V.takeGone(sql, takeId);
+      check('PB. video: a take gone takes the videos of the Part B storyboards made on it (and any take video file) with it', !(await PS.headPublic(VP.videoKey(pin!))) && !(await PS.headPublic(stray)));
+    }
     await sql`update studio.voice_publications set hidden_at = now(), hidden_by = ${GARANCE}, hidden_role = 'moderator' where id = ${takeId}`;
+    check('PB. ... and takes them off the published list', !(await S.listPublishedPartB(sql)).some((x) => x.id === again.id));
     check('PB. a hidden take takes its published storyboards\' pages down too', (await S.publishedPartB(sql, again.id)) === null);
     await sql`update studio.voice_publications set hidden_at = null, hidden_by = null, hidden_role = null where id = ${takeId}`;
   }
@@ -1920,6 +2050,45 @@ for (const id of Object.values(VOICE.models)) {
   await sql`update studio.voice_publications set hidden_at = now(), hidden_by = ${GARANCE}, hidden_role = 'moderator' where id = ${takeId}`;
   check('PB. a hidden take closes Part B on it', (await get(NATE, '?speech=last-five-years-v3')).status === 404);
   await sql`update studio.voice_publications set taken_down_at = now() where id = ${takeId}`;
+}
+
+// VID. A published take's or storyboard's video (Nate, 2026-12-15): the plan, and one real video made with the bundled ffmpeg.
+{
+  const VP = await import('../src/lib/voice/video-plan');
+  const words = 'Nobody is better than anyone else, and if you even dare claim that one human being is better than another, then you are cast out.'.split(' ').map((t, i) => ({ text: t, start: 1 + i * 0.4, end: 1 + i * 0.4 + 0.3 }));
+  const cap = VP.captionsFor(words, [{ n: 0, start: 1, end: 12 }]);
+  check('VID. subtitles: the take\'s own words, in chunks of at most two lines of 34 characters, all of them, in order', cap.length >= 2 && cap.every((c) => c.lines.length <= 2 && c.lines.every((l) => l.length <= VP.LINE)) && cap.flatMap((c) => c.lines).join(' ') === words.map((w) => w.text).join(' '), JSON.stringify(cap));
+  check('VID. ... each shows from its first word until the next starts (the last a little after its last word)', cap.every((c, i) => i === cap.length - 1 ? c.end > c.start : c.end === cap[i + 1].start) && cap[0].start === 1);
+  const shots = [{ start: 0, end: 5, url: 'a' }, { start: 5, end: 13, url: 'b' }];
+  const seg = VP.segmentsFor(shots, cap, 13);
+  check('VID. cuts: where the picture or the subtitle changes, no gaps, nothing past the end', seg[0].start === 0 && seg.at(-1)!.end === 13 && seg.every((x, i) => i === 0 || x.start === seg[i - 1].end) && seg.some((x) => x.shot === 1 && x.start === 5));
+  const base = { kind: 'take' as const, id: '11111111-2222-4333-8444-555555555555', audio: [{ url: 'a.mp3', sha256: 'c'.repeat(64), part: 'take', replaces: null }], seconds: 13, words, sentences: [{ n: 0, start: 1, end: 12 }], shots, credit: ['Take by naaate', 'Picture made with AI', 'snowmoon.party'], label: 'x' };
+  const { VIDEO_LABEL, VIDEO_CREDIT } = await import('../src/lib/voice/video-wording');
+  const browser = readFileSync(path.join(ROOT, 'src/lib/voice/video.ts'), 'utf8');
+  check('VID. the key is a fingerprint of all that goes in: the same plan, the same key; a changed word or shot, a new one', VP.videoKey(base) === VP.videoKey({ ...base }) && VP.videoKey(base) !== VP.videoKey({ ...base, words: words.slice(1) }) && VP.videoKey(base) !== VP.videoKey({ ...base, shots: [shots[1]] }));
+  check('VID. the label on every frame is the browser video\'s own words; the credit names the maker, the take\'s performer, "Pictures made with AI" and snowmoon.party', browser.includes(`export const VIDEO_LABEL = '${VIDEO_LABEL}'`) && JSON.stringify(VIDEO_CREDIT.partB('a', 'b')) === JSON.stringify(['Storyboard by a', 'Take by b', 'Pictures made with AI', 'snowmoon.party']));
+  // One real video: a picture and a tone made here, the bundled ffmpeg, then its streams read back.
+  const FF = path.join(ROOT, 'node_modules/ffmpeg-static/ffmpeg');
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'vid-test-'));
+  const { execFileSync } = await import('node:child_process');
+  execFileSync(FF, ['-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=330:duration=13', '-ac', '1', path.join(dir, 'tone.wav')]);
+  const sharp = (await import('sharp')).default;
+  const pic = (c: string) => sharp({ create: { width: 1536, height: 1024, channels: 3, background: c } }).jpeg().toBuffer();
+  const files: Record<string, Uint8Array> = { 'a.mp3': new Uint8Array(readFileSync(path.join(dir, 'tone.wav'))), a: new Uint8Array(await pic('#336699')), b: new Uint8Array(await pic('#996633')) };
+  const V = await import('../src/lib/voice/server-video');
+  const t0 = Date.now();
+  const mp4 = await V.makeVideo(base, { fetchBytes: async (u) => files[u] }).catch((e) => { console.log('makeVideo failed:', e instanceof Error ? e.message : e); return null; });
+  const ms = Date.now() - t0;
+  let info = '';
+  if (mp4) {
+    writeFileSync(path.join(dir, 'v.mp4'), mp4);
+    try { execFileSync(FF, ['-hide_banner', '-i', path.join(dir, 'v.mp4')], { stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { info = String((e as { stderr?: Buffer }).stderr ?? ''); }
+  }
+  const dur = /Duration: (\d+):(\d+):([\d.]+)/.exec(info);
+  const secs = dur ? Number(dur[1]) * 3600 + Number(dur[2]) * 60 + Number(dur[3]) : 0;
+  check('VID. a real video: H.264 (High, yuv420p) at 1536 × 1024 and AAC, faststart, as long as the take plus the credit', !!mp4 && /Video: h264 \(High\)/.test(info) && /yuv420p/.test(info) && /1536x1024/.test(info) && /Audio: aac/.test(info) && Math.abs(secs - (13 + V.CREDIT_SECONDS)) < 0.15, `${ms} ms; ${info.split('\n').filter((l) => /Duration|Stream/.test(l)).join(' | ')}`);
+  check('VID. ... and moov comes first (it plays while it downloads)', !!mp4 && Buffer.from(mp4).indexOf('moov') < Buffer.from(mp4).indexOf('mdat'));
+  rmSync(dir, { recursive: true, force: true });
 }
 
 check('T. every transcript made in this run was deleted at ElevenLabs (none left)', stub.kept().length === 0 && stub.deletedTranscripts.length >= 2, `kept ${stub.kept().length}`);

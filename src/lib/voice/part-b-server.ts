@@ -192,3 +192,32 @@ export async function partBPerson(request: Request): Promise<{ fid: number } | N
   if (fid === null) return NextResponse.json({ error: 'Sign in' }, { status: 401 });
   return { fid };
 }
+
+/**
+ * "Published storyboards" (Nate, 2026-12-17): the live published Part B storyboards, newest first, each with its first
+ * picture, its speech, its maker's name and its page; optionally one speech's only. Only what its own page would show:
+ * published, not unpublished, on a take that is live. Public, as each storyboard's page is.
+ */
+export type ListedStoryboard = { id: string; href: string; speechId: string; title: string; maker: string | null; publishedAt: string; picture: string | null; label: string | null };
+export async function listPublishedPartB(sql: Sql, opts: { speech?: string | null; limit?: number; before?: string | null } = {}): Promise<ListedStoryboard[]> {
+  if (!publishingOn()) return [];
+  const limit = Math.min(Math.max(opts.limit ?? 24, 1), 60);
+  const speech = opts.speech && partBTake(opts.speech) ? opts.speech : null;
+  const before = opts.before && !Number.isNaN(Date.parse(opts.before)) ? opts.before : null;
+  const rows = await sql`select p.id::text, p.speech_id, p.scene, p.name, p.published_at, b.shots from studio.part_b_publications p
+    join studio.voice_boards b on b.draft_id = p.draft_id and b.fid = p.fid and b.version = p.board_version
+    where p.unpublished_at is null ${speech ? sql`and p.speech_id = ${speech}` : sql``} ${before ? sql`and p.published_at < ${before}` : sql``}
+    order by p.published_at desc limit ${limit}`;
+  const live = new Map<string, string | null>();
+  const out: ListedStoryboard[] = [];
+  for (const r of rows) {
+    const sid = String(r.speech_id);
+    if (!live.has(sid)) live.set(sid, (await partBSource(sql, sid).catch(() => null))?.take.title ?? null);
+    const title = live.get(sid);
+    if (!title) continue;
+    const first = (r.shots as Placement[]).find((s) => s.pick);
+    const pic = first ? libraryOut(String(r.scene), sid).find((x) => x.id === first.pick) : undefined;
+    out.push({ id: String(r.id), href: `/ephelion/storyboard/${r.id}`, speechId: sid, title, maker: (r.name as string | null) ?? null, publishedAt: new Date(r.published_at as string).toISOString(), picture: pic?.url ?? null, label: pic?.label ?? null });
+  }
+  return out;
+}

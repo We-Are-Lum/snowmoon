@@ -8,7 +8,7 @@ import { RERUN_LINE, bothChecksRan, checksLine, isClosed, modelName, modelTerms,
 import { passageLabel, passageText } from '~/lib/images/passage';
 import { IMAGE_WORDING as W } from '~/lib/images/wording';
 import { byline } from '~/lib/images/byline';
-import { NO_PASSAGE } from '~/lib/images/no-passage';
+import { NO_PASSAGE, noPassageHref } from '~/lib/images/no-passage';
 import { SETTING_WORDING } from '~/lib/challenge/settings-wording';
 import { PAPER } from '~/lib/tokens';
 import { ImageActions } from '~/components/image-actions';
@@ -62,7 +62,8 @@ export default async function ImagePage({ params }: Props) {
   const where = anchored ? passageLabel(im.chapter!, im.start!, im.end!) : null;
   const date = im.createdAt.slice(0, 10);
   const by = byline(im.byName, im.byFid);
-  const reader = anchored ? `/chapter/${im.chapter}#c${im.chapter}-b${im.start}` : NO_PASSAGE.page(im.versionId);
+  // No passage: a remix challenge picture links its challenge page; any other has no other page (2026-12-17).
+  const reader = anchored ? `/chapter/${im.chapter}#c${im.chapter}-b${im.start}` : noPassageHref(im.versionId, im.challengeCharacter);
   // The passage's own words (book text, never sent to a model): what the image is of, shown first (owner, 2026-10-10).
   const passage = anchored ? passageText(im.chapter!, im.start!, im.end!) : [];
   // "In this image" (2026-10-10): the characters and place its recipe records (older images: the picked sheets' characters).
@@ -90,17 +91,20 @@ export default async function ImagePage({ params }: Props) {
             />
             <br />
             <span className="ip-meta">
-              {date} ·{' '}
-              <Link href={reader}>
-                {anchored ? (
-                  <>
-                    Chapter {im.chapter}
-                    {where ? ` · ${where}` : ''} · Open in reader →
-                  </>
-                ) : (
-                  <>{NO_PASSAGE.label} →</>
-                )}
-              </Link>
+              {date}
+              {reader ? ' · ' : null}
+              {reader ? (
+                <Link href={reader}>
+                  {anchored ? (
+                    <>
+                      Chapter {im.chapter}
+                      {where ? ` · ${where}` : ''} · Open in reader →
+                    </>
+                  ) : (
+                    <>{NO_PASSAGE.label} →</>
+                  )}
+                </Link>
+              ) : null}
             </span>
           </figcaption>
         </figure>

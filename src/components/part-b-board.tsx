@@ -5,6 +5,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { authFetch, useAnySignIn, webNameProof } from '~/lib/client-auth';
 import { ShareTake } from '~/components/part-a';
+import { VideoDownload } from '~/components/video-download';
+import { PartBBountyBox } from '~/components/part-b-bounty';
+import { PublishedStoryboards } from '~/components/published-storyboards';
+import { VIDEO_WORDS } from '~/lib/voice/video-wording';
 import { sentenceAt, snapToWordEnd, stepCut, type Timeline } from '~/lib/voice/board';
 import { emptySlots, movePick, placementAt, toggleCut, type Placement } from '~/lib/voice/part-b';
 import { PART_B_PUBLISH as PW, PART_B_WORDS } from '~/lib/voice/part-b-words';
@@ -66,6 +70,7 @@ function PartBSignIn() {
       <h1>Set pictures to the words</h1>
       <p className="pb-small">{PART_B_WORDS.signIn}</p>
       <SignInChoices note={false} wallet={auth.kind === 'signed-out' && !auth.inApp} />
+      <PublishedStoryboards />
     </main>
   );
 }
@@ -201,6 +206,7 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
     <section aria-labelledby="pb-speech-h">
       <h2 id="pb-speech-h">1. Speech</h2>
       <p className="pb-small">Choose the speech you want to set pictures to. Tap ▶ to listen first.</p>
+      <PartBBountyBox className="pb-card pb-bounty" />
       <audio ref={preview} onEnded={() => setListening(null)} onPause={() => setListening(null)} hidden />
       <div className="pb-pickcards">
         {list.takes.map((tk) => (
@@ -216,6 +222,8 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
           </div>
         ))}
       </div>
+      {/* Everyone's published storyboards (Nate, 2026-12-17), under the speeches. */}
+      <PublishedStoryboards />
     </section>
   );
   const header = (
@@ -372,6 +380,12 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
         {d.take.voice ? ` · in ${d.take.voice}` : ''} · {fmt(t.seconds)}
       </p>
       {stepBar}
+      {/* A published version on this speech: its video's button on every step before Fine-tune (Nate, 2026-12-16). */}
+      {published && step > 1 && step < 5 && (
+        <div className="pb-card" data-slot="board-video">
+          <VideoDownload key={`top-${published.id}`} kind="part-b" id={published.id} buttonClass="pb-btn" note={VIDEO_WORDS.note} lead={VIDEO_WORDS.ready(published.version)} />
+        </div>
+      )}
       {step === 1 && speechStep}
       {step === 2 && (
         <section aria-labelledby="pb-setting-h">
@@ -699,10 +713,14 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
             <section className="pb-card" aria-labelledby="pb-publish-h" data-slot="part-b-publish">
               <h3 id="pb-publish-h">{PW.head}</h3>
               {published ? (
-                <p className="pb-note">
-                  {PW.published(published.version)} <a href={published.href}>{PW.open}</a>
-                  {published.version !== saved && saved ? ` ${PW.newer(saved)}` : ''}
-                </p>
+                <>
+                  <p className="pb-note">
+                    {PW.published(published.version)} <a href={published.href}>{PW.open}</a>
+                    {published.version !== saved && saved ? ` ${PW.newer(saved)}` : ''}
+                  </p>
+                  {/* Its video first (Nate, 2026-12-16): one big button, then Share and the bounty. */}
+                  <VideoDownload key={published.id} kind="part-b" id={published.id} buttonClass="pb-btn" note={VIDEO_WORDS.note} />
+                </>
               ) : (
                 <p className="pb-small">{PW.intro}</p>
               )}
@@ -714,6 +732,7 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
                 {published && <button type="button" className="pb-btn pb-quiet" onClick={unpublish} disabled={busy}>{PW.unpublish}</button>}
               </div>
               {published && <ShareTake path={published.href} speech={d.take.title} buttonClass="pb-btn pb-quiet" words={PW.share} />}
+              {published && <PartBBountyBox className="pb-bounty" />}
             </section>
           )}
           {d.entries && (

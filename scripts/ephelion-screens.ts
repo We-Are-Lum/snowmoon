@@ -10,7 +10,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { startStub } from './lib/elevenlabs-stub';
@@ -30,6 +30,39 @@ if (!url || !out || !/^http:\/\/127\.0\.0\.1:\d+$/.test(url)) throw new Error('-
 if (existsSync(path.join(ROOT, '.env.local'))) throw new Error('move .env.local aside first: the server must not read production settings');
 mkdirSync(out, { recursive: true });
 const PORT = Number(new URL(url).port);
+// A page's link preview as Farcaster and X read it (2026-12-16): its status, and the Open Graph, X and Farcaster tags.
+async function previewOf(pathname: string) {
+  const r = await fetch(`${url}${pathname}`, { headers: { 'user-agent': 'facebookexternalhit/1.1' } });
+  const html = await r.text();
+  const meta = (attr: string, v: string) => new RegExp(`<meta[^>]*${attr}="${v.replace(/[:]/g, '\\$&')}"[^>]*content="([^"]*)"`).exec(html)?.[1] ?? null;
+  const fc = meta('name', 'fc:miniapp');
+  const parsed = fc ? (JSON.parse(fc.replace(/&quot;/g, '"').replace(/&amp;/g, '&')) as { imageUrl?: string; button?: { title?: string; action?: { url?: string } } }) : null;
+  return { status: r.status, title: /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? null, ogImage: meta('property', 'og:image'), ogW: meta('property', 'og:image:width'), ogH: meta('property', 'og:image:height'), xCard: meta('name', 'twitter:card'), xImage: meta('name', 'twitter:image'), fcImage: parsed?.imageUrl ?? null, fcButton: parsed?.button?.title ?? null, fcUrl: parsed?.button?.action?.url ?? null };
+}
+// A published take's or storyboard's video (2026-12-15): wait until its Download button shows, then tap it as a phone
+// does and read the file back with the bundled ffmpeg: its streams, size and length.
+async function videoCheck(page: import('playwright-core').Page, scope: string, log: Record<string, unknown>, tag: string) {
+  const box = page.locator(`${scope} [data-slot="video-download"]`);
+  await box.waitFor({ timeout: 30_000 }).catch(() => (log[`${tag}Box`] = 'no download box'));
+  log[`${tag}First`] = await box.getAttribute('data-state').catch(() => null);
+  const t0 = Date.now();
+  await box.locator('a[download]').waitFor({ timeout: 240_000 }).catch(() => (log[`${tag}Ready`] = 'not ready in 4 minutes'));
+  log[`${tag}ReadyAfter`] = `${Math.round((Date.now() - t0) / 1000)} s`;
+  log[`${tag}Text`] = await box.innerText().catch(() => '');
+  await box.scrollIntoViewIfNeeded().catch(() => {});
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 30_000 }).catch(() => null), box.locator('a[download]').tap().catch(() => null)]);
+  if (!dl) return void (log[`${tag}Download`] = 'no download');
+  const file = path.join(os.tmpdir(), `screens-${tag}-${Date.now()}.mp4`);
+  await dl.saveAs(file);
+  const { execFileSync } = await import('node:child_process');
+  let info = '';
+  try { execFileSync(path.join(ROOT, 'node_modules/ffmpeg-static/ffmpeg'), ['-hide_banner', '-i', file], { stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { info = String((e as { stderr?: Buffer }).stderr ?? ''); }
+  log[`${tag}Download`] = { name: dl.suggestedFilename(), bytes: statSync(file).size, streams: info.split('\n').filter((l) => /Duration|Stream/.test(l)).map((l) => l.trim().slice(0, 110)) };
+  // A frame from the middle, to look at: the picture, a subtitle, the label.
+  const still = path.join(path.dirname(file), `screens-${tag}-frame.png`);
+  try { execFileSync(path.join(ROOT, 'node_modules/ffmpeg-static/ffmpeg'), ['-v', 'error', '-y', '-ss', '1.5', '-i', file, '-frames:v', '1', still]); log[`${tag}Frame`] = still; } catch { /* none */ }
+  try { execFileSync(path.join(ROOT, 'node_modules/ffmpeg-static/ffmpeg'), ['-v', 'error', '-y', '-sseof', '-1.5', '-i', file, '-frames:v', '1', still.replace('frame', 'credit')]); log[`${tag}Credit`] = still.replace('frame', 'credit'); } catch { /* none */ }
+}
 const NATE = 6786;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -123,6 +156,8 @@ const env = {
   ...(only === 'paid' || only === 'topup' || only === 'gate' ? { VOICE_TEST_PAID: '1', IMAGES_TICKET_SECRET: TICKET_SECRET } : {}),
   ...(only === 'partb' ? { VOICE_TEST_PART_B_LATEST: '1' } : {}),
   VOICE_TEST_STORE: STORE,
+  // Videos (2026-12-15): the server fetches the take's local public files from itself.
+  VOICE_TEST_BASE_URL: url,
   ELEVENLABS_BASE_URL: 'http://127.0.0.1:54397',
   VOICE_TICKET_SECRET: 'ephelion-screens-secret-0123456789',
 } as NodeJS.ProcessEnv;
@@ -343,6 +378,7 @@ try {
     }
     await page.locator('.er-entered').waitFor({ timeout: 20_000 });
     await shot('26-entered', w === 390);
+    // Takes have no video (Nate, 2026-12-16): only a published Part B storyboard's is checked, below.
     const href = await page.getByRole('link', { name: 'Share it' }).getAttribute('href');
     await page.goto(`${url}${href}`);
     await page.locator('.eph-take').waitFor({ timeout: 20_000 });
@@ -376,6 +412,12 @@ try {
       // The Speech and Setting steps (2026-12-12): listen, choose a speech, then a setting.
       await page.goto(`${url}/storyboard/part-b`);
       await page.locator('[data-speech-card]').first().waitFor({ timeout: 60_000 });
+      // Part B's bounty (2026-12-16): its box on the Speech step.
+      log.bountyBox = await page.locator('[data-slot="part-b-bounty"]').first().innerText().catch(() => 'no box');
+      log.bountyLink = await page.locator('[data-slot="part-b-bounty"] a').first().getAttribute('href').catch(() => null);
+      await page.locator('[data-slot="part-b-bounty"]').first().scrollIntoViewIfNeeded().catch(() => {});
+      await shot('pb-07-bounty-speech-step');
+      await page.evaluate(() => window.scrollTo(0, 0));
       log.speeches = await page.locator('[data-speech-card]').evaluateAll((els) => els.map((e) => (e.textContent ?? '').replace(/\s+/g, ' ').trim()));
       log.stepsBefore = await page.locator('.pb-step').evaluateAll((els) => els.map((e) => `${e.textContent?.trim()}${(e as HTMLButtonElement).disabled ? ' (off)' : ''}`));
       await page.locator('[data-speech-card="last-five-years-v3"] .pb-listen').tap();
@@ -497,6 +539,143 @@ try {
       log.share = await page.locator('[data-slot="share-take"] a, [data-slot="share-take"] button').allInnerTexts().catch(() => []);
       await page.locator('[data-slot="part-b-publish"]').scrollIntoViewIfNeeded();
       await shot('pb-16-published-card');
+      log.publishCardBounty = await page.locator('[data-slot="part-b-publish"] [data-slot="part-b-bounty"]').innerText().catch(() => 'no box');
+      await page.locator('[data-slot="part-b-publish"] [data-slot="part-b-bounty"]').scrollIntoViewIfNeeded().catch(() => {});
+      await shot('pb-16c-publish-bounty');
+      // The previews (2026-12-16): Part B and /ephelion carry Part B's share; a published storyboard and a take keep their own.
+      log.previewPartB = await previewOf('/storyboard/part-b');
+      log.previewEphelion = await previewOf('/ephelion');
+      log.previewStoryboard = await previewOf(href);
+      // "Published storyboards" (2026-12-17): the new one on the Speech step (signed in), filtered by speech; signed out
+      // on /storyboard/part-b; and on /ephelion.
+      {
+        const sid = href.split('/').pop()!;
+        await page.goto(`${url}/storyboard/part-b`);
+        const pl = page.locator('[data-slot="published-storyboards"]');
+        await pl.locator(`[data-storyboard="${sid}"]`).waitFor({ timeout: 30_000 }).catch(() => (log.listSignedIn = 'not listed'));
+        log.listHead = await pl.locator('h2').innerText().catch(() => '');
+        log.listFilters = await pl.locator('.pbl-filter button').allInnerTexts().catch(() => []);
+        log.listFirst = await pl.locator('.pbl-card').first().innerText().catch(() => '');
+        await pl.scrollIntoViewIfNeeded().catch(() => {});
+        await shot('pb-16g-published-list');
+        const other = pl.locator('.pbl-filter button').nth(2);
+        if (await other.count()) {
+          await other.tap();
+          await page.waitForTimeout(1500);
+          log.listFiltered = { pressed: await other.innerText(), hasNew: await pl.locator(`[data-storyboard="${sid}"]`).count(), note: await pl.locator('.pbl-note').innerText().catch(() => '') };
+        }
+        const so2 = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: w, height: h }, hasTouch: true });
+        await so2.addInitScript(() => localStorage.setItem('snowmoon.intro-seen', 'v2'));
+        const sp2 = await so2.newPage();
+        await sp2.goto(`${url}/storyboard/part-b`);
+        await sp2.locator(`[data-slot="published-storyboards"] [data-storyboard="${sid}"]`).waitFor({ timeout: 30_000 }).catch(() => (log.listSignedOut = 'not listed signed out'));
+        log.listSignedOutCount = await sp2.locator('[data-slot="published-storyboards"] .pbl-card').count();
+        await sp2.locator('[data-slot="published-storyboards"]').scrollIntoViewIfNeeded().catch(() => {});
+        await sp2.screenshot({ path: name('pb-16h-published-list-signed-out') });
+        shots.push(name('pb-16h-published-list-signed-out'));
+        await so2.close();
+        await page.goto(`${url}/ephelion`);
+        await page.locator(`[data-slot="published-storyboards"] [data-storyboard="${sid}"]`).waitFor({ timeout: 30_000 }).catch(() => (log.listEphelion = 'not listed on /ephelion'));
+        await page.locator('[data-slot="published-storyboards"]').scrollIntoViewIfNeeded().catch(() => {});
+        await shot('pb-16i-published-list-ephelion');
+        await page.goto(`${url}/storyboard/part-b`);
+        await page.locator('[data-speech-card]').first().waitFor({ timeout: 30_000 });
+        await page.locator('[data-speech-card="last-five-years-v3"] .pb-pickcard-main').tap();
+        await page.locator('[data-scene-card]').first().waitFor({ timeout: 30_000 });
+        await page.locator('.pb-step', { hasText: 'Fine-tune' }).first().tap();
+        await page.locator('[data-slot="part-b-publish"]').waitFor({ timeout: 30_000 }).catch(() => (log.backToPublish = 'no publish card'));
+      }
+      // Its video (2026-12-15): made after publishing, downloaded on the phone.
+      await videoCheck(page, '[data-slot="part-b-publish"]', log, 'partb');
+      await shot('pb-16b-video-ready');
+      // The big button (2026-12-16): its first state was "making" (log.partbFirst); on the earlier steps too.
+      await page.locator('.pb-step', { hasText: 'Pictures' }).first().tap();
+      await page.locator('[data-slot="board-video"] [data-slot="video-download"][data-state="ready"]').waitFor({ timeout: 30_000 }).catch(() => (log.boardVideo = 'no button on the Pictures step'));
+      log.boardVideoText = await page.locator('[data-slot="board-video"]').innerText().catch(() => '');
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await shot('pb-16d-video-on-step4');
+      await page.locator('.pb-step', { hasText: 'Fine-tune' }).first().tap();
+      // A phone whose share sheet takes a file: "Save or share the video" hands the sheet an MP4 (the sheet itself is
+      // the phone's; here navigator.share is stood in and records what it was given). Its maker on its public page.
+      {
+        const ph = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
+        // The bundler names functions with a __name helper the page doesn't have (as check:miniapp notes): define it first.
+        await ph.addInitScript('window.__name = (f) => f');
+        await ph.addInitScript((fid) => {
+          localStorage.setItem('snowmoon.signin', JSON.stringify({ token: `voice-test-${fid}`, fid, username: 'naaate', exp: Math.floor(Date.now() / 1000) + 86400 }));
+          localStorage.setItem('snowmoon.intro-seen', 'v2');
+          // A phone: its pointer is coarse (headless Chromium says fine), its share sheet takes files.
+          const mm = window.matchMedia.bind(window);
+          window.matchMedia = (q: string) => (q === '(pointer: coarse)' ? ({ matches: true, media: q, onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent: () => false } as MediaQueryList) : mm(q));
+          try {
+            Object.defineProperty(Navigator.prototype, 'canShare', { value: () => true, configurable: true, writable: true });
+            Object.defineProperty(Navigator.prototype, 'share', { value: async (d: { files: File[] }) => { (window as unknown as { __shared: unknown }).__shared = d.files.map((f) => ({ name: f.name, type: f.type, size: f.size })); }, configurable: true, writable: true });
+          } catch (e) {
+            (window as unknown as { __initErr: string }).__initErr = String(e);
+          }
+        }, NATE);
+        await ph.route('**/api/chat/status', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ready":false}' }));
+        const pp = await ph.newPage();
+        await pp.goto(`${url}${href}`);
+        const box = pp.locator('[data-slot="video-download"][data-state="ready"]');
+        await box.waitFor({ timeout: 60_000 }).catch(() => (log.shareBox = 'no button for its maker'));
+        log.shareWay = await box.getAttribute('data-way').catch(() => null);
+        log.shareSeen = await pp.evaluate(() => ({ coarse: window.matchMedia('(pointer: coarse)').matches, canShare: typeof navigator.canShare, err: (window as unknown as { __initErr?: string }).__initErr ?? null }));
+        log.shareText = await box.innerText().catch(() => '');
+        await box.scrollIntoViewIfNeeded().catch(() => {});
+        await pp.screenshot({ path: name('pb-16e-share-sheet-button') });
+        shots.push(name('pb-16e-share-sheet-button'));
+        await box.locator('button').tap({ timeout: 10_000 }).catch(() => (log.shareTap = 'no share button to tap'));
+        await pp.waitForFunction(() => !!(window as unknown as { __shared?: unknown }).__shared, null, { timeout: 30_000 }).catch(() => (log.shared = 'the share sheet was not given a file'));
+        log.sharedFiles = await pp.evaluate(() => (window as unknown as { __shared?: unknown }).__shared ?? null);
+        await ph.close();
+        // Signed out, the same page shows no video button (it is its maker's).
+        const so = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true });
+        const sp = await so.newPage();
+        await sp.goto(`${url}${href}`);
+        await sp.waitForTimeout(3000);
+        log.signedOutVideoButton = await sp.locator('[data-slot="video-download"]').count();
+        await so.close();
+      }
+      // Inside the Farcaster app (the stand-in client, as check:miniapp frames the site): "Open the video" asks the app
+      // to open the video's address in the phone's browser.
+      {
+        const { build } = await import('esbuild');
+        const bundle = (await build({ entryPoints: [path.join(ROOT, 'scripts/miniapp-host/host.ts')], bundle: true, format: 'iife', write: false, logLevel: 'error' })).outputFiles[0].text;
+        const HOST = 'http://localhost:3199/';
+        // Chrome blocks a page framing localhost unless allowed (as check:miniapp launches it): a browser of its own.
+        const fb = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessForNavigations'] });
+        const fc = await fb.newContext({ viewport: { width: 480, height: 760 }, hasTouch: true });
+        const fp = await fc.newPage();
+        await fp.addInitScript('window.__name = (f) => f');
+        await fp.route(HOST + '**', (r) => r.fulfill({ contentType: 'text/html', body: `<!doctype html><body style="margin:0"><script>${bundle.replace(/<\/script>/g, '<\\/script>')}</script></body>` }));
+        // A Quick Auth token shaped as Farcaster's (the SDK reads its expiry), as check:miniapp makes it.
+        const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
+        const TOKEN = `${b64({ alg: 'EdDSA', typ: 'JWT' })}.${b64({ sub: NATE, exp: 4102444800, iss: 'https://auth.farcaster.xyz', aud: new URL(url).hostname })}.c2ln`;
+        await fp.route('https://auth.farcaster.xyz/**', (r) => r.fulfill({ json: new URL(r.request().url()).pathname.includes('nonce') ? { nonce: 'checknonce1' } : { token: TOKEN } }));
+        // Inside the app the site signs in with Quick Auth, which this stand-in can't give the local server: the video
+        // route's answer for its maker is stood in (its real address, "mine").
+        const real = (await (await fetch(`${url}/api/voice/video?kind=part-b&id=${href.split('/').pop()}`)).json()) as { url: string };
+        await fp.route(/\/api\/voice\/video\?/, (r) => r.fulfill({ json: { url: real.url, mine: true } }));
+        await fp.goto(`${HOST}?url=${encodeURIComponent(`${url}${href}`)}`);
+        let frame: import('playwright-core').Frame | undefined;
+        for (let k = 0; k < 100 && !frame; k++) { frame = fp.frames().find((x) => x !== fp.mainFrame() && x.url().startsWith(url)); if (!frame) await fp.waitForTimeout(100); }
+        if (!frame) log.appFrame = 'the site never loaded in the stand-in client';
+        const fbox = (frame ?? fp.mainFrame()).locator('[data-slot="video-download"][data-state="ready"]');
+        await fbox.waitFor({ timeout: 60_000 }).catch(() => (log.appBox = 'no button in the app'));
+        log.appWay = await fbox.getAttribute('data-way').catch(() => null);
+        log.appInMiniApp = await (frame ?? fp.mainFrame()).evaluate(() => document.querySelector('[data-slot="video-download"]')?.getAttribute('data-state') ?? 'no panel').catch((e) => String(e).slice(0, 80));
+        log.appText = await fbox.innerText().catch(() => '');
+        await fbox.scrollIntoViewIfNeeded().catch(() => {});
+        await fp.screenshot({ path: name('pb-16f-farcaster-app') });
+        shots.push(name('pb-16f-farcaster-app'));
+        await fbox.locator('button').tap({ timeout: 10_000 }).catch(() => (log.appTap = 'no button to tap in the app'));
+        await fp.waitForTimeout(800);
+        log.appOpened = (await fp.evaluate(() => (window as unknown as { __host: { other: string[] } }).__host.other)).filter((x) => x.startsWith('openUrl:'));
+        log.appRealUrl = real.url;
+        await fc.close();
+        await fb.close();
+      }
       {
         const so = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: w, height: h }, hasTouch: true });
         await so.addInitScript(() => localStorage.setItem('snowmoon.intro-seen', 'v2'));
@@ -536,6 +715,7 @@ try {
         await shot('pb-20-unpublished');
         const gone = await sp.goto(`${url}${href}`);
         log.afterUnpublish = { status: gone?.status(), page: await sp.locator('[data-slot="part-b-published"]').count() };
+        log.videoAfterUnpublish = (await fetch(`${url}/api/voice/video?kind=part-b&id=${href.split('/').pop()}`)).status;
         log.publicErrors = soErrors.length ? soErrors.join(' | ') : 'none';
         await so.close();
       }
@@ -570,6 +750,10 @@ try {
       await pbLink.waitFor({ timeout: 30_000 });
       await pbLink.scrollIntoViewIfNeeded();
       log.ephelionLink = await pbLink.innerText();
+      log.ephelionBounty = await page.locator('[data-slot="part-b-bounty"]').innerText().catch(() => 'no box');
+      await page.locator('[data-slot="part-b-bounty"]').scrollIntoViewIfNeeded().catch(() => {});
+      await shot('pb-21b-ephelion-bounty');
+      await pbLink.scrollIntoViewIfNeeded();
       await shot('pb-21-ephelion-link');
       await pbLink.locator('a').tap();
       await page.locator('[data-speech-card]').first().waitFor({ timeout: 30_000 }).catch(() => (log.linkOpened = 'Part B did not open'));
