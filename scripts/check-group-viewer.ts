@@ -16,7 +16,7 @@ const [BASE, DEMO, OUT] = process.argv.slice(2);
 if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(BASE ?? '')) { console.log('REFUSED: a local build only (http://127.0.0.1:<port>)'); process.exit(2); }
 if (!DEMO || !OUT || !process.env.IMAGES_TICKET_SECRET) { console.log('Usage: <base> <demo.json> <shots folder>, with IMAGES_TICKET_SECRET set to the server\'s'); process.exit(2); }
 mkdirSync(OUT, { recursive: true });
-const demo = JSON.parse(readFileSync(DEMO, 'utf8')) as { items: { pod: number; map: number }; versions: { pod3: number } };
+const demo = JSON.parse(readFileSync(DEMO, 'utf8')) as { items: { pod: number; map: number; evening: number }; versions: { pod3: number } };
 
 // A signed-in session for Nate (FID 6786), as the site's own sign-in stores it, signed with the server's stand-in secret.
 const key = createHmac('sha256', process.env.IMAGES_TICKET_SECRET).update('farcaster:session').digest();
@@ -109,13 +109,18 @@ const floors = async (p: Page, width: number, where: string) => {
   ok('swipe right twice: the first Design ("1 of 5")', (await place(page)) === '1 of 5', await place(page));
   await swipe(80, 300);
   ok('at the first, a swipe right stops there', (await place(page)) === '1 of 5', await place(page));
-  ok('Pod opens on its newest Version (v3), its pick (v2) marked with a jump to it', /^v3 of 3/.test(await text(page, '.gr-viewer-versions > span')) && await page.getByRole('button', { name: 'Picked: v2' }).isVisible(), await text(page, '.gr-viewer-versions > span'));
+  // Which Version opens first, and the Version buttons (Nate, 2026-12-17): the pick, else the newest; ‹ older, › newer.
+  const label = () => text(page, '.gr-viewer-versions > span');
+  const older = page.getByRole('button', { name: 'Older Version' }), newer = page.getByRole('button', { name: 'Newer Version' });
+  ok('Pod opens on its pick (v2 of 3), tagged Picked (not on its newest, v3)', (await label()) === 'v2 of 3' && await page.locator('.gr-viewer .gr-tag[data-kind="pick"]').isVisible() && !(await page.getByRole('button', { name: 'Picked: v2' }).isVisible()), await label());
+  const lb = (await older.boundingBox())!, rb = (await newer.boundingBox())!;
+  ok('the left arrow is Older, the right arrow Newer, either side of "v2 of 3"', lb.x < rb.x && !(await older.isDisabled()) && !(await newer.isDisabled()));
+  await older.click();
+  ok('‹ goes to the older v1 ("v1 of 3"); there the left arrow is greyed and the right is not; a jump back to the pick shows', (await label()) === 'v1 of 3' && await older.isDisabled() && !(await newer.isDisabled()) && await page.getByRole('button', { name: 'Picked: v2' }).isVisible(), await label());
+  await newer.click(); await newer.click();
+  ok('› twice goes to the newest ("v3 of 3"); there the right arrow is greyed and the left is not', (await label()) === 'v3 of 3' && await newer.isDisabled() && !(await older.isDisabled()), await label());
   await page.getByRole('button', { name: 'Picked: v2' }).click();
-  ok('… the jump shows v2, tagged Picked', /^v2 of 3/.test(await text(page, '.gr-viewer-versions > span')) && await page.locator('.gr-viewer .gr-tag[data-kind="pick"]').isVisible());
-  await page.getByRole('button', { name: 'Older Version' }).click();
-  const older = await text(page, '.gr-viewer-versions > span');
-  await page.getByRole('button', { name: 'Newer Version' }).click();
-  ok('Older and Newer step through Pod\'s Versions (v1, then back to v2)', /^v1 of 3/.test(older) && /^v2 of 3/.test(await text(page, '.gr-viewer-versions > span')), older);
+  ok('… the jump returns to the pick, v2, tagged Picked', (await label()) === 'v2 of 3' && await page.locator('.gr-viewer .gr-tag[data-kind="pick"]').isVisible());
   await shot(page, 'pod-pick');
   await pinch();
   const zoomed = await scale(page);
@@ -172,6 +177,27 @@ const floors = async (p: Page, width: number, where: string) => {
   await ctx.close();
 }
 
+// --- 390 × 844: a Design with a pick, and one without (for Nate, 2026-12-17) ------------------------------------------
+{
+  const { ctx, page } = await phone(390, 844);
+  const label = () => text(page, '.gr-viewer-versions > span');
+  await page.goto(`${BASE}/groups/ep1?view=${demo.items.pod}`, { waitUntil: 'domcontentloaded' });
+  await page.locator('.gr-viewer').waitFor();
+  await page.waitForFunction(() => !!document.querySelector('.gr-viewer-pic img'));
+  await page.locator('.gr-viewer-versions > span', { hasText: 'of 3' }).waitFor();
+  ok('with a pick: the Pod opens on its pick, "v2 of 3", tagged Picked; both arrows active', (await label()) === 'v2 of 3' && await page.locator('.gr-viewer .gr-tag[data-kind="pick"]').isVisible()
+    && !(await page.getByRole('button', { name: 'Older Version' }).isDisabled()) && !(await page.getByRole('button', { name: 'Newer Version' }).isDisabled()), await label());
+  await shot(page, 'with-a-pick');
+  await page.goto(`${BASE}/groups/ep1?view=${demo.items.evening}`, { waitUntil: 'domcontentloaded' });
+  await page.locator('.gr-viewer').waitFor();
+  await page.waitForFunction(() => !!document.querySelector('.gr-viewer-pic img'));
+  await page.locator('.gr-viewer-versions > span', { hasText: 'of 2' }).waitFor();
+  ok('without a pick: a Design opens on its newest, "v2 of 2", no Picked tag; the right arrow greyed, the left active', (await label()) === 'v2 of 2' && (await page.locator('.gr-viewer .gr-tag[data-kind="pick"]').count()) === 0
+    && await page.getByRole('button', { name: 'Newer Version' }).isDisabled() && !(await page.getByRole('button', { name: 'Older Version' }).isDisabled()), await label());
+  await shot(page, 'without-a-pick');
+  await ctx.close();
+}
+
 // --- 360 × 780 -------------------------------------------------------------------------------------------------------
 {
   const { ctx, page } = await phone(360, 780);
@@ -202,7 +228,7 @@ const floors = async (p: Page, width: number, where: string) => {
   const down = await text(page, '.gr-viewer-versions > span');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(200);
-  ok('desktop: → next, ← back, ↓ an older Version, Esc closes', right === '2 of 5' && /^v2 of 3/.test(down) && (await page.locator('.gr-viewer').count()) === 0, `${right} ${down}`);
+  ok('desktop: → next, ← back, ↓ an older Version (from the pick, v2, to v1), Esc closes', right === '2 of 5' && /^v1 of 3/.test(down) && (await page.locator('.gr-viewer').count()) === 0, `${right} ${down}`);
   await ctx.close();
 }
 
