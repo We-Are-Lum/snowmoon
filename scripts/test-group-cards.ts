@@ -56,13 +56,14 @@ const strip = (s: string) => s.replace(/^\s*--[^\n]*$/gm, '').trim();
 const dry = strip(between('A. DRY RUN', 'B. MIGRATION'));
 const mig = strip(between('B. MIGRATION', 'C. READ-BACK'));
 const readBack = strip(between('C. READ-BACK', null));
-const body = mig.slice('begin;'.length, -'commit;'.length).trim();
+const migTx = mig.slice(0, mig.indexOf('\ncommit;') + '\ncommit;'.length); // B's transaction, before its read-only row
+const body = migTx.slice('begin;'.length, -'commit;'.length).trim();
 check('M1 the file says who runs it (postgres, in the Supabase SQL Editor), that it is applied nowhere yet, and needs 0060', /MUST RUN AS postgres/.test(text) && /Supabase SQL Editor/.test(text) && /NOT APPLIED anywhere/.test(text) && /Requires 0060_working_groups\.sql/.test(text));
 check('M2 unnumbered until merge (NEXT_), and the only cards migration', path.basename(FILE).startsWith('NEXT_') && readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => /group_cards/.test(f)).length === 1);
-check('M3 A is B word for word, then the check of every note, then rollback, then one row: the notes checked', dry.startsWith(mig.slice(0, -'commit;'.length).trimEnd()) && body.length > 5000 && /DRY RUN FAILED: % of % notes are not about exactly one thing/.test(dry)
+check('M3 A is B word for word, then the check of every note, then rollback, then one row: the notes checked', dry.startsWith(migTx.slice(0, -'commit;'.length).trimEnd()) && body.length > 5000 && /DRY RUN FAILED: % of % notes are not about exactly one thing/.test(dry)
   && /rollback;\s*select count\(\*\) as notes_checked_each_about_exactly_one_thing from studio\.group_notes;$/.test(dry));
-check('M4 B ends in commit; C is a rolled-back read-back ending READ-BACK PASSED, with a realistic insert and a delete, setting no role', mig.startsWith('begin;') && mig.endsWith('commit;') && readBack.startsWith('begin;') && readBack.endsWith('rollback;')
-  && /READ-BACK PASSED/.test(readBack) && /insert into studio\.group_notes \(card_version_id/.test(readBack) && /delete from studio\.group_notes/.test(readBack) && !/set role/i.test(readBack));
+check('M4 B is one transaction ending in commit, then one read-only row; C is a rolled-back read-back, then one row READ-BACK PASSED; with a realistic insert and a delete, setting no role', mig.startsWith('begin;') && /\ncommit;\s*select \(select count\(\*\) from information_schema\.tables[\s\S]*as notes_about_one_thing;$/.test(mig) && !/\b(insert|update|delete)\b/i.test(mig.slice(migTx.length))
+  && readBack.startsWith('begin;') && /\nrollback;\s*select 'READ-BACK PASSED' as read_back;$/.test(readBack) && /insert into studio\.group_notes \(card_version_id/.test(readBack) && /delete from studio\.group_notes/.test(readBack) && !/set role/i.test(readBack));
 
 const pg = new PGlite();
 await pg.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;`);
@@ -88,13 +89,15 @@ const before = await snapshot();
 const dryOut = await pg.exec(dry);
 check('M5 the dry run leaves everything as it was', (await snapshot()) === before);
 check('M6 the dry run ends showing the count of notes it checked (3 here)', JSON.stringify(dryOut[dryOut.length - 1].rows) === '[{"notes_checked_each_about_exactly_one_thing":3}]', JSON.stringify(dryOut[dryOut.length - 1].rows));
-await pg.exec(mig);
+const bOut = await pg.exec(mig);
 check('M7 B applies twice', !(await throws(() => pg.exec(mig))));
+check('M7b B ends showing one row: 2 card tables, 6 card functions, and the notes, every one about exactly one thing', JSON.stringify(bOut[bOut.length - 1].rows) === '[{"card_tables":2,"card_functions":6,"notes":3,"notes_about_one_thing":3}]', JSON.stringify(bOut[bOut.length - 1].rows));
 check('M8 every note already there is about exactly one thing, and version_id may now be empty', (await pg.query<{ n: number }>(`select count(*)::int as n from studio.group_notes where num_nonnulls(version_id, card_version_id) = 1`)).rows[0].n === 3
   && (await pg.query<{ x: string }>(`select is_nullable as x from information_schema.columns where table_schema = 'studio' and table_name = 'group_notes' and column_name = 'version_id'`)).rows[0].x === 'YES');
 const counts = async () => JSON.stringify((await pg.query(`select (select count(*) from studio.group_card_versions) as c, (select count(*) from studio.group_boards) as b, (select count(*) from studio.group_notes) as n`)).rows);
 const keep0 = await counts();
-check('M9 C passes', !(await throws(() => pg.exec(readBack))), await errorOf(() => pg.exec(readBack)));
+const cOut = await pg.exec(readBack);
+check('M9 C passes and ends showing one row: READ-BACK PASSED', JSON.stringify(cOut[cOut.length - 1].rows) === '[{"read_back":"READ-BACK PASSED"}]', JSON.stringify(cOut[cOut.length - 1].rows));
 check('M10 C keeps nothing', (await counts()) === keep0);
 {
   const fails = async (label: string, plant: string, undo: string) => {

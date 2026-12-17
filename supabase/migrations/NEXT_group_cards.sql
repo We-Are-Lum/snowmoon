@@ -9,9 +9,11 @@
 -- MUST RUN AS postgres (the role that owns the `studio` schema), in the Supabase SQL Editor. Three parts, in order, one
 -- at a time: A. the dry run (the migration's own SQL, then a check that every note already in the database is about
 -- exactly one thing, ending in `rollback;`: it changes nothing; it ends by showing one row, the number of notes checked),
--- B. the migration (ending in `commit;`), and C. the read-back (rights by has_*_privilege; a realistic Study and Designs
+-- B. the migration (ending in `commit;`, then one read-only row: card tables 2, card functions 6, and the notes, every
+-- one about exactly one thing), and C. the read-back (rights by has_*_privilege; a realistic Study and Designs
 -- of ep1 with cards written by an agent and by members, a note on a card added and deleted, a card answered, removed by
--- its writer, a member's name taken off on an account's deletion, and refusals, inside a transaction that ends in `rollback;`; it ends "READ-BACK PASSED"). Safe to run twice.
+-- its writer, a member's name taken off on an account's deletion, and refusals, inside a transaction that ends in `rollback;`, then one row, "READ-BACK PASSED", shown only if every check passed).
+-- Each part is one transaction: on any error PostgreSQL stops there and keeps nothing of that part. Safe to run twice.
 --
 -- What it changes:
 --  1. studio.group_card_versions (new): each Version of a Design's card (where it comes from: "From the book" or
@@ -249,7 +251,7 @@ rollback;
 -- The number of notes the dry run checked (the editor shows this row).
 select count(*) as notes_checked_each_about_exactly_one_thing from studio.group_notes;
 
--- B. MIGRATION. Expect COMMIT.
+-- B. MIGRATION. Expect one row: card_tables 2, card_functions 6, notes = notes_about_one_thing.
 begin;
 -- 1. What a card's parts may hold. A passage is one block (c4-b113) or up to five in a row of one chapter
 -- (c4-b110–b114; the site checks they exist in the book and are at most five). A link is https, with no name or password.
@@ -447,8 +449,15 @@ grant execute on function studio.group_card_shas_ok(text[], int) to studio_write
 grant execute on function studio.group_add_card_version(text, bigint, bigint, bigint, text, text[], text[], text, text, text, text, text, text, bigint, uuid, text, text, text, bigint[]) to studio_writer;
 grant execute on function studio.group_remove_card_version(text, bigint, bigint, boolean) to studio_writer;
 commit;
+-- What B left, read only (the editor shows this row; it appears only if B committed): 2 card tables, 6 card functions,
+-- and every note about exactly one thing (the last two numbers are equal).
+select (select count(*) from information_schema.tables where table_schema = 'studio' and table_name in ('group_card_versions', 'group_card_answers'))::int as card_tables,
+  (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'studio'
+     and p.proname in ('group_card_passages_ok', 'group_card_shas_ok', 'group_card_link_ok', 'group_add_card_version', 'group_remove_card_version', 'group_erase_card_person'))::int as card_functions,
+  (select count(*) from studio.group_notes)::int as notes,
+  (select count(*) from studio.group_notes where num_nonnulls(version_id, card_version_id) = 1)::int as notes_about_one_thing;
 
--- C. READ-BACK (after B), as postgres. Expect "READ-BACK PASSED".
+-- C. READ-BACK (after B), as postgres. Expect one row: READ-BACK PASSED.
 begin;
 do $$
 declare st bigint; d1 bigint; d2 bigint; sc bigint; shot bigint; c record; pv record; v1 bigint; v2 bigint; v3 bigint; s1 bigint;
@@ -605,3 +614,5 @@ begin
   raise notice 'READ-BACK PASSED';
 end $$;
 rollback;
+-- The editor shows this row only if every check above passed (an error stops the script before it).
+select 'READ-BACK PASSED' as read_back;
