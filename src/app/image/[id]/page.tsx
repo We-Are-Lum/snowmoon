@@ -1,15 +1,16 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { APP_NAME, IMAGES, appUrl } from '~/lib/config';
+import { APP_NAME, appUrl } from '~/lib/config';
 import { db } from '~/lib/db';
 import { imageByVersion } from '~/lib/images/data';
 import { RERUN_LINE, bothChecksRan, checksLine, isClosed, modelName, modelTerms, type RecipeForLines } from '~/lib/images/recipe-lines';
 import { passageLabel, passageText } from '~/lib/images/passage';
 import { IMAGE_WORDING as W } from '~/lib/images/wording';
 import { byline } from '~/lib/images/byline';
-import { NO_PASSAGE, noPassageHref } from '~/lib/images/no-passage';
+import { NO_PASSAGE, noPassageHref, noPassageWords } from '~/lib/images/no-passage';
 import { SETTING_WORDING } from '~/lib/challenge/settings-wording';
+import { challengeRemix } from '~/lib/challenge/rules';
 import { PAPER } from '~/lib/tokens';
 import { ImageActions } from '~/components/image-actions';
 import { MakeImageLink } from '~/components/make-image-link';
@@ -42,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     imageUrl: card,
     button: { title: 'See it in Snowmoon', action: { type: 'launch_frame', name: APP_NAME, url: `${appUrl()}/image/${id}`, splashImageUrl: `${appUrl()}/splash.png`, splashBackgroundColor: PAPER } },
   });
-  const title = im.chapter === null ? NO_PASSAGE.title : `An image for Snowmoon, Chapter ${im.chapter}`;
+  const title = im.chapter === null ? noPassageWords(challengeRemix(im.challengeCharacter, im.createdAt)).title : `An image for Snowmoon, Chapter ${im.chapter}`;
   const description = `AI-generated image by ${byline(im.byName, im.byFid)}.`;
   return {
     title,
@@ -62,6 +63,8 @@ export default async function ImagePage({ params }: Props) {
   const where = anchored ? passageLabel(im.chapter!, im.start!, im.end!) : null;
   const date = im.createdAt.slice(0, 10);
   const by = byline(im.byName, im.byFid);
+  // With no passage: a remix challenge picture's label, or "Picture" for any other (the audit, 2026-12-17).
+  const remix = challengeRemix(im.challengeCharacter, im.createdAt);
   // No passage: a remix challenge picture links its challenge page; any other has no other page (2026-12-17).
   const reader = anchored ? `/chapter/${im.chapter}#c${im.chapter}-b${im.start}` : noPassageHref(im.versionId, im.challengeCharacter);
   // The passage's own words (book text, never sent to a model): what the image is of, shown first (owner, 2026-10-10).
@@ -74,7 +77,7 @@ export default async function ImagePage({ params }: Props) {
   return (
     <div className="page prose image-page">
       <p className="label ip-crumb">
-        <Link href="/references">← References</Link> · {IMAGES.label}
+        <Link href="/references">← References</Link>
       </p>
       <div className="ip-main">
         <figure className="ip-figure">
@@ -85,7 +88,7 @@ export default async function ImagePage({ params }: Props) {
               kind="image"
               text={AI_LABEL.imageBy(by)}
               view={{
-                ...readerImageView({ versionId: im.versionId, by, prompt: im.userPrompt, chapter: im.chapter, where, date }),
+                ...readerImageView({ versionId: im.versionId, by, prompt: im.userPrompt, chapter: im.chapter, remix, where, date }),
                 full: { href: '#recipe', text: 'Full recipe, on this page (How this was made) ↓' },
               }}
             />
@@ -101,7 +104,7 @@ export default async function ImagePage({ params }: Props) {
                       {where ? ` · ${where}` : ''} · Open in reader →
                     </>
                   ) : (
-                    <>{NO_PASSAGE.label} →</>
+                    <>{remix ? NO_PASSAGE.label : 'Remix a character'} →</>
                   )}
                 </Link>
               ) : null}
@@ -125,7 +128,7 @@ export default async function ImagePage({ params }: Props) {
       </div>
 
       <div className="ip-side">
-        <ImageActions versionId={im.versionId} byFid={im.byFid} chapter={im.chapter} />
+        <ImageActions versionId={im.versionId} byFid={im.byFid} chapter={im.chapter} remix={remix} />
 
         {/* Owner, 2026-10-10: the passage first; the prompt, the model and the rest when opened. Still on the page as served (P1g). */}
         <details className="ip-how" id="recipe">
@@ -202,7 +205,7 @@ export default async function ImagePage({ params }: Props) {
           <dd>{im.costUsd !== null ? `$${im.costUsd.toFixed(4)}` : 'not recorded'}</dd>
           <dt>Published</dt>
           <dd>
-            By {im.byName ? `@${im.byName} (FID ${im.byFid})` : `FID ${im.byFid}`}, {date}, {anchored ? `for Chapter ${im.chapter}` : `for the ${NO_PASSAGE.label.toLowerCase()}`}
+            By {im.byName ? `@${im.byName} (FID ${im.byFid})` : `FID ${im.byFid}`}, {date}, {anchored ? `for Chapter ${im.chapter}` : remix ? `for the ${NO_PASSAGE.label.toLowerCase()}` : 'for no passage'}
             {where ? `, ${where}` : ''}. Licence GPL-3.0.
           </dd>
           <dt>File</dt>

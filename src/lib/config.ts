@@ -958,7 +958,8 @@ export const CHECKS = {
 export const IMAGES = {
   /** The off switch: false stops every generation at once (decision 10). */
   enabled: true,
-  label: 'Trial',
+  /** Its label beside "References" (was "Trial"; dropped in the audit, Nate 2026-12-17: empty shows none). */
+  label: '' as string,
   /**
    * Who may generate (decision 11, owner 2026-10-09): any signed-in Farcaster account whose Neynar
    * user score is at least neynarMinScore, looked up at Generate with only the FID (NEYNAR_API_KEY).

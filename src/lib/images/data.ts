@@ -112,9 +112,12 @@ function shape(r: Record<string, unknown>): ReaderImage {
 }
 
 /** The feed (owner, 2026-10-08): newest first, or most liked as a labelled alternative. */
-export async function feed(sql: Sql, sort: 'new' | 'liked', limit = 60): Promise<ReaderImage[]> {
+export async function feed(sql: Sql, sort: 'new' | 'liked', limit = 60, opts: { passageOnly?: boolean } = {}): Promise<ReaderImage[]> {
+  // passageOnly (the audit, 2026-12-17): only images of a passage, filtered before the limit, so Moments isn't emptied
+  // by a run of newer images made for no passage.
   const rows = await sql`
     select * from (${SELECT(sql)}) x
+    ${opts.passageOnly ? sql`where x.chapter is not null and x.start_idx is not null and x.end_idx is not null` : sql``}
     order by ${sort === 'liked' ? sql`x.likes desc, x.created_at desc` : sql`x.created_at desc`}
     limit ${limit}`;
   return shown(sql, rows.map(shape));

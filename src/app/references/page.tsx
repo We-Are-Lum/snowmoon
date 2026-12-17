@@ -1,6 +1,5 @@
 import { InfoLabel } from '~/components/info-label';
 import { hasPassage, type Anchored } from '~/lib/images/no-passage';
-import { IMAGES } from '~/lib/config';
 import { db } from '~/lib/db';
 import { feed, type ReaderImage } from '~/lib/images/data';
 import { listDesigns } from '~/lib/images/designs';
@@ -51,7 +50,7 @@ export default async function Pictures({ searchParams }: { searchParams: Promise
   const sort = q.sort === 'liked' ? 'liked' : 'new';
   const sql = db();
   // Moments are readers' images of passages: a remix challenge picture has none (owner, 2026-11-10), so it is listed on /challenge only.
-  const images = (sql ? await feed(sql, sort, LATEST).catch(() => []) : []).filter(hasPassage);
+  const images = (sql ? await feed(sql, sort, LATEST, { passageOnly: true }).catch(() => []) : []).filter(hasPassage);
   const empty = <p className="pictures-empty">Nothing is published here yet.</p>;
   let latest: LatestItem[] = [];
   if (!moments && sql) {
@@ -69,8 +68,7 @@ export default async function Pictures({ searchParams }: { searchParams: Promise
   }
   return (
     <div className="page prose pictures">
-      <p className="label pictures-label">{IMAGES.label}</p>
-      <h1>{moments ? W.feed.menu[0].label : 'References'}</h1>
+      <h1>{moments ? (W.feed.menu.find((m) => m.key === 'moments')?.label ?? 'Moments') : 'References'}</h1>
       {/* Less text, details behind ⓘ (owner, 2026-10-29); the AI declaration stays in view. */}
       <p>
         {moments ? W.feed.momentsLead : 'Images readers made for the book.'} Each one is AI-generated.{' '}

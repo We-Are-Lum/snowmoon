@@ -71,7 +71,7 @@ export function navItems(last: number, adaptations: number, now: Date = new Date
       label: 'References',
       href: '/references',
       children: [
-        { key: 'references', label: 'Browse', href: '/references', meta: 'Trial' },
+        { key: 'references', label: 'Browse', href: '/references' },
         ...(CHARACTER_REMIX.open ? [{ key: 'remix-a-character', label: CHARACTER_REMIX.label, href: CHARACTER_REMIX.base }] : []),
       ],
     },

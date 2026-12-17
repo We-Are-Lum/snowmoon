@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { openComposer } from '~/lib/images/client';
-import { IMAGES } from '~/lib/config';
 import { IMAGE_WORDING } from '~/lib/images/wording';
 import { ImageComposer } from './image-composer';
 import { searchCorpus, type CorpusEntry } from '~/lib/book-search-core';
@@ -72,7 +71,7 @@ export function ImageCreate({
   return (
     <div className="page prose pictures make-image">
       <p className="label pictures-label">
-        <Link href="/references">← References</Link> · {IMAGES.label}
+        <Link href="/references">← References</Link>
       </p>
       <h1>{W.title}</h1>
       <p>{W.intro}</p>

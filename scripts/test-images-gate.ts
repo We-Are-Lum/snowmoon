@@ -382,7 +382,7 @@ const [spentToday] = await sql`select coalesce(sum(cost_usd), 0)::float8 as usd 
 await sql`insert into studio.image_costs (kind, model, provider, verdict, calls, cost_usd) values ('image', 'today', 'fal.ai', 'ok', 1, ${imagesDailySpendCapUsd() - spentToday.usd - IMAGES.reserveUsd / 2})`;
 const capped = await reserve(S, 203);
 check('$2 a day across everyone, then refused', !capped.ok && capped.refusal === 'spend', JSON.stringify(capped));
-check('the daily cap is $2 outside the remix challenge window', IMAGES.dailySpendCapUsd === 2 && IMAGES.generationsPerDay === 10 && IMAGES.publishesPerDay === 10 && IMAGES.label === 'Trial');
+check('the daily cap is $2 outside the remix challenge window', IMAGES.dailySpendCapUsd === 2 && IMAGES.generationsPerDay === 10 && IMAGES.publishesPerDay === 10 && IMAGES.label === ''); // no "Trial" label since the audit (Nate, 2026-12-17)
 
 // --- Report alerts ----------------------------------------------------------------------
 const el = async (by: number) => (await sql`insert into studio.elements (work_id, element_type, created_by_fid, status) values ('snowmoon', 'image', ${by}, 'published') returning id`)[0].id as string;

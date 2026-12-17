@@ -17,7 +17,7 @@ import { HomeMinpentai } from '~/components/home-minpentai';
 import { SceneCard } from '~/components/scene-card';
 import { CHALLENGE } from '~/lib/config';
 import { CHALLENGE_WORDING as CW } from '~/lib/challenge/wording';
-import { phase } from '~/lib/challenge/rules';
+import { challengeRemix, phase } from '~/lib/challenge/rules';
 import { POSTER } from '~/lib/challenge/poster';
 import { POSTER_LABEL, posterView } from '~/lib/challenge/poster-view';
 import { bookCharacter } from '~/lib/images/designs';
@@ -54,6 +54,7 @@ export default async function Home() {
     title: im.chapter === null ? challengeTitle(im.challengeCharacter, byline(im.byName, im.byFid)) : null,
     // A remix challenge picture to its challenge page; every other image (a no-passage one included) to its own page (2026-12-17).
     href: (im.chapter === null ? noPassageHref(im.versionId, im.challengeCharacter) : null) ?? `/image/${im.versionId}`,
+    remix: challengeRemix(im.challengeCharacter, im.createdAt),
     versionId: im.versionId,
     url: im.url,
     chapter: im.chapter,
@@ -80,7 +81,7 @@ export default async function Home() {
   const more = [
     // Model-drafted (coding agent, 2026-10-18), for the owner.
     { href: '/adaptations', name: 'Adaptations', what: 'Scenes made from the book: watch them, and remix a shot', meta: 'Watch · remix →' },
-    { href: '/references', name: 'References', what: 'Images readers made for passages, each with how it was made', meta: 'Trial →' },
+    { href: '/references', name: 'References', what: 'Images readers made for passages, each with how it was made', meta: '→' },
     { href: '/minpentai?mode=learn', name: 'Minpentai', what: 'The game from the book', meta: 'Learn · play →' },
     { href: '/assistant', name: 'Assistant', what: 'Ask about the book, privately', meta: '→' },
     // The remix challenge (owner, 2026-11-03: a /challenge link on the home page), last, as in the menu. Its line is

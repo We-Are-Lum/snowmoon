@@ -27,6 +27,8 @@ export type HomeFeedItem = {
   title: string | null;
   /** Where its picture links: a challenge picture's own page, else /image/{id}. */
   href: string;
+  /** With no passage: a remix challenge picture (labelled "Remix challenge"), else any other image ("Picture"). */
+  remix?: boolean;
 };
 
 /**
@@ -92,7 +94,7 @@ export function HomeFeed({ items, unavailable, poster = null }: { items: HomeFee
                   <span className="home-feed-what">
                     {im.title ?? (
                       <>
-                        {chapterLabel(im.chapter)}
+                        {chapterLabel(im.chapter, im.remix)}
                         {im.where ? ` · ${im.where}` : ''}
                       </>
                     )}
@@ -101,7 +103,7 @@ export function HomeFeed({ items, unavailable, poster = null }: { items: HomeFee
                     <AiLabel
                       kind="image"
                       text={AI_LABEL.imageBy(im.by)}
-                      view={readerImageView({ versionId: im.versionId, by: im.by, prompt: im.prompt, chapter: im.chapter, where: im.where, date })}
+                      view={readerImageView({ versionId: im.versionId, by: im.by, prompt: im.prompt, chapter: im.chapter, remix: im.remix, where: im.where, date })}
                     />
                   </p>
                 </div>

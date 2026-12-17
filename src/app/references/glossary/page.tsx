@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { IMAGES } from '~/lib/config';
 import { referenceCards } from '~/lib/references';
 import { InfoLabel } from '~/components/info-label';
 import { PicturesMenu } from '~/components/pictures-menu';
@@ -20,7 +19,7 @@ export default async function GlossaryReferences() {
   return (
     <div className="page prose pictures">
       <p className="label pictures-label">
-        <Link href="/references">← References</Link> · {IMAGES.label}
+        <Link href="/references">← References</Link>
       </p>
       <h1>Glossary</h1>
       <p>

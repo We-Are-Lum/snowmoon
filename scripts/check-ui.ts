@@ -1912,9 +1912,9 @@ async function checkChallengeLive() {
       await page.locator('.panel-close').click({ timeout: 5000 }).catch(() => {});
       await open(page, '/challenge');
       if (await page.locator('.panel').isVisible()) fail(`/challenge @${w} (${scheme}, live): closed on a challenge page, the assistant opens again`);
-      // Elsewhere unchanged: open on a chapter unless closed there.
+      // Elsewhere: closed at load too, unless opened there before (the audit, Nate 2026-12-17).
       await open(page, '/chapter/1');
-      if (!(await page.locator('.panel').isVisible())) fail(`/chapter/1 @${w} (${scheme}, live): the assistant panel is no longer open by default outside the challenge`);
+      if (await page.locator('.panel').isVisible()) fail(`/chapter/1 @${w} (${scheme}, live): the assistant panel is open at load outside the challenge`);
     }
     // One line when these pass, so a skipped check can't pass for a silent one (owner, 2026-11-10).
     // "Make it" in reach on phones (owner, 2026-11-11): under 768px it sticks to the bottom of the first screen, and goes
@@ -1939,7 +1939,7 @@ async function checkChallengeLive() {
         await page.locator('#mk-words').blur().catch(() => {});
       } else if (s && s.pos !== 'static') fail(`/challenge/make @${w} (${scheme}, live): "Make it" sticks on a wide screen`);
     }
-    if (failures.length === before) console.log(`ok   challenge pages @${w} (${scheme}): ${!makingOpenNow() ? 'the remix screen gone after the close (sent to "Remix a character", or not found)' : `"Make it" ${w < 768 ? 'on the first screen, back in place while typing' : 'in its place'}`}; the assistant panel closed at load on 4 pages${w >= 1200 ? '; one tap opens it; opened there it starts open again; closed there it starts closed; /chapter/1 still opens by default' : '; no panel control at phone width'}`);
+    if (failures.length === before) console.log(`ok   challenge pages @${w} (${scheme}): ${!makingOpenNow() ? 'the remix screen gone after the close (sent to "Remix a character", or not found)' : `"Make it" ${w < 768 ? 'on the first screen, back in place while typing' : 'in its place'}`}; the assistant panel closed at load on 4 pages${w >= 1200 ? '; one tap opens it; opened there it starts open again; closed there it starts closed; /chapter/1 starts closed too' : '; no panel control at phone width'}`);
     await page.close();
   }
 }
@@ -2426,7 +2426,9 @@ async function checkChallengeLanding() {
       const shown = await page.locator('.ch-char-remixes > .chc-grid a[data-slot="remix-page"]').evaluateAll((els) => els.map((e) => `${e.getAttribute('data-version')}|${e.getAttribute('href')}`));
       if (shown.join() !== zeiRemixes.map((id) => `${id}|/challenge/p/${id}`).join()) fail(`/challenge/zei ${tag}: the remixes read ${shown.join()}, not every one of Zei's, newest first, each to its page (${zeiRemixes.join()})`);
       const remixHrefs = await page.locator('.ch-char-remixes > .chc-grid a[data-slot="remix-this"]').evaluateAll((els) => els.map((e) => e.getAttribute('href') ?? ''));
-      if (remixHrefs.join() !== zeiRemixes.map((id) => `/challenge/make?from=${id}`).join()) fail(`/challenge/zei ${tag}: a remix's "Remix this" doesn't open its remix screen (${remixHrefs.join()})`);
+      // After the close, "Remix this" opens Remix a character (the audit, Nate 2026-12-17).
+      const remixAt = (id: string) => (phase() === 'closed' ? `/references/remix-a-character/make?from=${id}` : `/challenge/make?from=${id}`);
+      if (remixHrefs.join() !== zeiRemixes.map(remixAt).join()) fail(`/challenge/zei ${tag}: a remix's "Remix this" doesn't open its remix screen (${remixHrefs.join()})`);
       const ratios = await page.locator('.ch-char-remixes > .chc-grid .chc-pic-wide').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return r.width / r.height; }));
       if (ratios.length !== zeiRemixes.length || ratios.some((r) => Math.abs(r - 16 / 9) > 0.05) || (await page.locator('.ch-char-remixes > .chc-grid img.chc-wide-img').count()) !== zeiRemixes.length) fail(`/challenge/zei ${tag}: the remixes aren't shown whole at 16:9 (${ratios.map((r) => r.toFixed(2)).join()})`);
       if (((await page.locator('.ch-char-remixes .chc-sub-head .chc-meta').textContent()) ?? '').trim() !== 'newest first') fail(`/challenge/zei ${tag}: no "newest first"`);
@@ -3689,7 +3691,10 @@ try {
         await checkLegalLine(page, '.rail', `/chapter/1 @${width} rail`, scheme);
         const current = await page.locator('.rail-chapters a[aria-current="page"]').textContent();
         if (!current?.includes('Chapter 1')) fail(`@${width}: the rail does not mark the current chapter`);
-        // Signed out: the assistant panel is there, with what it does and a sign-in button.
+        // The assistant starts closed on a wide screen (the audit, Nate 2026-12-17): one tap opens it, and it is remembered.
+        if (await page.locator('.panel').isVisible()) fail(`@${width}: the assistant panel is open at load`);
+        await page.locator('.panel-reopen').click({ timeout: 5000 }).catch(() => fail(`@${width}: no control to open the assistant`));
+        // Signed out: the assistant panel, with what it does and a sign-in button.
         await page.waitForSelector('.panel .as-signed-out button');
         // The panel's sign-in is the menu's button (owner, 2026-10-19; the same list since 2026-10-30): full width, at least 48px,
         // the main font; only the ways that can ask: Farcaster, and Lens and Bluesky once ASSISTANT.anyAccount is on (2026-11-05).
@@ -3743,6 +3748,7 @@ try {
         await page.addInitScript(() => {
           const b64 = (o: object) => btoa(JSON.stringify(o)).replace(/=+$/, '');
           localStorage.setItem('snowmoon.signin', JSON.stringify({ token: `x.${b64({ sub: 1, exp: 4102444800 })}.y`, fid: 1, username: 'check', exp: 4102444800 }));
+          localStorage.setItem('snowmoon.panel', 'open');
         });
         await open(page, '/chapter/1');
         await page.waitForSelector('.panel .as-start');

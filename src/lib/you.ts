@@ -13,6 +13,7 @@ import { basenameOf } from './wallet/basename';
 import { PROFILE_LISTS_REMIXES, SHOW_BASENAMES } from './you-flags';
 import { shortAddress } from './wallet/session';
 import { linkedTo, walletsOf } from './wallet/credit';
+import { challengeRemix } from './challenge/rules';
 
 /**
  * The You page (/you, private to the signed-in person) and the public profile (/@<handle>), owner
@@ -121,6 +122,8 @@ export interface PictureItem {
   url: string | null;
   /** Null for a remix challenge picture (no passage; owner, 2026-11-10). */
   chapter: number | null;
+  /** With no passage: a remix challenge picture, else any other image (labelled "Picture"). */
+  remix: boolean;
   prompt: string;
   createdAt: string;
   hidden: boolean;
@@ -193,6 +196,7 @@ async function picturesBy(sql: Sql, person: number): Promise<PictureItem[]> {
       versionId: String(r.version_id),
       url: hidden ? null : String(r.url),
       chapter: r.chapter === null ? null : Number(r.chapter),
+      remix: challengeRemix(r.params && typeof r.params === 'object' && 'challenge' in (r.params as object) ? 'yes' : null, new Date(r.created_at as string)),
       prompt: typeof p.user_prompt === 'string' ? p.user_prompt : '',
       createdAt: new Date(r.created_at as string).toISOString(),
       hidden,
