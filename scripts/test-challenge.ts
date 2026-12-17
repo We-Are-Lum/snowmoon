@@ -694,6 +694,8 @@ const MINT_PLAN = NO_PRIZE;
 const PROMISES = /\b(mint(ed|s|ing)?|rewards?|reward pot|credit test|deep fund\w*|payouts?|split on|token for you|you will (get|receive)|guaranteed?|\$\s?\d|\d+\s?(ETH|USDC|dollars))\b|\bwallet\b/i;
 const NO_BOUNTY = /\bbount(y|ies)\b|\bpoidh\b/i;
 const POIDH_RULE = 'The poidh bounty for backstories is an optional extra.';
+// The same rule in the past tense, after the close (the audit, Nate 2026-12-17).
+const POIDH_RULE_PAST = 'The poidh bounty for backstories was an optional extra.';
 function copyProblems(t: string): string[] {
   const p: string[] = [];
   if (!t.includes(LATER)) p.push('the rules don\'t say how any other rewards are chosen comes before entries close');
@@ -727,10 +729,10 @@ proof('a bounty back in the rules (the old per-character rule) is caught', copyP
     " * goes live only with Terms §6e's bounty sentences (branch terms-6e-poidh). */",
   ];
   // The rules' poidh line (owner, 2026-11-12) and its comment, in wording.ts.
-  const RULE_ALLOWED = ["    'The poidh bounty for backstories is an optional extra.',", "  // withdrawing; where to post; the poidh bounty is an optional extra; the Neynar score figure. DRAFT wording, except"];
+  const RULE_ALLOWED = ["    'The poidh bounty for backstories is an optional extra.',", "    'The poidh bounty for backstories was an optional extra.',", "  // withdrawing; where to post; the poidh bounty is an optional extra; the Neynar score figure. DRAFT wording, except"];
   const stripAllowed = (f: string, text: string) => (f.endsWith('landing-wording.ts') ? text.split('\n').filter((l) => !BOUNTY_ALLOWED.includes(l)).join('\n') : f.endsWith('challenge/wording.ts') || f === 'wording.ts' ? text.split('\n').filter((l) => !RULE_ALLOWED.includes(l)).join('\n') : text);
   const pages = ['src/app/challenge', 'src/lib/challenge'].flatMap((d) => readdirSync(path.join(ROOT, d), { recursive: true }).map(String).filter((f) => /\.tsx?$/.test(f)).map((f) => stripAllowed(f, readFileSync(path.join(ROOT, d, f), 'utf8')))).join('\n');
-  const wordsNoCard = words.replaceAll('Give your picture a backstory of one to three paragraphs, in your own words, and submit it to the poidh bounty:', '').replaceAll(POIDH_RULE, '').replaceAll('(bounty opens soon)', '').replaceAll('bounty', (m) => m);
+  const wordsNoCard = words.replaceAll('Give your picture a backstory of one to three paragraphs, in your own words, and submit it to the poidh bounty:', '').replaceAll(POIDH_RULE, '').replaceAll(POIDH_RULE_PAST, '').replaceAll('(bounty opens soon)', '').replaceAll('bounty', (m) => m);
   check('no bounty: none in the config, the wording or the challenge\'s pages, except the home\'s "Add a backstory" card (owner, 2026-11-11)', !('bounties' in CHALLENGE) && !('bountyAmount' in CHALLENGE) && !NO_BOUNTY.test(wordsNoCard) && !NO_BOUNTY.test(pages), (wordsNoCard.match(NO_BOUNTY) ?? pages.match(NO_BOUNTY) ?? [''])[0]);
   proof('a second bounty mention in landing-wording.ts is caught (the exception is those lines only)', NO_BOUNTY.test(stripAllowed('landing-wording.ts', "x\n  more: 'A poidh bounty for Zei.',\n")));
   proof('a bounty planted in a page is caught', NO_BOUNTY.test(`${pages}\n<p>The poidh bounty</p>`));
