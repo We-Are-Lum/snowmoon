@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { MadeItem } from '~/lib/made';
 import { MADE_WORDS as W } from '~/lib/made-words';
-import { AiTag } from './ai-tag';
+import { AiLabel } from './recipe-sheet';
 import '~/styles/made.css';
 
 /**
@@ -23,15 +23,16 @@ export function MadeList({ items, rows = false, label }: { items: MadeItem[]; ro
             )}
           </Link>
           <div className="made-body">
-            <span className="made-kind">
-              {W.kind[m.kind]} <AiTag says={W.ai[m.kind]} />
-            </span>
+            <span className="made-kind">{W.kind[m.kind]}</span>
             <Link href={m.href} className="made-title" prefetch={false}>
               {m.title}
             </Link>
             <span className="made-meta">
               {W.by(m.by)} · <time dateTime={m.at}>{m.at.slice(0, 10)}</time>
             </span>
+            <p className="block-caption made-caption">
+              <AiLabel kind="image" text={m.label} view={m.view} />
+            </p>
           </div>
         </li>
       ))}

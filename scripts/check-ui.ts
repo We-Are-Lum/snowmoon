@@ -1365,10 +1365,10 @@ async function checkHome(page: Page, scheme: 'light' | 'dark') {
   if (!(await page.locator('.intro-card').isVisible())) fail(`/ (${scheme}): "How this works" does not open the intro`);
   else await page.locator('.intro-skip').click();
 
-  // Just made.
-  const rows = await page.locator('.home-feed-list li').count();
+  // Just made (every kind of made work since the audit's redesign, 2026-12-17).
+  const rows = await page.locator('[data-slot="just-made"] .made-rows li').count();
   if (rows) {
-    for (const li of await page.locator('.home-feed-list li').all()) {
+    for (const li of await page.locator('[data-slot="just-made"] .made-rows li').all()) {
       const label = li.locator('button.ai-label');
       // "AI ⓘ" (owner, 2026-10-15): who made it is in the label's hover and accessible name, not beside it.
       if (!(await label.count()) || !/\bAI\b.* · by \S/i.test((await label.textContent()) ?? '')) fail(`/ (${scheme}): a "Just made" image has no AI label naming who made it`);
@@ -2729,40 +2729,17 @@ async function checkChallengeLanding() {
       await at('/challenge/remixes?character=gladias');
       if (!/No remixes of Gladias yet/.test((await page.locator('.ch-feed-none').textContent().catch(() => '')) ?? '')) fail(`/challenge/remixes?character=gladias ${tag}: no empty state`);
 
-      // Home (owner, 2026-11-12): while entries are open, the poster heads the "Just made" card, which sits second (the
-      // right-hand column on a wide screen): "Remix challenge", the 1200×800 linking to /challenge with its AI label and
-      // recipe, then "Just made" as a subheading. Challenge pictures in the feed read "Zei · by @name" and link to their page.
+      // Home (the audit's redesign, 2026-12-17): "Just made" lists every kind of made work, each tile with its kind; a
+      // remix challenge picture reads "A remix of {name}" and links its own page; no challenge poster any more.
       {
-        const { phase } = await import('../src/lib/challenge/rules');
-        const { POSTER } = await import('../src/lib/challenge/poster');
         await page.evaluate((v) => localStorage.setItem('snowmoon.intro-seen', v), JSON.parse(readFileSync('config/intro.json', 'utf8')).version as string);
-        await at('/', '.home-feed');
-        const open = CHALLENGE.public && phase() === 'open';
-        const card = page.locator('.home-feed');
-        const poster = card.locator('.home-poster');
-        if (open) {
-          if ((await card.locator('#home-challenge-head').textContent())?.trim() !== 'Remix challenge') fail(`/ ${tag}: the "Just made" card isn't headed "Remix challenge" while entries are open`);
-          if (!(await poster.locator('a[href="/challenge"] img').getAttribute('src').catch(() => ''))?.endsWith(POSTER.embed)) fail(`/ ${tag}: no poster (${POSTER.embed}) linking to /challenge`);
-          if ((await poster.locator('img').getAttribute('alt')) !== POSTER.alt) fail(`/ ${tag}: the poster's alt isn't the poster's`);
-          if (!(await poster.locator('button.ai-label[aria-haspopup="dialog"]').count())) fail(`/ ${tag}: the poster has no AI label`);
-          if ((await card.locator('#home-feed-head').evaluate((e) => e.tagName)) !== 'H3' || !/Just made/.test((await card.locator('#home-feed-head').textContent()) ?? '')) fail(`/ ${tag}: "Just made" isn't a subheading under the poster`);
-          if ((await page.locator('.home-cards > *').nth(1).getAttribute('class'))?.includes('home-feed') !== true) fail(`/ ${tag}: the "Just made" card isn't second`);
-          if (w >= 1024) {
-            const [a, b] = await Promise.all([page.locator('.home-cards > *').first().boundingBox(), card.boundingBox()]);
-            if (!a || !b || b.x <= a.x || Math.abs(b.y - a.y) > 2) fail(`/ ${tag}: the poster card isn't in the right-hand column beside the first card`);
-          }
-          // The recipe behind the ⓘ: the sheet opens with the model and its maker.
-          await poster.locator('button.ai-label').click();
-          const sheet = page.locator('[role="dialog"]');
-          await sheet.waitFor({ timeout: 5000 }).catch(() => {});
-          if (!/GPT Image 2\.5 \(OpenAI, a closed model\)/.test((await sheet.textContent().catch(() => '')) ?? '')) fail(`/ ${tag}: the poster's recipe sheet doesn't name the model and its maker`);
-          await page.keyboard.press('Escape');
-          await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-        } else if (await poster.count()) fail(`/ ${tag}: the poster shows outside the entry window`);
-        const rows = await card.locator('.home-feed-list li').evaluateAll((els) => els.map((li) => ({ href: li.querySelector('a')?.getAttribute('href') ?? '', what: li.querySelector('.home-feed-what')?.textContent?.trim() ?? '' })));
+        await at('/', '[data-slot="just-made"]');
+        const card = page.locator('[data-slot="just-made"]');
+        if (await page.locator('.home-poster').count()) fail(`/ ${tag}: the remix challenge poster still shows`);
+        const rows = await card.locator('.made-rows li').evaluateAll((els) => els.map((li) => ({ href: li.querySelector('a')?.getAttribute('href') ?? '', what: li.querySelector('.made-title')?.textContent?.trim() ?? '', kind: li.getAttribute('data-kind') ?? '' })));
         const ch = rows.filter((r) => r.href.startsWith('/challenge/p/'));
         if (!ch.length) fail(`/ ${tag}: no challenge picture in "Just made" links to its own page (${rows.map((r) => r.href).join(', ')})`);
-        for (const r of ch) if (!/^(Zei|Bai) · by \S/.test(r.what)) fail(`/ ${tag}: a challenge picture reads "${r.what}", not "{name} · by @name"`);
+        for (const r of ch) if (r.kind !== 'remix' || !/^A remix of (Zei|Bai)$/.test(r.what)) fail(`/ ${tag}: a challenge picture reads "${r.what}" (${r.kind}), not "A remix of {name}"`);
         if (rows.some((r) => r.what === 'Remix challenge')) fail(`/ ${tag}: a feed item still reads "Remix challenge"`);
         await checkFloors(page, `/ ${tag} (home)`, scheme);
         if (SHOTS) {

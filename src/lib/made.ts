@@ -13,6 +13,9 @@ import { recipePassageLabel } from './voice/passage';
 import { ownMedia, publicCatalogue, sceneHandleFor, shownVersion } from './adaptation-pages';
 import { posterFor } from './scene-delivery';
 import { MADE_WORDS as W, type MadeKind } from './made-words';
+import { AI_LABEL, readerImageView } from './ai-declared';
+import type { RecipeView } from './recipe-view';
+import { challengeRemix } from './challenge/rules';
 
 /**
  * "Everything made" (the audit's redesign, Nate 2026-12-17): everything people made here that is already public on its
@@ -34,7 +37,23 @@ export interface MadeItem {
   alt: string;
   /** What the AI label's ⓘ says for this item. */
   ai: string;
+  /** The AI label's visible text, and the recipe sheet it opens (P1, P2: one tap to how it was made). */
+  label: string;
+  view: RecipeView;
 }
+
+/** The recipe sheet for an item whose full recipe is on its own page (a storyboard, a take, a scene). */
+const sheet = (o: { href: string; whose: string; what: string; by: string; at: string }): RecipeView => ({
+  file: '',
+  github: o.href,
+  whose: o.whose,
+  full: { href: o.href, text: W.sheet.full },
+  what: o.what,
+  model: null,
+  prompt: null,
+  inputs: [],
+  published: { by: o.by, when: o.at.slice(0, 10), whenIso: o.at },
+});
 
 const UNTIL = 60;
 const okBefore = (b: string | null | undefined) => (b && !Number.isNaN(Date.parse(b)) ? new Date(b).toISOString() : null);
@@ -51,6 +70,8 @@ async function storyboards(sql: Sql, limit: number, before: string | null): Prom
     picture: s.picture,
     alt: W.alt.storyboard(s.title),
     ai: W.ai.storyboard,
+    label: W.label.storyboard(s.maker ?? 'a reader'),
+    view: sheet({ href: s.href, whose: W.sheet.storyboardWhose(s.maker ?? 'a reader'), what: W.sheet.storyboardWhat(s.title), by: s.maker ?? 'a reader', at: s.publishedAt }),
   }));
 }
 
@@ -67,16 +88,20 @@ async function takes(sql: Sql, limit: number, before: string | null): Promise<Ma
     const part = recipePassageLabel(rec.speech);
     const title = part ? `${speech}, ${part}` : speech;
     const pic = r.files.find((f) => f.role === 'picture');
+    const by = rec.performer?.name ?? 'a reader';
+    const at = new Date(r.at).toISOString();
     return {
       kind: 'take' as const,
       id: r.id,
       href: `/ephelion/take/${r.id}`,
       title,
       by: rec.performer?.name ?? null,
-      at: new Date(r.at).toISOString(),
+      at,
       picture: pic ? publicUrl(pic.key) : null,
       alt: W.alt.take(title),
       ai: W.ai.take,
+      label: W.label.take(by),
+      view: sheet({ href: `/ephelion/take/${r.id}`, whose: W.sheet.takeWhose(by), what: W.sheet.takeWhat(title), by, at }),
     };
   });
 }
@@ -101,6 +126,8 @@ function fromImage(im: ReaderImage): MadeItem {
     picture: im.url,
     alt: `AI-generated image: ${im.userPrompt.split(/(?<=[.!?])\s/)[0]}`,
     ai: remix ? W.ai.remix : W.ai.picture,
+    label: AI_LABEL.imageBy(by),
+    view: readerImageView({ versionId: im.versionId, by, prompt: im.userPrompt, chapter: im.chapter, remix: challengeRemix(im.challengeCharacter, im.createdAt), where: anchored ? passageLabel(im.chapter!, im.start!, im.end!) : null, date: im.createdAt.slice(0, 10) }),
   };
 }
 
@@ -134,6 +161,8 @@ async function adaptations(before: string | null): Promise<MadeItem[]> {
       picture: posterFor(ownMedia(v.recipe.video_url), ownMedia(v.recipe.poster_url)),
       alt: W.alt.adaptation(adaptation.title),
       ai: W.ai.adaptation,
+      label: W.label.adaptation(`@${handle}`),
+      view: sheet({ href: `/@${handle}/${adaptation.id}`, whose: W.sheet.sceneWhose(adaptation.title, `@${handle}`), what: W.sheet.sceneWhat(adaptation.title), by: `@${handle}`, at }),
     });
   }
   return out;

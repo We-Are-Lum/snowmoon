@@ -40,7 +40,7 @@ const close = Date.parse(PART_B_BOUNTY.closesAt);
 const before = openNow(new Date(close - 60_000)), after = openNow(new Date(close + 1000));
 check('Now open: Part B while it is open and before its close, with "Make a storyboard" and the published storyboards', !PART_B.open || (before.length === 1 && before[0].key === 'part-b' && before[0].actions[0].href === '/storyboard/part-b' && before[0].actions[1].href === '/made?kind=storyboard'));
 check('Now open: nothing after Part B closes (the card hides)', after.length === 0);
-check('Now open: its picture carries an AI label', before.every((o) => /AI/.test(o.picture.ai)));
+check('Now open: its picture carries an AI label opening its recipe (AI-generated, not by the author)', before.every((o) => /\bAI\b/.test(o.picture.label) && /AI-generated/.test(o.picture.view.whose) && /not by the author/.test(o.picture.view.whose) && Boolean(o.picture.view.full?.href)));
 
 // /made.
 check('made: five kinds, takes included', MADE_KINDS.join() === 'storyboard,take,picture,remix,adaptation');
@@ -55,7 +55,8 @@ check('made: the filter is links (each kind its own address), "All" first, the c
 check('made: no counts on the page', !/\.length\} /.test(page) && !/count/i.test(page.replace(/\/\*[\s\S]*?\*\//g, '')));
 check('made: its words are marked DRAFT', /W\.draft/.test(page) && MADE_WORDS.draft === 'Draft wording');
 const list = read('src/components/made-list.tsx');
-check('made: every tile has its AI label and links its own page', /<AiTag says=\{W\.ai\[m\.kind\]\} \/>/.test(list) && /href=\{m\.href\}/.test(list));
+check('made: every tile has its AI label (it opens the recipe sheet) and links its own page', /<AiLabel kind="image" text=\{m\.label\} view=\{m\.view\} \/>/.test(list) && /href=\{m\.href\}/.test(list));
+check('made: every recipe sheet says AI-generated and not by the author', [MADE_WORDS.sheet.storyboardWhose('x'), MADE_WORDS.sheet.takeWhose('x'), MADE_WORDS.sheet.sceneWhose('T', 'x')].every((w) => /\bAI[- ]generated\b/i.test(w) && /not by the author/i.test(w)));
 
 // Home.
 const home = read('src/app/page.tsx');

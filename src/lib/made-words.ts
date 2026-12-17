@@ -38,6 +38,22 @@ export const MADE_WORDS = {
     take: (title: string) => `The picture of a take of “${title}”, made with AI`,
     adaptation: (title: string) => `The poster of ${title}, made with AI`,
   },
+  /** The AI label's visible text on each tile (it opens the recipe sheet). */
+  label: {
+    storyboard: (by: string) => `AI pictures · by ${by}`,
+    take: (by: string) => `AI voice and picture · by ${by}`,
+    adaptation: (by: string) => `AI pictures · by ${by}`,
+  },
+  /** The recipe sheet behind a storyboard's, a take's or a scene's label; its full recipe is on its own page. */
+  sheet: {
+    storyboardWhose: (by: string) => `AI-generated pictures, not by the author. The storyboard is by ${by}; the take is its performer’s.`,
+    storyboardWhat: (title: string) => `A storyboard of “${title}”, Part B of the Ephelion challenge: ready-made pictures, made with AI, set to a person’s take.`,
+    takeWhose: (by: string) => `AI-generated voice and picture, not by the author. Performed by ${by}.`,
+    takeWhat: (title: string) => `A take of “${title}”: a person’s performance, converted to Lord Ephelion’s voice with AI, over a picture made with AI.`,
+    sceneWhose: (title: string, by: string) => `AI-generated pictures, not by the author. ${title} is by ${by}.`,
+    sceneWhat: (title: string) => `${title}, a scene made from the book: its pictures were made with AI.`,
+    full: 'Its page, with the full recipe →',
+  },
   /** Home: "Just made", every kind. */
   justMade: 'Just made',
   everything: 'Everything made →',

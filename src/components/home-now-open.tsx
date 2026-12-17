@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { OpenNow } from '~/lib/now-open';
 import { MADE_WORDS as W } from '~/lib/made-words';
-import { AiTag } from './ai-tag';
+import { AiLabel } from './recipe-sheet';
 import '~/styles/made.css';
 
 /** "Now open" on the home page (the audit's redesign, Nate 2026-12-17): one card per open thing; none open, nothing. */
@@ -20,8 +20,8 @@ export function HomeNowOpen({ open }: { open: OpenNow[] }) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={o.picture.src} alt={o.picture.alt} width={o.picture.width} height={o.picture.height} />
           </Link>
-          <p className="home-feed-caption">
-            <AiTag says={o.picture.ai} />
+          <p className="block-caption home-feed-caption">
+            <AiLabel kind="image" text={o.picture.label} view={o.picture.view} />
           </p>
           <h3 className="home-open-title">{o.title}</h3>
           <p className="home-open-line">{o.line}</p>
