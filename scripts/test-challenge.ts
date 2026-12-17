@@ -1645,9 +1645,11 @@ check('as committed, CHALLENGE.entries, posts and openSheets are on (owner\'s re
   // b. /challenge from the menu and the home page.
   check('b the menu\'s challenge item comes first, above everything else (owner, 2026-12-06)', navItems(1, 0)[0]?.key === 'challenge');
   const home = read('src/app/page.tsx');
-  const homeRow = (src: string) => /\{ href: '\/challenge', name: CW\.title, what: CW\.homeLine\(\), meta: '→', draft: true \}/.test(src) && /\{r\.draft && <span className="as-draft ic-draftline">\{CW\.draftShort\}<\/span>\}/.test(src);
-  check('b the home page links to /challenge, its new line marked Draft wording', homeRow(home) && /remix/.test(CW.homeLine()) && CW.draftShort === 'Draft wording');
-  proof('b a home page without the row is caught', !homeRow(home.replace("href: '/challenge'", "href: '/references'")));
+  // Since the audit's redesign (Nate, 2026-12-17): the closed remix challenge's row is gone from the home page; a
+  // "Challenges" row to /challenges (what's open now, and past ones) takes its place, marked Draft wording.
+  const homeRow = (src: string) => !/href: '\/challenge',/.test(src) && /\{ href: '\/challenges', name: 'Challenges', what: 'What’s open now, and past ones', meta: '→', draft: true \}/.test(src) && /\{r\.draft && <span className="as-draft ic-draftline">\{MW\.draft\}<\/span>\}/.test(src);
+  check('b the home page no longer links the closed remix challenge; its "Challenges" row goes to /challenges, marked Draft wording', homeRow(home) && CW.draftShort === 'Draft wording');
+  proof('b a home page still linking /challenge is caught', !homeRow(home.replace("{ href: '/challenges',", "{ href: '/challenge', name: 'x' },\n    { href: '/challenges',")));
   // c. Below 0.7: said up front, in the owner's words; the refusal beside Generate, scrolled into view; no new lookup.
   // Widened to Lens and Bluesky (owner, 2026-11-05 evening, via the accounts session; DRAFT wording, no threshold).
   const owner = 'Entering needs a Farcaster, Lens or Bluesky account that passes the site’s check; we check when you press Generate.';
