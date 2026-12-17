@@ -96,7 +96,7 @@ CHALLENGE.pictureEntries = false;
     ['src/app/challenge/remixes/page.tsx', /if \(!CHALLENGE\.public\) return \{ robots: \{ index: false, follow: false \} \};/],
     ['src/app/api/challenge/view/route.ts', /if \(!challengeVisibleTo\(fid\)\) return NextResponse\.json\(\{ error: 'Not found' \}, \{ status: 404 \}\);/],
     ['src/app/api/challenge/standing/route.ts', /if \(!challengeVisibleTo\(fid\)\) return NextResponse\.json\(\{ error: 'Not found' \}, \{ status: 404 \}\);/],
-    ['src/app/page.tsx', /\.\.\.\(CHALLENGE\.public \? \[\{ href: '\/challenge'/],
+    // The home row to /challenge is gone since the audit's redesign (2026-12-17): nothing on the home page to gate.
     ['src/app/references/designs/[id]/page.tsx', /const ch = CHALLENGE\.public \? await sheetChallenge\(/],
     ['src/app/references/designs/[id]/page.tsx', /posts=\{CHALLENGE\.public && CHALLENGE\.posts\}/],
     ['src/app/references/designs/[id]/page.tsx', /const inChallenge = d\.kind === 'character' && isChallengeCharacter\(d\.entity\) && remixingOpenNow\(\);[\s\S]*inChallenge\s*\? sameTexts\(CW\.shareTextOpen\(callName\)\)/],
@@ -1647,9 +1647,11 @@ check('as committed, CHALLENGE.entries, posts and openSheets are on (owner\'s re
   // b. /challenge from the menu and the home page.
   check('b the menu\'s challenge item comes first, above everything else (owner, 2026-12-06)', navItems(1, 0)[0]?.key === 'challenge');
   const home = read('src/app/page.tsx');
-  const homeRow = (src: string) => /\{ href: '\/challenge', name: CW\.title, what: CW\.homeLine\(\), meta: '→', draft: true \}/.test(src) && /\{r\.draft && <span className="as-draft ic-draftline">\{CW\.draftShort\}<\/span>\}/.test(src);
-  check('b the home page links to /challenge, its new line marked Draft wording', homeRow(home) && /remix/.test(CW.homeLine()) && CW.draftShort === 'Draft wording');
-  proof('b a home page without the row is caught', !homeRow(home.replace("href: '/challenge'", "href: '/references'")));
+  // Since the audit's redesign (Nate, 2026-12-17): the closed remix challenge's row is gone from the home page; a
+  // "Challenges" row to /challenges (what's open now, and past ones) takes its place (reread 2026-12-17).
+  const homeRow = (src: string) => !/href: '\/challenge',/.test(src) && /\{ href: '\/challenges', name: 'Challenges', what: 'What’s open now, and past ones', meta: '→' \}/.test(src);
+  check('b the home page no longer links the closed remix challenge; its "Challenges" row goes to /challenges (reread 2026-12-17)', homeRow(home));
+  proof('b a home page still linking /challenge is caught', !homeRow(home.replace("{ href: '/challenges',", "{ href: '/challenge', name: 'x' },\n    { href: '/challenges',")));
   // c. Below 0.7: said up front, in the owner's words; the refusal beside Generate, scrolled into view; no new lookup.
   // Widened to Lens and Bluesky (owner, 2026-11-05 evening, via the accounts session; DRAFT wording, no threshold).
   const owner = 'Entering needs a Farcaster, Lens or Bluesky account that passes the site’s check; we check when you press Generate.';

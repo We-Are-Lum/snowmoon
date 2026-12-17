@@ -31,7 +31,7 @@ const menuOk = (items: ReturnType<typeof navItems>, at: Date) => {
 check('menu: "Voice Lord Ephelion" → /ephelion, "Until 11 Dec" beside it, before Part A closes', menuOk(navItems(1, 0, before), before));
 // First in the menu, above everything else, in both states (owner, 2026-12-06); the rest in the same order as before.
 const keys = (at: Date) => navItems(1, 0, at).map((i) => i.key).join(',');
-check('menu: the challenge item is first in both states, and the rest keep their order', [before, after].every((t) => keys(t) === ['challenge', ...navItems(1, 0, t).filter((i) => i.key !== 'challenge').map((i) => i.key)].join(',') && navItems(1, 0, t)[0].key === 'challenge') && /^(adaptations,)?book,pictures,minpentai,assistant$/.test(keys(before).split(',').slice(1).join(',')));
+check('menu: the challenge item is first in both states, and the rest keep their order', [before, after].every((t) => keys(t) === ['challenge', ...navItems(1, 0, t).filter((i) => i.key !== 'challenge').map((i) => i.key)].join(',') && navItems(1, 0, t)[0].key === 'challenge') && /^made,(adaptations,)?book,pictures,minpentai,assistant$/.test(keys(before).split(',').slice(1).join(',')));
 check('menu: "Challenges" → /challenges from the close, once Part B is closed too', menuOk(navItems(1, 0, after, { partB: false }), after));
 // While Part B is open (Nate, 2026-12-13): a "Challenges" heading over "Storyboard Lord Ephelion" and "Past challenges".
 const openB = navItems(1, 0, after, { partB: true }).find((i) => i.key === 'challenge');
