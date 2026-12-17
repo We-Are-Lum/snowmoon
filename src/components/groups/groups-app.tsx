@@ -1,12 +1,13 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { authFetch, useAuth } from '~/lib/client-auth';
 import { WORKING_GROUPS } from '~/lib/config';
 import { GroupTextField } from './group-text-field';
 import { queuePicture } from './picture-queue';
 import { IncompleteTag, UploadNewPage, UploadPage } from './upload-screens';
+import { findSlot, PictureViewer, slotsOf, useViewerPlace } from './picture-viewer';
 import '../../styles/groups.css';
 
 /**
@@ -16,8 +17,8 @@ import '../../styles/groups.css';
  * screen: Scene and Study, Shot and Design, Version, Run.
  */
 type Shown = { id: number; n: number; width: number | null; height: number | null } | null;
-type Item = { id: number; kind: 'shot' | 'design'; label: string; versions: number; shown: Shown; picked: boolean; openNotes: number; marked: boolean };
-type Board = { id: number; kind: 'scene' | 'study'; title: string; items: Item[] };
+export type Item = { id: number; kind: 'shot' | 'design'; label: string; versions: number; shown: Shown; picked: boolean; openAsks: number; marked: boolean };
+export type Board = { id: number; kind: 'scene' | 'study'; title: string; items: Item[] };
 type Run = { id: number; changes: { change: string; notes: number[] }[]; capUsd: number; costUsd: number; overCap: boolean; calls: number; approvedWords: string; agentName: string | null; madeAt: string; versions: number };
 type Upload = { id: number; key: string; credit: string; madeHow: string; status: string; uploadedBy: number; width: number; height: number; createdAt: string; url: string | null; recipeComplete: boolean; frozen: boolean; canEdit: boolean };
 type ReviewLink = { id: number; targetKind: string; boardId: number | null; runId: number | null; title: string | null; createdAt: string; revoked: boolean };
@@ -27,21 +28,24 @@ type GroupData = {
   boards: Board[]; runs: Run[]; uploadList: Upload[]; reviewLinks: ReviewLink[];
 };
 type Ref = { position: number; kind: string; what: string; version: { id: number; n: number; itemId: number; itemLabel: string } | null; upload: { id: number; credit: string; madeHow: string; status: string; url: string | null; recipeComplete: boolean } | null; sheetVersion: string | null };
-type Note = { id: number; person: number; body: string; kind: string; createdAt: string; answeredBy: number | null };
-type Version = {
+export type Note = { id: number; person: number; body: string; kind: string; createdAt: string; answeredBy: number | null };
+export type Version = {
   id: number; n: number; source: 'model' | 'code'; runId: number | null; parentId: number | null; width: number; height: number; recipe: Record<string, unknown>;
   costUsd: number; directedBy: number; agentName: string | null; createdAt: string; refs: Ref[];
   earlierPicks: { refVersionId: number; refItemId: number; currentVersionId: number; currentN: number }[]; notes: Note[]; answers: { noteId: number; body: string }[];
 };
-type ItemData = { item: { id: number; kind: string; label: string; boardId: number; boardTitle: string; boardKind: string }; pick: number | null; versions: Version[]; lead: boolean; me: number; uploads?: { open: boolean } };
+export type ItemData = { item: { id: number; kind: string; label: string; boardId: number; boardTitle: string; boardKind: string }; pick: number | null; versions: Version[]; lead: boolean; me: number; uploads?: { open: boolean } };
 type RunData = { id: number; changes: { change: string; notes: number[] }[]; capUsd: number; costUsd: number; overCap: boolean; calls: number; callsAdded: number; approvedWords: string; agentName: string | null; madeAt: string;
   capApprovedAt: string | null; stoppedAt: string | null; heldUsd: number; leftUsd: number; lead: boolean; versions: { id: number; n: number; itemId: number; label: string; width: number; height: number; costUsd: number }[] };
 
 export const who = (person: number) => (WORKING_GROUPS.handles[person] ? `@${WORKING_GROUPS.handles[person]}` : `person ${person}`);
-const usd = (n: number) => `$${n.toFixed(n < 1 ? 3 : 2)}`;
+/** A note's kind in words; only an ask (Ask for a change, Question) is open until answered. */
+export const NOTE_WORDS: Record<string, string> = { note: 'Note', change: 'Ask for a change', question: 'Question', keep: 'Looks right', answer: 'Answer' };
+export const isAsk = (kind: string) => kind === 'change' || kind === 'question';
+export const usd = (n: number) => `$${n.toFixed(n < 1 ? 3 : 2)}`;
 const BOARD = { scene: 'Scene', study: 'Study' } as const;
 const ITEM = { shot: 'Shot', design: 'Design' } as const;
-const modelName = (id: unknown) => {
+export const modelName = (id: unknown) => {
   const m = WORKING_GROUPS.models.find((x) => x.id === id);
   return m ? `${m.name} (${m.maker}, closed model)` : String(id ?? '');
 };
@@ -66,7 +70,7 @@ function useGet<T>(url: string | null, enabled: boolean) {
   return { ...state, reload: load };
 }
 
-async function send(url: string, method: string, payload?: unknown): Promise<{ ok: boolean; body: Record<string, unknown> }> {
+export async function send(url: string, method: string, payload?: unknown): Promise<{ ok: boolean; body: Record<string, unknown> }> {
   const r = await authFetch(url, { method, headers: payload ? { 'Content-Type': 'application/json' } : undefined, body: payload ? JSON.stringify(payload) : undefined }).catch(() => null);
   if (!r) return { ok: false, body: { error: 'No connection.' } };
   const body = (await r.json().catch(() => ({}))) as Record<string, unknown>;
@@ -155,6 +159,9 @@ function GroupList({ fallback }: { fallback: ReactNode }) {
 
 function GroupPage({ group, fallback }: { group: string; fallback: ReactNode }) {
   const g = useGet<GroupData>(`/api/groups/${group}`, true);
+  const viewer = useViewerPlace();
+  const found = viewer.place && g.data ? findSlot(g.data.boards, viewer.place.itemId) : null;
+  const slots = useMemo(() => (found ? slotsOf(found.board.items) : []), [found?.board]); // eslint-disable-line react-hooks/exhaustive-deps
   if (g.status === null) return <div className="gr" aria-busy="true" />;
   if (!g.data) return g.status === 404 ? <>{fallback}</> : <main className="gr"><p className="gr-error">Couldn’t load this group ({g.status}).</p></main>;
   const d = g.data, lead = d.role === 'lead';
@@ -172,7 +179,7 @@ function GroupPage({ group, fallback }: { group: string; fallback: ReactNode }) 
         <section className="gr-section" key={kind as string} aria-labelledby={`h-${kind}`}>
           <h2 id={`h-${kind}`}>{title as string}</h2>
           {(list as Board[]).length === 0 && <p className="gr-note gr-muted">None yet.</p>}
-          {(list as Board[]).map((b) => <BoardView key={b.id} group={group} board={b} lead={lead} open={b.id === firstBoard} links={d.reviewLinks.filter((l) => l.boardId === b.id)} onChange={g.reload} />)}
+          {(list as Board[]).map((b) => <BoardView key={b.id} group={group} board={b} lead={lead} open={b.id === firstBoard} links={d.reviewLinks.filter((l) => l.boardId === b.id)} onChange={g.reload} onOpen={(itemId) => viewer.open(itemId)} />)}
         </section>
       ))}
       {lead && <NewBoard group={group} onDone={g.reload} />}
@@ -193,11 +200,15 @@ function GroupPage({ group, fallback }: { group: string; fallback: ReactNode }) 
         )}
       </section>
       <Uploads group={group} data={d} onChange={g.reload} />
+      {found && (
+        <PictureViewer key={found.board.id} group={group} title={found.board.title} slots={slots} start={found.index} startVersion={viewer.place?.versionId}
+          onClose={() => { viewer.close(); g.reload(); }} onMove={viewer.move} onLeave={viewer.leave} />
+      )}
     </main>
   );
 }
 
-function BoardView({ group, board, lead, open, links, onChange }: { group: string; board: Board; lead: boolean; open: boolean; links: ReviewLink[]; onChange: () => void }) {
+function BoardView({ group, board, lead, open, links, onChange, onOpen }: { group: string; board: Board; lead: boolean; open: boolean; links: ReviewLink[]; onChange: () => void; onOpen: (itemId: number) => void }) {
   const n = board.items.length, unit = board.kind === 'scene' ? 'Shot' : 'Design';
   return (
     <details className="gr-board" open={open}>
@@ -208,16 +219,18 @@ function BoardView({ group, board, lead, open, links, onChange }: { group: strin
       {board.items.length === 0 && <p className="gr-note gr-muted">No {board.kind === 'scene' ? 'Shots' : 'Designs'} yet.</p>}
       <div className="gr-grid">
         {board.items.map((i) => (
-          <Link key={i.id} className="gr-card" href={`/groups/${group}/item/${i.id}`}>
+          // A card opens the picture viewer (Nate, 2026-12-15); the Shot or Design's page is one tap away inside it.
+          <button key={i.id} type="button" className="gr-card gr-card-btn" onClick={() => onOpen(i.id)} aria-label={`${i.label}: open in the picture viewer`}>
             {i.shown ? <VersionPicture id={i.shown.id} width={i.shown.width} height={i.shown.height} alt={`${i.label}, Version ${i.shown.n}`} /> : <div className="gr-pic gr-pic-none" style={{ aspectRatio: '4 / 3' }}>No Version yet</div>}
             <span className="gr-card-label">{i.label}</span>
             <span className="gr-card-meta">
               {i.shown && <span>v{i.shown.n}</span>}
               {i.picked && <span className="gr-tag" data-kind="pick">Picked</span>}
               {i.marked && <span className="gr-tag" data-kind="earlier">Made with an earlier pick</span>}
-              {i.openNotes > 0 && <span>{i.openNotes} open note{i.openNotes === 1 ? '' : 's'}</span>}
+              {/* Asks only (Ask for a change, Question) until answered; a Note is not an ask (Nate, 2026-12-16). */}
+              {i.openAsks > 0 && <span>{i.openAsks} open ask{i.openAsks === 1 ? '' : 's'}</span>}
             </span>
-          </Link>
+          </button>
         ))}
       </div>
       {lead && <NewItem group={group} board={board} onDone={onChange} />}
@@ -342,6 +355,11 @@ function BlockUpload({ group, id, onDone }: { group: string; id: number; onDone:
 
 function ItemPage({ group, id, fallback }: { group: string; id: number; fallback: ReactNode }) {
   const g = useGet<ItemData>(`/api/groups/${group}/items/${id}`, true);
+  // The picture viewer opens on this Shot or Design, in its Scene or Study's set (from the group's page, loaded on first use).
+  const viewer = useViewerPlace();
+  const ov = useGet<GroupData>(`/api/groups/${group}`, viewer.place !== null);
+  const found = viewer.place && ov.data ? findSlot(ov.data.boards, viewer.place.itemId) : null;
+  const slots = useMemo(() => (found ? slotsOf(found.board.items) : []), [found?.board]); // eslint-disable-line react-hooks/exhaustive-deps
   if (g.status === null) return <div className="gr" aria-busy="true" />;
   if (!g.data) return g.status === 404 ? <>{fallback}</> : <main className="gr"><p className="gr-error">Couldn’t load this ({g.status}).</p></main>;
   const d = g.data;
@@ -362,22 +380,26 @@ function ItemPage({ group, id, fallback }: { group: string; id: number; fallback
       {d.versions.length === 0 && <p className="gr-note gr-muted">No Version yet. Versions come from a Run.</p>}
       {shown && (
         <div className="gr-versions">
-          <VersionView key={shown.id} group={group} v={shown} label={d.item.label} picked={d.pick === shown.id} lead={d.lead} me={d.me} large onChange={g.reload} />
+          <VersionView key={shown.id} group={group} v={shown} label={d.item.label} picked={d.pick === shown.id} lead={d.lead} me={d.me} large onChange={g.reload} onView={(v) => viewer.open(d.item.id, v)} />
         </div>
       )}
       {others.length > 0 && (
         <details className="gr-older">
           <summary className="gr-btn">{others.every((v) => v.n < shown!.n) ? `Show older (${others.length})` : `Show the other Versions (${others.length})`}</summary>
           <div className="gr-versions">
-            {others.map((v) => <VersionView key={v.id} group={group} v={v} label={d.item.label} picked={d.pick === v.id} lead={d.lead} me={d.me} large={false} onChange={g.reload} />)}
+            {others.map((v) => <VersionView key={v.id} group={group} v={v} label={d.item.label} picked={d.pick === v.id} lead={d.lead} me={d.me} large={false} onChange={g.reload} onView={(x) => viewer.open(d.item.id, x)} />)}
           </div>
         </details>
+      )}
+      {found && (
+        <PictureViewer key={found.board.id} group={group} title={found.board.title} slots={slots} start={found.index} startVersion={viewer.place?.versionId}
+          onClose={() => { viewer.close(); g.reload(); }} onMove={viewer.move} onLeave={viewer.leave} />
       )}
     </main>
   );
 }
 
-function VersionView({ group, v, label, picked, lead, me, large, onChange }: { group: string; v: Version; label: string; picked: boolean; lead: boolean; me: number; large: boolean; onChange: () => void }) {
+function VersionView({ group, v, label, picked, lead, me, large, onChange, onView }: { group: string; v: Version; label: string; picked: boolean; lead: boolean; me: number; large: boolean; onChange: () => void; onView?: (versionId: number) => void }) {
   const [full, setFull] = useState(large);
   const [note, setNote] = useState('');
   const [kind, setKind] = useState<'note' | 'change' | 'question'>('change');
@@ -385,7 +407,8 @@ function VersionView({ group, v, label, picked, lead, me, large, onChange }: { g
   const made = v.source === 'model' ? `made by ${v.agentName ?? 'an agent'} with ${modelName(v.recipe.model)}` : `drawn in code${v.agentName ? ` by ${v.agentName}` : ''}`;
   return (
     <article className="gr-version" data-picked={picked} aria-labelledby={`v-${v.id}`}>
-      {full ? <VersionPicture id={v.id} width={v.width} height={v.height} alt={`${label}, Version ${v.n}`} size="full" />
+      {onView ? <button className="gr-pic-open" aria-label={`Open Version ${v.n} in the picture viewer`} onClick={() => onView(v.id)}><VersionPicture id={v.id} width={v.width} height={v.height} alt={`${label}, Version ${v.n}`} size={large ? 'full' : 'thumb'} /></button>
+        : full ? <VersionPicture id={v.id} width={v.width} height={v.height} alt={`${label}, Version ${v.n}`} size="full" />
         : <button className="gr-pic-open" aria-label={`Open Version ${v.n}'s full picture`} onClick={() => setFull(true)}><VersionPicture id={v.id} width={v.width} height={v.height} alt={`${label}, Version ${v.n}`} /></button>}
       <div className="gr-version-side">
         <div className="gr-row">
@@ -406,27 +429,7 @@ function VersionView({ group, v, label, picked, lead, me, large, onChange }: { g
         {lead && !picked && <div><button className="gr-btn" onClick={async () => { await send(`/api/groups/${group}/picks`, 'POST', { version: v.id }); onChange(); }}>Pick this Version</button></div>}
         <details className="gr-recipe">
           <summary>Recipe</summary>
-          <dl>
-            {v.source === 'model' && <><dt>Model</dt><dd>{modelName(v.recipe.model)}</dd><dt>Prompt</dt><dd>{String(v.recipe.prompt ?? '')}</dd></>}
-            {v.source === 'code' && <><dt>Code</dt><dd>{String(v.recipe.code ?? '')}</dd></>}
-            <dt>Cost</dt><dd>{usd(v.costUsd)}</dd>
-            <dt>Size</dt><dd>{v.width} × {v.height}</dd>
-          </dl>
-          {v.refs.length > 0 && (
-            <>
-              <p className="gr-note">Pictures it used:</p>
-              <ol className="gr-refs">
-                {v.refs.map((r) => (
-                  <li key={r.position}>
-                    {r.version && <><Link href={`/groups/${group}/item/${r.version.itemId}`}>{r.version.itemLabel} v{r.version.n}</Link> (Version): </>}
-                    {r.upload && <>{r.upload.status === 'live' ? <Link href={`/groups/${group}/upload/${r.upload.id}`}>Upload {r.upload.id}</Link> : `Upload ${r.upload.id} (blocked)`}, {r.upload.credit}{r.upload.status === 'live' && <> <IncompleteTag complete={r.upload.recipeComplete} /></>}: </>}
-                    {r.sheetVersion && <>Published sheet: </>}
-                    {r.what}
-                  </li>
-                ))}
-              </ol>
-            </>
-          )}
+          <RecipeFields group={group} v={v} />
         </details>
         <section aria-label={`Notes on Version ${v.n}`}>
           {v.notes.length > 0 && (
@@ -435,7 +438,7 @@ function VersionView({ group, v, label, picked, lead, me, large, onChange }: { g
                 <li key={n.id}>
                   <p>{n.body}</p>
                   <span className="gr-note-by">
-                    {who(n.person)} · {n.kind}{n.answeredBy ? <> · answered in v{n.answeredBy}</> : <> · open</>}
+                    {who(n.person)} · {NOTE_WORDS[n.kind] ?? n.kind}{isAsk(n.kind) ? (n.answeredBy ? <> · answered in v{n.answeredBy}</> : <> · open</>) : null}
                     {n.person === me && <button className="gr-link-btn" onClick={async () => { await send(`/api/groups/${group}/notes/${n.id}`, 'DELETE'); onChange(); }}>Delete</button>}
                   </span>
                 </li>
@@ -460,6 +463,35 @@ function VersionView({ group, v, label, picked, lead, me, large, onChange }: { g
         </section>
       </div>
     </article>
+  );
+}
+
+/** A Version's recipe, as the Design page and the picture viewer show it: model or code, prompt, cost, size, the pictures it used. */
+export function RecipeFields({ group, v }: { group: string; v: Version }) {
+  return (
+    <>
+      <dl>
+        {v.source === 'model' && <><dt>Model</dt><dd>{modelName(v.recipe.model)}</dd><dt>Prompt</dt><dd>{String(v.recipe.prompt ?? '')}</dd></>}
+        {v.source === 'code' && <><dt>Code</dt><dd>{String(v.recipe.code ?? '')}</dd></>}
+        <dt>Cost</dt><dd>{usd(v.costUsd)}</dd>
+        <dt>Size</dt><dd>{v.width} × {v.height}</dd>
+      </dl>
+      {v.refs.length > 0 && (
+        <>
+          <p className="gr-note">Pictures it used:</p>
+          <ol className="gr-refs">
+            {v.refs.map((r) => (
+              <li key={r.position}>
+                {r.version && <><Link href={`/groups/${group}/item/${r.version.itemId}`}>{r.version.itemLabel} v{r.version.n}</Link> (Version): </>}
+                {r.upload && <>{r.upload.status === 'live' ? <Link href={`/groups/${group}/upload/${r.upload.id}`}>Upload {r.upload.id}</Link> : `Upload ${r.upload.id} (blocked)`}, {r.upload.credit}{r.upload.status === 'live' && <> <IncompleteTag complete={r.upload.recipeComplete} /></>}: </>}
+                {r.sheetVersion && <>Published sheet: </>}
+                {r.what}
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+    </>
   );
 }
 

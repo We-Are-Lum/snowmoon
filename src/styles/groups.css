@@ -92,3 +92,40 @@ a.gr-btn[data-strong='true'] { color: var(--btn-ink); }
 .gr-card-meta .gr-tag { white-space: normal; }
 .gr-field input[type='file'] { display: block; min-height: 44px; padding: 10px 0; font: inherit; font-size: 15px; max-width: 100%; }
 .gr-upload-top { margin: 8px 0 4px; }
+/* A card that opens the picture viewer (Nate, 2026-12-15): the card's look, as a button. */
+.gr-card-btn { font: inherit; text-align: left; width: 100%; cursor: pointer; }
+/* The picture viewer (src/components/groups/picture-viewer.tsx): full screen; it follows the visible area, so the note box
+   sits above the keyboard; the picture handles its own touches (swipe, pinch, pan), so the page under it stays still. */
+.gr-viewer { position: fixed; left: 0; right: 0; top: 0; height: 100dvh; z-index: 1000; display: flex; flex-direction: column; background: var(--paper); color: var(--body); overscroll-behavior: contain; }
+.gr-viewer:focus { outline: none; }
+.gr-viewer-top { flex: none; display: flex; flex-direction: column; gap: 4px; padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left)); border-bottom: 1px solid var(--rule); background: var(--card); }
+.gr-viewer-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.gr-viewer-row2 { font-family: var(--label); font-size: 14px; color: var(--muted); }
+.gr-viewer .gr-viewer-name { flex: 1; min-width: 0; margin: 0; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
+.gr-viewer-place { font-family: var(--label); font-size: 14px; color: var(--muted); white-space: nowrap; }
+.gr-viewer-btn { min-width: 44px; min-height: 44px; font: inherit; font-size: 20px; line-height: 1; border: 1px solid var(--rule); border-radius: 8px; background: transparent; color: var(--ink); cursor: pointer; }
+.gr-viewer-btn:disabled { opacity: 0.35; cursor: default; }
+.gr-viewer-btn:focus-visible, .gr-viewer-side:focus-visible, .gr-viewer-chip:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.gr-viewer-versions { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); }
+.gr-viewer-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; }
+.gr-viewer-stage { position: relative; flex: none; width: 100%; max-height: 56dvh; min-height: 200px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.gr-viewer-pic { width: 100%; height: 100%; display: grid; place-items: center; transform-origin: center center; will-change: transform; }
+.gr-viewer-pic .gr-pic { width: 100%; max-height: 100%; border-radius: 0; background: transparent; }
+.gr-viewer-pic .gr-pic img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
+.gr-viewer-empty { height: 100%; display: grid; place-content: center; text-align: center; gap: 4px; font-size: 18px; color: var(--ink); }
+.gr-viewer-empty p { margin: 0; }
+.gr-viewer-side { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 64px; font: inherit; font-size: 28px; border: 0; border-radius: 8px; background: color-mix(in srgb, var(--paper) 70%, transparent); color: var(--ink); cursor: pointer; }
+.gr-viewer-side[data-side='prev'] { left: 6px; }
+.gr-viewer-side[data-side='next'] { right: 6px; }
+.gr-viewer-side:disabled { display: none; }
+.gr-viewer-stage[data-zoomed='true'] .gr-viewer-side { display: none; }
+.gr-viewer-recipe { position: absolute; inset: 0; overflow-y: auto; touch-action: pan-y; padding: 10px 12px; background: var(--paper); font-size: 14px; display: flex; flex-direction: column; gap: 6px; user-select: text; -webkit-user-select: text; }
+.gr-viewer-notes { padding: 0 max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left)); }
+.gr-viewer-bar { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 8px max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); border-top: 1px solid var(--rule); background: var(--card); }
+.gr-viewer-kinds { gap: 6px; }
+.gr-viewer-chip { font: inherit; font-size: 14px; min-height: 44px; padding: 4px 12px; border: 1px solid var(--rule); border-radius: 999px; background: transparent; color: var(--ink); cursor: pointer; }
+.gr-viewer-chip[aria-checked='true'] { border-color: var(--ink); background: var(--btn); color: var(--btn-ink); }
+.gr-viewer-send { display: flex; gap: 8px; align-items: flex-end; }
+.gr-viewer-send .gr-field { flex: 1; min-width: 0; }
+.gr-viewer-send .gr-field textarea { min-height: 44px; }
+.gr-viewer-send .gr-line { margin: 0; font-size: 12px; color: var(--muted); }
