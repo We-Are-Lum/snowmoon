@@ -96,7 +96,7 @@ CHALLENGE.pictureEntries = false;
     ['src/app/challenge/remixes/page.tsx', /if \(!CHALLENGE\.public\) return \{ robots: \{ index: false, follow: false \} \};/],
     ['src/app/api/challenge/view/route.ts', /if \(!challengeVisibleTo\(fid\)\) return NextResponse\.json\(\{ error: 'Not found' \}, \{ status: 404 \}\);/],
     ['src/app/api/challenge/standing/route.ts', /if \(!challengeVisibleTo\(fid\)\) return NextResponse\.json\(\{ error: 'Not found' \}, \{ status: 404 \}\);/],
-    ['src/app/page.tsx', /\.\.\.\(CHALLENGE\.public \? \[\{ href: '\/challenge'/],
+    // The home row to /challenge is gone since the audit's redesign (2026-12-17): nothing on the home page to gate.
     ['src/app/references/designs/[id]/page.tsx', /const ch = CHALLENGE\.public \? await sheetChallenge\(/],
     ['src/app/references/designs/[id]/page.tsx', /posts=\{CHALLENGE\.public && CHALLENGE\.posts\}/],
     ['src/app/references/designs/[id]/page.tsx', /const inChallenge = d\.kind === 'character' && isChallengeCharacter\(d\.entity\) && remixingOpenNow\(\);[\s\S]*inChallenge\s*\? sameTexts\(CW\.shareTextOpen\(callName\)\)/],
