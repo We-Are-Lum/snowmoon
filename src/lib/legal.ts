@@ -68,8 +68,8 @@ export const LEGAL: {
   // groups-make-version (the site makes a group's pictures; Terms §8, Privacy §4 and §7): its merge day, 2026-12-13 (PT).
   // Part B publishing (#326; Terms §6h, Privacy §4): merged 2026-12-15 (PT). Part A's winner in Part B (#327; Terms §6h,
   // the take's licence and credit): merged 2026-12-15 (PT). The videos (#328; Terms §6f, §6h, Privacy §4): its merge day,
-  // 2026-12-16 (PT). Takes without videos (Terms §6f, Privacy §4 back to their earlier words): its merge day, 2026-12-16
-  // (PT); moves if the merge does.
+  // 2026-12-16 (PT). Takes without videos (Terms §6f, Privacy §4 back to their earlier words): merged 2026-12-16 (PT).
+  // The published storyboards list (#334; Terms §6h, Privacy §4): merged 2026-12-16 (PT).
   effective: '2026-12-16',
   // The owner said "Reread" on 2026-10-10 (words 3iuvyo, 1r2aajz), and on 2026-10-18 of the drafted
   // changes ("I've read the drafted Terms and Privacy changes and approve them: this is my 'reread'"),
@@ -234,7 +234,11 @@ export const LEGAL: {
     // 2026-12-16, owner's word for takes without videos (branch part-b-videos-only), typed in his session: "Put Terms §6f
     // … back to their words from before #328; my reread is those earlier words. §6h … stay[s] as [it is]." The words
     // before were 1bq6g3h.
-    terms: { words: '1buuw0b', on: '2026-12-16', by: 'FID 6786' },
+    // 2026-12-16, owner's reread for #334 (the "Published storyboards" list), typed in his session: "the texts and the new
+    // Terms §6h and Part B Privacy lines are fine as written; that's my reread." §6h: "…on its own page that anyone can
+    // watch; … and listed with your name and its first picture among the published storyboards on the Service." Recorded
+    // after the merge (the live check caught it). The words before were 1buuw0b.
+    terms: { words: '1bh6hxz', on: '2026-12-16', by: 'FID 6786' },
     // Plus one sentence the drafted list missed (Privacy §4, images): "your name (Farcaster name or wallet
     // address)", the owner's own words for tonight's publish (2026-10-18), so the page stays true for wallet accounts.
     // 2026-10-19, the owner's "Reread is done" for push 3, at these words: My picks in §4 (the owner's own sentence),
@@ -505,7 +509,9 @@ export const LEGAL: {
     // The words before were ee6rzg.
     // 2026-12-16, the same word of his: §4's take item back to its words from before #328; the Part B item stays. The
     // words before were 1x4g32g.
-    privacy: { words: '7tr4g7', on: '2026-12-16', by: 'FID 6786' },
+    // 2026-12-16, the same reread of his (#334): §4's Part B item reads "Anyone can watch it, … and find it listed with your
+    // name and its first picture among the published storyboards". The words before were 7tr4g7.
+    privacy: { words: 'jf6xw1', on: '2026-12-16', by: 'FID 6786' },
   },
 };
 
@@ -523,7 +529,7 @@ export const TERMS: LegalDoc = {
     { n: '6c', head: 'Support.', body: ['You can send money to the address on the Support page (a Splits account on Ethereum or Base) to support the We Are Lum team, who make the Service. It\'s a gift: it buys nothing on the Service, isn\'t an investment, can\'t be refunded and isn\'t tax-deductible (Lum LLC is not a charity). Send it only on the networks the page names; money sent on any other network may be lost. How it\'s shared out is public on Splits.'] },
     { n: '6d', head: 'Minpentai with your agent.', body: ['If we invite you, your agent can play Minpentai for you against the site\'s computer: start a match, see your side of the board (never the other side\'s while the match is on), try moves in a private sandbox, and send your moves. It sends the moves you choose, or, if you tell it how to play (a standing order), moves it chooses under it; you can also ask the site\'s computer to play a turn for you. Each turn\'s record says whether you, your agent or the site\'s computer chose it. When a match ends, its record is public: the board, every turn\'s moves, who chose them, and the model your agent said it runs (shown as self-reported; we don\'t check it). The record doesn\'t show your Farcaster name or ID, or your agent\'s name. Agent matches don\'t count toward one-on-one results. Most of Minpentai\'s rules are invented for this edition; the book edition\'s pieces are drawn from passages in the book.'] },
     { n: '6e', head: 'The remix challenge.', body: ['The challenge page sets out its dates, the characters, and what happens after. During the challenge, anyone signed in with a Farcaster, Lens or Bluesky account that passes the site\'s check for it may remix pictures of its characters; making sheets and styles stays by invitation. Entering the challenge is free and needs no purchase. A picture counts as an entry only once its maker submits it on the Service, with a link to their own post about it on Farcaster, Bluesky or Lens that links to its page, and only if it is a picture of a challenge character, remixed from one of that character\'s pictures on the challenge pages (a base or any remix, including your own; not made from scratch), made on the Service during the challenge by an account we invited or one that passed the site\'s check when it was published. Each person can submit one entry a day (Pacific time), for any character, and can withdraw any of them until entries close; a withdrawn entry still uses its day. Admins can make pictures, but theirs aren\'t entries. The backstory bounty runs on poidh (poidh.xyz). Its rules are in the bounty itself, and poidh\'s own terms cover entering it, choosing the winner and being paid. Submitting to it costs a small network fee on Base, paid to the network, not to us. How any other rewards are chosen is added to the challenge\'s rules before entries close. We may change or end the challenge, and the page will say so. After entries close, remixing its characters stays open under References, as set out above; those pictures aren\'t entries.'] },
-    // DRAFT (2026-12-17, branch home-links-storyboards), for Nate's reread: §6h's "on its own page that anyone with the link
+    // 2026-12-17 (branch home-links-storyboards), reread by Nate on 2026-12-16 (PT): §6h's "on its own page that anyone with the link
     // can watch" becomes "…that anyone can watch; … and listed with your name and its first picture among the published
     // storyboards on the Service" (the "Published storyboards" list). Ships with the list.
     // 2026-12-15 (branch publish-videos), reread by Nate on 2026-12-16: §6h adds the storyboard's video. §6f's video
@@ -581,7 +587,7 @@ export const PRIVACY: LegalDoc = {
           'If you use your free take in the Ephelion challenge: how much of it you have used, and when.',
           // Part B (Nate, 2026-12-11), reread by the owner on 2026-12-11 (docs/legal/part-b-draft.md).
           // 2026-12-15 (branch part-b-publish), reread by Nate on 2026-12-15: publishing in place of entering. Ships with it.
-          // DRAFT (2026-12-17, branch home-links-storyboards), for Nate's reread: "Anyone with its link can watch it" becomes
+          // 2026-12-17 (branch home-links-storyboards), reread by Nate on 2026-12-16 (PT): "Anyone with its link can watch it" becomes
           // "Anyone can watch it, … and find it listed with your name and its first picture among the published storyboards".
           // 2026-12-15 (branch publish-videos), reread by Nate on 2026-12-16: "and download its video, with the take's words and
           // your name," and "and its video is deleted".
