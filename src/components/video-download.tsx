@@ -13,7 +13,8 @@ import { VIDEO_WORDS as W } from '~/lib/voice/video-wording';
  *   file is served as a download there); on a phone whose share sheet takes a file, "Save or share the video" hands it
  *   to the sheet (Photos, or a post), with the plain download under it; anywhere else, "Download the video". The file
  *   is served with Content-Disposition: attachment, so a tap downloads it where the browser allows.
- * - Not made after a few minutes: "The video couldn't be made." and, for its maker, "Try again".
+ * - Not made after 5 minutes 10 seconds (just over the server's limit): "The video couldn't be made." and, for its
+ *   maker, "Try again".
  * `ownerOnly`: shown only to its maker (the storyboard's public page); the board is its maker's already.
  */
 type State = 'asking' | 'making' | 'ready' | 'stuck' | 'gone' | 'hidden';
@@ -51,8 +52,9 @@ export function VideoDownload({ kind, id, buttonClass, note, ownerOnly = false, 
         return setState('ready');
       }
       tries++;
-      // About three minutes of asking, then its maker can ask for it to be made again.
-      if (tries >= 36) return setState('stuck');
+      // Just over the server's 5-minute limit (maxDuration 300 on the routes that make a video; Nate, 2026-12-16): 62
+      // asks, 5 s apart, so a slow video is never shown as failed, and made twice, while it is still being made.
+      if (tries >= 62) return setState('stuck');
       setState('making');
       setTimeout(() => void ask(), 5000);
     };

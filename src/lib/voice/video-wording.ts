@@ -19,7 +19,7 @@ export const VIDEO_CREDIT = {
 export const VIDEO_WORDS = {
   download: 'Download the video',
   making: 'The video is being made. It’s ready in a minute or two.',
-  // The big button (Nate, 2026-12-16): DRAFT, for his reread.
+  // The big button (Nate, 2026-12-16): reread by Nate on 2026-12-16 ("the texts are fine as written").
   makingButton: 'Making your video…',
   wait: 'Usually under a minute. You can stay here or come back.',
   share: 'Save or share the video',
