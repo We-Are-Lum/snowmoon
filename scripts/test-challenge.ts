@@ -1648,9 +1648,9 @@ check('as committed, CHALLENGE.entries, posts and openSheets are on (owner\'s re
   check('b the menu\'s challenge item comes first, above everything else (owner, 2026-12-06)', navItems(1, 0)[0]?.key === 'challenge');
   const home = read('src/app/page.tsx');
   // Since the audit's redesign (Nate, 2026-12-17): the closed remix challenge's row is gone from the home page; a
-  // "Challenges" row to /challenges (what's open now, and past ones) takes its place, marked Draft wording.
-  const homeRow = (src: string) => !/href: '\/challenge',/.test(src) && /\{ href: '\/challenges', name: 'Challenges', what: 'What’s open now, and past ones', meta: '→', draft: true \}/.test(src) && /\{r\.draft && <span className="as-draft ic-draftline">\{MW\.draft\}<\/span>\}/.test(src);
-  check('b the home page no longer links the closed remix challenge; its "Challenges" row goes to /challenges, marked Draft wording', homeRow(home) && CW.draftShort === 'Draft wording');
+  // "Challenges" row to /challenges (what's open now, and past ones) takes its place (reread 2026-12-17).
+  const homeRow = (src: string) => !/href: '\/challenge',/.test(src) && /\{ href: '\/challenges', name: 'Challenges', what: 'What’s open now, and past ones', meta: '→' \}/.test(src);
+  check('b the home page no longer links the closed remix challenge; its "Challenges" row goes to /challenges (reread 2026-12-17)', homeRow(home));
   proof('b a home page still linking /challenge is caught', !homeRow(home.replace("{ href: '/challenges',", "{ href: '/challenge', name: 'x' },\n    { href: '/challenges',")));
   // c. Below 0.7: said up front, in the owner's words; the refusal beside Generate, scrolled into view; no new lookup.
   // Widened to Lens and Bluesky (owner, 2026-11-05 evening, via the accounts session; DRAFT wording, no threshold).

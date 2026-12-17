@@ -11,7 +11,7 @@ export function HomeNowOpen({ open }: { open: OpenNow[] }) {
     <section className="home-card home-open" aria-labelledby="home-open-head" data-slot="now-open">
       <div className="home-card-head">
         <h2 id="home-open-head">
-          {W.nowOpen} <span className="as-draft ic-draftline">{W.draft}</span>
+          {W.nowOpen}
         </h2>
       </div>
       {open.map((o) => (

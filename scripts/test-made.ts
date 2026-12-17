@@ -53,7 +53,7 @@ check('made: storyboards come from the published list (live only)', /listPublish
 const page = read('src/app/made/page.tsx');
 check('made: the filter is links (each kind its own address), "All" first, the current one marked', /href=\{hrefFor\(null\)\}/.test(page) && /aria-current=\{kind === k \? 'page' : undefined\}/.test(page));
 check('made: no counts on the page', !/\.length\} /.test(page) && !/count/i.test(page.replace(/\/\*[\s\S]*?\*\//g, '')));
-check('made: its words are marked DRAFT', /W\.draft/.test(page) && MADE_WORDS.draft === 'Draft wording');
+check('made: its words were reread (2026-12-17): no "Draft wording" mark on /made, Now open or Just made', !/W\.draft|MW\.draft/.test(page + read('src/components/home-now-open.tsx') + read('src/app/page.tsx').replace('{r.draft && <span className="as-draft ic-draftline">{MW.draft}</span>}', '')));
 const list = read('src/components/made-list.tsx');
 check('made: every tile has its AI label (it opens the recipe sheet) and links its own page', /<AiLabel kind="image" text=\{m\.label\} view=\{m\.view\} \/>/.test(list) && /href=\{m\.href\}/.test(list));
 check('made: every recipe sheet says AI-generated and not by the author', [MADE_WORDS.sheet.storyboardWhose('x'), MADE_WORDS.sheet.takeWhose('x'), MADE_WORDS.sheet.sceneWhose('T', 'x')].every((w) => /\bAI[- ]generated\b/i.test(w) && /not by the author/i.test(w)));
@@ -61,7 +61,7 @@ check('made: every recipe sheet says AI-generated and not by the author', [MADE_
 // Home.
 const home = read('src/app/page.tsx');
 check('home: "Now open" first, then "Just made" from everything made, with "Everything made →" to /made', /<HomeNowOpen open=\{open\} \/>\s*\{feedCard\}/.test(home) && /listMade\(sql, \{ limit: 6 \}\)/.test(home) && /<Link href="\/made" className="home-more"/.test(home));
-check('home: the closed remix challenge row is gone; "Everything made" and "Challenges" rows are there, DRAFT', !/CW\.homeLine/.test(home) && /href: '\/made', name: MW\.title/.test(home) && /href: '\/challenges', name: 'Challenges'/.test(home));
+check('home: the closed remix challenge row is gone; "Everything made" and "Challenges" rows are there', !/CW\.homeLine/.test(home) && /href: '\/made', name: MW\.title/.test(home) && /href: '\/challenges', name: 'Challenges'/.test(home));
 check('home: no remix challenge poster any more', !/POSTER/.test(home));
 
 // Legal (DRAFT for Nate's reread).
@@ -72,7 +72,7 @@ check('legal: Terms §6f says an entered take is listed with its name and pictur
 check('legal: Terms §6h says a published storyboard is listed among everything made too', /among the published storyboards and everything made on the Service\./.test(t6h));
 check('legal: Privacy says the take is listed until it is taken down', /These are public, and the take is listed with your name and its picture among everything made on the Service, until you take the take down\./.test(p4));
 check('legal: Privacy no longer says "Until entries close, the closed model by OpenAI is chosen", and says the open model is chosen', !/Until entries close, the closed model/.test(p4) && /The open model is chosen to start with; you can change it before you make the picture\./.test(p4));
-check('legal: each changed line is marked DRAFT in the source, for Nate\'s reread', (read('src/lib/legal.ts').match(/DRAFT \(2026-12-17, branch home-made-redesign\)/g) ?? []).length === 5);
+check('legal: each changed line is recorded as reread by Nate (2026-12-17), none left DRAFT', (read('src/lib/legal.ts').match(/2026-12-17 \(branch home-made-redesign\), reread by Nate on 2026-12-17/g) ?? []).length === 5 && !/DRAFT \(2026-12-17, branch home-made-redesign\)/.test(read('src/lib/legal.ts')));
 
 console.log(`\n${passed} passed, ${failures.length} failed`);
 if (failures.length) process.exit(1);

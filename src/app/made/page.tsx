@@ -8,7 +8,7 @@ import { MadeList } from '~/components/made-list';
 /**
  * "Everything made", /made (the audit's redesign, Nate 2026-12-17): everything people made here that is already public on
  * its own page, newest first, with a filter by kind (links, so it works without JavaScript and each filter has its own
- * address). Only time orders it (P5); no counts. "Show older" goes on from the last one shown. DRAFT wording.
+ * address). Only time orders it (P5); no counts. "Show older" goes on from the last one shown. Words reread by Nate on 2026-12-17.
  */
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: W.title, description: W.lead };
@@ -31,7 +31,7 @@ export default async function MadePage({ searchParams }: { searchParams: Promise
     <div className="page prose made-page" data-page="made">
       <h1>{W.title}</h1>
       <p className="made-lead">
-        {W.lead} <span className="as-draft ic-draftline">{W.draft}</span>
+        {W.lead}
       </p>
       <nav className="made-filter" aria-label={W.filterLabel}>
         <Link href={hrefFor(null)} className="made-chip" aria-current={kind === null ? 'page' : undefined} data-kind="all">

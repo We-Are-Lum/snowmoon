@@ -69,8 +69,9 @@ export const LEGAL: {
   // Part B publishing (#326; Terms §6h, Privacy §4): merged 2026-12-15 (PT). Part A's winner in Part B (#327; Terms §6h,
   // the take's licence and credit): merged 2026-12-15 (PT). The videos (#328; Terms §6f, §6h, Privacy §4): its merge day,
   // 2026-12-16 (PT). Takes without videos (Terms §6f, Privacy §4 back to their earlier words): merged 2026-12-16 (PT).
-  // The published storyboards list (#334; Terms §6h, Privacy §4): merged 2026-12-16 (PT).
-  effective: '2026-12-16',
+  // The published storyboards list (#334; Terms §6h, Privacy §4): merged 2026-12-16 (PT). Everything made (#337; Terms
+  // §6f, §6h, Privacy §4): its merge day, 2026-12-17 (PT); moves if the merge does.
+  effective: '2026-12-17',
   // The owner said "Reread" on 2026-10-10 (words 3iuvyo, 1r2aajz), and on 2026-10-18 of the drafted
   // changes ("I've read the drafted Terms and Privacy changes and approve them: this is my 'reread'"),
   // covering both pages at these words.
@@ -238,7 +239,11 @@ export const LEGAL: {
     // Terms §6h and Part B Privacy lines are fine as written; that's my reread." §6h: "…on its own page that anyone can
     // watch; … and listed with your name and its first picture among the published storyboards on the Service." Recorded
     // after the merge (the live check caught it). The words before were 1buuw0b.
-    terms: { words: '1bh6hxz', on: '2026-12-16', by: 'FID 6786' },
+    // 2026-12-17, owner's reread for #337 (Everything made), typed in his session: "the on-screen texts and all five legal
+    // lines (Terms §6f and §6h, and the Privacy items for takes, Part B and the remix challenge) are fine as written."
+    // §6f: an entered take is "listed with your name and its picture among everything made on the Service"; §6h: "among
+    // the published storyboards and everything made on the Service". The words before were 1bh6hxz.
+    terms: { words: '1xilewa', on: '2026-12-17', by: 'FID 6786' },
     // Plus one sentence the drafted list missed (Privacy §4, images): "your name (Farcaster name or wallet
     // address)", the owner's own words for tonight's publish (2026-10-18), so the page stays true for wallet accounts.
     // 2026-10-19, the owner's "Reread is done" for push 3, at these words: My picks in §4 (the owner's own sentence),
@@ -511,7 +516,10 @@ export const LEGAL: {
     // words before were 1x4g32g.
     // 2026-12-16, the same reread of his (#334): §4's Part B item reads "Anyone can watch it, … and find it listed with your
     // name and its first picture among the published storyboards". The words before were 7tr4g7.
-    privacy: { words: 'jf6xw1', on: '2026-12-16', by: 'FID 6786' },
+    // 2026-12-17, the same reread of his (#337): §4's take item ("and the take is listed … among everything made on the
+    // Service"), its Part B item ("… and everything made on the Service") and its remix challenge item ("The open model
+    // is chosen to start with; …"). The words before were jf6xw1.
+    privacy: { words: '1l4jp9c', on: '2026-12-17', by: 'FID 6786' },
   },
 };
 
@@ -536,7 +544,7 @@ export const TERMS: LegalDoc = {
     // sentence was taken out again on 2026-12-16 (branch part-b-videos-only, Nate: "videos only for published Part B
     // storyboards"), back to its words from before #328; his reread is those earlier words. Formerly: §6f and §6h add each one's video ("We also make a video
     // of it, … and goes when you take the take down / unpublish it."). Ships with the videos.
-    // DRAFT (2026-12-17, branch home-made-redesign), for Nate's reread: "An entered take is public and credited to you
+    // 2026-12-17 (branch home-made-redesign), reread by Nate on 2026-12-17: "An entered take is public and credited to you
     // (section 5), with its picture" adds ", and listed with your name and its picture among everything made on the
     // Service" (the new /made page and the home page's "Just made"). Ships with them.
     { n: '6f', head: 'The Ephelion challenge.', body: ['The challenge page sets out its speeches, when entries close and what happens after. Anyone signed in can enter. If your account, or an account linked to it, passes the site\'s check, your first take is free: its conversion and a few redone sentences, once per person, as the recording page says; a conversion that fails doesn\'t count. Otherwise, or to try again, you buy extra generations (section 6a). An entered take is public and credited to you (section 5), with its picture, and listed with your name and its picture among everything made on the Service; you can have one live take of each speech, enter another in its place, and take it down at any time. Each account can make one free picture of its own scene; one that\'s refused or doesn\'t come back doesn\'t count. We may change or end the challenge, and the page will say so.'] },
@@ -546,7 +554,7 @@ export const TERMS: LegalDoc = {
     // storyboard for each speech, enter another in its place, or withdraw it, at any time while entries are open. The
     // challenge page says when entries close and what happens after." becomes "You can publish one storyboard for each
     // speech, … or unpublish it, at any time." Ships with publishing.
-    // DRAFT (2026-12-17, branch home-made-redesign), for Nate's reread: "among the published storyboards on the Service"
+    // 2026-12-17 (branch home-made-redesign), reread by Nate on 2026-12-17: "among the published storyboards on the Service"
     // becomes "among the published storyboards and everything made on the Service" (/made lists them too).
     { n: '6h', head: 'Part B: storyboards.', body: ['In Part B of the Ephelion challenge you set ready-made pictures to a take the team has chosen: you choose the pictures, their order and when each starts and ends. The pictures are made with AI for this edition; the take is its performer\'s, published here under GPL-3.0 (section 5) and credited to them. Taking part is free. You can publish one storyboard for each speech, on its own page that anyone can watch; it is public and credited to you (section 5), and listed with your name and its first picture among the published storyboards and everything made on the Service. You can publish another in its place, at a new link, or unpublish it, at any time. We also make a video of it, with the take\'s words as subtitles and a credit, for you to download and share; it is public while the storyboard is, and goes when you unpublish it. We may change or end Part B, and the page will say so.'] },
     { n: 7, head: 'Hiding and removal.', body: ['Nothing on the Service is official or canonical. We may hide content that breaks these Terms. Admins may also hide the images the project made itself, its starting points, for any reason. Admins may also add or replace a picture the project made for a chapter; the new one shows who made it and when, and an earlier one is kept and can be shown again. A new one may use pictures people have published here as references, and names who made them. You may hide your own work yourself where the Service offers "Hide", or ask us to hide it, at any time. A post you add to a version\'s page must be one that links there; you or a moderator can remove it, and we remove a post on its writer\'s request. How this works is set out in our removal policy, linked from About. Admins (the site\'s owner and people the owner names) may pick which image shows first for a moment of the book or a glossary item; it is labelled with who picked it, and you can switch to the most liked, the newest or the images you liked, and every other image stays one tap away.'] },
@@ -580,7 +588,7 @@ export const PRIVACY: LegalDoc = {
           'If your Lens or Bluesky account is linked to your Farcaster account, or your Bluesky account to your Lens account (you linked them while signed in with both): which is linked to which, and when it was linked or unlinked. While linked, signing in with it is signing in as that account. You can unlink it on your You page. An account you unlink can be linked to a different account only after 30 days.',
           'Images you publish, with their prompt, your name (Farcaster name, wallet address, Lens username or Bluesky handle) and the record of how they were made. These are public. If a closed model drew words you put in quotation marks, the record also lists each phrase, as the book\'s, with where it is, or as your own, and the words its maker read in the picture.',
           'Character sheets you publish, with their text, their views, your name and the record of how each view was made. These are public.',
-          // DRAFT (2026-12-17, branch home-made-redesign), for Nate's reread: "Until entries close, the closed model by OpenAI
+          // 2026-12-17 (branch home-made-redesign), reread by Nate on 2026-12-17: "Until entries close, the closed model by OpenAI
           // is chosen to start with if you can use it; you can change it …" becomes what the site does today, since entries
           // closed (src/lib/challenge/models.ts, challengeDefaultModel): "The open model is chosen to start with; you can
           // change it before you make the picture."
@@ -591,7 +599,7 @@ export const PRIVACY: LegalDoc = {
           'Speeches you record: each converted speech, in the character\'s voice, kept as your draft as soon as it comes back, until you remove it or publish it, with its recipe (the voice, the model, its settings, a fingerprint of your recording, and the words of your take as transcribed, with any corrections you make to them, and, for a passage, which sentences you recorded). Never your recording. You can remove a draft you haven\'t published; it is deleted, audio and all.',
           // 2026-12-16 (branch part-b-videos-only): takes no longer get videos (Nate, 2026-12-16), so this item is back to its
           // words from before #328; his reread is those earlier words.
-          // DRAFT (2026-12-17, branch home-made-redesign), for Nate's reread: "These are public until you take the take down."
+          // 2026-12-17 (branch home-made-redesign), reread by Nate on 2026-12-17: "These are public until you take the take down."
           // becomes "These are public, and the take is listed with your name and its picture among everything made on the
           // Service, until you take the take down."
           'If you enter a take in the Ephelion challenge: the converted speech, with your name, the speech (or the passage of it you recorded), the voice, the words of your take as transcribed (with any corrections), and its picture: a ready-made picture of Lord Ephelion (an approved one or a ready-made scene) or the one you described, with its labels, credit and recipe. These are public, and the take is listed with your name and its picture among everything made on the Service, until you take the take down. Never your recording.',
@@ -603,7 +611,7 @@ export const PRIVACY: LegalDoc = {
           // "Anyone can watch it, … and find it listed with your name and its first picture among the published storyboards".
           // 2026-12-15 (branch publish-videos), reread by Nate on 2026-12-16: "and download its video, with the take's words and
           // your name," and "and its video is deleted".
-          // DRAFT (2026-12-17, branch home-made-redesign), for Nate's reread: "among the published storyboards" becomes "among
+          // 2026-12-17 (branch home-made-redesign), reread by Nate on 2026-12-17: "among the published storyboards" becomes "among
           // the published storyboards and everything made on the Service".
           'If you take part in Part B of the Ephelion challenge: each storyboard you save (the scene, the pictures you chose, in order, and when each starts and ends), and any you entered before entering closed, with when; an entry you withdrew is kept, marked withdrawn. These are not public. If you publish one: the version you published, your name and when. Anyone can watch it, with the take and each picture\'s recipe, and find it listed with your name and its first picture among the published storyboards and everything made on the Service, and download its video, with the take\'s words and your name, until you unpublish it; an unpublished one is kept, marked unpublished, and no longer shown, and its video is deleted.',
           'If you buy an extra generation or another conversion in the Ephelion challenge: what you bought, when, the wallet it was charged to, and how much of it you have used. With a Lens or Bluesky account, the wallet you paid with is kept with your purchase.',

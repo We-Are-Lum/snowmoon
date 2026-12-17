@@ -45,7 +45,7 @@ export default async function Home() {
       <div className="home-card-head">
         <h2 id="home-feed-head">
           <span className="home-dot" aria-hidden="true" />
-          {MW.justMade} <span className="as-draft ic-draftline">{MW.draft}</span>
+          {MW.justMade}
         </h2>
       </div>
       {made === null ? (
@@ -72,9 +72,9 @@ export default async function Home() {
   // The same order as the menu (owner, 2026-10-29): Adaptations, References, Minpentai, the Assistant.
   const more = [
     // The audit's redesign (Nate, 2026-12-17): the closed remix challenge's row gives way to "Everything made" and
-    // "Challenges" (what's open now, and past ones). DRAFT wording.
-    { href: '/made', name: MW.title, what: 'Storyboards, takes, pictures, remixes and scenes, newest first', meta: '→', draft: true },
-    { href: '/challenges', name: 'Challenges', what: 'What’s open now, and past ones', meta: '→', draft: true },
+    // "Challenges" (what's open now, and past ones). Reread by Nate on 2026-12-17.
+    { href: '/made', name: MW.title, what: 'Storyboards, takes, pictures, remixes and scenes, newest first', meta: '→' },
+    { href: '/challenges', name: 'Challenges', what: 'What’s open now, and past ones', meta: '→' },
     // Model-drafted (coding agent, 2026-10-18), for the owner.
     { href: '/adaptations', name: 'Adaptations', what: 'Scenes made from the book: watch them, and remix a shot', meta: 'Watch · remix →' },
     { href: '/references', name: 'References', what: 'Images readers made for passages, each with how it was made', meta: '→' },

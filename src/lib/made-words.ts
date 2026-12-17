@@ -1,7 +1,7 @@
 /**
  * The words of "Everything made" (/made), the home page's "Now open" card and its "Just made" (the audit's redesign,
- * Nate 2026-12-17). DRAFT: drafted by the coding agent (Claude, a closed model by Anthropic) for Nate's reread; nothing
- * here is reread yet. No client-only or server-only imports, so both sides can read it.
+ * Nate 2026-12-17). Drafted by the coding agent (Claude, a closed model by Anthropic); reread by Nate on 2026-12-17
+ * ("the on-screen texts … are fine as written"), so no "Draft wording" mark is shown. No client-only or server-only imports, so both sides can read it.
  */
 export type MadeKind = 'storyboard' | 'take' | 'picture' | 'remix' | 'adaptation';
 
