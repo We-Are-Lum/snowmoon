@@ -2,6 +2,7 @@ import { PART_B } from './voice/part-b';
 import { PART_B_BOUNTY, PART_B_WORDS, PUBLISHED_LIST, partBBountyOpen } from './voice/part-b-words';
 import { PART_B_SHARE } from './voice/part-b-share';
 import type { RecipeView } from './recipe-view';
+import { EDITION_MAKER } from './ai-declared';
 
 /**
  * The home page's "Now open" card (the audit's redesign, Nate 2026-12-17): whatever is open now, by date, the way the menu
@@ -26,7 +27,7 @@ export function openNow(now: Date = new Date()): OpenNow[] {
       title: PART_B_SHARE.title,
       line: PART_B_WORDS.line,
       when: PART_B_BOUNTY.closes,
-      picture: { src: PART_B_SHARE.open.embed, alt: PART_B_SHARE.alt, width: PART_B_SHARE.size.embed.width, height: PART_B_SHARE.size.embed.height, label: 'AI pictures · Part B',
+      picture: { src: PART_B_SHARE.open.embed, alt: PART_B_SHARE.alt, width: PART_B_SHARE.size.embed.width, height: PART_B_SHARE.size.embed.height, label: `AI pictures · by ${EDITION_MAKER}`,
         view: {
           file: '',
           github: PART_B_SHARE.recipe,
