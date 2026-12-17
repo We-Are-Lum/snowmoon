@@ -199,8 +199,9 @@ const sharpPng = async () => (await import('sharp')).default({ create: { width: 
       check('E. ... Privacy §3 carries the edited words, as Nate reread it on 2026-11-26 (the reread record matches these words)', p3.includes('a speech you record, and its words if you edit them, until you remove them or record again, or your browser clears them (the recording is sent to us only to be converted, and we keep only its fingerprint, never the recording; words you edit are never sent)') && (LEGAL.ownerReread.privacy?.words === legalKey(PRIVACY) ? LEGAL.ownerReread.privacy.on >= '2026-11-26' : draftNote(`Privacy ${legalKey(PRIVACY)}`)));
     }
     // Its one storyboard link is Part B's, shown only while Part B is open to everyone signed in (Nate, 2026-12-13).
-    const landCode = land.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
-    check('E. the landing asks the gated status route, draws the not-found for anyone it doesn\'t let in, and links no storyboard but Part B, only while PART_B.open', /authFetch\('\/api\/voice\/status'/.test(land) && /status === 'none'\) return <>\{fallback\}<\/>/.test(land) && !/storyboard/i.test(landCode.replace(/\{PART_B\.open && \(\s*<p className="eph-under" data-slot="part-b-link">[\s\S]*?<Link href="\/storyboard\/part-b">[\s\S]*?<\/p>\s*\)\}/, '')));
+    // And the published storyboards' list (2026-12-17), under the same switch.
+    const landCode = land.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '').replace("import { PublishedStoryboards } from '~/components/published-storyboards';", '').replace('{PART_B.open && <PublishedStoryboards className="eph-pbl" />}', '');
+    check('E. the landing asks the gated status route, draws the not-found for anyone it doesn\'t let in, and links no storyboard but Part B (its link and its published list), only while PART_B.open', /authFetch\('\/api\/voice\/status'/.test(land) && /status === 'none'\) return <>\{fallback\}<\/>/.test(land) && !/storyboard/i.test(landCode.replace(/\{PART_B\.open && \(\s*<p className="eph-under" data-slot="part-b-link">[\s\S]*?<Link href="\/storyboard\/part-b">[\s\S]*?<\/p>\s*\)\}/, '')));
     check('E. ... two equal buttons on one line each ("Record your own", "Listen to his speeches"), a card per speech with its own "Record your own" at step 2', /\.eph-two \{ display: grid; grid-template-columns: 1fr 1fr;/.test(landCss) && /white-space: nowrap/.test(landCss) && /status\.speeches\.map\(\(s\) =>/.test(land) && /\/ephelion\/record\?speech=\$\{encodeURIComponent\(s\.id\)\}/.test(land));
     check('E. ... two panes from 760 px of page (Nate, 2026-11-26: the 1440 screen with the assistant panel open), by container query, not the window', /\.eph-wrap \{ container: page \/ inline-size; \}/.test(landCss) && /@container page \(min-width: 760px\) \{\s*\.eph \{ flex-direction: row;/.test(landCss) && /@container page \(min-width: 1100px\)/.test(landCss) && !/@media/.test(landCss));
     check('E. ... its sign-in uses the full size, styled by the site (menu-signin)', /<SignInChoices note=\{false\} wallet=/.test(si) && !/size="small"/.test(si));
@@ -2001,6 +2002,24 @@ for (const id of Object.values(VOICE.models)) {
       const VP = await import('../src/lib/voice/video-plan');
       const PS = await import('../src/lib/voice/public-store');
       const pin = await V.partBVideoInput(sql, again.id);
+      {
+        // Home's "Just made" (2026-12-17): a no-passage image that isn't a remix picture links its own /image page, never
+        // /challenge/p/<id> (which knows remix pictures only).
+        const NP = await import('../src/lib/images/no-passage');
+        const home = readFileSync(path.join(ROOT, 'src/app/page.tsx'), 'utf8');
+        check('HOME. a remix picture links its challenge page; any other no-passage image its own /image page', NP.noPassageHref('x', 'bai') === '/challenge/p/x' && NP.noPassageHref('x', null) === null && /noPassageHref\(im\.versionId, im\.challengeCharacter\) : null\) \?\? `\/image\/\$\{im\.versionId\}`/.test(home));
+      }
+      // "Published storyboards" (Nate, 2026-12-17): live published ones only, newest first, each with its first picture,
+      // speech and maker, filterable by speech; public.
+      {
+        const listed = await S.listPublishedPartB(sql);
+        const one = listed.find((x) => x.id === again.id);
+        check('PB. published list: the live one with its page, first picture (AI), speech and maker; an unpublished one is not listed', !!one && one.href === `/ephelion/storyboard/${again.id}` && !!one.picture && one.title === 'The last five years' && one.speechId === 'last-five-years-v3' && !listed.some((x) => x.id === p3.id), JSON.stringify(listed));
+        check('PB. published list: newest first, and by speech (another speech lists none of these)', listed.every((x, i) => i === 0 || x.publishedAt <= listed[i - 1].publishedAt) && (await S.listPublishedPartB(sql, { speech: 'doing-fine-v2' })).every((x) => x.speechId === 'doing-fine-v2') && (await S.listPublishedPartB(sql, { speech: 'last-five-years-v3' })).some((x) => x.id === again.id));
+        const lr2 = await (await route('part-b/published')).GET(new Request('http://localhost/api/voice/part-b/published'));
+        const lj = (await lr2.json()) as { items: { id: string }[]; speeches: { id: string }[] };
+        check('PB. published list: its route is public (signed out) and offers the speeches to filter by', lr2.status === 200 && lj.items.some((x) => x.id === again.id) && lj.speeches.some((x) => x.id === 'last-five-years-v3'));
+      }
       const stray = `takes/${takeId}/video-${'a'.repeat(64)}.mp4`;
       // Videos made after the fact (2026-12-16), storyboards only: /admin/videos lists the published storyboards; one
       // already made is never made again; take video files left are counted and removed; the route is for admins only.
@@ -2022,6 +2041,7 @@ for (const id of Object.values(VOICE.models)) {
       check('PB. video: a take gone takes the videos of the Part B storyboards made on it (and any take video file) with it', !(await PS.headPublic(VP.videoKey(pin!))) && !(await PS.headPublic(stray)));
     }
     await sql`update studio.voice_publications set hidden_at = now(), hidden_by = ${GARANCE}, hidden_role = 'moderator' where id = ${takeId}`;
+    check('PB. ... and takes them off the published list', !(await S.listPublishedPartB(sql)).some((x) => x.id === again.id));
     check('PB. a hidden take takes its published storyboards\' pages down too', (await S.publishedPartB(sql, again.id)) === null);
     await sql`update studio.voice_publications set hidden_at = null, hidden_by = null, hidden_role = null where id = ${takeId}`;
   }

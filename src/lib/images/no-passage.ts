@@ -10,6 +10,14 @@ export const NO_PASSAGE = {
   page: (versionId: string) => `/challenge/p/${versionId}`,
 } as const;
 
+/**
+ * Where an image with no passage links beyond its own /image page (2026-12-17): a remix challenge picture (it has a
+ * challenge character) to its challenge page; any other (an image made for no passage, such as Lord Ephelion's pictures
+ * since December) has no other page, so null. Before this, every no-passage image was sent to /challenge/p/<id>, which
+ * answers "not found" for those that aren't remix pictures.
+ */
+export const noPassageHref = (versionId: string, challengeCharacter: string | null | undefined) => (challengeCharacter ? NO_PASSAGE.page(versionId) : null);
+
 /** "Chapter 4" or, with no passage, "Remix challenge". */
 export const chapterLabel = (chapter: number | null) => (chapter === null ? NO_PASSAGE.label : `Chapter ${chapter}`);
 

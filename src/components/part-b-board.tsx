@@ -7,6 +7,7 @@ import { authFetch, useAnySignIn, webNameProof } from '~/lib/client-auth';
 import { ShareTake } from '~/components/part-a';
 import { VideoDownload } from '~/components/video-download';
 import { PartBBountyBox } from '~/components/part-b-bounty';
+import { PublishedStoryboards } from '~/components/published-storyboards';
 import { VIDEO_WORDS } from '~/lib/voice/video-wording';
 import { sentenceAt, snapToWordEnd, stepCut, type Timeline } from '~/lib/voice/board';
 import { emptySlots, movePick, placementAt, toggleCut, type Placement } from '~/lib/voice/part-b';
@@ -69,6 +70,7 @@ function PartBSignIn() {
       <h1>Set pictures to the words</h1>
       <p className="pb-small">{PART_B_WORDS.signIn}</p>
       <SignInChoices note={false} wallet={auth.kind === 'signed-out' && !auth.inApp} />
+      <PublishedStoryboards />
     </main>
   );
 }
@@ -220,6 +222,8 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
           </div>
         ))}
       </div>
+      {/* Everyone's published storyboards (Nate, 2026-12-17), under the speeches. */}
+      <PublishedStoryboards />
     </section>
   );
   const header = (
