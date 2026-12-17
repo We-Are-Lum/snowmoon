@@ -2290,7 +2290,7 @@ async function checkChallengeLanding() {
       {
         const { CHALLENGE_WORDING: CW } = await import('../src/lib/challenge/wording');
         const items = (await page.locator('.ch-rules li').allTextContents()).map((t) => t.trim());
-        if (items.join('|') !== [...CW.rules(), CW.adminsLine].join('|')) fail(`/challenge/rules ${tag}: the rules read ${items.join(' | ')}`);
+        if (items.join('|') !== (phase() === 'closed' ? [...CW.rulesClosed(), CW.adminsLineClosed] : [...CW.rules(), CW.adminsLine]).join('|')) fail(`/challenge/rules ${tag}: the rules read ${items.join(' | ')}`);
         if (/no prize for now/i.test((await page.locator('.ch-rules-page').textContent()) ?? '')) fail(`/challenge/rules ${tag}: it still says "no prize for now"`);
         const main = await page.locator('.ch-rules-main').boundingBox();
         const side = await page.locator('.ch-rules-side').boundingBox();
@@ -2377,7 +2377,7 @@ async function checkChallengeLanding() {
           if (!ok) fail(`/challenge/zei ${tag}: the parts aren't in order (${JSON.stringify(o)})`);
         }
         const words = await page.locator('.chc-make').evaluate((e) => ({ h2: e.querySelector('h2')?.textContent?.trim(), line: e.querySelector('.chc-make-line')?.textContent?.trim(), h3: [...e.querySelectorAll('h3')].map((h) => h.textContent?.trim()).join('|'), lines: [...e.querySelectorAll('.chc-choice-line')].map((h) => h.textContent?.trim()).join('|') }));
-        const want = { h2: 'Make your own Zei', line: 'Start from a picture, describe what to change, then publish and post it.', h3: 'Start from a base|Start from someone’s remix', lines: 'Zei’s starting looks.|Build on what others made. They’re credited.' };
+        const want = { h2: 'Make your own Zei', line: phase() === 'closed' ? (await import('../src/lib/challenge/wording')).CHALLENGE_WORDING.makeLineClosed() : 'Start from a picture, describe what to change, then publish and post it.', h3: 'Start from a base|Start from someone’s remix', lines: 'Zei’s starting looks.|Build on what others made. They’re credited.' };
         if (JSON.stringify(words) !== JSON.stringify(want)) fail(`/challenge/zei ${tag}: "Make your own" reads ${JSON.stringify(words)}`);
         if (await page.locator('a.chc-remix').count()) fail(`/challenge/zei ${tag}: the old "Remix Zei" button is still there`);
       }
@@ -2387,7 +2387,7 @@ async function checkChallengeLanding() {
       // As many as Zei's configured bases (R.baseCountOf), each one of Zei's sheets, none twice.
       if (!baseIds.length || new Set(baseIds).size !== baseIds.length || !baseIds.every((id) => FX.sheets.zei.includes(id))) fail(`/challenge/zei ${tag}: the starting pictures read ${baseIds.join()}, not Zei's bases (from ${FX.sheets.zei.join()})`);
       const baseThis = await page.locator('.ch-char-bases a[data-slot="remix-this"]').evaluateAll((els) => els.map((e) => `${e.getAttribute('href')}|${(e.textContent ?? '').trim()}`));
-      if (baseThis.length !== baseIds.length || !baseThis.every((x) => FX.sheets.zei.some((id) => x === `/challenge/make?from=${id}|Remix this`))) fail(`/challenge/zei ${tag}: a base's "Remix this" doesn't open its remix screen (${baseThis.join()})`);
+      if (baseThis.length !== baseIds.length || !baseThis.every((x) => FX.sheets.zei.some((id) => x === `${phase() === 'closed' ? '/references/remix-a-character/make' : '/challenge/make'}?from=${id}|Remix this`))) fail(`/challenge/zei ${tag}: a base's "Remix this" doesn't open its remix screen (${baseThis.join()})`);
       if (await page.locator('.ch-char-bases .chc-meta').count()) fail(`/challenge/zei ${tag}: the bases still show a count`);
       if (!wide && (await page.locator('.chc-bases').evaluate((e) => getComputedStyle(e).scrollSnapType)) !== 'x mandatory') fail(`/challenge/zei ${tag}: the bases aren't a swipe row on a phone`);
       // Every tile, base or remix, shows its own "Remix this" (the first base on a phone; the rest are off to the side).
@@ -3267,10 +3267,12 @@ try {
       const text = (await page.locator('.ch-page').textContent()) ?? '';
       // The rules and their intro were approved (owner, 2026-11-06): no "Draft wording" mark on the rules page.
       if (/Draft wording/.test(text)) fail(`/challenge/rules (${scheme}): a "Draft wording" mark is still on the rules page`);
-      if (!/(A new sheet|A picture) made from scratch isn’t an entry/.test(text)) fail(`/challenge/rules (${scheme}): it doesn't say only remixes count`);
-      if (!/Entries (open|close|closed) .*Pacific/.test(text)) fail(`/challenge/rules (${scheme}): no deadline in Pacific time`);
-      if (!/submit one (remix|picture) a day/.test(text)) fail(`/challenge/rules (${scheme}): the rules are missing`);
-      if (!/theirs aren’t entries/.test(text)) fail(`/challenge/rules (${scheme}): it doesn't say admins' pictures aren't entries`);
+      // After the close, in the past tense (the audit, Nate 2026-12-17): "closed on 29 November", the rules as they were.
+      const closedNow = phase() === 'closed';
+      if (!(closedNow ? /a picture made from scratch wasn’t an entry/ : /(A new sheet|A picture) made from scratch isn’t an entry/).test(text)) fail(`/challenge/rules (${scheme}): it doesn't say only remixes count`);
+      if (!(closedNow ? /The remix challenge closed on \d+ \w+\./ : /Entries (open|close|closed) .*Pacific/).test(text)) fail(`/challenge/rules (${scheme}): no ${closedNow ? 'close date' : 'deadline in Pacific time'}`);
+      if (!(closedNow ? /one picture a day \(Pacific time\)/ : /submit one (remix|picture) a day/).test(text)) fail(`/challenge/rules (${scheme}): the rules are missing`);
+      if (!(closedNow ? /theirs weren’t entries/ : /theirs aren’t entries/).test(text)) fail(`/challenge/rules (${scheme}): it doesn't say admins' pictures aren't entries`);
       // "There is no prize for now" left the rules (owner, 2026-11-12); the local run checks the new rules word for word.
       // After the close the rules no longer say who can enter (rules-view: who is null once closed; owner, 2026-12-02).
       if (makingOpenNow() && !/Farcaster, Lens or Bluesky account that passes the site’s check/.test(text)) fail(`/challenge/rules (${scheme}): it doesn't say who can enter`);
