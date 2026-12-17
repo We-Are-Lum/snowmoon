@@ -3,7 +3,7 @@
  * - Minpentai's pages (owner, 2026-10-20): closed; opening it there lasts for the visit only.
  * - The remix challenge's pages (owner, 2026-11-10): closed, unless the person opened it on a challenge page before, on
  *   this device; closing it there forgets that. Kept on the device only (Privacy §3, "a few other settings of yours").
- * - Everywhere else: open unless the person closed it (snowmoon.panel), unchanged.
+ * - Everywhere else: closed unless the person opened it (snowmoon.panel = 'open'; the audit, Nate 2026-12-17).
  */
 export const isChallengePath = (path: string) => path === '/challenge' || path.startsWith('/challenge/');
 export const CHALLENGE_PANEL_KEY = 'snowmoon.panel.challenge';

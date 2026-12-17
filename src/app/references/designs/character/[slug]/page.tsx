@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { IMAGES } from '~/lib/config';
 import { db } from '~/lib/db';
 import { bookCharacter, characterEntity, listDesigns, type DesignOrder } from '~/lib/images/designs';
 import { IMAGE_WORDING } from '~/lib/images/wording';
@@ -38,7 +37,7 @@ export default async function CharacterPage({ params, searchParams }: Props) {
   return (
     <div className="page prose pictures designs">
       <p className="label ip-crumb">
-        <Link href="/references/designs?tab=characters">← {W.index.tabCharacters}</Link> · {IMAGES.label}
+        <Link href="/references/designs?tab=characters">← {W.index.tabCharacters}</Link>
       </p>
       <>
         <h1>{c.name}</h1>

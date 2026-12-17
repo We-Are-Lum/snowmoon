@@ -38,7 +38,7 @@ const wiring = (src: string) => [
   ...need(/setChPanel\(challengePanelOpen\(localStorage\.getItem\(CHALLENGE_PANEL_KEY\)\)\)/.test(src), 'the device\'s memory is not read'),
   ...need(/const showPanel = \(onMp \? mpPanel : onChallenge \? chPanel : panel\) && !path\.startsWith\('\/assistant'\)/.test(src), 'the challenge pages don\'t use their own state'),
   ...need(/onChallenge \? \(setChPanel\(true\), remember\(CHALLENGE_PANEL_KEY, 'open'\)\)/.test(src) && /onChallenge \? \(setChPanel\(false\), remember\(CHALLENGE_PANEL_KEY, null\)\)/.test(src), 'opening there isn\'t remembered, or closing there doesn\'t forget'),
-  ...need(/const \[mpPanel, setMpPanel\] = useState\(false\);/.test(src) && /const \[panel, setPanel\] = useState\(true\);/.test(src) && /setPanel\(localStorage\.getItem\('snowmoon\.panel'\) !== 'closed'\);/.test(src), 'Minpentai or the other pages changed'),
+  ...need(/const \[mpPanel, setMpPanel\] = useState\(false\);/.test(src) && /const \[panel, setPanel\] = useState\(false\);/.test(src) && /setPanel\(localStorage\.getItem\('snowmoon\.panel'\) === 'open'\);/.test(src), 'Minpentai or the other pages changed (elsewhere: closed unless opened, the audit 2026-12-17)'),
   ...need(CHALLENGE_PANEL_KEY === 'snowmoon.panel.challenge', 'the key'),
 ];
 proven('T3 the shell: closed by default on the challenge\'s pages, opening there remembered, closing there forgets; Minpentai and every other page unchanged', wiring(shell), wiring(shell.replace('const [chPanel, setChPanel] = useState(false);', 'const [chPanel, setChPanel] = useState(true);')));

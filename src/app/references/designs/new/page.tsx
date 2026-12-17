@@ -47,8 +47,7 @@ export default async function NewDesign({ searchParams }: Props) {
       <p className="label ip-crumb">
         <Link href={src ? `/references/designs/${src.shown.versionId}` : kind === 'style' ? '/references/designs' : place ? `/references/designs/place/${place.slug}` : `/references/designs/character/${character!.slug}`}>
           ← {src ? (src.shown.body.title || src.entity) : kind === 'style' ? W.index.tabStyles : place ? placeTitle(place.name) : character!.name}
-        </Link>{' '}
-        · {IMAGES.label}
+        </Link>
       </p>
       <h1 className="dz-title">{title}</h1>
       <DesignForm

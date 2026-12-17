@@ -28,9 +28,12 @@ export default function Adaptations() {
         <p>
           {open ? 'Open bounty, closing' : 'The bounty closed on'} {longDate(bounty.closes)}.
         </p>
-        <a className="notice-link" href={bounty.url}>
-          {bounty.label}
-        </a>
+        {/* The button only while the bounty is open (the audit, Nate 2026-12-17: removed under the closed bounty). */}
+        {open && (
+          <a className="notice-link" href={bounty.url}>
+            {bounty.label}
+          </a>
+        )}
       </section>
 
       <ul className="seed-list">

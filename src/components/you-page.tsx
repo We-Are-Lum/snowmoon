@@ -90,7 +90,7 @@ const W = {
   shot: (title: string, shot: string, v: number) => `${title}, shot ${shot} · version ${v}`,
   board: (b: BoardItem) => `${b.frames} frame${b.frames === 1 ? '' : 's'} · ${b.seconds.toFixed(1)} s · ${b.sceneTitle}, version ${b.versionId}`,
   untitled: 'Untitled storyboard',
-  chapter: (n: number | null) => chapterLabel(n),
+  chapter: (n: number | null, remix = false) => chapterLabel(n, remix),
   couldNot: 'Could not change it',
   // Wallet ↔ Farcaster links (owner, 2026-10-22). DRAFT wording (coding agent, 2026-10-22), for the owner.
   linkTitle: 'Link this wallet to Farcaster',
@@ -694,14 +694,14 @@ function PictureRow({ p, reload }: { p: Mine<PictureItem>; reload: () => void })
       {p.url && (
         <figure className="you-fig">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={p.url} alt={p.prompt || W.chapter(p.chapter)} width={320} height={320} loading="lazy" />
+          <img src={p.url} alt={p.prompt || W.chapter(p.chapter, p.remix)} width={320} height={320} loading="lazy" />
           <figcaption>
-            <AiLabel kind="image" text={labelFor(who.name)} view={pictureView({ versionId: p.versionId, by: who.name, prompt: p.prompt, chapter: p.chapter, at: p.createdAt })} />
+            <AiLabel kind="image" text={labelFor(who.name)} view={pictureView({ versionId: p.versionId, by: who.name, prompt: p.prompt, chapter: p.chapter, remix: p.remix, at: p.createdAt })} />
           </figcaption>
         </figure>
       )}
       <div className="you-item-body">
-        <p className="you-item-title">{p.hidden ? W.chapter(p.chapter) : <Link href={`/image/${p.versionId}`}>{W.chapter(p.chapter)}</Link>}</p>
+        <p className="you-item-title">{p.hidden ? W.chapter(p.chapter, p.remix) : <Link href={`/image/${p.versionId}`}>{W.chapter(p.chapter, p.remix)}</Link>}</p>
         {p.prompt && <p className="you-words">{p.prompt}</p>}
         <p className="you-meta">
           {day(p.createdAt)}

@@ -442,7 +442,7 @@ check('config: a current default look per challenge character, each a design id 
   const prev = read('src/components/challenge-preview.tsx');
   const pic = read('src/components/challenge-picture.tsx');
   const card = read('src/components/challenge-card.tsx');
-  check('nav: a picture on the hub opens its remix screen (/challenge/make?from=…), a remix keeps its moment', /export const remixHref = \(versionId: string, moment\?: string \| null\) => `\/challenge\/make\?from=\$\{versionId\}/.test(read('src/lib/challenge/view.ts')) && /href=\{t\.href\}/.test(card));
+  check('nav: a picture on the hub opens its remix screen (/challenge/make?from=…), a remix keeps its moment', /: `\/challenge\/make\?from=\$\{versionId\}\$\{CHALLENGE\.moments && moment/.test(read('src/lib/challenge/view.ts')) && /phase\(\) === 'closed'\s*\?\s*CHARACTER_REMIX\.open\s*\?\s*`\$\{CHARACTER_REMIX\.base\}\/make\?from=\$\{versionId\}`/.test(read('src/lib/challenge/view.ts')) && /href=\{t\.href\}/.test(card));
   check('nav: choosing a moment replaces the URL (no history per tap)', /router\.replace\(`\$\{P\.make\(from\)\}&moment=/.test(make) && !/router\.push\(`\$\{P\.make/.test(make));
   check('nav: Make it pushes the preview, its own URL', /router\.push\(P\.preview\(draft\.id\)\)/.test(make));
   check('nav: ‹ Back is one step (the browser\'s back) on the remix screen and the preview', /onClick=\{\(\) => router\.back\(\)\}/.test(make) && /onClick=\{\(\) => router\.back\(\)\}/.test(prev));

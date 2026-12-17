@@ -43,7 +43,7 @@ check('menu: no "Remix challenge" item, before or after', [before, after].every(
 const refs = navItems(1, 0).find((i) => i.key === 'pictures');
 const remixItem = refs?.children?.find((c) => c.key === 'remix-a-character');
 check('menu: "Remix a character" under References, at an address under /references', remixItem?.label === 'Remix a character' && remixItem.href === CHARACTER_REMIX.base && CHARACTER_REMIX.base.startsWith('/references/'));
-check('menu: References keeps its own page (Browse, Trial) as its first item', refs?.children?.[0]?.href === '/references' && refs.children[0].meta === 'Trial');
+check('menu: References keeps its own page (Browse, no "Trial" since the audit, 2026-12-17) as its first item', refs?.children?.[0]?.href === '/references' && !refs.children[0].meta);
 const plain = (items: ReturnType<typeof navItems>) => items.flatMap((i) => [i, ...(i.children ?? [])]).some((i) => i.label === 'Remix' || i.href === '/remix' || i.href.startsWith('/remix/'));
 check('menu: never plain "Remix", never /remix (the storyboard remix)', !plain(navItems(1, 0)));
 proof('a plain "Remix" item is caught', plain([{ key: 'x', label: 'Remix', href: CHARACTER_REMIX.base }]));

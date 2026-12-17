@@ -30,9 +30,11 @@ export function ChallengeRulesBody({ v }: { v: RulesView }) {
         {v.introDraft && <span className="as-draft ch-draft"> · {v.introDraft}</span>}
       </p>
       <section className="ch-rules">
-        <p>
-          <strong>{v.next[0]}</strong> {v.next[1]}
-        </p>
+        {v.next && (
+          <p>
+            <strong>{v.next[0]}</strong> {v.next[1]}
+          </p>
+        )}
         <p>
           <strong>{v.rulesHead}</strong>
         </p>

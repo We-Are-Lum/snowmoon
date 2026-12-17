@@ -37,7 +37,8 @@ export interface RulesView {
   deadlineAfter: string | null;
   who: string | null;
   intro: string;
-  next: [string, string];
+  /** What happens next; none after the close. */
+  next: [string, string] | null;
   rulesHead: string;
   rules: string[];
   notAffiliated: string;
@@ -70,16 +71,17 @@ export async function rulesView(sql: Sql | null, now: Date = new Date()): Promis
     draft: null,
     // The intro was approved too (owner, 2026-11-06): no "Draft wording" mark is left on the rules page.
     introDraft: null,
-    deadline: ph === 'before' ? W.opensOn() : ph === 'open' ? W.deadline() : W.closed(),
+    deadline: ph === 'before' ? W.opensOn() : ph === 'open' ? W.deadline() : W.closedOn(),
     deadlineAfter: ph === 'before' ? W.deadline() : null,
     who: ph !== 'closed' ? W.whoCanEnter() : null,
-    intro: W.intro(),
-    next: [W.nextHead, W.next()],
+    // After the close, the past tense (the audit, Nate 2026-12-17).
+    intro: ph === 'closed' ? W.introClosed() : W.intro(),
+    next: ph === 'closed' ? null : [W.nextHead, W.next()],
     rulesHead: W.rulesHead,
-    rules: [...W.rules(), W.adminsLine],
+    rules: ph === 'closed' ? [...W.rulesClosed(), W.adminsLineClosed] : [...W.rules(), W.adminsLine],
     notAffiliated: W.notAffiliated,
-    counts: CHALLENGE.entries ? { head: L.countsHead, rows: chars.map((c) => ({ slug: c.slug, name: callName(c.name), text: W.entrants(st.entrants.get(c.slug) ?? 0) })) } : null,
-    entriesHead: W.entriesHead,
+    counts: CHALLENGE.entries ? { head: ph === 'closed' ? W.countsHeadClosed : L.countsHead, rows: chars.map((c) => ({ slug: c.slug, name: callName(c.name), text: W.entrants(st.entrants.get(c.slug) ?? 0) })) } : null,
+    entriesHead: ph === 'closed' ? W.entriesHeadClosed : W.entriesHead,
     entriesOff: CHALLENGE.entries ? null : W.entriesOff,
     entriesNote: CHALLENGE.entries && st.entries.length ? W.entriesOrder : null,
     // A picture has one version: no "· v1" for picture entries (owner, 2026-11-07, approved).
