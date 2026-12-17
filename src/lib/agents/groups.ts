@@ -52,7 +52,7 @@ const wrap = async <T>(f: () => Promise<T>) => {
 export const GROUP_TOOLS: AgentTool[] = [
   {
     name: 'group_read_notes', title: 'Read a working group\'s open notes', scope: 'read', writes: false, listed: inGroup,
-    description: 'Your person\'s working groups, and for one group: its Scenes and Studies with their Shots and Designs (ids, labels, the Version shown) and every note not yet answered by a Version, oldest first. Work from these notes; when you add a Version, say which notes it answers. Private to the group.',
+    description: 'Your person\'s working groups, and for one group: its Scenes and Studies with their Shots and Designs (ids, labels, the Version shown) and the open list, oldest first: every ask (kind "change", Ask for a change, or "question") until a Version answers it, and the Notes (kind "note" and any other; ask: false) on the newest Version of each Shot or Design, which leave by themselves once a newer Version exists. A Note is not a request: weigh it, don\'t treat it as one. Work from these; when you add a Version, say which asks it answers. Private to the group.',
     inputSchema: { type: 'object', properties: { group: { type: 'string', description: 'The group\'s key, e.g. "ep1". Leave out to list your person\'s groups.' } }, additionalProperties: false },
     run: async (agent, args) => {
       only(args, ['group']);
