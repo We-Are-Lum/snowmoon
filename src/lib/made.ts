@@ -132,8 +132,9 @@ function fromImage(im: ReaderImage): MadeItem {
 }
 
 async function images(sql: Sql, limit: number, before: string | null, kind: 'picture' | 'remix' | null): Promise<MadeItem[]> {
-  // The feed has no "before": read a window wide enough for this page, then cut by time and kind.
-  const list = await feed(sql, 'new', 400).catch(() => []);
+  // The feed has no "before": read a window wide enough for this page, then cut by time and kind. The first page of
+  // every kind (the home page's "Just made", /made) needs only the newest few (2026-12-17: 400 slowed the home page).
+  const list = await feed(sql, 'new', !kind && !before ? limit : 400).catch(() => []);
   return list
     .map(fromImage)
     .filter((x) => (!kind || x.kind === kind) && (!before || x.at < before))
