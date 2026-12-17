@@ -546,6 +546,45 @@ try {
       log.previewPartB = await previewOf('/storyboard/part-b');
       log.previewEphelion = await previewOf('/ephelion');
       log.previewStoryboard = await previewOf(href);
+      // "Published storyboards" (2026-12-17): the new one on the Speech step (signed in), filtered by speech; signed out
+      // on /storyboard/part-b; and on /ephelion.
+      {
+        const sid = href.split('/').pop()!;
+        await page.goto(`${url}/storyboard/part-b`);
+        const pl = page.locator('[data-slot="published-storyboards"]');
+        await pl.locator(`[data-storyboard="${sid}"]`).waitFor({ timeout: 30_000 }).catch(() => (log.listSignedIn = 'not listed'));
+        log.listHead = await pl.locator('h2').innerText().catch(() => '');
+        log.listFilters = await pl.locator('.pbl-filter button').allInnerTexts().catch(() => []);
+        log.listFirst = await pl.locator('.pbl-card').first().innerText().catch(() => '');
+        await pl.scrollIntoViewIfNeeded().catch(() => {});
+        await shot('pb-16g-published-list');
+        const other = pl.locator('.pbl-filter button').nth(2);
+        if (await other.count()) {
+          await other.tap();
+          await page.waitForTimeout(1500);
+          log.listFiltered = { pressed: await other.innerText(), hasNew: await pl.locator(`[data-storyboard="${sid}"]`).count(), note: await pl.locator('.pbl-note').innerText().catch(() => '') };
+        }
+        const so2 = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: w, height: h }, hasTouch: true });
+        await so2.addInitScript(() => localStorage.setItem('snowmoon.intro-seen', 'v2'));
+        const sp2 = await so2.newPage();
+        await sp2.goto(`${url}/storyboard/part-b`);
+        await sp2.locator(`[data-slot="published-storyboards"] [data-storyboard="${sid}"]`).waitFor({ timeout: 30_000 }).catch(() => (log.listSignedOut = 'not listed signed out'));
+        log.listSignedOutCount = await sp2.locator('[data-slot="published-storyboards"] .pbl-card').count();
+        await sp2.locator('[data-slot="published-storyboards"]').scrollIntoViewIfNeeded().catch(() => {});
+        await sp2.screenshot({ path: name('pb-16h-published-list-signed-out') });
+        shots.push(name('pb-16h-published-list-signed-out'));
+        await so2.close();
+        await page.goto(`${url}/ephelion`);
+        await page.locator(`[data-slot="published-storyboards"] [data-storyboard="${sid}"]`).waitFor({ timeout: 30_000 }).catch(() => (log.listEphelion = 'not listed on /ephelion'));
+        await page.locator('[data-slot="published-storyboards"]').scrollIntoViewIfNeeded().catch(() => {});
+        await shot('pb-16i-published-list-ephelion');
+        await page.goto(`${url}/storyboard/part-b`);
+        await page.locator('[data-speech-card]').first().waitFor({ timeout: 30_000 });
+        await page.locator('[data-speech-card="last-five-years-v3"] .pb-pickcard-main').tap();
+        await page.locator('[data-scene-card]').first().waitFor({ timeout: 30_000 });
+        await page.locator('.pb-step', { hasText: 'Fine-tune' }).first().tap();
+        await page.locator('[data-slot="part-b-publish"]').waitFor({ timeout: 30_000 }).catch(() => (log.backToPublish = 'no publish card'));
+      }
       // Its video (2026-12-15): made after publishing, downloaded on the phone.
       await videoCheck(page, '[data-slot="part-b-publish"]', log, 'partb');
       await shot('pb-16b-video-ready');

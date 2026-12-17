@@ -85,3 +85,17 @@ export const PART_B_BOUNTY = {
 
 /** Whether Part B's bounty takes claims now (until PART_B_BOUNTY.closesAt). */
 export const partBBountyOpen = (now: Date = new Date()) => now.getTime() < Date.parse(PART_B_BOUNTY.closesAt);
+
+/**
+ * "Published storyboards" (Nate, 2026-12-17), on /storyboard/part-b and /ephelion. Words: DRAFT, by the coding agent
+ * (Claude, a closed model by Anthropic), for Nate's reread.
+ */
+export const PUBLISHED_LIST = {
+  head: 'Published storyboards',
+  all: 'All speeches',
+  by: (name: string | null) => (name ? `by ${name}` : 'by a reader'),
+  none: 'None published yet.',
+  noneFor: 'None published for this speech yet.',
+  more: 'Show more',
+  filter: 'Show storyboards of',
+} as const;
