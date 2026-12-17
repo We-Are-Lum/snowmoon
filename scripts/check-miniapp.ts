@@ -62,25 +62,40 @@ let spokenNote = '';
   const old = await fetch(`${BASE}/storyboard/record`, { redirect: 'manual' });
   if (old.status !== 308 || !/\/ephelion$/.test(old.headers.get('location') ?? '')) fail(`/storyboard/record: answers ${old.status} to ${old.headers.get('location')}, not a 308 to /ephelion`);
   const html = await (await fetch(`${BASE}/ephelion`, { redirect: 'manual' })).text();
-  for (const name of ['fc:miniapp', 'fc:frame']) {
-    const e = metaOf(html, name);
-    if (!e?.button?.action?.url?.endsWith('/ephelion') || e.button.action.type !== 'launch_frame') fail(`/ephelion: its ${name} embed does not open /ephelion (${e?.button?.action?.url})`);
-    if (e?.button?.title !== RECORD_BUTTON) fail(`/ephelion: its ${name} button reads "${e?.button?.title}", not "${RECORD_BUTTON}"`);
+  // While Part B is open (Nate, 2026-12-16, after his reread of #330): /ephelion carries Part B's share, the sheet (3:2
+  // embed with "Make a storyboard" opening /storyboard/part-b; 1.91:1 Open Graph and X large card, with its alt), as
+  // /storyboard/part-b does; without the close after it. Otherwise /ephelion's own poster and "Record a speech".
+  const { PART_B } = await import('../src/lib/voice/part-b');
+  const { PART_B_SHARE, partBShareImages } = await import('../src/lib/voice/part-b-share');
+  const partB = PART_B.open;
+  const pages: [string, string][] = partB ? [['/ephelion', html], ['/storyboard/part-b', await (await fetch(`${BASE}/storyboard/part-b`, { redirect: 'manual' })).text()]] : [['/ephelion', html]];
+  for (const [page, h] of pages) {
+    for (const name of ['fc:miniapp', 'fc:frame']) {
+      const e = metaOf(h, name);
+      const opens = partB ? '/storyboard/part-b' : '/ephelion';
+      const button = partB ? PART_B_SHARE.button : RECORD_BUTTON;
+      if (!e?.button?.action?.url?.endsWith(opens) || e.button.action.type !== 'launch_frame') fail(`${page}: its ${name} embed does not open ${opens} (${e?.button?.action?.url})`);
+      if (e?.button?.title !== button) fail(`${page}: its ${name} button reads "${e?.button?.title}", not "${button}"`);
+    }
+    if (!/<meta name="robots" content="noindex[^"]*"/.test(h)) fail(`${page}: not marked noindex`);
   }
-  if (!/<meta name="robots" content="noindex[^"]*"/.test(html)) fail('/ephelion: not marked noindex');
   // Its share image (Nate, 2026-12-04): the poster while Part A is open, the same picture without the date after; the
-  // embed's 1200×800 and the Open Graph 1200×630 with its alt, both answering as JPEGs.
+  // embed's 1200×800 and the Open Graph 1200×630 with its alt, both answering as JPEGs. While Part B is open: its sheet.
   {
     const { EPHELION_SHARE, shareImages } = await import('../src/lib/voice/ephelion-share');
-    const want = shareImages();
-    const e = metaOf(html, 'fc:miniapp');
-    if (!String(e?.imageUrl).endsWith(want.embed)) fail(`/ephelion: its embed image is ${e?.imageUrl}, not ${want.embed}`);
-    const og = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1] ?? '';
-    if (!og.endsWith(want.og)) fail(`/ephelion: og:image is "${og}", not ${want.og}`);
-    if (!html.includes(`content="${EPHELION_SHARE.alt}"`)) fail('/ephelion: the share image has no alt text');
-    if (!/<meta name="twitter:card" content="summary_large_image"/.test(html)) fail('/ephelion: no large X card');
+    const poster = shareImages();
+    const want = partB ? partBShareImages() : { embed: `${BASE}${poster.embed}`, og: `${BASE}${poster.og}` };
+    const alt = partB ? PART_B_SHARE.alt : EPHELION_SHARE.alt;
+    for (const [page, h] of pages) {
+      const e = metaOf(h, 'fc:miniapp');
+      if (!String(e?.imageUrl).endsWith(want.embed.replace(BASE, ''))) fail(`${page}: its embed image is ${e?.imageUrl}, not ${want.embed}`);
+      const og = h.match(/<meta property="og:image" content="([^"]+)"/)?.[1] ?? '';
+      if (!og.endsWith(want.og.replace(BASE, ''))) fail(`${page}: og:image is "${og}", not ${want.og}`);
+      if (!h.includes(`content="${alt.replace(/’/g, '’')}"`) && !h.includes(`content="${alt.replace(/'/g, '&#x27;')}"`)) fail(`${page}: the share image has no alt text`);
+      if (!/<meta name="twitter:card" content="summary_large_image"/.test(h)) fail(`${page}: no large X card`);
+    }
     for (const f of [want.embed, want.og]) {
-      const r = await fetch(`${BASE}${f}`);
+      const r = await fetch(f);
       if (!r.ok || !String(r.headers.get('content-type')).startsWith('image/jpeg')) fail(`/ephelion: ${f} answers ${r.status} ${r.headers.get('content-type')}`);
     }
   }

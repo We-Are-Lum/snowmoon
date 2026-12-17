@@ -22,7 +22,7 @@ import { POSTER } from '~/lib/challenge/poster';
 import { POSTER_LABEL, posterView } from '~/lib/challenge/poster-view';
 import { bookCharacter } from '~/lib/images/designs';
 import { callNameOf } from '~/lib/challenge/names';
-import { NO_PASSAGE } from '~/lib/images/no-passage';
+import { noPassageHref } from '~/lib/images/no-passage';
 import '../styles/home.css';
 
 // Rendered per request, like /images: "Just made" is the newest images now. (With ISR, revalidate = 60,
@@ -52,7 +52,8 @@ export default async function Home() {
   const challengeTitle = (slug: string | null | undefined, by: string) => (slug ? `${callNameOf(bookCharacter(slug)?.name ?? slug)} · by ${by}` : null);
   const items: HomeFeedItem[] = (images ?? []).map((im) => ({
     title: im.chapter === null ? challengeTitle(im.challengeCharacter, byline(im.byName, im.byFid)) : null,
-    href: im.chapter === null ? NO_PASSAGE.page(im.versionId) : `/image/${im.versionId}`,
+    // A remix challenge picture to its challenge page; every other image (a no-passage one included) to its own page (2026-12-17).
+    href: (im.chapter === null ? noPassageHref(im.versionId, im.challengeCharacter) : null) ?? `/image/${im.versionId}`,
     versionId: im.versionId,
     url: im.url,
     chapter: im.chapter,

@@ -50,10 +50,14 @@ export function readRules(description: string, createdAt: number): BountyRules {
     rules.push(l.slice(2));
   }
   const all = [...steps, ...rules].join('\n');
+  // Part B's bounty (1606, 2026-12-16) says its close and its limit in plain paragraphs: read the whole text when the
+  // steps and rules don't say them (the older bounties' are found in their steps and rules first, as before).
+  const whole = lines.join('\n');
 
   let close: BountyRules['close'] = null;
   // "Entries close Sunday 29 November, 11:59pm PT." (1546) and "Closes Friday 11 December, 11:59 pm Pacific." (1582).
-  const c = /(?:entries )?closes? (?:\w+day,? )?(\d{1,2}) (\w+),? (\d{1,2})(?::(\d{2}))?\s*(am|pm) (?:PT|Pacific)\.?/i.exec(all);
+  const CLOSE = /(?:entries )?closes? (?:\w+day,? )?(\d{1,2}) (\w+),? (\d{1,2})(?::(\d{2}))?\s*(am|pm) (?:PT|Pacific)\.?/i;
+  const c = CLOSE.exec(all) ?? CLOSE.exec(whole);
   const month = c ? MONTHS.indexOf(c[2].toLowerCase()) : -1;
   if (c && month >= 0) {
     const created = new Date(createdAt * 1000);
@@ -70,8 +74,10 @@ export function readRules(description: string, createdAt: number): BountyRules {
   if (p && num(p[1]) !== null && num(p[2]) !== null) paragraphs = { text: steps.find((s) => s.includes(p[0])) ?? p[0], min: num(p[1])!, max: num(p[2])! };
 
   let perPerson: BountyRules['perPerson'] = null;
-  const q = /up to (\w+) (?:entries|submissions) per person/i.exec(all);
-  if (q && num(q[1]) !== null) perPerson = { text: rules.find((r) => r.includes(q[0])) ?? q[0], max: num(q[1])! };
+  // "up to 3 submissions per person" (1546, 1582), or "submit up to 4 claims here" (1606, Part B, 2026-12-16).
+  const PER = /up to (\w+) (?:entries|submissions) per person/i;
+  const q = PER.exec(all) ?? /up to (\w+) claims\b/i.exec(all) ?? PER.exec(whole) ?? /up to (\w+) claims\b/i.exec(whole);
+  if (q && num(q[1]) !== null) perPerson = { text: [...rules, ...steps].find((r) => r.includes(q[0])) ?? q[0], max: num(q[1])! };
 
   const madeHere = rules.find((r) => /picture must be made on snowmoon\.party/i.test(r)) ?? null;
   return { steps, rules, close, paragraphs, perPerson, madeHere };

@@ -1256,11 +1256,14 @@ export const BOUNTY_REVIEW = {
  * and the backstory bounty with the remix challenge (1546 / 560), archived but still open to look at. Public values.
  */
 export const REVIEW_BOUNTIES = {
+  // Part B (Nate, 2026-12-16): poidh.xyz's 1606, "Snowmoon: Lord Ephelion (Part B)", bounty 620 on PoidhV3 (read on Base
+  // 2026-12-16); closes Wed 23 Dec, 11:59 pm Pacific. Shown first while it is open.
+  partb: { bountyId: 620, poidhUrl: 'https://poidh.xyz/base/bounty/1606', name: 'Ephelion storyboards (Part B)', archived: false },
   ephelion: { bountyId: 596, poidhUrl: 'https://poidh.xyz/base/bounty/1582', name: 'Ephelion voice (Part A)', archived: false },
   backstory: { bountyId: 560, poidhUrl: 'https://poidh.xyz/base/bounty/1546', name: 'Backstory and the remix challenge', archived: true },
 } as const;
 export type ReviewBounty = keyof typeof REVIEW_BOUNTIES;
-export const isReviewBounty = (x: unknown): x is ReviewBounty => x === 'ephelion' || x === 'backstory';
+export const isReviewBounty = (x: unknown): x is ReviewBounty => x === 'partb' || x === 'ephelion' || x === 'backstory';
 
 export function appUrl(): string {
   return process.env.NEXT_PUBLIC_URL?.replace(/\/$/, '') || 'http://localhost:3000';

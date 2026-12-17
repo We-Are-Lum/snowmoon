@@ -4,6 +4,7 @@ import { formatEther } from 'viem';
 import { isAdmin } from '../admins';
 import { BOUNTY_REVIEW as B, IMAGES, REVIEW_BOUNTIES, type ReviewBounty } from '../config';
 import { socialLinksIn, takeIdsIn, takesById, voiceHints } from './voice';
+import { partBHints, storyboardIdsIn, storyboardsById } from './part-b';
 import { bookCharacter } from '../images/designs';
 import { byline } from '../images/byline';
 import { callNameOf } from '../challenge/names';
@@ -302,6 +303,11 @@ export async function reviewView(sql: Sql | null, fid: number | null, opts: { re
     labelsReady: claimMarks.ready && entryMarks.ready,
     archiveReady: claimMarks.archiveReady && entryMarks.archiveReady,
   };
+  if (key === 'partb') {
+    // Part B's bounty (2026-12-16): its claims only, each with its storyboard and post (src/lib/review/part-b.ts).
+    const claims = chainRead && rules ? await partBClaimCards(sql, chainRead, rules, fidOf, names, claimMarks.marks) : [];
+    return { status: 200, body: { ...head, claims, entries: [], published: [], notEntered: [] } };
+  }
   if (key === 'ephelion') {
     // The voice bounty: its claims only, each with its take and post (src/lib/review/voice.ts); no challenge tabs.
     const claims = chainRead && rules ? await voiceClaimCards(sql, chainRead, rules, fidOf, names, claimMarks.marks) : [];
@@ -347,6 +353,33 @@ async function voiceClaimCards(sql: Sql, chainRead: OnChain, rules: ReturnType<t
     const issuer = chainRead.claims.find((x) => x.id === c.id)!.issuer;
     const { hints, flags } = voiceHints(rules, c, t, socials, { n: nth.get(c.id)!, of: seen.get(issuer)! });
     return { ...c, hints, linked: [], entries: [], voice: { takes: t, socials, flags } };
+  });
+}
+
+/**
+ * Part B's claims (2026-12-16): the usual card (its picture: a still from the storyboard, as the bounty asks; the
+ * claimer; labels), with the storyboard and post it links, and its flags, one claim per speech counted per address.
+ */
+async function partBClaimCards(sql: Sql, chainRead: OnChain, rules: ReturnType<typeof readRules>, fidOf: Map<string, number>, names: Map<number, string>, marks: Map<string, Marks>): Promise<ClaimCard[]> {
+  const base = claimCards(chainRead, [], fidOf, names, marks);
+  const boards = await storyboardsById(sql, base.flatMap((c) => storyboardIdsIn(c.description)));
+  const issuerOf = (id: number) => chainRead.claims.find((x) => x.id === id)!.issuer;
+  const seen = new Map<string, number>();
+  const nth = new Map<number, number>();
+  for (const c of [...chainRead.claims].sort((a, b) => a.createdAt - b.createdAt || a.id - b.id)) {
+    seen.set(c.issuer, (seen.get(c.issuer) ?? 0) + 1);
+    nth.set(c.id, seen.get(c.issuer)!);
+  }
+  // One per speech: counted on published storyboards only (an unpublished one is flagged as such already).
+  const speechesOf = (c: ClaimCard) => new Set(storyboardIdsIn(c.description).map((id) => boards.get(id)).filter((b) => b?.state === 'live').map((b) => b!.speechId).filter((x): x is string => !!x));
+  return base.map((c) => {
+    const b = storyboardIdsIn(c.description).map((id) => boards.get(id)!).filter(Boolean);
+    const socials = socialLinksIn(c.description);
+    const issuer = issuerOf(c.id);
+    const mine = speechesOf(c);
+    const sameSpeech = base.filter((o) => o.id !== c.id && issuerOf(o.id) === issuer && [...speechesOf(o)].some((s) => mine.has(s))).length;
+    const { hints, flags } = partBHints(rules, c, b, socials, { n: nth.get(c.id)!, of: seen.get(issuer)! }, sameSpeech);
+    return { ...c, hints, linked: [], entries: [], voice: { takes: [], socials, flags, storyboards: b } };
   });
 }
 

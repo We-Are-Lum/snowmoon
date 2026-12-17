@@ -586,7 +586,7 @@ check('nothing was asked of Base but reads', writes.length === 0);
   check('the voice bounty: 404 to a non-admin, nothing read', (await R.reviewView(S, 501, { reader: vstub, bounty: 'ephelion' })).status === 404);
   const vb = (vv as { body: import('../src/lib/review/types').ReviewView }).body;
   check('the voice bounty: its claims, newest first, its name and poidh page; no challenge tabs', vv.status === 200 && vb.bountyKey === 'ephelion' && vb.claims.map((c) => c.id).join() === '9005,9004,9003,9002,9001' && vb.bounty?.poidhUrl === 'https://poidh.xyz/base/bounty/1582' && vb.entries.length === 0 && vb.notEntered.length === 0, JSON.stringify(vb.claims.map((c) => c.id)));
-  check('the switch lists both bounties, the backstory one archived', JSON.stringify(vb.bounties) === JSON.stringify([{ key: 'ephelion', name: 'Ephelion voice (Part A)', archived: false }, { key: 'backstory', name: 'Backstory and the remix challenge', archived: true }]));
+  check('the switch lists the bounties, Part B\'s first (2026-12-16), the backstory one archived', JSON.stringify(vb.bounties) === JSON.stringify([{ key: 'partb', name: 'Ephelion storyboards (Part B)', archived: false }, { key: 'ephelion', name: 'Ephelion voice (Part A)', archived: false }, { key: 'backstory', name: 'Backstory and the remix challenge', archived: true }]), JSON.stringify(vb.bounties));
   const vc = (id: number) => vb.claims.find((c) => c.id === id)!;
   check('a good claim: its live take and its post, no flags', vc(9001).voice?.takes[0]?.state === 'live' && vc(9001).voice!.socials[0].network === 'farcaster' && vc(9001).voice!.flags.length === 0 && vc(9001).hints.find((h) => h.key === 'take')?.state === 'yes', JSON.stringify(vc(9001).voice));
   check('flag: missing the post link', JSON.stringify(vc(9002).voice?.flags) === JSON.stringify(['Missing the post link']));
@@ -598,8 +598,30 @@ check('nothing was asked of Base but reads', writes.length === 0);
   const bk = ((await R.reviewView(S, admin, { reader: stub, entriesOf: noEntries, bounty: 'backstory' })) as { body: import('../src/lib/review/types').ReviewView }).body;
   check('the backstory bounty still shows as before, archived, with its own claims', bk.bountyKey === 'backstory' && bk.claims.length === 5 && bk.claims.every((c) => !c.voice) && bk.bounty?.poidhUrl === 'https://poidh.xyz/base/bounty/1546');
   const comp = read('src/components/admin-bounty-review.tsx');
-  check('the page: a bounty switch (the voice bounty first), flags shown, the take with the site’s own player, X as a link', /view\.bounties\.map/.test(comp) && /useState<'ephelion' \| 'backstory'>\('ephelion'\)/.test(comp) && /className="ab-flags"/.test(comp) && /<TakePlayer picture=\{t\.picture\} audio=\{t\.audio\}/.test(comp) && /Post on X \(not read here\)/.test(comp));
+  check('the page: a bounty switch (the voice bounty first), flags shown, the take with the site’s own player, X as a link', /view\.bounties\.map/.test(comp) && /useState<'partb' \| 'ephelion' \| 'backstory'>\('partb'\)/.test(comp) && /className="ab-flags"/.test(comp) && /<TakePlayer picture=\{t\.picture\} audio=\{t\.audio\}/.test(comp) && /Post on X \(not read here\)/.test(comp));
   check('the routes default to the voice bounty and pass ?bounty= on', ['route.ts', 'inline/route.ts', 'image/route.ts'].every((f) => /isReviewBounty\(b\) \? b : 'ephelion'/.test(read(`src/app/api/admin/bounty/${f}`))));
+}
+
+// --- Part B's bounty (Nate, 2026-12-16): poidh.xyz's 1606, bounty 620 on the contract: the parts that need no table --
+{
+  const PB = await import('../src/lib/review/part-b');
+  const Ru = await import('../src/lib/review/rules');
+  // The bounty's own text, as read on Base on 2026-12-16.
+  const PB_TEXT = "Storyboard one of Lord Ephelion's speeches. On snowmoon.party, pick one of four speeches and a setting, then set ready-made pictures to the take: where each cut goes, which picture, and when each starts and ends. Then publish your storyboard.\n\nTo enter, submit up to 4 claims here, one per speech. Each claim is 2 links:\n1. your published storyboard on snowmoon.party\n2. a post sharing it on Farcaster, Bluesky, Lens or X\n\nFor the claim's picture, use a still from your storyboard. If you republish a storyboard, it gets a new link: submit the new one.\n\nCloses Wednesday 23 December, 11:59 pm Pacific. The winner is chosen and paid through poidh.\n\nStart here: https://snowmoon.party/storyboard/part-b";
+  const pr = Ru.readRules(PB_TEXT, t('2026-12-16T18:28:20Z'));
+  check('Part B rules read from the bounty: the close (Wed 23 Dec, 11:59 pm Pacific), four per person, the two link steps', pr.close?.endsAt === '2026-12-24T08:00:00.000Z' && pr.close.text === 'Closes Wednesday 23 December, 11:59 pm Pacific.' && pr.perPerson?.max === 4 && pr.steps.some((x) => /published storyboard/.test(x)) && pr.steps.some((x) => /sharing it/.test(x)), JSON.stringify({ close: pr.close, pp: pr.perPerson, steps: pr.steps }));
+  const S1 = '5b000000-0000-4000-8000-000000000001', S2 = '5b000000-0000-4000-8000-000000000002';
+  check('storyboard links: snowmoon.party/ephelion/storyboard/<id>, with or without www or a trailing part; a take or other page is not one', JSON.stringify(PB.storyboardIdsIn(`https://snowmoon.party/ephelion/storyboard/${S1} https://www.snowmoon.party/ephelion/storyboard/${S2}?x=1 https://snowmoon.party/ephelion/take/${S1} https://snowmoon.party/storyboard/part-b https://evil.example/ephelion/storyboard/${S1}`)) === JSON.stringify([S1, S2]));
+  const live = { id: S1, href: `/ephelion/storyboard/${S1}`, state: 'live' as const, speechId: 'doing-fine-v2', title: 'Doing fine', maker: 'zeimaker', publishedAt: '2026-12-17T10:00:00.000Z', picture: 'https://media.snowmoon.party/x.jpg', shots: 6 };
+  const post = [{ network: 'farcaster' as const, url: 'https://farcaster.xyz/zeimaker/0xabcdef12' }];
+  const good = PB.partBHints(pr, { createdAt: '2026-12-17T10:05:00.000Z' }, [live], post, { n: 1, of: 1 }, 0);
+  check('a good Part B claim: a published storyboard, a post, on time, within four; no flags; each hint quotes the bounty', good.flags.length === 0 && good.hints.every((h) => h.state === 'yes') && good.hints.every((h) => h.rule === null || PB_TEXT.includes(h.rule)), JSON.stringify(good));
+  const bad = PB.partBHints(pr, { createdAt: '2026-12-24T08:00:30.000Z' }, [{ ...live, state: 'unpublished', picture: null }], [], { n: 5, of: 5 }, 1);
+  check('flags: an unpublished storyboard, a missing post, a fifth claim, two claims on one speech; after the close is a ✗', JSON.stringify(bad.flags) === JSON.stringify(['The storyboard isn’t published on the site', 'Missing the post link', 'Over 4 claims from this address', 'Another claim from this address is on the same speech']) && bad.hints.find((h) => h.key === 'onTime')?.state === 'no', JSON.stringify(bad.flags));
+  const none = PB.partBHints(pr, { createdAt: '2026-12-17T10:05:00.000Z' }, [], post, { n: 1, of: 1 }, 0);
+  check('flag: missing the storyboard link', JSON.stringify(none.flags) === JSON.stringify(['Missing the storyboard link']));
+  const voiceStill = Ru.readRules('Submit up to 3 submissions per person. Closes Friday 11 December, 11:59 pm Pacific.', t('2026-12-05T00:00:00Z'));
+  check('... and the older wording still reads as before ("up to 3 submissions per person")', voiceStill.perPerson?.max === 3);
 }
 
 // --- The live part (owner, 2026-11-27): posts and profiles read from their networks when an admin opens the page --
@@ -690,7 +712,7 @@ check('nothing was asked of Base but reads', writes.length === 0);
 
 // --- P5: the labels are private --------------------------------------------------------------------------------
 {
-  const OWN = new Set(['src/lib/review/voice.ts', 'src/lib/review/inline.ts', 'src/lib/review/media.ts', 'src/app/api/admin/bounty/inline/route.ts', 'src/app/api/admin/bounty/media/route.ts', 'src/lib/review/review.ts', 'src/lib/review/types.ts', 'src/lib/review/rules.ts', 'src/lib/review/chain.ts', 'src/lib/review/remote-image.ts', 'src/app/api/admin/bounty/route.ts', 'src/app/api/admin/bounty/marks/route.ts', 'src/app/api/admin/bounty/image/route.ts', 'src/app/admin/bounty/page.tsx', 'src/app/admin/bounty/not-found.tsx', 'src/components/admin-bounty-review.tsx', 'src/styles/admin-bounty.css']);
+  const OWN = new Set(['src/lib/review/voice.ts', 'src/lib/review/part-b.ts', 'src/lib/review/inline.ts', 'src/lib/review/media.ts', 'src/app/api/admin/bounty/inline/route.ts', 'src/app/api/admin/bounty/media/route.ts', 'src/lib/review/review.ts', 'src/lib/review/types.ts', 'src/lib/review/rules.ts', 'src/lib/review/chain.ts', 'src/lib/review/remote-image.ts', 'src/app/api/admin/bounty/route.ts', 'src/app/api/admin/bounty/marks/route.ts', 'src/app/api/admin/bounty/image/route.ts', 'src/app/admin/bounty/page.tsx', 'src/app/admin/bounty/not-found.tsx', 'src/components/admin-bounty-review.tsx', 'src/styles/admin-bounty.css']);
   const files = walk('src').map((f) => ({ file: f, text: read(f) }));
   const TABLES = /\breview_(labels|notes|log)\b/;
   const CODE = /from ['"](~\/lib\/review\/|\.\.?\/(\.\.\/)*review\/|\.\/review\/)|lib\/review\//;

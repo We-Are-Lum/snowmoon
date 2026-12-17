@@ -1,6 +1,8 @@
 'use client';
 import { PART_B_WORDS } from '~/lib/voice/part-b-words';
 import { PART_B } from '~/lib/voice/part-b';
+import { PartBBountyBox } from '~/components/part-b-bounty';
+import { PublishedStoryboards } from '~/components/published-storyboards';
 import { useEffect, useRef, useState } from 'react';
 import { PartABox } from '~/components/part-a';
 import Link from 'next/link';
@@ -262,6 +264,10 @@ export function EphelionLanding({ fallback, signedOut, learn }: { fallback: Reac
             <Link href="/storyboard/part-b">{PART_B_WORDS.link} ›</Link>
           </p>
         )}
+        {/* Part B's poidh bounty (Nate, 2026-12-16): how to enter while open; after the close, one line. */}
+        {PART_B.open && <PartBBountyBox showClosed />}
+        {/* Everyone's published storyboards (Nate, 2026-12-17). */}
+        {PART_B.open && <PublishedStoryboards className="eph-pbl" />}
         {/* No credit line under the page (Nate, 2026-12-05: "we don't need it"); the picture links to its own page, with its credit and recipe. */}
       </section>
       <aside className="eph-right" ref={speechesRef}>

@@ -1,6 +1,6 @@
 import 'server-only';
-import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, ListObjectsV2Command, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { local } from './store';
 
@@ -11,10 +11,13 @@ import { local } from './store';
  * /api/voice/public/<key> (VOICE_TEST_ON only). Which bucket, and whether the readers' key may write under
  * storyboards/, is Nate's to confirm before publishing is switched on (VOICE.publish).
  */
-// Takes (Nate, 2026-11-26) under takes/<publication id>/, as storyboards are.
-export const PUBLIC_KEY = /^(storyboards|takes)\/[0-9a-f-]{36}\/[a-z0-9-]{1,40}-[0-9a-f]{64}\.(mp3|png|jpg)$/;
+// Takes (Nate, 2026-11-26) under takes/<publication id>/, as storyboards are. Videos (Nate, 2026-12-15): a take's under
+// takes/<id>/, a Part B storyboard's under part-b/<publication id>/, each video-<fingerprint>.mp4 (src/lib/voice/video-plan.ts).
+export const PUBLIC_KEY = /^(storyboards|takes|part-b)\/[0-9a-f-]{36}\/[a-z0-9-]{1,40}-[0-9a-f]{64}\.(mp3|png|jpg|mp4)$/;
 const PUBLIC_NEED = ['R2_ACCOUNT_ID', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'R2_BUCKET', 'R2_IMAGES_PUBLIC_URL'];
-const contentType = (key: string) => (key.endsWith('.mp3') ? 'audio/mpeg' : key.endsWith('.png') ? 'image/png' : 'image/jpeg');
+const contentType = (key: string) => (key.endsWith('.mp3') ? 'audio/mpeg' : key.endsWith('.mp4') ? 'video/mp4' : key.endsWith('.png') ? 'image/png' : 'image/jpeg');
+// A video downloads as a file, named for posting (a phone saves it rather than only playing it).
+const disposition = (key: string) => (key.endsWith('.mp4') ? `attachment; filename="snowmoon-${key.split('/')[0] === 'takes' ? 'take' : 'storyboard'}-${key.split('/')[1].slice(0, 8)}.mp4"` : undefined);
 export const publicStoreReady = () => Boolean(local()) || PUBLIC_NEED.every((k) => process.env[k]);
 
 export function publicUrl(key: string): string {
@@ -31,7 +34,7 @@ export async function putPublic(key: string, bytes: Uint8Array): Promise<void> {
     writeFileSync(f, bytes);
     return;
   }
-  await r2().send(new PutObjectCommand({ Bucket: process.env.R2_BUCKET!, Key: key, Body: bytes, ContentType: contentType(key), CacheControl: 'public, max-age=300' }));
+  await r2().send(new PutObjectCommand({ Bucket: process.env.R2_BUCKET!, Key: key, Body: bytes, ContentType: contentType(key), ContentDisposition: disposition(key), CacheControl: 'public, max-age=300' }));
 }
 
 /** A public file's bytes (to keep a hidden storyboard's files privately), or null if it isn't there. */
@@ -58,6 +61,27 @@ export async function deletePublic(key: string): Promise<void> {
   const dir = local();
   if (dir) return void rmSync(path.join(dir, 'public', key), { force: true });
   await r2().send(new DeleteObjectCommand({ Bucket: process.env.R2_BUCKET!, Key: key }));
+}
+
+/** Whether a public file is there (a video, before offering it). */
+export async function headPublic(key: string): Promise<boolean> {
+  if (!PUBLIC_KEY.test(key)) return false;
+  const dir = local();
+  if (dir) return existsSync(path.join(dir, 'public', key));
+  return r2().send(new HeadObjectCommand({ Bucket: process.env.R2_BUCKET!, Key: key })).then(() => true, () => false);
+}
+
+/** The public keys under a prefix of one take's or publication's folder (its videos, to remove them). */
+export async function listPublic(prefix: string): Promise<string[]> {
+  if (!/^(storyboards|takes|part-b)\/[0-9a-f-]{36}\/[a-z0-9-]*$/.test(prefix)) return [];
+  const dir = local();
+  if (dir) {
+    const folder = path.join(dir, 'public', path.dirname(`${prefix}x`));
+    const start = path.basename(`${prefix}x`).slice(0, -1);
+    return existsSync(folder) ? readdirSync(folder).filter((f) => f.startsWith(start)).map((f) => `${path.dirname(`${prefix}x`)}/${f}`) : [];
+  }
+  const out = await r2().send(new ListObjectsV2Command({ Bucket: process.env.R2_BUCKET!, Prefix: prefix, MaxKeys: 100 }));
+  return (out.Contents ?? []).map((o) => String(o.Key)).filter((k) => PUBLIC_KEY.test(k));
 }
 
 /** The local stand-in's public file (VOICE_TEST_ON only), for /api/voice/public/<key>. */

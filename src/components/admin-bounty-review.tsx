@@ -6,7 +6,7 @@ import { isAdmin } from '~/lib/admins';
 import { AdminNoteField } from './admin-note-field';
 import { TakePlayer } from './ephelion-take';
 import { LINK_REL, linkParts } from '~/lib/review/links';
-import { ARCHIVE_REASON_MAX, ARCHIVE_REASONS, FILTERS, LABELS, matchesFilter, type ClaimCard, type EntryCard, type Filter, type InlineView, type Kind, type LabelKey, type NotEnteredCard, type PostSlot, type ProfileView, type PublishedCard, type ReviewView, type TakeView } from '~/lib/review/types';
+import { ARCHIVE_REASON_MAX, ARCHIVE_REASONS, FILTERS, LABELS, matchesFilter, type ClaimCard, type EntryCard, type Filter, type InlineView, type Kind, type LabelKey, type NotEnteredCard, type PostSlot, type ProfileView, type PublishedCard, type ReviewView, type StoryboardView, type TakeView } from '~/lib/review/types';
 import '../styles/admin-bounty.css';
 
 /**
@@ -32,8 +32,9 @@ export function AdminBountyReview({ fallback }: { fallback: React.ReactNode }) {
   // The live part (owner, 2026-11-27): posts and profiles read from their networks when the page opens.
   const [inline, setInline] = useState<InlineView | 'loading' | 'failed'>('loading');
   const [tab, setTab] = useState<Tab>('bounty_claim');
-  // Which bounty (owner, 2026-12-05): the Ephelion voice bounty first; the backstory bounty and the remix challenge archived.
-  const [bounty, setBounty] = useState<'ephelion' | 'backstory'>('ephelion');
+  // Which bounty (owner, 2026-12-05): the open one first (Part B's, 2026-12-16), then the Ephelion voice bounty; the
+  // backstory bounty and the remix challenge archived.
+  const [bounty, setBounty] = useState<'partb' | 'ephelion' | 'backstory'>('partb');
   const [filter, setFilter] = useState<Filter>('all');
   // The list for this tab and filter, fixed when the filter is chosen, so a claim labelled under "Unlabelled" stays on
   // screen until the filter is tapped again.
@@ -317,6 +318,22 @@ function Take({ t }: { t: TakeView }) {
   );
 }
 
+/** A Part B claim's storyboard (2026-12-16): live, its first picture and what it is; otherwise, why not. It links its page. */
+function Storyboard({ b }: { b: StoryboardView }) {
+  const why = { 'not-found': 'Not a published storyboard on snowmoon.party.', unpublished: 'Unpublished by its maker (a republished one has a new link).' } as const;
+  return (
+    <div className="ab-live ab-post ab-take" data-state={b.state}>
+      <p className="ab-live-label">Storyboard on snowmoon.party{b.state === 'live' ? '' : ` · ${why[b.state]}`}</p>
+      {b.state === 'live' && b.picture && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="ab-pic" src={b.picture} alt={`The storyboard's first picture: ${b.title ?? ''}`} loading="lazy" />
+      )}
+      <p className="ab-meta">{[b.title, b.maker ? `by ${b.maker}` : null, b.state === 'live' ? `${b.shots} shots` : null, b.publishedAt ? `published ${when(b.publishedAt)} PT` : null].filter(Boolean).join(' · ')}</p>
+      <p className="ab-note"><Out href={b.href}>Open the storyboard</Out></p>
+    </div>
+  );
+}
+
 function Claim({ c, inline, jump, bounty }: { c: ClaimCard; inline: InlineView | 'loading' | 'failed'; jump: (k: Tab, subject: string) => void; bounty: string }) {
   return (
     <article className="ab-card">
@@ -325,7 +342,7 @@ function Claim({ c, inline, jump, bounty }: { c: ClaimCard; inline: InlineView |
           {c.voice.flags.map((f) => <li key={f}>⚑ {f}</li>)}
         </ul>
       )}
-      {c.voice ? null : c.hasPicture ? <ClaimPicture id={c.id} bounty={bounty} /> : <div className="ab-pic ab-pic-none">No picture named</div>}
+      {c.voice && !c.voice.storyboards ? null : c.hasPicture ? <ClaimPicture id={c.id} bounty={bounty} /> : <div className="ab-pic ab-pic-none">No picture named</div>}
       <h2>{c.title || 'Untitled'}</h2>
       <p className="ab-meta">
         Claim {c.id} · {when(c.createdAt)} PT{c.accepted ? ' · accepted' : ''}
@@ -336,6 +353,7 @@ function Claim({ c, inline, jump, bounty }: { c: ClaimCard; inline: InlineView |
         {c.pictureHost ? <><br />Picture from {c.pictureHost}{c.pictureHref ? <> · <Out href={c.pictureHref}>original</Out></> : null}</> : null}
       </p>
       {c.voice?.takes.map((t) => <Take key={t.id} t={t} />)}
+      {c.voice?.storyboards?.map((b) => <Storyboard key={b.id} b={b} />)}
       {c.voice?.socials.filter((x) => x.network === 'x').map((x) => (
         <p key={x.url} className="ab-note ab-live">Post on X (not read here): <Out href={x.url} className="ab-url">{x.url}</Out></p>
       ))}

@@ -162,3 +162,18 @@
 .pb-page .share-take-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .pb-page .copy-link-url { display: block; overflow-wrap: anywhere; font-size: 13px; padding: 10px; margin: 8px 0; border: 1px solid var(--rule, #dad6cc); border-radius: 6px; background: var(--card, #faf9f5); user-select: all; }
 .pb-pickcard-credit { display: block; margin-top: 4px; }
+/* A link styled as a button (the video's Download, 2026-12-15). */
+.pb-page a.pb-btn { display: inline-flex; align-items: center; text-decoration: none; }
+/* Part B's bounty box (2026-12-16), as Part A's on /ephelion. */
+.pb-page .pb-bounty { font-size: var(--text-small, 14px); }
+.pb-page .pb-bounty h3 { margin: 0 0 6px; }
+.pb-page .pb-bounty p { margin: 0 0 6px; }
+/* The video's big button (2026-12-16): full width, a moving bar while it is made. */
+.pb-page .video-download { margin: 10px 0 14px; }
+.pb-page .video-big { display: flex; width: 100%; min-height: 52px; justify-content: center; align-items: center; font-size: 1.05rem; text-decoration: none; }
+.pb-page .video-big:disabled { opacity: 0.6; }
+.pb-page .video-file { display: inline-block; margin-top: 8px; }
+.video-bar { display: block; height: 4px; margin: 8px 0 4px; border-radius: 2px; background: var(--rule, #dad6cc); overflow: hidden; }
+.video-bar > span { display: block; width: 30%; height: 100%; background: var(--ink, #1c1c1c); animation: video-bar 1.4s ease-in-out infinite; }
+@keyframes video-bar { 0% { transform: translateX(-100%); } 100% { transform: translateX(340%); } }
+@media (prefers-reduced-motion: reduce) { .video-bar > span { animation: none; width: 100%; opacity: 0.4; } }

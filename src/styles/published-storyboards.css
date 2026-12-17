@@ -1,0 +1,15 @@
+/* "Published storyboards" (2026-12-17), on /storyboard/part-b and /ephelion. */
+.pbl { margin: 24px 0 8px; }
+.pbl h2 { font-size: 1.15rem; margin: 0 0 8px; }
+.pbl-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.pbl-filter button { min-height: 36px; padding: 4px 10px; border-radius: 18px; border: 1px solid var(--rule, #dad6cc); background: transparent; color: var(--ink, #1c1c1c); font: inherit; font-size: 0.9rem; cursor: pointer; }
+.pbl-filter button[aria-pressed='true'] { background: var(--ink, #1c1c1c); color: var(--card, #faf9f5); border-color: var(--ink, #1c1c1c); }
+.pbl-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.pbl-card { display: block; text-decoration: none; color: inherit; }
+.pbl-pic { position: relative; display: block; aspect-ratio: 3 / 2; border-radius: 6px; overflow: hidden; background: #0b0b0d; }
+.pbl-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pbl-ai { position: absolute; left: 6px; top: 6px; padding: 1px 6px; border-radius: 4px; background: rgba(6, 6, 8, 0.7); color: #fff; font-size: 11px; }
+.pbl-text { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; font-size: 0.9rem; }
+.pbl-text span { font-size: 0.8rem; opacity: 0.75; }
+.pbl-note { font-size: 0.9rem; opacity: 0.8; }
+.pbl-more { margin-top: 10px; min-height: 40px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--rule, #dad6cc); background: transparent; font: inherit; cursor: pointer; }

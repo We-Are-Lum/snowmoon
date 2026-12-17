@@ -60,7 +60,7 @@ export interface ClaimCard {
   /** Challenge entries whose picture this claim links (its page, or the picture's own file) (owner, 2026-12-04). */
   entries: { subject: string; title: string; characterName: string; entered: boolean }[];
   /** The Ephelion voice bounty only (owner, 2026-12-05): the take and post a claim links, and its flags. */
-  voice?: { takes: TakeView[]; socials: SocialLink[]; flags: string[] };
+  voice?: { takes: TakeView[]; socials: SocialLink[]; flags: string[]; storyboards?: StoryboardView[] };
   marks: Marks;
 }
 
@@ -80,6 +80,22 @@ export interface TakeView {
   publishedAt: string | null;
   picture: string | null;
   audio: { url: string; part: string; replaces: [number, number] | null }[];
+}
+
+/** A Part B storyboard as the site has it (2026-12-16): live (published), unpublished by its maker, or not one here. */
+export type StoryboardState = 'live' | 'unpublished' | 'not-found';
+export interface StoryboardView {
+  id: string;
+  href: string;
+  state: StoryboardState;
+  /** The choice it was made on (Part B's key), for the one-per-speech check, and the speech's title when live. */
+  speechId: string | null;
+  title: string | null;
+  maker: string | null;
+  publishedAt: string | null;
+  /** Its first picture (live only). */
+  picture: string | null;
+  shots: number;
 }
 
 export interface EntryCard {
@@ -123,8 +139,8 @@ export interface NotEnteredCard {
 
 export interface ReviewView {
   /** Which bounty this answer is for, and every bounty the page can switch to (owner, 2026-12-05). */
-  bountyKey: 'ephelion' | 'backstory';
-  bounties: { key: 'ephelion' | 'backstory'; name: string; archived: boolean }[];
+  bountyKey: 'partb' | 'ephelion' | 'backstory';
+  bounties: { key: 'partb' | 'ephelion' | 'backstory'; name: string; archived: boolean }[];
   bounty: {
     name: string;
     poidhUrl: string;
