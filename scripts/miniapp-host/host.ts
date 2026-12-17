@@ -48,7 +48,11 @@ const impl: Record<string, unknown> = {
     ].join('\n');
     return { message, signature: '0x00' };
   },
-  getCapabilities: async () => ['actions.ready', 'actions.signIn'],
+  // A video's "Open the video" (2026-12-16): the address the app asked to open, recorded.
+  openUrl: (u: string | { url: string }) => {
+    window.__host.other.push(`openUrl:${typeof u === 'string' ? u : u.url}`);
+  },
+  getCapabilities: async () => ['actions.ready', 'actions.signIn', 'actions.openUrl'],
   getChains: async () => [],
 };
 const sdk = new Proxy(impl, {

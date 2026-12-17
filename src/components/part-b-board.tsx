@@ -376,6 +376,12 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
         {d.take.voice ? ` · in ${d.take.voice}` : ''} · {fmt(t.seconds)}
       </p>
       {stepBar}
+      {/* A published version on this speech: its video's button on every step before Fine-tune (Nate, 2026-12-16). */}
+      {published && step > 1 && step < 5 && (
+        <div className="pb-card" data-slot="board-video">
+          <VideoDownload key={`top-${published.id}`} kind="part-b" id={published.id} buttonClass="pb-btn" note={VIDEO_WORDS.note} lead={VIDEO_WORDS.ready(published.version)} />
+        </div>
+      )}
       {step === 1 && speechStep}
       {step === 2 && (
         <section aria-labelledby="pb-setting-h">
@@ -703,10 +709,14 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
             <section className="pb-card" aria-labelledby="pb-publish-h" data-slot="part-b-publish">
               <h3 id="pb-publish-h">{PW.head}</h3>
               {published ? (
-                <p className="pb-note">
-                  {PW.published(published.version)} <a href={published.href}>{PW.open}</a>
-                  {published.version !== saved && saved ? ` ${PW.newer(saved)}` : ''}
-                </p>
+                <>
+                  <p className="pb-note">
+                    {PW.published(published.version)} <a href={published.href}>{PW.open}</a>
+                    {published.version !== saved && saved ? ` ${PW.newer(saved)}` : ''}
+                  </p>
+                  {/* Its video first (Nate, 2026-12-16): one big button, then Share and the bounty. */}
+                  <VideoDownload key={published.id} kind="part-b" id={published.id} buttonClass="pb-btn" note={VIDEO_WORDS.note} />
+                </>
               ) : (
                 <p className="pb-small">{PW.intro}</p>
               )}
@@ -719,7 +729,6 @@ export function PartBBoard({ fallback }: { fallback: React.ReactNode }) {
               </div>
               {published && <ShareTake path={published.href} speech={d.take.title} buttonClass="pb-btn pb-quiet" words={PW.share} />}
               {published && <PartBBountyBox className="pb-bounty" />}
-              {published && <VideoDownload key={published.id} kind="part-b" id={published.id} buttonClass="pb-btn" note={VIDEO_WORDS.note} />}
             </section>
           )}
           {d.entries && (

@@ -549,6 +549,94 @@ try {
       // Its video (2026-12-15): made after publishing, downloaded on the phone.
       await videoCheck(page, '[data-slot="part-b-publish"]', log, 'partb');
       await shot('pb-16b-video-ready');
+      // The big button (2026-12-16): its first state was "making" (log.partbFirst); on the earlier steps too.
+      await page.locator('.pb-step', { hasText: 'Pictures' }).first().tap();
+      await page.locator('[data-slot="board-video"] [data-slot="video-download"][data-state="ready"]').waitFor({ timeout: 30_000 }).catch(() => (log.boardVideo = 'no button on the Pictures step'));
+      log.boardVideoText = await page.locator('[data-slot="board-video"]').innerText().catch(() => '');
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await shot('pb-16d-video-on-step4');
+      await page.locator('.pb-step', { hasText: 'Fine-tune' }).first().tap();
+      // A phone whose share sheet takes a file: "Save or share the video" hands the sheet an MP4 (the sheet itself is
+      // the phone's; here navigator.share is stood in and records what it was given). Its maker on its public page.
+      {
+        const ph = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
+        // The bundler names functions with a __name helper the page doesn't have (as check:miniapp notes): define it first.
+        await ph.addInitScript('window.__name = (f) => f');
+        await ph.addInitScript((fid) => {
+          localStorage.setItem('snowmoon.signin', JSON.stringify({ token: `voice-test-${fid}`, fid, username: 'naaate', exp: Math.floor(Date.now() / 1000) + 86400 }));
+          localStorage.setItem('snowmoon.intro-seen', 'v2');
+          // A phone: its pointer is coarse (headless Chromium says fine), its share sheet takes files.
+          const mm = window.matchMedia.bind(window);
+          window.matchMedia = (q: string) => (q === '(pointer: coarse)' ? ({ matches: true, media: q, onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent: () => false } as MediaQueryList) : mm(q));
+          try {
+            Object.defineProperty(Navigator.prototype, 'canShare', { value: () => true, configurable: true, writable: true });
+            Object.defineProperty(Navigator.prototype, 'share', { value: async (d: { files: File[] }) => { (window as unknown as { __shared: unknown }).__shared = d.files.map((f) => ({ name: f.name, type: f.type, size: f.size })); }, configurable: true, writable: true });
+          } catch (e) {
+            (window as unknown as { __initErr: string }).__initErr = String(e);
+          }
+        }, NATE);
+        await ph.route('**/api/chat/status', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ready":false}' }));
+        const pp = await ph.newPage();
+        await pp.goto(`${url}${href}`);
+        const box = pp.locator('[data-slot="video-download"][data-state="ready"]');
+        await box.waitFor({ timeout: 60_000 }).catch(() => (log.shareBox = 'no button for its maker'));
+        log.shareWay = await box.getAttribute('data-way').catch(() => null);
+        log.shareSeen = await pp.evaluate(() => ({ coarse: window.matchMedia('(pointer: coarse)').matches, canShare: typeof navigator.canShare, err: (window as unknown as { __initErr?: string }).__initErr ?? null }));
+        log.shareText = await box.innerText().catch(() => '');
+        await box.scrollIntoViewIfNeeded().catch(() => {});
+        await pp.screenshot({ path: name('pb-16e-share-sheet-button') });
+        shots.push(name('pb-16e-share-sheet-button'));
+        await box.locator('button').tap({ timeout: 10_000 }).catch(() => (log.shareTap = 'no share button to tap'));
+        await pp.waitForFunction(() => !!(window as unknown as { __shared?: unknown }).__shared, null, { timeout: 30_000 }).catch(() => (log.shared = 'the share sheet was not given a file'));
+        log.sharedFiles = await pp.evaluate(() => (window as unknown as { __shared?: unknown }).__shared ?? null);
+        await ph.close();
+        // Signed out, the same page shows no video button (it is its maker's).
+        const so = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true });
+        const sp = await so.newPage();
+        await sp.goto(`${url}${href}`);
+        await sp.waitForTimeout(3000);
+        log.signedOutVideoButton = await sp.locator('[data-slot="video-download"]').count();
+        await so.close();
+      }
+      // Inside the Farcaster app (the stand-in client, as check:miniapp frames the site): "Open the video" asks the app
+      // to open the video's address in the phone's browser.
+      {
+        const { build } = await import('esbuild');
+        const bundle = (await build({ entryPoints: [path.join(ROOT, 'scripts/miniapp-host/host.ts')], bundle: true, format: 'iife', write: false, logLevel: 'error' })).outputFiles[0].text;
+        const HOST = 'http://localhost:3199/';
+        // Chrome blocks a page framing localhost unless allowed (as check:miniapp launches it): a browser of its own.
+        const fb = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessForNavigations'] });
+        const fc = await fb.newContext({ viewport: { width: 480, height: 760 }, hasTouch: true });
+        const fp = await fc.newPage();
+        await fp.addInitScript('window.__name = (f) => f');
+        await fp.route(HOST + '**', (r) => r.fulfill({ contentType: 'text/html', body: `<!doctype html><body style="margin:0"><script>${bundle.replace(/<\/script>/g, '<\\/script>')}</script></body>` }));
+        // A Quick Auth token shaped as Farcaster's (the SDK reads its expiry), as check:miniapp makes it.
+        const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
+        const TOKEN = `${b64({ alg: 'EdDSA', typ: 'JWT' })}.${b64({ sub: NATE, exp: 4102444800, iss: 'https://auth.farcaster.xyz', aud: new URL(url).hostname })}.c2ln`;
+        await fp.route('https://auth.farcaster.xyz/**', (r) => r.fulfill({ json: new URL(r.request().url()).pathname.includes('nonce') ? { nonce: 'checknonce1' } : { token: TOKEN } }));
+        // Inside the app the site signs in with Quick Auth, which this stand-in can't give the local server: the video
+        // route's answer for its maker is stood in (its real address, "mine").
+        const real = (await (await fetch(`${url}/api/voice/video?kind=part-b&id=${href.split('/').pop()}`)).json()) as { url: string };
+        await fp.route(/\/api\/voice\/video\?/, (r) => r.fulfill({ json: { url: real.url, mine: true } }));
+        await fp.goto(`${HOST}?url=${encodeURIComponent(`${url}${href}`)}`);
+        let frame: import('playwright-core').Frame | undefined;
+        for (let k = 0; k < 100 && !frame; k++) { frame = fp.frames().find((x) => x !== fp.mainFrame() && x.url().startsWith(url)); if (!frame) await fp.waitForTimeout(100); }
+        if (!frame) log.appFrame = 'the site never loaded in the stand-in client';
+        const fbox = (frame ?? fp.mainFrame()).locator('[data-slot="video-download"][data-state="ready"]');
+        await fbox.waitFor({ timeout: 60_000 }).catch(() => (log.appBox = 'no button in the app'));
+        log.appWay = await fbox.getAttribute('data-way').catch(() => null);
+        log.appInMiniApp = await (frame ?? fp.mainFrame()).evaluate(() => document.querySelector('[data-slot="video-download"]')?.getAttribute('data-state') ?? 'no panel').catch((e) => String(e).slice(0, 80));
+        log.appText = await fbox.innerText().catch(() => '');
+        await fbox.scrollIntoViewIfNeeded().catch(() => {});
+        await fp.screenshot({ path: name('pb-16f-farcaster-app') });
+        shots.push(name('pb-16f-farcaster-app'));
+        await fbox.locator('button').tap({ timeout: 10_000 }).catch(() => (log.appTap = 'no button to tap in the app'));
+        await fp.waitForTimeout(800);
+        log.appOpened = (await fp.evaluate(() => (window as unknown as { __host: { other: string[] } }).__host.other)).filter((x) => x.startsWith('openUrl:'));
+        log.appRealUrl = real.url;
+        await fc.close();
+        await fb.close();
+      }
       {
         const so = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: w, height: h }, hasTouch: true });
         await so.addInitScript(() => localStorage.setItem('snowmoon.intro-seen', 'v2'));

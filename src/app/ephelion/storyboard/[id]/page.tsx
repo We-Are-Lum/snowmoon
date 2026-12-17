@@ -7,6 +7,8 @@ import { publishedPartB } from '~/lib/voice/part-b-server';
 import { PART_B_PUBLISH as W } from '~/lib/voice/part-b-words';
 import { PartBPlayer } from '~/components/part-b-player';
 import { CopyTakeLink } from '~/components/part-a';
+import { VideoDownload } from '~/components/video-download';
+import { VIDEO_WORDS } from '~/lib/voice/video-wording';
 import '~/styles/part-b.css';
 import '~/styles/ephelion.css';
 
@@ -64,6 +66,8 @@ export default async function PartBStoryboardPage({ params }: { params: Promise<
           </li>
         ))}
       </ol>
+      {/* Its maker's video (Nate, 2026-12-16): shown only to them, signed in; everyone else sees nothing here. */}
+      <VideoDownload kind="part-b" id={p.id} buttonClass="pb-btn" note={VIDEO_WORDS.note} ownerOnly />
       <CopyTakeLink path={`/ephelion/storyboard/${p.id}`} buttonClass="pb-btn pb-quiet" words={{ copy: W.share.copy, field: W.share.field }} />
       <p>
         <Link href="/storyboard/part-b">{W.make}</Link>
