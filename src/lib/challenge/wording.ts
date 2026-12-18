@@ -12,8 +12,11 @@ import { callNameOfSlug } from './names';
 const d = (k: Parameters<typeof dateText>[0], time = false) => dateText(k, { time });
 /** The characters' call names, most named in the book first, from CHALLENGE.characters (their files' slugs). */
 const callNames = () => CHALLENGE.characters.map(callNameOfSlug);
-/** "29 November": the close's day in Pacific time, from CHALLENGE.dates (no date is written into copy). */
-const closedOn = () => new Date(CHALLENGE.dates.closes).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'America/Los_Angeles' });
+/**
+ * "29 November": the close's day in Pacific time, from CHALLENGE.dates (no date is written into copy). The close is
+ * stored as midnight ending the last day, so it is dateText's day ("Sunday 29 November"), without the weekday.
+ */
+const closedOn = () => dateText('closes').replace(/^\S+ /, '');
 const listed = (xs: string[], last = 'or') => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} ${last} ${xs[xs.length - 1]}`);
 
 export const CHALLENGE_WORDING = {
