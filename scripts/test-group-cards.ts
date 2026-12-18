@@ -458,9 +458,12 @@ check('P3 the card code calls no model and no paid service', !/gateway|openai|ma
   check('G2 the cards sentences sit after "A review link shows only the pictures", untouched by #303\'s changes to the same item', all.includes('A review link shows only the pictures, with their titles. If you write a card'));
   // What this branch changes in the legal texts, against main: only the working groups item of Privacy §4 (one line).
   const { execSync } = await import('node:child_process');
-  const changed = execSync('git diff --unified=0 origin/main -- src/lib/legal.ts', { cwd: ROOT, encoding: 'utf8' }).split('\n').filter((l) => /^[+-](?![+-])/.test(l));
-  check('G3 Terms are unchanged: the only legal change against main is Privacy §4\'s working groups item', changed.length === 2 && changed.every((l) => l.includes('If you are in a working group (for now, only people we invite)')) && typeof legalKey(TERMS) === 'string', changed.map((l) => l.slice(0, 60)).join(' | '));
-  check('G4 the Privacy words await the owner\'s reread (P6k shows "Draft wording" until then)', legalKey(PRIVACY) !== LEGAL.ownerReread.privacy?.words);
+  // The words, not the bookkeeping: comments, the effective date and the recorded rereads are left out.
+  const changed = execSync('git diff --unified=0 origin/main -- src/lib/legal.ts', { cwd: ROOT, encoding: 'utf8' }).split('\n')
+    .filter((l) => /^[+-](?![+-])/.test(l) && !/^[+-]\s*\/\//.test(l) && !/^[+-]\s*effective: '/.test(l) && !/^[+-]\s*privacy: \{ words: '/.test(l));
+  check('G3 Terms are unchanged (words and their recorded reread); the only change to the words against main is Privacy §4\'s working groups item', changed.length === 2 && changed.every((l) => l.includes('If you are in a working group (for now, only people we invite)')) && typeof legalKey(TERMS) === 'string', changed.map((l) => l.slice(0, 60)).join(' | '));
+  // Nate's reread, 2026-12-18 ("the Privacy §4 working-groups text as you quoted it is fine as written"), recorded before the merge.
+  check('G4 the Privacy words are the ones the owner reread (recorded with the date), and the effective date is the merge day', legalKey(PRIVACY) === LEGAL.ownerReread.privacy?.words && LEGAL.ownerReread.privacy?.on === '2026-12-18' && LEGAL.effective === '2026-12-18');
 }
 
 check('Z1 no protocol errors between the site and the test database', gate.protocolErrors().length === 0, gate.protocolErrors().join('; '));

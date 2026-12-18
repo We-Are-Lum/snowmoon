@@ -70,8 +70,9 @@ export const LEGAL: {
   // the take's licence and credit): merged 2026-12-15 (PT). The videos (#328; Terms §6f, §6h, Privacy §4): its merge day,
   // 2026-12-16 (PT). Takes without videos (Terms §6f, Privacy §4 back to their earlier words): merged 2026-12-16 (PT).
   // The published storyboards list (#334; Terms §6h, Privacy §4): merged 2026-12-16 (PT). Everything made (#337; Terms
-  // §6f, §6h, Privacy §4): its merge day, 2026-12-17 (PT); moves if the merge does.
-  effective: '2026-12-17',
+  // §6f, §6h, Privacy §4): its merge day, 2026-12-17 (PT). Cards (#342, group-cards; Privacy §4): its merge day,
+  // 2026-12-18 (PT); moves if the merge does.
+  effective: '2026-12-18',
   // The owner said "Reread" on 2026-10-10 (words 3iuvyo, 1r2aajz), and on 2026-10-18 of the drafted
   // changes ("I've read the drafted Terms and Privacy changes and approve them: this is my 'reread'"),
   // covering both pages at these words.
@@ -519,7 +520,12 @@ export const LEGAL: {
     // 2026-12-17, the same reread of his (#337): §4's take item ("and the take is listed … among everything made on the
     // Service"), its Part B item ("… and everything made on the Service") and its remix challenge item ("The open model
     // is chosen to start with; …"). The words before were jf6xw1.
-    privacy: { words: '1l4jp9c', on: '2026-12-17', by: 'FID 6786' },
+    // 2026-12-18, owner's reread for #342 (working groups' cards), typed in his session: "Reread: the Privacy §4
+    // working-groups text as you quoted it is fine as written. OK to merge #342." §4's working groups item adds the cards
+    // passage, "If you write a card for one of the group's designs or studies, … and take your name and your agent's off
+    // every card version." (docs/legal/group-cards-draft.md, v3, without #303's words, which aren't live). Recorded in the
+    // PR before the merge. The words before were 1l4jp9c.
+    privacy: { words: '10z9ue7', on: '2026-12-18', by: 'FID 6786' },
   },
 };
 
