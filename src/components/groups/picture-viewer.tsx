@@ -5,14 +5,16 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { authFetch } from '~/lib/client-auth';
 import { GroupTextField } from './group-text-field';
 import { isAsk, modelName, NOTE_WORDS, RecipeFields, send, VersionPicture, who, type ItemData, type Version } from './groups-app';
-import type { ViewerSlot } from '~/lib/groups/viewer-set';
+import { firstVersionAt, versionButtons, type ViewerSlot } from '~/lib/groups/viewer-set';
 export { findSlot, slotsOf, type ViewerSlot } from '~/lib/groups/viewer-set';
 
 /**
  * The picture viewer (Nate, 2026-12-15: "On mobile I want to be able to swipe through all the images in a scene or study
  * and comment on them easily."): full screen, one Shot or Design at a time, in the order of its Scene or Study's page.
  * - Swipe left and right (or ← →) moves between Shots or Designs, inside the one Scene or Study, stopping at the ends. Each
- *   starts on its newest Version; Older and Newer (or ↓ ↑) step through its other Versions. The pick is marked.
+ *   opens on its pick, if it has one, else its newest Version (Nate, 2026-12-17); the pick is marked. The Version buttons
+ *   step through its Versions: ‹ to an older one, › to a newer one, greyed at v1 and at the newest; the label reads
+ *   "v2 of 3" in that order (↓ older, ↑ newer on a keyboard).
  * - Always in view: the name, the Version, the place in the set ("5 of 14"), the Draft tag; the Recipe and the Shot or
  *   Design's own page are one tap away. Pinch (or Ctrl and the scroll wheel, or + and −) zooms; double-tap zooms in or out.
  * - A note box stays at the bottom while you swipe. Send saves the note against the Version on screen and keeps you there.
@@ -78,16 +80,16 @@ export function PictureViewer({ group, title, slots, start, startVersion, onClos
   const d = slot ? data.get(slot.itemId) : undefined;
   const itemData = d && d !== 'failed' ? d : null;
   const versions = itemData?.versions ?? [];
-  // The Version first shown: the one asked for (from a Design's page), else the newest.
+  // The Version first shown: the one asked for (from a Design's page or the address), else the pick, else the newest.
   useEffect(() => {
     if (!itemData || versionAt.has(itemData.item.id)) return;
-    const want = firstVersion.current;
-    const i = want ? Math.max(0, itemData.versions.findIndex((v) => v.id === want)) : 0;
+    const i = firstVersionAt(itemData.versions, itemData.pick, firstVersion.current);
     firstVersion.current = null;
     setVersionAt((m) => new Map(m).set(itemData.item.id, i));
   }, [itemData, versionAt]);
   const vi = slot ? versionAt.get(slot.itemId) ?? 0 : 0;
   const version = versions[vi] ?? null;
+  const vb = versionButtons(vi, versions.length);
   const cur: Cur | null = slot ? { slot, data: itemData, version } : null;
 
   useEffect(() => { if (slot) onMove?.(slot.itemId, version?.id ?? null); }, [slot, version, onMove]);
@@ -247,9 +249,10 @@ export function PictureViewer({ group, title, slots, start, startVersion, onClos
         <div className="gr-viewer-row gr-viewer-row2">
           {version ? (
             <span className="gr-viewer-versions">
-              <button className="gr-viewer-btn" onClick={() => step(-1)} disabled={vi === 0} aria-label="Newer Version">‹</button>
-              <span>v{version.n}{versions.length > 1 ? ` of ${versions.length}` : ''}{vi === 0 && versions.length > 1 ? ' · newest' : ''}</span>
-              <button className="gr-viewer-btn" onClick={() => step(1)} disabled={vi >= versions.length - 1} aria-label="Older Version">›</button>
+              {/* Left: older; right: newer (Nate, 2026-12-17). The list is newest first, so older is the next index. */}
+              <button className="gr-viewer-btn" onClick={() => step(1)} disabled={vb.olderDisabled} aria-label="Older Version">‹</button>
+              <span>v{version.n}{versions.length > 1 ? ` of ${versions.length}` : ''}</span>
+              <button className="gr-viewer-btn" onClick={() => step(-1)} disabled={vb.newerDisabled} aria-label="Newer Version">›</button>
             </span>
           ) : <span>{d === 'failed' ? 'Couldn’t load it' : slot.hasVersions ? 'Loading…' : 'No Version yet'}</span>}
           <span className="gr-tag" data-kind="draft">Draft</span>
