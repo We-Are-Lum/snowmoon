@@ -6,6 +6,7 @@ import { authFetch } from '~/lib/client-auth';
 import { GroupTextField } from './group-text-field';
 import { isAsk, modelName, NOTE_WORDS, RecipeFields, send, VersionPicture, who, type ItemData, type Version } from './groups-app';
 import { firstVersionAt, versionButtons, type ViewerSlot } from '~/lib/groups/viewer-set';
+import { CardPanel } from './card-view';
 export { findSlot, slotsOf, type ViewerSlot } from '~/lib/groups/viewer-set';
 
 /**
@@ -24,6 +25,8 @@ export { findSlot, slotsOf, type ViewerSlot } from '~/lib/groups/viewer-set';
  *   for Back), and Back closes the viewer and returns to the page (the viewer is a history entry). The picture handles the
  *   touches itself (touch-action: none), so the page under it doesn't scroll, zoom or pull to refresh. The Farcaster app's
  *   own gestures are left as they are: they are set once for the whole site when it opens.
+ * - A Design's written card shows under its picture (Nate, 2026-12-15), with the notes on the card apart from the
+ *   picture's notes and its own note box; writing a new card Version and its other Versions are on the Design's page.
  * - The shared swipe screen: "Go through" (branch group-go-through) is to adopt it, through `actions` (its Looks right,
  *   Ask for a change and Question) and `onShow` (its "last looked").
  * Members only, like every group page: it reads the members' routes and adds none. Nothing in it is published.
@@ -285,7 +288,14 @@ export function PictureViewer({ group, title, slots, start, startVersion, onClos
           )}
         </div>
         {cur && actions?.(cur)}
-        <section className="gr-viewer-notes" aria-label={version ? `Notes on ${slot.label} v${version.n}` : 'Notes'}>
+        {itemData?.card && (
+          <div className="gr-viewer-card">
+            <CardPanel group={group} target={{ design: itemData.item.id }} versions={itemData.card} me={itemData.me} lead={itemData.lead} viewer
+              pageHref={`/groups/${group}/item/${itemData.item.id}`} onChange={() => void load(itemData.item.id, true)} />
+          </div>
+        )}
+        <section className="gr-viewer-notes" aria-label={version ? `Notes on the picture, ${slot.label} v${version.n}` : 'Notes'}>
+          {version && <h3 className="gr-viewer-notes-head">Notes on the picture, v{version.n}</h3>}
           {version && notes.length === 0 && <p className="gr-note gr-muted">No notes on v{version.n} yet.</p>}
           {notes.length > 0 && (
             <ul className="gr-notes">
@@ -309,7 +319,7 @@ export function PictureViewer({ group, title, slots, start, startVersion, onClos
               ))}
             </div>
             <div className="gr-viewer-send">
-              <GroupTextField id="viewer-note" label={`Note on ${slot.label} v${version.n}`} value={draft} onChange={setDraft} maxLength={2000} rows={2} />
+              <GroupTextField id="viewer-note" label={`Note on the picture, ${slot.label} v${version.n}`} value={draft} onChange={setDraft} maxLength={2000} rows={2} />
               <button className="gr-btn" data-strong="true" disabled={!draft.trim() || status === 'Sending…'}>Send</button>
             </div>
           </>

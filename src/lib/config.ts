@@ -78,6 +78,15 @@ export const WORKING_GROUPS = {
     maxReferences: 8,
     previewPx: 768,
   },
+  /**
+   * A Design's or a Study's written card (Nate, 2026-12-15: "Cards are short … Long research stays in linked docs").
+   * The database holds the same limits (supabase/migrations/0068_group_cards.sql); change both together.
+   */
+  cards: {
+    passages: 6, rangeBlocks: 5, plausible: 500, story: 500, summary: 600, link: 500, agentModel: 80, agentAsked: 500,
+    /** Card text with this many words in a row from the book is refused: book words come in only as cited blocks. */
+    bookRun: 8,
+  },
   groups: [
     { key: 'ep1', name: 'Episode 1', lead: 6786, members: [6786, 193912] as readonly number[], approved: true },
   ] as readonly { key: string; name: string; lead: number; members: readonly number[]; approved: boolean }[],

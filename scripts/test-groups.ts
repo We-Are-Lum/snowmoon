@@ -423,7 +423,7 @@ const [agentRow] = await sql<{ id: string }[]>`insert into studio.agents (person
 await sql`set role studio_writer`;
 const agent = (person: number) => ({ id: agentRow.id, person, route: 'key' as const, name: 'Claude', scopes: ['read', 'drafts'] as never[], clientId: null, address: null }) as unknown as Parameters<(typeof GROUP_TOOLS)[number]['run']>[0];
 const tool = (n: string) => GROUP_TOOLS.find((t) => t.name === n)!;
-check('T1 eight tools: read notes, add a Scene or Study, add a Shot or Design, record a Run, record a paid call, add a Version, make a Version on the site, see a picture', GROUP_TOOLS.map((t) => t.name).join() === 'group_read_notes,group_add_board,group_add_item,group_start_run,group_record_call,group_add_version,group_make_version,group_view');
+check('T1 ten tools: read notes, add a Scene or Study, add a Shot or Design, record a Run, record a paid call, add a Version, make a Version on the site, see a picture, read a card, write a card', GROUP_TOOLS.map((t) => t.name).join() === 'group_read_notes,group_add_board,group_add_item,group_start_run,group_record_call,group_add_version,group_make_version,group_view,group_read_card,group_add_card');
 check('T2 listed only to an agent whose person is in a group', GROUP_TOOLS.every((t) => t.listed!(agent(NATE)) && t.listed!(agent(GARANCE)) && !t.listed!(agent(STRANGER))));
 const open1 = await S.addNote(W, 'ep1', v3.id, GARANCE, 'The rail could be brass.', 'change');
 const rn = (await tool('group_read_notes').run(agent(NATE), { group: 'ep1' })) as { notes: { id: number; body: string; person: number }[]; boards: unknown[] };

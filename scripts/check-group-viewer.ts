@@ -96,7 +96,7 @@ const floors = async (p: Page, width: number, where: string) => {
   await page.waitForFunction(() => !!document.querySelector('.gr-viewer-pic img'));
   ok('a card opens the viewer full screen on that Design: its name, "2 of 5", the Draft tag, Picked (its pick is its newest), Recipe and Its page', (await text(page, '.gr-viewer-name')) === 'Arena map' && (await place(page)) === '2 of 5'
     && await page.locator('.gr-viewer .gr-tag[data-kind="draft"]').isVisible() && await page.locator('.gr-viewer .gr-tag[data-kind="pick"]').isVisible()
-    && await page.getByRole('button', { name: 'Recipe' }).isVisible() && await page.getByRole('link', { name: 'Its page' }).isVisible(), await place(page));
+    && await page.getByRole('button', { name: 'Recipe' }).isVisible() && await page.getByRole('link', { name: 'Its page', exact: true }).isVisible(), await place(page));
   ok('the place is in the address (?view=)', new URL(page.url()).searchParams.get('view')?.startsWith(String(demo.items.map)) === true, page.url());
   await floors(page, 390, '390 × 844');
   await shot(page, 'viewer-open');
@@ -134,7 +134,7 @@ const floors = async (p: Page, width: number, where: string) => {
   const box = page.locator('#viewer-note');
   await box.click();
   await box.fill('(demo) The light from the viewer.');
-  await page.getByRole('button', { name: 'Send' }).click();
+  await page.getByRole('button', { name: 'Send', exact: true }).click();
   await page.locator('.gr-viewer [role="status"]', { hasText: 'Sent' }).waitFor();
   const first = await text(page, '.gr-viewer-notes li p');
   const onServer = ((await api(`/api/groups/ep1/items/${demo.items.pod}`)).body as { versions: { id: number; notes: { body: string; kind: string }[] }[] }).versions.find((v) => v.id === podV(2))!.notes;
@@ -148,8 +148,8 @@ const floors = async (p: Page, width: number, where: string) => {
   const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }));
   ok('a draft belongs to its Version (empty on v1, back on v2) and is kept only in the page\'s memory, not in the browser\'s storage', onV1 === '' && (await box.inputValue()) === '(demo) draft for v2' && !stored.includes('draft for v2'));
   await box.fill('');
-  await page.getByRole('radio', { name: 'Question' }).click();
-  ok('the chips: Note by default; Ask for a change and Question one tap each', (await page.getByRole('radio', { name: 'Question' }).getAttribute('aria-checked')) === 'true');
+  await page.locator('.gr-viewer-bar').getByRole('radio', { name: 'Question' }).click();
+  ok('the chips: Note by default; Ask for a change and Question one tap each', (await page.locator('.gr-viewer-bar').getByRole('radio', { name: 'Question' }).getAttribute('aria-checked')) === 'true');
   for (let i = 0; i < 4; i++) await swipe(300, 80);
   ok('the last: the Design with no Version shows as an empty slot with its name ("5 of 5"), and no note box', (await place(page)) === '5 of 5' && (await text(page, '.gr-viewer-name')) === 'Lens in use (demo, empty)'
     && await page.locator('.gr-viewer-empty').isVisible() && await page.getByText('No Version to leave a note on yet.').isVisible(), await place(page));
@@ -161,7 +161,7 @@ const floors = async (p: Page, width: number, where: string) => {
   ok('the Recipe opens over the picture with one tap (3D blocking, drawn in code)', await page.getByRole('region', { name: 'Recipe' }).isVisible() && /Code/.test(await text(page, '.gr-viewer-recipe')));
   await shot(page, 'recipe');
   await page.getByRole('button', { name: 'Close the recipe' }).click();
-  await page.getByRole('link', { name: 'Its page' }).click();
+  await page.getByRole('link', { name: 'Its page', exact: true }).click();
   await page.waitForURL(/\/groups\/ep1\/item\/\d+$/);
   await page.locator('main.gr h1').waitFor();
   ok('Its page: the Design\'s own page, the viewer closed', (await page.locator('.gr-viewer').count()) === 0 && (await text(page, 'main.gr h1')) === '3D blocking');

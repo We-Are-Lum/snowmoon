@@ -129,3 +129,37 @@ a.gr-btn[data-strong='true'] { color: var(--btn-ink); }
 .gr-viewer-send .gr-field { flex: 1; min-width: 0; }
 .gr-viewer-send .gr-field textarea { min-height: 44px; }
 .gr-viewer-send .gr-line { margin: 0; font-size: 12px; color: var(--muted); }
+
+/* A Design's or a Study's written card (card-view.tsx; Nate, 2026-12-15). */
+.gr-cardp { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--rule); border-left: 3px solid var(--ink); border-radius: 10px; background: var(--card); }
+.gr-cardp-head { margin: 0; font-size: 18px; }
+.gr-cardp[data-viewer='true'] { border-radius: 8px; padding: 10px; }
+.gr-cardv { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.gr-cardv + .gr-cardv { padding-top: 10px; border-top: 1px solid var(--rule); }
+.gr-cardv[data-removed='true'] { opacity: 0.8; }
+.gr-cardv-title { margin: 0; font-size: 16px; }
+.gr-cardv-part { display: flex; flex-direction: column; gap: 4px; }
+.gr-cardv-part h4, .gr-cardv-notes h4 { margin: 0; font-family: var(--label); font-size: 12.5px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.gr-cardv-part p { margin: 0; }
+.gr-cardv-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.5; }
+.gr-cardv-linkline { font-size: 14px; }
+.gr-cardv-origin { font-size: 14px; }
+.gr-cardv-link { overflow-wrap: anywhere; }
+.gr-cardv-notes { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px dashed var(--rule); }
+.gr-tag[data-kind='card'] { border-color: var(--ink); color: var(--ink); }
+.gr-tag[data-kind='book'] { border-color: var(--veridia); color: var(--veridia); }
+.gr-tag[data-kind='builds'] { border-color: #b5651d; color: #8a4a12; }
+.gr-tag[data-kind='invented'] { border-color: var(--ink); color: var(--ink); }
+.gr-quote { margin: 0; padding: 8px 10px; border-left: 3px solid var(--veridia); background: color-mix(in srgb, var(--ink) 3%, transparent); border-radius: 0 6px 6px 0; }
+.gr-quote blockquote { margin: 0; font-size: 15px; line-height: 1.5; }
+.gr-quote blockquote p { margin: 0 0 6px; }
+.gr-quote blockquote p:last-child { margin-bottom: 0; }
+.gr-quote blockquote[data-clamped='true'] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden; }
+.gr-quote figcaption { margin-top: 4px; font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.gr-card-form .gr-fieldset { border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
+.gr-card-form .gr-fieldset legend { padding: 0 4px; font-size: 14px; }
+.gr-card-form .gr-check { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.gr-viewer-card { padding: 0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); }
+.gr-viewer-notes-head { margin: 4px 0 6px; font-family: var(--label); font-size: 12.5px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+/* Every tap on a card at least 44 px high (the passage, the linked doc, its page, Show all). */
+.gr-cardp a, .gr-cardp .gr-link-btn { min-height: 44px; display: inline-flex; align-items: center; }

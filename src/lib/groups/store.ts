@@ -146,10 +146,12 @@ export async function addNote(sql: Sql, group: string, versionId: unknown, perso
   return n(r.id)!;
 }
 
-/** A member deletes their own note (and only their own). */
+/** A member deletes their own note (and only their own), on a picture or on a card. */
 export async function deleteNote(sql: Sql, group: string, noteId: unknown, person: number) {
-  const r = await sql`delete from studio.group_notes nt using studio.group_versions v, studio.group_items i, studio.group_boards b
-    where nt.id = ${Number(noteId)} and nt.person = ${person} and v.id = nt.version_id and i.id = v.item_id and b.id = i.board_id and b.group_key = ${group}`;
+  const r = await sql`delete from studio.group_notes nt where nt.id = ${Number(noteId)} and nt.person = ${person} and (
+    exists (select 1 from studio.group_versions v join studio.group_items i on i.id = v.item_id join studio.group_boards b on b.id = i.board_id
+            where v.id = nt.version_id and b.group_key = ${group})
+    or exists (select 1 from studio.group_card_versions c where c.id = nt.card_version_id and c.group_key = ${group}))`;
   if (!r.count) throw new GroupError('no note of yours with that number', 404);
 }
 
@@ -325,6 +327,7 @@ export const ASK_KINDS = ['change', 'question'] as const;
  * are not dropped either"). An ask stays on it until a Version answers it. A Note (any other kind) is on it, marked as
  * a Note, while its Version is the newest of its Shot or Design; once a newer Version exists it counts as seen and
  * leaves the list by itself. Nothing is stored for this: it follows from each note's kind and its Version's number.
+ * Notes on pictures here; notes on cards: cards.ts, openCardNotes, by the same rule.
  */
 export async function openNotes(sql: Sql, group: string) {
   const rows = await sql<{ id: string; version_id: string; n: number; item_id: string; label: string; board_title: string; person: string; body: string; kind: string; created_at: Date }[]>`
@@ -334,7 +337,7 @@ export async function openNotes(sql: Sql, group: string) {
       (nt.kind in ('change', 'question') and not exists (select 1 from studio.group_version_answers a where a.note_id = nt.id))
       or (nt.kind not in ('change', 'question') and v.n = (select max(v2.n) from studio.group_versions v2 where v2.item_id = v.item_id)))
     order by nt.created_at, nt.id`;
-  return rows.map((r) => ({ id: n(r.id)!, ask: (ASK_KINDS as readonly string[]).includes(r.kind), versionId: n(r.version_id)!, versionN: r.n, itemId: n(r.item_id)!, item: r.label, board: r.board_title, person: n(r.person)!, body: r.body, kind: r.kind, createdAt: r.created_at }));
+  return rows.map((r) => ({ id: n(r.id)!, about: 'picture' as const, ask: (ASK_KINDS as readonly string[]).includes(r.kind), versionId: n(r.version_id)!, versionN: r.n, itemId: n(r.item_id)!, item: r.label, board: r.board_title, person: n(r.person)!, body: r.body, kind: r.kind, createdAt: r.created_at }));
 }
 
 // ---- Review links: unlisted, view only, revocable; only the token's hash is kept ----------------------------------------

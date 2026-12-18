@@ -115,6 +115,7 @@
     "test:x-posts": "tsx --conditions=react-server scripts/test-x-posts.ts",
     "test:groups": "tsx --conditions=react-server scripts/test-groups.ts",
     "test:group-make": "tsx --conditions=react-server scripts/test-group-make.ts",
+    "test:group-cards": "tsx --conditions=react-server scripts/test-group-cards.ts",
     "test:group-viewer": "tsx --conditions=react-server scripts/test-group-viewer.ts",
     "test:groups-thumbs": "tsx --conditions=react-server scripts/test-groups-thumbs.ts",
     "test:upload-recipes": "tsx --conditions=react-server scripts/test-upload-recipes.ts",

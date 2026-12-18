@@ -1,12 +1,13 @@
 import 'server-only';
 import { ToolInputError } from '../agent/tools';
-import { WORKING_GROUPS } from '../config';
+import { appUrl, WORKING_GROUPS } from '../config';
 import { sql, type Agent } from './core';
 import type { AgentTool } from './tools';
 import { groupsOf, isLead, isMember } from '../groups/access';
 import { saveVersionImage } from '../groups/files';
 import { addVersion, createBoard, createItem, GroupError, openNotes, overview, recipeProblem, recordCall, runLink, startRun, type RefIn } from '../groups/store';
 import { makeVersion, viewPicture, type MakeRef } from '../groups/make';
+import { addCard, cardOf, cardSummaries, openCardNotes, ORIGINS, type CardVersion, type Target } from '../groups/cards';
 
 /**
  * Working groups' agent tools (docs/proposals/working-groups-studio.md, phase 1; Nate, 2026-12-03): an agent reads its
@@ -22,8 +23,36 @@ import { makeVersion, viewPicture, type MakeRef } from '../groups/make';
  * on a Run whose lead approved its cap with one tap on the Run's page (group_start_run returns that page's link), until
  * the lead stops it, within the cap and the group's daily cap (src/lib/groups/make.ts). group_view shows the agent a
  * Version or a published sheet, as a picture it can see, with its recipe.
+ * Cards (Nate, 2026-12-15; src/lib/groups/cards.ts): the lead's agent writes the next Version of a Design's or a Study's
+ * card (group_add_card), recorded with the agent's name, the model it names and what it says it was asked, and shown as
+ * DRAFT; every member's agent reads cards and the notes on them (group_read_card, group_read_notes). Writing a card
+ * spends nothing, needs no Run and changes no picture.
  */
 const inGroup = (agent: Agent) => groupsOf(agent.person).length > 0;
+const CL = WORKING_GROUPS.cards;
+const cardLabel = (c?: { n: number | null }) => (c?.n ? `card v${c.n}` : null);
+const named = (person: number | null) => (person === null ? 'a former member' : WORKING_GROUPS.handles[person] ? `@${WORKING_GROUPS.handles[person]}` : `person ${person}`);
+const writer = (w: CardVersion['by']) => (w.agent ? `${w.agent.name ?? 'an agent'} (agent of ${named(w.person)}; model as it said: ${w.agent.model})` : named(w.person));
+/** A card Version as an agent reads it: the book's own words for each passage, who wrote each part, its notes. */
+function cardForAgent(v: CardVersion) {
+  const part = (p: CardVersion['plausible']) => (p ? (p.text === null ? { removed_with: `card v${p.removedWith}` } : { text: p.text, link: p.link, by: writer(p.by), written_in: `card v${p.writtenIn}`, ...(p.draft ? { draft: true } : {}) }) : null);
+  return {
+    card: `card v${v.n}`, id: v.id, by: writer(v.by), at: v.createdAt, ...(v.basedOn ? { from: `card v${v.basedOn}` } : {}), ...(v.draft ? { label: 'DRAFT' } : {}),
+    ...(v.by.agent?.asked ? { asked: v.by.agent.asked } : {}),
+    ...(v.removed ? { removed: { by: named(v.removed.by), at: v.removed.at } } : {
+      ...(v.origin ? { where_it_comes_from: v.origin.text === null && v.origin.removedWith ? { removed_with: `card v${v.origin.removedWith}` } : {
+        choice: v.origin.label, by: writer(v.origin.by),
+        passages: v.origin.passages.map((p) => ({ cite: p.cite, book_words: p.blocks.map((b) => `${b.id}: ${b.text}`).join('\n\n'), ...(p.changed ? { note: 'the book\'s text changed since this was cited' } : {}) })),
+      } } : {}),
+      ...(v.plausible ? { why_plausible: part(v.plausible) } : {}), ...(v.story ? { how_the_story_uses_it: part(v.story) } : {}), ...(v.summary ? { summary: part(v.summary) } : {}),
+    }),
+    notes: v.notes.map((x) => ({ id: x.id, about: 'card', by: named(x.person), kind: x.kind, body: x.body, ...(x.answeredBy ? { answered_in: `card v${x.answeredBy}` } : {}) })),
+  };
+}
+function cardTarget(args: Record<string, unknown>): Target {
+  if ((args.design === undefined) === (args.study === undefined)) throw new ToolInputError('say which card: design (a Design\'s id) or study (a Study\'s id), one of them');
+  return args.design !== undefined ? { design: id(args.design, 'design') } : { study: id(args.study, 'study') };
+}
 
 function groupArg(agent: Agent, v: unknown, lead: boolean) {
   const key = typeof v === 'string' ? v : '';
@@ -52,7 +81,7 @@ const wrap = async <T>(f: () => Promise<T>) => {
 export const GROUP_TOOLS: AgentTool[] = [
   {
     name: 'group_read_notes', title: 'Read a working group\'s open notes', scope: 'read', writes: false, listed: inGroup,
-    description: 'Your person\'s working groups, and for one group: its Scenes and Studies with their Shots and Designs (ids, labels, the Version shown) and the open list, oldest first: every ask (kind "change", Ask for a change, or "question") until a Version answers it, and the Notes (kind "note" and any other; ask: false) on the newest Version of each Shot or Design, which leave by themselves once a newer Version exists. A Note is not a request: weigh it, don\'t treat it as one. Work from these; when you add a Version, say which asks it answers. Private to the group.',
+    description: 'Your person\'s working groups, and for one group: its Scenes and Studies with their Shots and Designs (ids, labels, the Version shown, and for each Design and Study the newest Version of its written card) and the open list, oldest first. Each note says what it is about: "picture" (a picture Version; a later picture Version answers it) or "card" (a Design\'s or Study\'s card; a later card Version answers it, with group_add_card). The open list: every ask (kind "change", Ask for a change, or "question") until a Version answers it, and the Notes (kind "note" and any other; ask: false) on the newest Version of each picture or card, which leave by themselves once a newer Version exists. A Note is not a request: weigh it, don\'t treat it as one. Work from these; when you add a Version, say which asks it answers. Private to the group.',
     inputSchema: { type: 'object', properties: { group: { type: 'string', description: 'The group\'s key, e.g. "ep1". Leave out to list your person\'s groups.' } }, additionalProperties: false },
     run: async (agent, args) => {
       only(args, ['group']);
@@ -60,10 +89,13 @@ export const GROUP_TOOLS: AgentTool[] = [
       const group = groupArg(agent, args.group, false);
       const s = db();
       const o = await overview(s, group);
+      const cards = await cardSummaries(s, group);
       return {
         group,
-        boards: o.boards.map((b) => ({ id: b.id, kind: b.kind, title: b.title, items: b.items.map((i) => ({ id: i.id, kind: i.kind, label: i.label, versions: i.versions, shown: i.shown ? `v${i.shown.n}` : null, picked: i.picked })) })),
-        notes: await openNotes(s, group),
+        boards: o.boards.map((b) => ({ id: b.id, kind: b.kind, title: b.title, ...(b.kind === 'study' ? { card: cardLabel(cards.studies.get(b.id)) } : {}),
+          items: b.items.map((i) => ({ id: i.id, kind: i.kind, label: i.label, versions: i.versions, shown: i.shown ? `v${i.shown.n}` : null, picked: i.picked, ...(i.kind === 'design' ? { card: cardLabel(cards.designs.get(i.id)) } : {}) })) })),
+        // Notes on pictures and notes on cards, oldest first; each says what it is about ("picture" or "card").
+        notes: [...(await openNotes(s, group)), ...(await openCardNotes(s, group))].sort((a, b) => +new Date(a.createdAt) - +new Date(b.createdAt) || a.id - b.id),
         models: WORKING_GROUPS.models.map((m) => `${m.id} (${m.maker}, closed model)`),
       };
     },
@@ -218,6 +250,41 @@ export const GROUP_TOOLS: AgentTool[] = [
       const group = groupArg(agent, args.group, true);
       if ((args.version === undefined) === (args.sheet === undefined)) throw new ToolInputError('say which picture: version (a number) or sheet (a published sheet\'s id), one of them');
       return await wrap(() => viewPicture(db(), group, args.version !== undefined ? { version: id(args.version, 'version') } : { sheet: text(args.sheet, 'sheet', 40) }));
+    },
+  },
+  {
+    name: 'group_read_card', title: 'Read a Design\'s or a Study\'s card', scope: 'read', writes: false, listed: inGroup,
+    description: `Every Version of a Design's or a Study's written card, newest first. A Design's card: where it comes from ("From the book", "Builds on the book" or "Invented"; for the first two, each passage with the book's own words), why it's plausible and how the story uses it; a Study's card: its summary. Each part with its link and who wrote it (a member, or an agent with the model it named; an agent's words are DRAFT), and the notes on each Version (about the card, not the picture). A removed Version shows only its number, who wrote it and when. Links are as written: the site never opens them. Private to the group.`,
+    inputSchema: { type: 'object', properties: { group: { type: 'string' }, design: { type: 'number', description: 'A Design\'s id.' }, study: { type: 'number', description: 'A Study\'s id.' } }, required: ['group'], additionalProperties: false },
+    run: async (agent, args) => {
+      only(args, ['group', 'design', 'study']);
+      const group = groupArg(agent, args.group, false);
+      const c = await wrap(() => cardOf(db(), group, cardTarget(args)));
+      return { [c.kind]: c.label, versions: c.versions.map(cardForAgent), ...(c.versions.length ? {} : { none: 'No card yet.' }) };
+    },
+  },
+  {
+    name: 'group_add_card', title: 'Write the next Version of a Design\'s or a Study\'s card', scope: 'drafts', writes: true, counts: 'drafts', listed: inGroup,
+    description: `Each Design and each Study of a working group has a short written card beside its pictures. This adds the card's next Version; earlier ones are never changed. A Design's card: origin, "book" (From the book) or "builds" (Builds on the book, when this edition extends it) with passages (1 to ${CL.passages} block ids, like "c4-b113", or "c4-b110–b114" for up to ${CL.rangeBlocks} blocks in a row; the site shows the book's own words for them), or "invented" with none; plausible (why it's plausible, up to ${CL.plausible} characters) with an optional plausible_link; story (how the story uses it, up to ${CL.story}) with an optional story_link. A Study's card: summary (up to ${CL.summary}) with an optional summary_link. Links: https, kept as written, never opened by the site; long research stays in the linked doc. Never type the book's words: ${CL.bookRun} words in a row from the book are refused, so cite the block. Give model (the model you are) and asked (what your person asked you, in their words): the card shows them, and what you write is labelled DRAFT. Each Version is whole: send every part; a part you send exactly as it is in the newest Version keeps its writer. answers: notes on this card (from group_read_notes, about "card") that this Version answers. Spends nothing, needs no Run, changes no picture. Private to the group. Lead's agent only.`,
+    inputSchema: { type: 'object', properties: {
+      group: { type: 'string' }, design: { type: 'number', description: 'A Design\'s id.' }, study: { type: 'number', description: 'A Study\'s id.' },
+      origin: { type: 'string', enum: Object.keys(ORIGINS), description: 'A Design\'s card: "book", "builds" or "invented".' },
+      passages: { type: 'array', items: { type: 'string' }, description: 'Block ids, for "book" and "builds".' },
+      plausible: { type: 'string' }, plausible_link: { type: 'string' }, story: { type: 'string' }, story_link: { type: 'string' },
+      summary: { type: 'string', description: 'A Study\'s card.' }, summary_link: { type: 'string' },
+      model: { type: 'string', description: 'The model you are, as you would name it.' }, asked: { type: 'string', description: 'What your person asked you, in their words.' },
+      answers: { type: 'array', items: { type: 'number' }, description: 'Notes on this card that this Version answers.' },
+    }, required: ['group', 'model', 'asked'], additionalProperties: false },
+    run: async (agent, args) => {
+      only(args, ['group', 'design', 'study', 'origin', 'passages', 'plausible', 'plausible_link', 'story', 'story_link', 'summary', 'summary_link', 'model', 'asked', 'answers']);
+      const group = groupArg(agent, args.group, true);
+      const t = cardTarget(args);
+      const answers = Array.isArray(args.answers) ? args.answers.map((x) => id(x, 'a note')) : [];
+      const v = await wrap(() => addCard(db(), group, t,
+        { origin: args.origin, passages: args.passages, plausible: args.plausible, plausibleLink: args.plausible_link, story: args.story, storyLink: args.story_link, summary: args.summary, summaryLink: args.summary_link },
+        { person: agent.person, agent: { id: agent.id, name: agent.name, model: text(args.model, 'model', CL.agentModel), asked: text(args.asked, 'asked', CL.agentAsked) } }, 'newest', answers));
+      const link = 'design' in t ? `${appUrl()}/groups/${group}/item/${t.design}` : `${appUrl()}/groups/${group}`;
+      return { card: `card v${v.n}`, id: v.id, of: v.label, label: 'DRAFT', link, shown: 'to the group only; nothing is public' };
     },
   },
 ];

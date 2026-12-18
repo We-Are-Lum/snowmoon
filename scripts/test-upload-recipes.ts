@@ -21,6 +21,7 @@ import os from 'node:os';
 import { existsSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
+import { groupCardsMigration } from './lib/group-cards-migration';
 import sharp from 'sharp';
 import { gatePglite } from './lib/pglite-gate';
 import { p4aProblems } from './lib/p4a';
@@ -131,6 +132,8 @@ check('U9 the line is word for word: "a re-run gives a close match, not the same
 
 // --- The site, as studio_writer -----------------------------------------------------------------------------------
 const gate = gatePglite(pg);
+// The group's page and a Design's page read cards too (0068_group_cards.sql).
+await pg.exec(groupCardsMigration(ROOT));
 const server = new PGLiteSocketServer({ db: pg, port: 0, host: '127.0.0.1' });
 await server.start();
 const PORT = (server as unknown as { port: number }).port;
@@ -256,7 +259,7 @@ check('L2 P1f: the recipe\'s boxes say they are private, and published with the 
 const bare = (t: string) => [...t.matchAll(/<textarea\b|<input\b(?![^>]*type=["'](?:hidden|checkbox|radio|range|submit|button|file)["'])[^>]*>/g)].length;
 check('L3 P1f: the upload screens have no bare text box (every one is the group\'s text box)', bare(read('src/components/groups/upload-screens.tsx')) === 0 && bare(read('src/components/groups/groups-app.tsx')) === 0);
 proof('a bare text box is caught', bare('<input type="text" />') === 1);
-check('L4 P6b: the recipe edits (who edited) are private', /'group_upload_recipe_edits'\]/.test(read('scripts/check-principles.ts')) && /group_upload_recipe_edits: 'edited_by = 42'/.test(read('scripts/check-principles.ts')));
+check('L4 P6b: the recipe edits (who edited) are private', /'group_upload_recipe_edits'(\]|, )/.test(read('scripts/check-principles.ts')) && /group_upload_recipe_edits: 'edited_by = 42'/.test(read('scripts/check-principles.ts')));
 {
   const { TERMS, PRIVACY } = await import('../src/lib/legal');
   const terms = TERMS.sections.find((x) => x.n === '6g')!.body.flat().join('\n');
