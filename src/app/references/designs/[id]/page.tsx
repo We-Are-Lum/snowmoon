@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { chapterLabel } from '~/lib/images/no-passage';
 import { notFound } from 'next/navigation';
-import { IMAGES } from '~/lib/config';
 import { db } from '~/lib/db';
 import { byline, designByline } from '~/lib/images/byline';
 import { wordDiff } from '~/lib/images/design-rules';
@@ -13,7 +12,7 @@ import { BookQuotes } from '~/components/design-book';
 import { DesignBar } from '~/components/design-bar';
 import { AiTag } from '~/components/ai-tag';
 import { CHALLENGE } from '~/lib/config';
-import { basesOf, phase, remixingOpenNow } from '~/lib/challenge/rules';
+import { basesOf, challengeRemix, phase, remixingOpenNow } from '~/lib/challenge/rules';
 import { challengeSheetsOpen, isChallengeCharacter } from '~/lib/challenge/open-sheets';
 import { sheetChallenge } from '~/lib/challenge/sheet-lines';
 import { CHALLENGE_WORDING as CW } from '~/lib/challenge/wording';
@@ -204,7 +203,7 @@ export default async function DesignPage({ params }: Props) {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={b.url} alt="AI-generated image" width={1024} height={576} loading="lazy" />
                   </Link>
-                  <span className="dz-caption">{chapterLabel(b.chapter)} · AI-generated image</span>
+                  <span className="dz-caption">{chapterLabel(b.chapter, challengeRemix(b.challenge ? 'yes' : null, b.createdAt))} · AI-generated image</span>
                 </li>
               ))}
             </ul>
@@ -252,8 +251,6 @@ export default async function DesignPage({ params }: Props) {
     <div className="page prose dz-page">
       <p className="label ip-crumb">
         <Link href={crumb.href}>← {crumb.label}</Link>
-        {/* No "· Trial" on the challenge's pages (owner, 2026-11-07). */}
-        {!(d.kind === 'character' && isChallengeCharacter(d.entity)) && <> · {IMAGES.label}</>}
       </p>
       <div className="dz-split">
         <nav className="dz-aside" aria-label={style ? W.index.tabStyles : d.entity}>

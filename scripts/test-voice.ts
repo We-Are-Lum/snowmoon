@@ -144,6 +144,13 @@ const sharpPng = async () => (await import('sharp')).default({ create: { width: 
     const vr = (readFileSync(path.join(ROOT, 'src/components/voice-record.tsx'), 'utf8') + readFileSync(path.join(ROOT, 'src/components/voice-recorder-core.tsx'), 'utf8'));
     const { EPHELION_SIGN_IN_LINE } = await import('../src/lib/voice/ephelion-sign-in-line');
     check('E. signed out, /ephelion shows "Sign in to try the Lord Ephelion challenge." with the sign-in, in the page; signed in and not let in, the not-found', EPHELION_SIGN_IN_LINE === 'Sign in to try the Lord Ephelion challenge.' && /<SignInChoices\b/.test(si) && /EPHELION_SIGN_IN_LINE/.test(si) && /signedOut=\{<EphelionSignIn \/>\}/.test(nf) && /fallback=\{<NotFound \/>\}/.test(nf) && vr.indexOf("auth.kind === 'signed-out' && signedOut") > 0 && vr.indexOf("auth.kind === 'signed-out' && signedOut") < vr.indexOf("if (!admin || status === 'none') return <>{fallback}</>;"));
+    // The audit (Nate, 2026-12-17): signed out, Part A's close and, while Part B is open, its line and link.
+    const { EPHELION_PART_A_CLOSED } = await import('../src/lib/voice/ephelion-sign-in-line');
+    check('E. signed out, /ephelion says "Part A closed on Friday 11 December." and, while Part B is open, its line with the link to /storyboard/part-b', EPHELION_PART_A_CLOSED === 'Part A closed on Friday 11 December.' && /\{EPHELION_PART_A_CLOSED\}/.test(si) && /\{PART_B\.open && \(\s*<p className="vr-note" data-slot="part-b-line">\s*\{PART_B_WORDS\.line\} <Link href="\/storyboard\/part-b">\{PART_B_WORDS\.link\} →<\/Link>/.test(si));
+    // No-passage labels (the audit): a remix challenge picture keeps "Remix challenge"; any other image is "Picture".
+    const NP = await import('../src/lib/images/no-passage');
+    const RU = await import('../src/lib/challenge/rules');
+    check('E. an image with no passage that isn\'t a remix challenge picture is labelled "Picture", not "Remix challenge"; a remix made before the close keeps it', NP.chapterLabel(null) === 'Picture' && NP.chapterLabel(null, true) === 'Remix challenge' && NP.noPassageWords(false).title === 'An image made on Snowmoon' && RU.challengeRemix('zei', '2026-11-20T00:00:00Z') && !RU.challengeRemix('zei', '2026-12-02T00:00:00Z') && !RU.challengeRemix(null, '2026-11-20T00:00:00Z'));
     // Nate, 2026-11-25: /ephelion answers 200 (link previews and casts load), never the page-level notFound(); the four
     // sign-in buttons carry the site's own sign-in style (the full size, menu-signin); "Draft wording" over the consent only
     // while the version shown has no reread on record.
@@ -2007,7 +2014,7 @@ for (const id of Object.values(VOICE.models)) {
         // /challenge/p/<id> (which knows remix pictures only).
         const NP = await import('../src/lib/images/no-passage');
         const home = readFileSync(path.join(ROOT, 'src/app/page.tsx'), 'utf8');
-        check('HOME. a remix picture links its challenge page; any other no-passage image its own /image page', NP.noPassageHref('x', 'bai') === '/challenge/p/x' && NP.noPassageHref('x', null) === null && /noPassageHref\(im\.versionId, im\.challengeCharacter\) : null\) \?\? `\/image\/\$\{im\.versionId\}`/.test(home));
+        check('HOME. a remix picture links its challenge page; any other no-passage image its own /image page', NP.noPassageHref('x', 'bai') === '/challenge/p/x' && NP.noPassageHref('x', null) === null && /listMadeMix\(sql/.test(home) && /href: \(remix \? noPassageHref\(im\.versionId, im\.challengeCharacter\) : null\) \?\? `\/image\/\$\{im\.versionId\}`/.test(readFileSync(path.join(ROOT, 'src/lib/made.ts'), 'utf8')));
       }
       // "Published storyboards" (Nate, 2026-12-17): live published ones only, newest first, each with its first picture,
       // speech and maker, filterable by speech; public.

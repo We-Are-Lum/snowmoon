@@ -12,6 +12,11 @@ import { callNameOfSlug } from './names';
 const d = (k: Parameters<typeof dateText>[0], time = false) => dateText(k, { time });
 /** The characters' call names, most named in the book first, from CHALLENGE.characters (their files' slugs). */
 const callNames = () => CHALLENGE.characters.map(callNameOfSlug);
+/**
+ * "29 November": the close's day in Pacific time, from CHALLENGE.dates (no date is written into copy). The close is
+ * stored as midnight ending the last day, so it is dateText's day ("Sunday 29 November"), without the weekday.
+ */
+const closedOn = () => dateText('closes').replace(/^\S+ /, '');
 const listed = (xs: string[], last = 'or') => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} ${last} ${xs[xs.length - 1]}`);
 
 export const CHALLENGE_WORDING = {
@@ -62,6 +67,26 @@ export const CHALLENGE_WORDING = {
   deadline: () => `Entries close ${d('closes', true)}.`,
   opensOn: () => `Entries open ${d('opens', true)}.`,
   closed: () => `Entries closed ${d('closes', true)}.`,
+  /**
+   * After the close, in the past tense (the audit, Nate 2026-12-17: the closed remix challenge pages say "closed on 29
+   * November" in the past tense, and "Remix this" goes to Remix a character). Coding agent's wording.
+   */
+  closedOn: () => `The remix challenge closed on ${closedOn()}.`,
+  introClosed: () =>
+    `From ${windowText()}, people made their own pictures of ${listed(callNames())}: they started from one of their pictures, changed what they liked, picked a style and a model, and published it. To enter, they posted it on Farcaster, Lens or Bluesky and submitted the post. Each picture has its own page, credited back to what it built on.`,
+  rulesClosed: () => [
+    'Pictures were made by remixing: starting from one of a character’s pictures on the challenge pages, a base or any remix, including your own. Only remixes counted; a picture made from scratch wasn’t an entry.',
+    'New starting pictures and characters were added during the challenge.',
+    'Submitting a post was a full entry: its maker pressed Submit on the picture’s page with the link to their post about it, one picture a day (Pacific time). Until entries closed, a submission could be withdrawn.',
+    'Pictures could be shared anywhere, including X. The post submitted had to be on Farcaster, Lens or Bluesky, because that’s where the site could check it was its maker’s.',
+    'The poidh bounty for backstories was an optional extra.',
+    `A Farcaster account passed the site’s check with a Neynar score of at least ${CHALLENGE.neynarMinScore}, fixed for the whole challenge; Lens and Bluesky accounts passed their own checks.`,
+  ],
+  adminsLineClosed: 'Admins could share examples too, but theirs weren’t entries.',
+  /** A character's page after the close: what replaces "Start from a picture, … then publish and post it." */
+  makeLineClosed: () => `The remix challenge closed on ${closedOn()}. “Remix this” now opens Remix a character: start from a picture, describe what to change, then publish it.`,
+  countsHeadClosed: 'Entrants',
+  entriesHeadClosed: 'Entries',
   startFrom: 'Sheets to start from',
   /** Once a character's bases are picked (CHALLENGE.bases). Draft wording (owner, 2026-11-03). */
   startFromBases: 'Bases to start from',

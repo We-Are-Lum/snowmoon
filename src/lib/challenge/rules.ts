@@ -59,6 +59,13 @@ export function remixingOpenNow(now: Date = new Date(), pub: boolean = CHALLENGE
  */
 export const madeAfterClose = (at: string | Date, dates: { closes: string } = CHALLENGE.dates): boolean => (typeof at === 'string' ? Date.parse(at) : at.getTime()) >= Date.parse(dates.closes);
 
+/**
+ * A remix challenge picture, for its label (the audit, Nate 2026-12-17): it has a challenge character and was made
+ * before the close. A "Remix a character" picture made after the close, or any other image with no passage, is labelled
+ * "Picture" instead (src/lib/images/no-passage.ts).
+ */
+export const challengeRemix = (character: string | null | undefined, at: string | Date) => Boolean(character) && !madeAfterClose(at);
+
 /** Entries are taken now: CHALLENGE.entries, and the challenge open (challengeOpenNow). */
 export const entriesOpen = (now: Date = new Date(), pub: boolean = CHALLENGE.public) => CHALLENGE.entries && challengeOpenNow(now, pub);
 

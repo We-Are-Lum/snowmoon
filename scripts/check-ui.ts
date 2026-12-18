@@ -1365,10 +1365,10 @@ async function checkHome(page: Page, scheme: 'light' | 'dark') {
   if (!(await page.locator('.intro-card').isVisible())) fail(`/ (${scheme}): "How this works" does not open the intro`);
   else await page.locator('.intro-skip').click();
 
-  // Just made.
-  const rows = await page.locator('.home-feed-list li').count();
+  // Just made (every kind of made work since the audit's redesign, 2026-12-17).
+  const rows = await page.locator('[data-slot="just-made"] .made-rows li').count();
   if (rows) {
-    for (const li of await page.locator('.home-feed-list li').all()) {
+    for (const li of await page.locator('[data-slot="just-made"] .made-rows li').all()) {
       const label = li.locator('button.ai-label');
       // "AI ⓘ" (owner, 2026-10-15): who made it is in the label's hover and accessible name, not beside it.
       if (!(await label.count()) || !/\bAI\b.* · by \S/i.test((await label.textContent()) ?? '')) fail(`/ (${scheme}): a "Just made" image has no AI label naming who made it`);
@@ -1912,9 +1912,9 @@ async function checkChallengeLive() {
       await page.locator('.panel-close').click({ timeout: 5000 }).catch(() => {});
       await open(page, '/challenge');
       if (await page.locator('.panel').isVisible()) fail(`/challenge @${w} (${scheme}, live): closed on a challenge page, the assistant opens again`);
-      // Elsewhere unchanged: open on a chapter unless closed there.
+      // Elsewhere: closed at load too, unless opened there before (the audit, Nate 2026-12-17).
       await open(page, '/chapter/1');
-      if (!(await page.locator('.panel').isVisible())) fail(`/chapter/1 @${w} (${scheme}, live): the assistant panel is no longer open by default outside the challenge`);
+      if (await page.locator('.panel').isVisible()) fail(`/chapter/1 @${w} (${scheme}, live): the assistant panel is open at load outside the challenge`);
     }
     // One line when these pass, so a skipped check can't pass for a silent one (owner, 2026-11-10).
     // "Make it" in reach on phones (owner, 2026-11-11): under 768px it sticks to the bottom of the first screen, and goes
@@ -1939,7 +1939,7 @@ async function checkChallengeLive() {
         await page.locator('#mk-words').blur().catch(() => {});
       } else if (s && s.pos !== 'static') fail(`/challenge/make @${w} (${scheme}, live): "Make it" sticks on a wide screen`);
     }
-    if (failures.length === before) console.log(`ok   challenge pages @${w} (${scheme}): ${!makingOpenNow() ? 'the remix screen gone after the close (sent to "Remix a character", or not found)' : `"Make it" ${w < 768 ? 'on the first screen, back in place while typing' : 'in its place'}`}; the assistant panel closed at load on 4 pages${w >= 1200 ? '; one tap opens it; opened there it starts open again; closed there it starts closed; /chapter/1 still opens by default' : '; no panel control at phone width'}`);
+    if (failures.length === before) console.log(`ok   challenge pages @${w} (${scheme}): ${!makingOpenNow() ? 'the remix screen gone after the close (sent to "Remix a character", or not found)' : `"Make it" ${w < 768 ? 'on the first screen, back in place while typing' : 'in its place'}`}; the assistant panel closed at load on 4 pages${w >= 1200 ? '; one tap opens it; opened there it starts open again; closed there it starts closed; /chapter/1 starts closed too' : '; no panel control at phone width'}`);
     await page.close();
   }
 }
@@ -2290,7 +2290,7 @@ async function checkChallengeLanding() {
       {
         const { CHALLENGE_WORDING: CW } = await import('../src/lib/challenge/wording');
         const items = (await page.locator('.ch-rules li').allTextContents()).map((t) => t.trim());
-        if (items.join('|') !== [...CW.rules(), CW.adminsLine].join('|')) fail(`/challenge/rules ${tag}: the rules read ${items.join(' | ')}`);
+        if (items.join('|') !== (phase() === 'closed' ? [...CW.rulesClosed(), CW.adminsLineClosed] : [...CW.rules(), CW.adminsLine]).join('|')) fail(`/challenge/rules ${tag}: the rules read ${items.join(' | ')}`);
         if (/no prize for now/i.test((await page.locator('.ch-rules-page').textContent()) ?? '')) fail(`/challenge/rules ${tag}: it still says "no prize for now"`);
         const main = await page.locator('.ch-rules-main').boundingBox();
         const side = await page.locator('.ch-rules-side').boundingBox();
@@ -2377,7 +2377,7 @@ async function checkChallengeLanding() {
           if (!ok) fail(`/challenge/zei ${tag}: the parts aren't in order (${JSON.stringify(o)})`);
         }
         const words = await page.locator('.chc-make').evaluate((e) => ({ h2: e.querySelector('h2')?.textContent?.trim(), line: e.querySelector('.chc-make-line')?.textContent?.trim(), h3: [...e.querySelectorAll('h3')].map((h) => h.textContent?.trim()).join('|'), lines: [...e.querySelectorAll('.chc-choice-line')].map((h) => h.textContent?.trim()).join('|') }));
-        const want = { h2: 'Make your own Zei', line: 'Start from a picture, describe what to change, then publish and post it.', h3: 'Start from a base|Start from someone’s remix', lines: 'Zei’s starting looks.|Build on what others made. They’re credited.' };
+        const want = { h2: 'Make your own Zei', line: phase() === 'closed' ? (await import('../src/lib/challenge/wording')).CHALLENGE_WORDING.makeLineClosed() : 'Start from a picture, describe what to change, then publish and post it.', h3: 'Start from a base|Start from someone’s remix', lines: 'Zei’s starting looks.|Build on what others made. They’re credited.' };
         if (JSON.stringify(words) !== JSON.stringify(want)) fail(`/challenge/zei ${tag}: "Make your own" reads ${JSON.stringify(words)}`);
         if (await page.locator('a.chc-remix').count()) fail(`/challenge/zei ${tag}: the old "Remix Zei" button is still there`);
       }
@@ -2387,7 +2387,7 @@ async function checkChallengeLanding() {
       // As many as Zei's configured bases (R.baseCountOf), each one of Zei's sheets, none twice.
       if (!baseIds.length || new Set(baseIds).size !== baseIds.length || !baseIds.every((id) => FX.sheets.zei.includes(id))) fail(`/challenge/zei ${tag}: the starting pictures read ${baseIds.join()}, not Zei's bases (from ${FX.sheets.zei.join()})`);
       const baseThis = await page.locator('.ch-char-bases a[data-slot="remix-this"]').evaluateAll((els) => els.map((e) => `${e.getAttribute('href')}|${(e.textContent ?? '').trim()}`));
-      if (baseThis.length !== baseIds.length || !baseThis.every((x) => FX.sheets.zei.some((id) => x === `/challenge/make?from=${id}|Remix this`))) fail(`/challenge/zei ${tag}: a base's "Remix this" doesn't open its remix screen (${baseThis.join()})`);
+      if (baseThis.length !== baseIds.length || !baseThis.every((x) => FX.sheets.zei.some((id) => x === `${phase() === 'closed' ? '/references/remix-a-character/make' : '/challenge/make'}?from=${id}|Remix this`))) fail(`/challenge/zei ${tag}: a base's "Remix this" doesn't open its remix screen (${baseThis.join()})`);
       if (await page.locator('.ch-char-bases .chc-meta').count()) fail(`/challenge/zei ${tag}: the bases still show a count`);
       if (!wide && (await page.locator('.chc-bases').evaluate((e) => getComputedStyle(e).scrollSnapType)) !== 'x mandatory') fail(`/challenge/zei ${tag}: the bases aren't a swipe row on a phone`);
       // Every tile, base or remix, shows its own "Remix this" (the first base on a phone; the rest are off to the side).
@@ -2426,7 +2426,9 @@ async function checkChallengeLanding() {
       const shown = await page.locator('.ch-char-remixes > .chc-grid a[data-slot="remix-page"]').evaluateAll((els) => els.map((e) => `${e.getAttribute('data-version')}|${e.getAttribute('href')}`));
       if (shown.join() !== zeiRemixes.map((id) => `${id}|/challenge/p/${id}`).join()) fail(`/challenge/zei ${tag}: the remixes read ${shown.join()}, not every one of Zei's, newest first, each to its page (${zeiRemixes.join()})`);
       const remixHrefs = await page.locator('.ch-char-remixes > .chc-grid a[data-slot="remix-this"]').evaluateAll((els) => els.map((e) => e.getAttribute('href') ?? ''));
-      if (remixHrefs.join() !== zeiRemixes.map((id) => `/challenge/make?from=${id}`).join()) fail(`/challenge/zei ${tag}: a remix's "Remix this" doesn't open its remix screen (${remixHrefs.join()})`);
+      // After the close, "Remix this" opens Remix a character (the audit, Nate 2026-12-17).
+      const remixAt = (id: string) => (phase() === 'closed' ? `/references/remix-a-character/make?from=${id}` : `/challenge/make?from=${id}`);
+      if (remixHrefs.join() !== zeiRemixes.map(remixAt).join()) fail(`/challenge/zei ${tag}: a remix's "Remix this" doesn't open its remix screen (${remixHrefs.join()})`);
       const ratios = await page.locator('.ch-char-remixes > .chc-grid .chc-pic-wide').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return r.width / r.height; }));
       if (ratios.length !== zeiRemixes.length || ratios.some((r) => Math.abs(r - 16 / 9) > 0.05) || (await page.locator('.ch-char-remixes > .chc-grid img.chc-wide-img').count()) !== zeiRemixes.length) fail(`/challenge/zei ${tag}: the remixes aren't shown whole at 16:9 (${ratios.map((r) => r.toFixed(2)).join()})`);
       if (((await page.locator('.ch-char-remixes .chc-sub-head .chc-meta').textContent()) ?? '').trim() !== 'newest first') fail(`/challenge/zei ${tag}: no "newest first"`);
@@ -2727,40 +2729,17 @@ async function checkChallengeLanding() {
       await at('/challenge/remixes?character=gladias');
       if (!/No remixes of Gladias yet/.test((await page.locator('.ch-feed-none').textContent().catch(() => '')) ?? '')) fail(`/challenge/remixes?character=gladias ${tag}: no empty state`);
 
-      // Home (owner, 2026-11-12): while entries are open, the poster heads the "Just made" card, which sits second (the
-      // right-hand column on a wide screen): "Remix challenge", the 1200×800 linking to /challenge with its AI label and
-      // recipe, then "Just made" as a subheading. Challenge pictures in the feed read "Zei · by @name" and link to their page.
+      // Home (the audit's redesign, 2026-12-17): "Just made" lists every kind of made work, each tile with its kind; a
+      // remix challenge picture reads "A remix of {name}" and links its own page; no challenge poster any more.
       {
-        const { phase } = await import('../src/lib/challenge/rules');
-        const { POSTER } = await import('../src/lib/challenge/poster');
         await page.evaluate((v) => localStorage.setItem('snowmoon.intro-seen', v), JSON.parse(readFileSync('config/intro.json', 'utf8')).version as string);
-        await at('/', '.home-feed');
-        const open = CHALLENGE.public && phase() === 'open';
-        const card = page.locator('.home-feed');
-        const poster = card.locator('.home-poster');
-        if (open) {
-          if ((await card.locator('#home-challenge-head').textContent())?.trim() !== 'Remix challenge') fail(`/ ${tag}: the "Just made" card isn't headed "Remix challenge" while entries are open`);
-          if (!(await poster.locator('a[href="/challenge"] img').getAttribute('src').catch(() => ''))?.endsWith(POSTER.embed)) fail(`/ ${tag}: no poster (${POSTER.embed}) linking to /challenge`);
-          if ((await poster.locator('img').getAttribute('alt')) !== POSTER.alt) fail(`/ ${tag}: the poster's alt isn't the poster's`);
-          if (!(await poster.locator('button.ai-label[aria-haspopup="dialog"]').count())) fail(`/ ${tag}: the poster has no AI label`);
-          if ((await card.locator('#home-feed-head').evaluate((e) => e.tagName)) !== 'H3' || !/Just made/.test((await card.locator('#home-feed-head').textContent()) ?? '')) fail(`/ ${tag}: "Just made" isn't a subheading under the poster`);
-          if ((await page.locator('.home-cards > *').nth(1).getAttribute('class'))?.includes('home-feed') !== true) fail(`/ ${tag}: the "Just made" card isn't second`);
-          if (w >= 1024) {
-            const [a, b] = await Promise.all([page.locator('.home-cards > *').first().boundingBox(), card.boundingBox()]);
-            if (!a || !b || b.x <= a.x || Math.abs(b.y - a.y) > 2) fail(`/ ${tag}: the poster card isn't in the right-hand column beside the first card`);
-          }
-          // The recipe behind the ⓘ: the sheet opens with the model and its maker.
-          await poster.locator('button.ai-label').click();
-          const sheet = page.locator('[role="dialog"]');
-          await sheet.waitFor({ timeout: 5000 }).catch(() => {});
-          if (!/GPT Image 2\.5 \(OpenAI, a closed model\)/.test((await sheet.textContent().catch(() => '')) ?? '')) fail(`/ ${tag}: the poster's recipe sheet doesn't name the model and its maker`);
-          await page.keyboard.press('Escape');
-          await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-        } else if (await poster.count()) fail(`/ ${tag}: the poster shows outside the entry window`);
-        const rows = await card.locator('.home-feed-list li').evaluateAll((els) => els.map((li) => ({ href: li.querySelector('a')?.getAttribute('href') ?? '', what: li.querySelector('.home-feed-what')?.textContent?.trim() ?? '' })));
+        await at('/', '[data-slot="just-made"]');
+        const card = page.locator('[data-slot="just-made"]');
+        if (await page.locator('.home-poster').count()) fail(`/ ${tag}: the remix challenge poster still shows`);
+        const rows = await card.locator('.made-rows li').evaluateAll((els) => els.map((li) => ({ href: li.querySelector('a')?.getAttribute('href') ?? '', what: li.querySelector('.made-title')?.textContent?.trim() ?? '', kind: li.getAttribute('data-kind') ?? '' })));
         const ch = rows.filter((r) => r.href.startsWith('/challenge/p/'));
         if (!ch.length) fail(`/ ${tag}: no challenge picture in "Just made" links to its own page (${rows.map((r) => r.href).join(', ')})`);
-        for (const r of ch) if (!/^(Zei|Bai) · by \S/.test(r.what)) fail(`/ ${tag}: a challenge picture reads "${r.what}", not "{name} · by @name"`);
+        for (const r of ch) if (r.kind !== 'remix' || !/^A remix of (Zei|Bai)$/.test(r.what)) fail(`/ ${tag}: a challenge picture reads "${r.what}" (${r.kind}), not "A remix of {name}"`);
         if (rows.some((r) => r.what === 'Remix challenge')) fail(`/ ${tag}: a feed item still reads "Remix challenge"`);
         await checkFloors(page, `/ ${tag} (home)`, scheme);
         if (SHOTS) {
@@ -3265,10 +3244,12 @@ try {
       const text = (await page.locator('.ch-page').textContent()) ?? '';
       // The rules and their intro were approved (owner, 2026-11-06): no "Draft wording" mark on the rules page.
       if (/Draft wording/.test(text)) fail(`/challenge/rules (${scheme}): a "Draft wording" mark is still on the rules page`);
-      if (!/(A new sheet|A picture) made from scratch isn’t an entry/.test(text)) fail(`/challenge/rules (${scheme}): it doesn't say only remixes count`);
-      if (!/Entries (open|close|closed) .*Pacific/.test(text)) fail(`/challenge/rules (${scheme}): no deadline in Pacific time`);
-      if (!/submit one (remix|picture) a day/.test(text)) fail(`/challenge/rules (${scheme}): the rules are missing`);
-      if (!/theirs aren’t entries/.test(text)) fail(`/challenge/rules (${scheme}): it doesn't say admins' pictures aren't entries`);
+      // After the close, in the past tense (the audit, Nate 2026-12-17): "closed on 29 November", the rules as they were.
+      const closedNow = phase() === 'closed';
+      if (!(closedNow ? /a picture made from scratch wasn’t an entry/ : /(A new sheet|A picture) made from scratch isn’t an entry/).test(text)) fail(`/challenge/rules (${scheme}): it doesn't say only remixes count`);
+      if (!(closedNow ? /The remix challenge closed on \d+ \w+\./ : /Entries (open|close|closed) .*Pacific/).test(text)) fail(`/challenge/rules (${scheme}): no ${closedNow ? 'close date' : 'deadline in Pacific time'}`);
+      if (!(closedNow ? /one picture a day \(Pacific time\)/ : /submit one (remix|picture) a day/).test(text)) fail(`/challenge/rules (${scheme}): the rules are missing`);
+      if (!(closedNow ? /theirs weren’t entries/ : /theirs aren’t entries/).test(text)) fail(`/challenge/rules (${scheme}): it doesn't say admins' pictures aren't entries`);
       // "There is no prize for now" left the rules (owner, 2026-11-12); the local run checks the new rules word for word.
       // After the close the rules no longer say who can enter (rules-view: who is null once closed; owner, 2026-12-02).
       if (makingOpenNow() && !/Farcaster, Lens or Bluesky account that passes the site’s check/.test(text)) fail(`/challenge/rules (${scheme}): it doesn't say who can enter`);
@@ -3689,7 +3670,10 @@ try {
         await checkLegalLine(page, '.rail', `/chapter/1 @${width} rail`, scheme);
         const current = await page.locator('.rail-chapters a[aria-current="page"]').textContent();
         if (!current?.includes('Chapter 1')) fail(`@${width}: the rail does not mark the current chapter`);
-        // Signed out: the assistant panel is there, with what it does and a sign-in button.
+        // The assistant starts closed on a wide screen (the audit, Nate 2026-12-17): one tap opens it, and it is remembered.
+        if (await page.locator('.panel').isVisible()) fail(`@${width}: the assistant panel is open at load`);
+        await page.locator('.panel-reopen').click({ timeout: 5000 }).catch(() => fail(`@${width}: no control to open the assistant`));
+        // Signed out: the assistant panel, with what it does and a sign-in button.
         await page.waitForSelector('.panel .as-signed-out button');
         // The panel's sign-in is the menu's button (owner, 2026-10-19; the same list since 2026-10-30): full width, at least 48px,
         // the main font; only the ways that can ask: Farcaster, and Lens and Bluesky once ASSISTANT.anyAccount is on (2026-11-05).
@@ -3743,6 +3727,7 @@ try {
         await page.addInitScript(() => {
           const b64 = (o: object) => btoa(JSON.stringify(o)).replace(/=+$/, '');
           localStorage.setItem('snowmoon.signin', JSON.stringify({ token: `x.${b64({ sub: 1, exp: 4102444800 })}.y`, fid: 1, username: 'check', exp: 4102444800 }));
+          localStorage.setItem('snowmoon.panel', 'open');
         });
         await open(page, '/chapter/1');
         await page.waitForSelector('.panel .as-start');

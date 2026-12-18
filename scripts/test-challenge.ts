@@ -96,7 +96,7 @@ CHALLENGE.pictureEntries = false;
     ['src/app/challenge/remixes/page.tsx', /if \(!CHALLENGE\.public\) return \{ robots: \{ index: false, follow: false \} \};/],
     ['src/app/api/challenge/view/route.ts', /if \(!challengeVisibleTo\(fid\)\) return NextResponse\.json\(\{ error: 'Not found' \}, \{ status: 404 \}\);/],
     ['src/app/api/challenge/standing/route.ts', /if \(!challengeVisibleTo\(fid\)\) return NextResponse\.json\(\{ error: 'Not found' \}, \{ status: 404 \}\);/],
-    ['src/app/page.tsx', /\.\.\.\(CHALLENGE\.public \? \[\{ href: '\/challenge'/],
+    // The home row to /challenge is gone since the audit's redesign (2026-12-17): nothing on the home page to gate.
     ['src/app/references/designs/[id]/page.tsx', /const ch = CHALLENGE\.public \? await sheetChallenge\(/],
     ['src/app/references/designs/[id]/page.tsx', /posts=\{CHALLENGE\.public && CHALLENGE\.posts\}/],
     ['src/app/references/designs/[id]/page.tsx', /const inChallenge = d\.kind === 'character' && isChallengeCharacter\(d\.entity\) && remixingOpenNow\(\);[\s\S]*inChallenge\s*\? sameTexts\(CW\.shareTextOpen\(callName\)\)/],
@@ -694,6 +694,8 @@ const MINT_PLAN = NO_PRIZE;
 const PROMISES = /\b(mint(ed|s|ing)?|rewards?|reward pot|credit test|deep fund\w*|payouts?|split on|token for you|you will (get|receive)|guaranteed?|\$\s?\d|\d+\s?(ETH|USDC|dollars))\b|\bwallet\b/i;
 const NO_BOUNTY = /\bbount(y|ies)\b|\bpoidh\b/i;
 const POIDH_RULE = 'The poidh bounty for backstories is an optional extra.';
+// The same rule in the past tense, after the close (the audit, Nate 2026-12-17).
+const POIDH_RULE_PAST = 'The poidh bounty for backstories was an optional extra.';
 function copyProblems(t: string): string[] {
   const p: string[] = [];
   if (!t.includes(LATER)) p.push('the rules don\'t say how any other rewards are chosen comes before entries close');
@@ -727,10 +729,10 @@ proof('a bounty back in the rules (the old per-character rule) is caught', copyP
     " * goes live only with Terms §6e's bounty sentences (branch terms-6e-poidh). */",
   ];
   // The rules' poidh line (owner, 2026-11-12) and its comment, in wording.ts.
-  const RULE_ALLOWED = ["    'The poidh bounty for backstories is an optional extra.',", "  // withdrawing; where to post; the poidh bounty is an optional extra; the Neynar score figure. DRAFT wording, except"];
+  const RULE_ALLOWED = ["    'The poidh bounty for backstories is an optional extra.',", "    'The poidh bounty for backstories was an optional extra.',", "  // withdrawing; where to post; the poidh bounty is an optional extra; the Neynar score figure. DRAFT wording, except"];
   const stripAllowed = (f: string, text: string) => (f.endsWith('landing-wording.ts') ? text.split('\n').filter((l) => !BOUNTY_ALLOWED.includes(l)).join('\n') : f.endsWith('challenge/wording.ts') || f === 'wording.ts' ? text.split('\n').filter((l) => !RULE_ALLOWED.includes(l)).join('\n') : text);
   const pages = ['src/app/challenge', 'src/lib/challenge'].flatMap((d) => readdirSync(path.join(ROOT, d), { recursive: true }).map(String).filter((f) => /\.tsx?$/.test(f)).map((f) => stripAllowed(f, readFileSync(path.join(ROOT, d, f), 'utf8')))).join('\n');
-  const wordsNoCard = words.replaceAll('Give your picture a backstory of one to three paragraphs, in your own words, and submit it to the poidh bounty:', '').replaceAll(POIDH_RULE, '').replaceAll('(bounty opens soon)', '').replaceAll('bounty', (m) => m);
+  const wordsNoCard = words.replaceAll('Give your picture a backstory of one to three paragraphs, in your own words, and submit it to the poidh bounty:', '').replaceAll(POIDH_RULE, '').replaceAll(POIDH_RULE_PAST, '').replaceAll('(bounty opens soon)', '').replaceAll('bounty', (m) => m);
   check('no bounty: none in the config, the wording or the challenge\'s pages, except the home\'s "Add a backstory" card (owner, 2026-11-11)', !('bounties' in CHALLENGE) && !('bountyAmount' in CHALLENGE) && !NO_BOUNTY.test(wordsNoCard) && !NO_BOUNTY.test(pages), (wordsNoCard.match(NO_BOUNTY) ?? pages.match(NO_BOUNTY) ?? [''])[0]);
   proof('a second bounty mention in landing-wording.ts is caught (the exception is those lines only)', NO_BOUNTY.test(stripAllowed('landing-wording.ts', "x\n  more: 'A poidh bounty for Zei.',\n")));
   proof('a bounty planted in a page is caught', NO_BOUNTY.test(`${pages}\n<p>The poidh bounty</p>`));
@@ -1645,9 +1647,11 @@ check('as committed, CHALLENGE.entries, posts and openSheets are on (owner\'s re
   // b. /challenge from the menu and the home page.
   check('b the menu\'s challenge item comes first, above everything else (owner, 2026-12-06)', navItems(1, 0)[0]?.key === 'challenge');
   const home = read('src/app/page.tsx');
-  const homeRow = (src: string) => /\{ href: '\/challenge', name: CW\.title, what: CW\.homeLine\(\), meta: '→', draft: true \}/.test(src) && /\{r\.draft && <span className="as-draft ic-draftline">\{CW\.draftShort\}<\/span>\}/.test(src);
-  check('b the home page links to /challenge, its new line marked Draft wording', homeRow(home) && /remix/.test(CW.homeLine()) && CW.draftShort === 'Draft wording');
-  proof('b a home page without the row is caught', !homeRow(home.replace("href: '/challenge'", "href: '/references'")));
+  // Since the audit's redesign (Nate, 2026-12-17): the closed remix challenge's row is gone from the home page; a
+  // "Challenges" row to /challenges (what's open now, and past ones) takes its place (reread 2026-12-17).
+  const homeRow = (src: string) => !/href: '\/challenge',/.test(src) && /\{ href: '\/challenges', name: 'Challenges', what: 'What’s open now, and past ones', meta: '→' \}/.test(src);
+  check('b the home page no longer links the closed remix challenge; its "Challenges" row goes to /challenges (reread 2026-12-17)', homeRow(home));
+  proof('b a home page still linking /challenge is caught', !homeRow(home.replace("{ href: '/challenges',", "{ href: '/challenge', name: 'x' },\n    { href: '/challenges',")));
   // c. Below 0.7: said up front, in the owner's words; the refusal beside Generate, scrolled into view; no new lookup.
   // Widened to Lens and Bluesky (owner, 2026-11-05 evening, via the accounts session; DRAFT wording, no threshold).
   const owner = 'Entering needs a Farcaster, Lens or Bluesky account that passes the site’s check; we check when you press Generate.';
@@ -1801,7 +1805,7 @@ check('as committed, CHALLENGE.entries, posts and openSheets are on (owner\'s re
     check('F8 the sheet landing says what /challenge says before the open date, starting at "Entries open" (owner, 2026-11-07)', read('src/app/references/designs/[id]/page.tsx').includes("note={picturesOpen && phase() === 'before' ? HUB.sheetLine('before') : notStart ? HUB.notStartingPoint(callName) : undefined}") && read('src/components/challenge-remix-landing.tsx').includes('{p.note ?? L.remixNote(p.name)}') && LW.LANDING_WORDING.sheetLine('before') === `Entries open ${R.shortDateText('opens')} and close ${R.shortDateText('closes')}. ${NOTE}` && LW.LANDING_WORDING.line('before').startsWith('Pick a character. '));
     check('F8 Submit\'s line (from the open date) for a picture published before it, for its maker, with "Remix it" to its remix screen', `${PW.beforeOpen.text}${PW.beforeOpen.link}${PW.beforeOpen.after}` === 'This picture was made before entries opened, so it can’t be entered. Remix it to make a new one.' && /beforeOpen: (!standing && )?CHALLENGE\.pictureEntries && phase\(now\) === 'open' && Date\.parse\(p\.createdAt\) < Date\.parse\(CHALLENGE\.dates\.opens\)/.test(read('src/lib/challenge/picture-view.ts')) && E.SUBMIT_WORDING.beforeOpen === `${PW.beforeOpen.text}${PW.beforeOpen.link}${PW.beforeOpen.after}` && /known && mine && v\.beforeOpen && \(/.test(pic));
     check('F8 a maker can remix their own picture (the make route refuses no one for being its maker)', !/src\.byFid === fid|byFid === fid/.test(read('src/app/api/challenge/make/route.ts')));
-    check('F9 no "· Trial" on a challenge character\'s sheet page; other sheets keep it (owner, 2026-11-07)', read('src/app/references/designs/[id]/page.tsx').includes("{!(d.kind === 'character' && isChallengeCharacter(d.entity)) && <> · {IMAGES.label}</>}"));
+    check('F9 no "· Trial" on any sheet page (owner, 2026-11-07; every page since the audit, Nate 2026-12-17)', !read('src/app/references/designs/[id]/page.tsx').includes('IMAGES.label'));
     // The one exception (2026-11-27): "Published, not entered yet" below the entries carries the mark on its own new,
     // unreread lines until the owner rereads them; the entries' own lines stay unmarked.
     check('F9 Every entry and Every remix show no "Draft wording" and no "Newest first." note (owner, 2026-11-07)', !read('src/app/challenge/entries/page.tsx').replace(/<ChallengeNotEntered[\s\S]*?\/>/, '').includes('draftShort') && !/v\.draft|v\.note/.test(read('src/components/challenge-remixes-body.tsx')));

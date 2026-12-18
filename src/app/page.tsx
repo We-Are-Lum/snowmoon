@@ -3,26 +3,19 @@ import { HomeMakeImageRow } from '~/components/make-image-link';
 import { chapterDateline, chapterNumbers, loadChapter } from '~/lib/book';
 import { blockFacts } from '~/lib/reading';
 import { db } from '~/lib/db';
-import { feed } from '~/lib/images/data';
-import { byline } from '~/lib/images/byline';
-import { passageLabel } from '~/lib/images/passage';
 import { introShown } from '~/lib/seeded-shown';
 import { HOME_MOMENTS, HOME_TEXT as H } from '~/lib/home';
 import { IntroOnce } from '~/components/first-visit';
 import { HomeSky } from '~/components/home-sky';
 import { HomeStart } from '~/components/home-start';
 import { HomeMomentCard } from '~/components/home-moment';
-import { HomeFeed, type HomeFeedItem, type HomePoster } from '~/components/home-feed';
 import { HomeMinpentai } from '~/components/home-minpentai';
 import { SceneCard } from '~/components/scene-card';
-import { CHALLENGE } from '~/lib/config';
-import { CHALLENGE_WORDING as CW } from '~/lib/challenge/wording';
-import { phase } from '~/lib/challenge/rules';
-import { POSTER } from '~/lib/challenge/poster';
-import { POSTER_LABEL, posterView } from '~/lib/challenge/poster-view';
-import { bookCharacter } from '~/lib/images/designs';
-import { callNameOf } from '~/lib/challenge/names';
-import { noPassageHref } from '~/lib/images/no-passage';
+import { listMadeMix } from '~/lib/made';
+import { MADE_WORDS as MW } from '~/lib/made-words';
+import { MadeList } from '~/components/made-list';
+import { openNow } from '~/lib/now-open';
+import { HomeNowOpen } from '~/components/home-now-open';
 import '../styles/home.css';
 
 // Rendered per request, like /images: "Just made" is the newest images now. (With ISR, revalidate = 60,
@@ -43,32 +36,32 @@ export default async function Home() {
     return { n, dateline: chapterDateline(ch), setting: blockFacts(ch.blocks).find((f) => f.setting)?.setting ?? null };
   });
   const sql = db();
-  // At most 2 s: the home page never waits on the database (one connection per server instance is
-  // shared by every request); past that, "Just made" shows its "Nothing to show right now." line.
-  const images = sql
-    ? await Promise.race([feed(sql, 'new', 5), new Promise<null>((r) => setTimeout(() => r(null), 2000))]).catch(() => null)
-    : null;
-  // A remix challenge picture (no passage): titled "Zei · by @name" and linking to its own page (owner, 2026-11-12).
-  const challengeTitle = (slug: string | null | undefined, by: string) => (slug ? `${callNameOf(bookCharacter(slug)?.name ?? slug)} · by ${by}` : null);
-  const items: HomeFeedItem[] = (images ?? []).map((im) => ({
-    title: im.chapter === null ? challengeTitle(im.challengeCharacter, byline(im.byName, im.byFid)) : null,
-    // A remix challenge picture to its challenge page; every other image (a no-passage one included) to its own page (2026-12-17).
-    href: (im.chapter === null ? noPassageHref(im.versionId, im.challengeCharacter) : null) ?? `/image/${im.versionId}`,
-    versionId: im.versionId,
-    url: im.url,
-    chapter: im.chapter,
-    where: im.chapter === null || im.start === null || im.end === null ? null : passageLabel(im.chapter, im.start, im.end),
-    by: byline(im.byName, im.byFid),
-    at: im.createdAt,
-    alt: `AI-generated image: ${im.userPrompt.split(/(?<=[.!?])\s/)[0]}`,
-    prompt: im.userPrompt,
-  }));
-
-  // The challenge poster above "Just made", only while entries are open (owner, 2026-11-12), and its card then sits
-  // second, in the right-hand column on a wide screen. Before or after the window, "Just made" alone, where it was.
-  const poster: HomePoster | null =
-    CHALLENGE.public && phase() === 'open' ? { src: POSTER.embed, alt: POSTER.alt, width: 1200, height: 800, label: POSTER_LABEL, view: posterView() } : null;
-  const feedCard = <HomeFeed items={items} unavailable={images === null} poster={poster} />;
+  // "Just made" (the audit's redesign, Nate 2026-12-17): at most 2 of each kind of public work (Nate, 2026-12-17), newest first, each labelled with its
+  // kind and opening its own page; "Everything made →" goes to /made. At most 2 s: the home page never waits on the
+  // database (one connection per server instance is shared by every request); past that, "Nothing to show right now."
+  const made = sql ? await Promise.race([listMadeMix(sql, 2), new Promise<null>((r) => setTimeout(() => r(null), 2000))]).catch(() => null) : null;
+  const feedCard = (
+    <section className="home-card home-feed home-made" aria-labelledby="home-feed-head" data-slot="just-made">
+      <div className="home-card-head">
+        <h2 id="home-feed-head">
+          <span className="home-dot" aria-hidden="true" />
+          {MW.justMade}
+        </h2>
+      </div>
+      {made === null ? (
+        <p className="home-feed-empty">{H.feed.unavailable}</p>
+      ) : made.length ? (
+        <MadeList items={made} rows label={MW.justMade} />
+      ) : (
+        <p className="home-feed-empty">{H.feed.empty}</p>
+      )}
+      <Link href="/made" className="home-more" data-slot="everything-made">
+        {MW.everything}
+      </Link>
+    </section>
+  );
+  // "Now open" (the audit's redesign): whatever is open now, by date; nothing open, no card.
+  const open = openNow();
 
   // Model-drafted wording (Claude Design, adapted by the coding agent): the descriptions below.
   const book = [
@@ -78,15 +71,15 @@ export default async function Home() {
   ];
   // The same order as the menu (owner, 2026-10-29): Adaptations, References, Minpentai, the Assistant.
   const more = [
+    // The audit's redesign (Nate, 2026-12-17): the closed remix challenge's row gives way to "Everything made" and
+    // "Challenges" (what's open now, and past ones). Reread by Nate on 2026-12-17.
+    { href: '/made', name: MW.title, what: 'Storyboards, takes, pictures, remixes and scenes, newest first', meta: '→' },
+    { href: '/challenges', name: 'Challenges', what: 'What’s open now, and past ones', meta: '→' },
     // Model-drafted (coding agent, 2026-10-18), for the owner.
     { href: '/adaptations', name: 'Adaptations', what: 'Scenes made from the book: watch them, and remix a shot', meta: 'Watch · remix →' },
-    { href: '/references', name: 'References', what: 'Images readers made for passages, each with how it was made', meta: 'Trial →' },
+    { href: '/references', name: 'References', what: 'Images readers made for passages, each with how it was made', meta: '→' },
     { href: '/minpentai?mode=learn', name: 'Minpentai', what: 'The game from the book', meta: 'Learn · play →' },
     { href: '/assistant', name: 'Assistant', what: 'Ask about the book, privately', meta: '→' },
-    // The remix challenge (owner, 2026-11-03: a /challenge link on the home page), last, as in the menu. Its line is
-    // new wording, drafted by the coding agent: marked "Draft wording" until the owner approves it.
-    // Only once the owner opens the challenge (CHALLENGE.public; owner, 2026-11-04: admin-only for now).
-    ...(CHALLENGE.public ? [{ href: '/challenge', name: CW.title, what: CW.homeLine(), meta: '→', draft: true }] : []),
   ];
   const row = (r: (typeof book)[number] & { draft?: boolean }) => (
     <li key={r.name}>
@@ -94,7 +87,7 @@ export default async function Home() {
         <span className="home-do-text">
           <span className="home-do-name">{r.name}</span>
           <span className="home-do-what">{r.what}</span>
-          {r.draft && <span className="as-draft ic-draftline">{CW.draftShort}</span>}
+          {r.draft && <span className="as-draft ic-draftline">{MW.draft}</span>}
         </span>
         <span className="home-do-meta">{r.meta}</span>
       </Link>
@@ -131,10 +124,10 @@ export default async function Home() {
 
       <div className="home-body">
         <div className="home-cards">
+          <HomeNowOpen open={open} />
+          {feedCard}
           <SceneCard />
-          {poster && feedCard}
           <HomeMomentCard moments={HOME_MOMENTS} />
-          {!poster && feedCard}
           <HomeMinpentai />
         </div>
 

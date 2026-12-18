@@ -663,7 +663,6 @@ const GLOSSARY_CLIP_PAGE = '/glossary/autobus';
 const READER_IMAGE_FILES = [
   'src/components/reader-images.tsx',
   'src/components/image-feed.tsx',
-  'src/components/home-feed.tsx',
   'src/app/image/[id]/page.tsx',
   'src/components/image-composer.tsx',
   'src/components/moderate-queue.tsx',
@@ -777,10 +776,12 @@ add({
     // The feed and a reader's image page, as served.
     const captions = [...feed.matchAll(/<p class="block-caption pictures-caption">[\s\S]*?<\/p>/g)].map((m) => m[0]);
     captions.forEach((c, i) => problems.push(...aiLabelProblems(`/references caption ${i + 1}`, c, 'image')));
-    // The home page's "Just made" (src/components/home-feed.tsx): each reader's image with its label, or the empty state.
-    const homeCaptions = [...home.matchAll(/<p class="block-caption home-feed-caption">[\s\S]*?<\/p>/g)].map((m) => m[0]);
+    // The home page's "Just made" (src/components/made-list.tsx since the audit's redesign, 2026-12-17): each piece of
+    // made work with its label, or the empty state; and "Now open"'s picture with its own.
+    const homeCaptions = [...home.matchAll(/<p class="block-caption made-caption">[\s\S]*?<\/p>/g)].map((m) => m[0]);
     homeCaptions.forEach((c, i) => problems.push(...aiLabelProblems(`/ "Just made" ${i + 1}`, c, 'image')));
-    const homeRows = (home.match(/<ul class="home-feed-list"[\s\S]*?<\/ul>/)?.[0].match(/<li\b/g) ?? []).length;
+    [...home.matchAll(/<p class="block-caption home-feed-caption">[\s\S]*?<\/p>/g)].forEach((m, i) => problems.push(...aiLabelProblems(`/ "Now open" ${i + 1}`, m[0], 'image')));
+    const homeRows = (home.match(/<ul class="made-rows"[\s\S]*?<\/ul>/)?.[0].match(/<li\b/g) ?? []).length;
     if (homeRows !== homeCaptions.length) problems.push(`/ "Just made": ${homeRows} images but ${homeCaptions.length} labels`);
     if (!homeRows && !/class="home-feed-empty"/.test(home)) problems.push('/ "Just made": neither images nor the empty state');
     // The challenge poster above it while entries are open (owner, 2026-11-12): labelled like every other picture.
@@ -796,6 +797,13 @@ add({
     // Where readers' images and the listen view are drawn after load: the label is used.
     for (const r of readers as { file: string; text: string }[]) {
       if (!/<AiLabel\b[\s\S]*?\bkind="image"[\s\S]*?\btext=\{AI_LABEL\.(image|imageBy)\b/.test(r.text)) problems.push(`${r.file}: a reader's image is shown without the AI label`);
+    }
+    // Everything made (the audit's redesign, 2026-12-17): every tile carries its AI label, which opens its recipe sheet;
+    // a reader's picture's label is AI_LABEL.imageBy, and the others' each say AI.
+    {
+      const list = code('src/components/made-list.tsx'), made = code('src/lib/made.ts');
+      if (!/<AiLabel kind="image" text=\{m\.label\} view=\{m\.view\} \/>/.test(list)) problems.push('src/components/made-list.tsx: a tile is shown without its AI label');
+      if (!/label: AI_LABEL\.imageBy\(by\)/.test(made) || (made.match(/\blabel: /g) ?? []).length < 4) problems.push('src/lib/made.ts: an item has no AI label of its own');
     }
     // A design screen says it in words, or uses AiTag ("AI ⓘ", owner 2026-10-15), whose own words are checked here.
     const tag = code('src/components/ai-tag.tsx');
