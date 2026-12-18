@@ -77,6 +77,10 @@ const s1 = await version(street, 'ep1-design-pass-2/raw/X19-clothes-g8.png', { r
 const s2 = await version(street, 'ep1-design-pass-2/raw/X19-clothes-g10.png', { run: r1, parent: s1 });
 await note(s2, GARANCE, '(demo) Fewer small animals: about half the girls and an occasional guy.');
 await pick(street, s2);
+// A Design with two Versions and no pick (2026-12-17): the viewer opens on its newest.
+const evening = await item(clothes, 'design', 'Street style, evening (demo)');
+const e1 = await version(evening, 'ep1-design-pass-2/raw/X19-clothes-g1.png', { run: r1 });
+await version(evening, 'ep1-design-pass-2/raw/X19-clothes-g2.png', { run: r1, parent: e1 });
 const r2 = await run(['(demo) K shots with the picked pod'], 1, '(demo) OK, up to $1 for the K shots.');
 const kk1 = await version(k1, 'ep1-arena-design/raw/K1-wide-play-g3.png', { run: r2, refs: [{ kind: 'version', id: m2, what: 'the arena map' }, { kind: 'version', id: b1, what: 'the 3D blocking, overhead' }] });
 const kk5 = await version(k5, 'ep1-arena-design/raw/K5-zei-pod-front-g2.png', { run: r2, refs: [{ kind: 'version', id: pod2, what: 'the pod' }, { kind: 'version', id: s2, what: 'the clothing' }] });
@@ -106,6 +110,6 @@ const token = randomBytes(24).toString('base64url');
 await pg.query(`insert into studio.group_review_links (group_key, token_sha256, target_kind, board_id, created_by) values ('ep1', $1, 'study', $2, ${NATE})`, [createHash('sha256').update(token).digest('hex'), arena]);
 const runToken = randomBytes(24).toString('base64url');
 await pg.query(`insert into studio.group_review_links (group_key, token_sha256, target_kind, run_id, created_by) values ('ep1', $1, 'run', $2, ${NATE})`, [createHash('sha256').update(runToken).digest('hex'), r2]);
-writeFileSync(out, JSON.stringify({ port, items: { pod, map, k5, k7, street }, runs: [r1, r2, r3], versions: { pod3, kk5, kk7 }, uploads: { incomplete: upA, complete: upB }, review: token, reviewRun: runToken }, null, 2));
+writeFileSync(out, JSON.stringify({ port, items: { pod, map, k5, k7, street, evening }, runs: [r1, r2, r3], versions: { pod3, kk5, kk7 }, uploads: { incomplete: upA, complete: upB }, review: token, reviewRun: runToken }, null, 2));
 await new PGLiteSocketServer({ db: pg, port, host: '127.0.0.1' }).start();
 console.log(`groups demo database on 127.0.0.1:${port}; ${out}`);

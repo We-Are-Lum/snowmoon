@@ -121,6 +121,22 @@ check('V8 the agent reads the asks with group_read_notes, each with its Version,
   && rn.notes.every((n) => n.versionId === s3v3.id && n.item === 'S3-rings-medallions-beads') && rn.notes.some((n) => n.kind === 'change') && rn.notes.some((n) => n.kind === 'question')
   && !rn.notes.some((n) => n.versionId === s3v2.id));
 
+// --- Which Version opens first, and the Version buttons (Nate, 2026-12-17) ---------------------------------------------------
+{
+  const vs = [{ id: 30 }, { id: 20 }, { id: 10 }]; // v3, v2, v1: newest first, as the route gives them
+  check('V9 the viewer opens on the Version asked for, else the pick, else the newest', V.firstVersionAt(vs, 20) === 1 && V.firstVersionAt(vs, null) === 0 && V.firstVersionAt(vs, 20, 10) === 2
+    && V.firstVersionAt(vs, 99) === 0 && V.firstVersionAt(vs, 20, 99) === 1 && V.firstVersionAt([], null) === 0);
+  const at = (i: number) => V.versionButtons(i, 3);
+  check('V10 the left arrow goes older and the right newer; the left is greyed on v1, the right on the newest', at(1).olderAt === 2 && at(1).newerAt === 0 && !at(1).olderDisabled && !at(1).newerDisabled
+    && at(2).olderDisabled && !at(2).newerDisabled && at(0).newerDisabled && !at(0).olderDisabled && V.versionButtons(0, 1).olderDisabled && V.versionButtons(0, 1).newerDisabled);
+  const src = read('src/components/groups/picture-viewer.tsx');
+  const order = src.indexOf('aria-label="Older Version">‹'), mid = src.indexOf("v{version.n}{versions.length > 1 ? ` of ${versions.length}` : ''}</span>"), right = src.indexOf('aria-label="Newer Version">›');
+  check('V11 on screen: ‹ Older, then "v2 of 3", then › Newer, each button greyed by its rule; the viewer opens with firstVersionAt and the pick', order > 0 && order < mid && mid < right
+    && /onClick=\{\(\) => step\(1\)\} disabled=\{vb\.olderDisabled\} aria-label="Older Version"/.test(src) && /onClick=\{\(\) => step\(-1\)\} disabled=\{vb\.newerDisabled\} aria-label="Newer Version"/.test(src)
+    && /firstVersionAt\(itemData\.versions, itemData\.pick, firstVersion\.current\)/.test(src));
+  check('proof: V9 catches a viewer that opens on the newest even when there is a pick', ((v: typeof vs, pick: number | null) => (pick === null ? 0 : 0))(vs, 20) !== V.firstVersionAt(vs, 20));
+}
+
 // --- The viewer's rules, in its source --------------------------------------------------------------------------------
 const src = read('src/components/groups/picture-viewer.tsx'), css = read('src/styles/groups.css'), app = read('src/components/groups/groups-app.tsx');
 const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
