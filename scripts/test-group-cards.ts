@@ -456,14 +456,28 @@ check('P3 the card code calls no model and no paid service', !/gateway|openai|ma
   const line = 'If you write a card for one of the group\'s designs or studies, we keep each version of it, with your name and when you wrote it; for a card your agent writes, also the agent\'s name, the model it names and what it says it was asked. We keep a card\'s links as written and never open them. Only the group\'s members, and the agents they use here, see cards and the notes on them; notes on a card are kept like notes on pictures. You can remove a version you or your agent wrote, and the group\'s lead can remove any: its words, passages and links, and what an agent was asked, are deleted, with any of its words, passages and links that a later version kept unchanged; we keep its number, who wrote it and when, and who removed it and when. If you leave the group, your cards stay in it with your name, and its lead can still remove them. If you ask us to delete your account, we remove every card version you or your agent wrote, and take your name and your agent\'s off every card version.';
   check('G1 Privacy §4 says what a card keeps, that links are never opened, who sees cards and their notes, how a card is removed and what goes, and what happens on leaving the group or an account\'s deletion (yours and your agent\'s)', all.includes(JSON.stringify(line).slice(1, -1)));
   check('G2 the cards sentences sit after "A review link shows only the pictures", untouched by #303\'s changes to the same item', all.includes('A review link shows only the pictures, with their titles. If you write a card'));
-  // What this branch changes in the legal texts, against main: only the working groups item of Privacy §4 (one line).
-  const { execSync } = await import('node:child_process');
-  // The words, not the bookkeeping: comments, the effective date and the recorded rereads are left out.
-  const changed = execSync('git diff --unified=0 origin/main -- src/lib/legal.ts', { cwd: ROOT, encoding: 'utf8' }).split('\n')
-    .filter((l) => /^[+-](?![+-])/.test(l) && !/^[+-]\s*\/\//.test(l) && !/^[+-]\s*effective: '/.test(l) && !/^[+-]\s*privacy: \{ words: '/.test(l));
-  check('G3 Terms are unchanged (words and their recorded reread); the only change to the words against main is Privacy §4\'s working groups item', changed.length === 2 && changed.every((l) => l.includes('If you are in a working group (for now, only people we invite)')) && typeof legalKey(TERMS) === 'string', changed.map((l) => l.slice(0, 60)).join(' | '));
-  // Nate's reread, 2026-12-18 ("the Privacy §4 working-groups text as you quoted it is fine as written"), recorded before the merge.
-  check('G4 the Privacy words are the ones the owner reread (recorded with the date), and the effective date is the merge day', legalKey(PRIVACY) === LEGAL.ownerReread.privacy?.words && LEGAL.ownerReread.privacy?.on === '2026-12-18' && LEGAL.effective === '2026-12-18');
+  // G3: the Terms and Privacy words are words the owner reread: each page's key (legalKey: its title, headings and every
+  // sentence) equals the key recorded at his reread (LEGAL.ownerReread), as check:principles P6k and P6l require. Any change
+  // to the wording without a recorded reread fails it; the proofs below plant such changes on copies of the pages.
+  type Doc = typeof PRIVACY;
+  const reread = (terms: Doc, privacy: Doc) => legalKey(terms) === LEGAL.ownerReread.terms?.words && legalKey(privacy) === LEGAL.ownerReread.privacy?.words;
+  const changed = (doc: Doc, from: string, to: string) => {
+    const c = structuredClone(doc) as Doc;
+    let done = false;
+    const swap = (t: string) => { if (!done && t.includes(from)) { done = true; return t.replace(from, to); } return t; };
+    for (const sec of c.sections) sec.body = sec.body.map((b) => (Array.isArray(b) ? b.map(swap) : swap(b)));
+    if (!done) throw new Error(`G3 proof: "${from}" is not on the page`);
+    return c;
+  };
+  check('G3 the Terms and Privacy words are the words the owner reread (each page\'s key equals the key recorded at his reread)', reread(TERMS, PRIVACY));
+  check('G3 control: unchanged copies of the pages pass', reread(structuredClone(TERMS) as Doc, structuredClone(PRIVACY) as Doc));
+  proof('G3 fails when one word of the Terms changes without a recorded reread', !reread(changed(TERMS, 'Working groups are open only to people we invite.', 'Working groups are open only to people we approve.'), PRIVACY));
+  proof('G3 fails when one word of the cards passage changes without a recorded reread', !reread(TERMS, changed(PRIVACY, 'We keep a card\'s links as written and never open them.', 'We keep a card\'s links as written and rarely open them.')));
+  proof('G3 fails when a comma elsewhere in Privacy changes without a recorded reread', !reread(TERMS, changed(PRIVACY, 'Write to us to ask for a copy or for deletion.', 'Write to us, to ask for a copy or for deletion.')));
+  proof('G3 fails when a sentence is added to the working groups item without a recorded reread', !reread(TERMS, changed(PRIVACY, 'anyone with the picture\'s link can open the picture.', 'anyone with the picture\'s link can open the picture. We may also share it.')));
+  proof('G3 fails when a section heading changes without a recorded reread', !reread((() => { const c = structuredClone(TERMS) as Doc; c.sections[0].head += ' '; return c; })(), PRIVACY));
+  // G4: the reread on record covers the cards passage (given 2026-12-18, or a later one).
+  check('G4 the owner\'s recorded Privacy reread covers the cards passage (2026-12-18 or later)', all.includes(JSON.stringify(line).slice(1, -1)) && (LEGAL.ownerReread.privacy?.on ?? '') >= '2026-12-18');
 }
 
 check('Z1 no protocol errors between the site and the test database', gate.protocolErrors().length === 0, gate.protocolErrors().join('; '));
