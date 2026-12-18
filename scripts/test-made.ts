@@ -26,7 +26,7 @@ const { MADE_KINDS, MADE_WORDS } = await import('../src/lib/made-words');
 const { PART_B_BOUNTY } = await import('../src/lib/voice/part-b-words');
 const { PART_B } = await import('../src/lib/voice/part-b');
 const { TERMS, PRIVACY } = await import('../src/lib/legal');
-const { listMade } = await import('../src/lib/made');
+const { listMade, listMadeMix } = await import('../src/lib/made');
 
 // The menu.
 const items = navItems(1, 1, new Date('2026-12-17T12:00:00Z'), { partB: true });
@@ -45,7 +45,9 @@ check('Now open: its picture carries an AI label opening its recipe (AI-generate
 // /made.
 check('made: five kinds, takes included', MADE_KINDS.join() === 'storyboard,take,picture,remix,adaptation');
 check('made: every kind has a filter label, a tile label and an AI declaration', MADE_KINDS.every((k) => MADE_WORDS.kinds[k] && MADE_WORDS.kind[k] && /AI/.test(MADE_WORDS.ai[k])));
-check('made: no database, no list (and no throw)', (await listMade(null)).items.length === 0);
+check('made: no database, no list (and no throw)', (await listMade(null)).items.length === 0 && (await listMadeMix(null)).length === 0);
+const madeSrc = read('src/lib/made.ts');
+check('home: Just made takes at most 2 of each kind (storyboards, takes, pictures, remixes, scenes), then newest first', /listMadeMix\(sql: Sql \| null, perKind = 2\)/.test(madeSrc) && /storyboards\(sql, n, null\),\s*takes\(sql, n, null\),\s*feed\(sql, 'new', n, \{ remix: false \}\)[^\n]*\n\s*feed\(sql, 'new', n, \{ remix: true \}\)[^\n]*\n\s*adaptations\(null\)/.test(madeSrc) && /ad\.slice\(0, n\)\]\.sort\(\(a, b\) => b\.at\.localeCompare\(a\.at\)\)/.test(madeSrc));
 const made = read('src/lib/made.ts');
 check('made: ordered by time only (no likes, no payment), newest first', /sort\(\(a, b\) => b\.at\.localeCompare\(a\.at\)\)/.test(made) && !/likes/.test(made.replace(/\/\*[\s\S]*?\*\//g, '')) && /feed\(sql, 'new'/.test(made));
 check('made: takes are live and shown only (not taken down, not hidden), and only while takes are on', /taken_down_at is null and hidden_at is null/.test(made) && /if \(!takesOn\(\)\) return \[\]/.test(made));
@@ -60,7 +62,7 @@ check('made: every recipe sheet says AI-generated and not by the author', [MADE_
 
 // Home.
 const home = read('src/app/page.tsx');
-check('home: "Now open" first, then "Just made" from everything made, with "Everything made →" to /made', /<HomeNowOpen open=\{open\} \/>\s*\{feedCard\}/.test(home) && /listMade\(sql, \{ limit: 6 \}\)/.test(home) && /<Link href="\/made" className="home-more"/.test(home));
+check('home: "Now open" first, then "Just made" from everything made, with "Everything made →" to /made', /<HomeNowOpen open=\{open\} \/>\s*\{feedCard\}/.test(home) && /listMadeMix\(sql, 2\)/.test(home) && /<Link href="\/made" className="home-more"/.test(home));
 check('home: the closed remix challenge row is gone; "Everything made" and "Challenges" rows are there', !/CW\.homeLine/.test(home) && /href: '\/made', name: MW\.title/.test(home) && /href: '\/challenges', name: 'Challenges'/.test(home));
 check('home: no remix challenge poster any more', !/POSTER/.test(home));
 

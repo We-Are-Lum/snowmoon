@@ -11,7 +11,7 @@ import { HomeStart } from '~/components/home-start';
 import { HomeMomentCard } from '~/components/home-moment';
 import { HomeMinpentai } from '~/components/home-minpentai';
 import { SceneCard } from '~/components/scene-card';
-import { listMade } from '~/lib/made';
+import { listMadeMix } from '~/lib/made';
 import { MADE_WORDS as MW } from '~/lib/made-words';
 import { MadeList } from '~/components/made-list';
 import { openNow } from '~/lib/now-open';
@@ -36,10 +36,10 @@ export default async function Home() {
     return { n, dateline: chapterDateline(ch), setting: blockFacts(ch.blocks).find((f) => f.setting)?.setting ?? null };
   });
   const sql = db();
-  // "Just made" (the audit's redesign, Nate 2026-12-17): every kind of public work, newest first, each labelled with its
+  // "Just made" (the audit's redesign, Nate 2026-12-17): at most 2 of each kind of public work (Nate, 2026-12-17), newest first, each labelled with its
   // kind and opening its own page; "Everything made →" goes to /made. At most 2 s: the home page never waits on the
   // database (one connection per server instance is shared by every request); past that, "Nothing to show right now."
-  const made = sql ? await Promise.race([listMade(sql, { limit: 6 }), new Promise<null>((r) => setTimeout(() => r(null), 2000))]).catch(() => null) : null;
+  const made = sql ? await Promise.race([listMadeMix(sql, 2), new Promise<null>((r) => setTimeout(() => r(null), 2000))]).catch(() => null) : null;
   const feedCard = (
     <section className="home-card home-feed home-made" aria-labelledby="home-feed-head" data-slot="just-made">
       <div className="home-card-head">
@@ -50,8 +50,8 @@ export default async function Home() {
       </div>
       {made === null ? (
         <p className="home-feed-empty">{H.feed.unavailable}</p>
-      ) : made.items.length ? (
-        <MadeList items={made.items} rows label={MW.justMade} />
+      ) : made.length ? (
+        <MadeList items={made} rows label={MW.justMade} />
       ) : (
         <p className="home-feed-empty">{H.feed.empty}</p>
       )}
