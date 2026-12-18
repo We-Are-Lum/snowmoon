@@ -170,6 +170,24 @@ async function adaptations(before: string | null): Promise<MadeItem[]> {
 }
 
 /**
+ * The home page's "Just made" (Nate, 2026-12-17): at most `perKind` of each kind, the newest of each, then all of them
+ * newest first, so pictures, remixes, takes and storyboards all appear even when one kind was made most lately. /made
+ * keeps listMade (every item, newest first).
+ */
+export async function listMadeMix(sql: Sql | null, perKind = 2): Promise<MadeItem[]> {
+  if (!sql) return [];
+  const n = Math.min(Math.max(perKind, 1), 6);
+  const [sb, tk, pics, rmx, ad] = await Promise.all([
+    storyboards(sql, n, null),
+    takes(sql, n, null),
+    feed(sql, 'new', n, { remix: false }).catch(() => []),
+    feed(sql, 'new', n, { remix: true }).catch(() => []),
+    adaptations(null),
+  ]);
+  return [...sb, ...tk, ...pics.map(fromImage), ...rmx.map(fromImage), ...ad.slice(0, n)].sort((a, b) => b.at.localeCompare(a.at));
+}
+
+/**
  * One page of everything made, newest first: of one kind, or of every kind; `before` (an ISO time) for the next page.
  * `more` is whether anything older may follow.
  */

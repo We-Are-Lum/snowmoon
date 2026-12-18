@@ -2014,7 +2014,7 @@ for (const id of Object.values(VOICE.models)) {
         // /challenge/p/<id> (which knows remix pictures only).
         const NP = await import('../src/lib/images/no-passage');
         const home = readFileSync(path.join(ROOT, 'src/app/page.tsx'), 'utf8');
-        check('HOME. a remix picture links its challenge page; any other no-passage image its own /image page', NP.noPassageHref('x', 'bai') === '/challenge/p/x' && NP.noPassageHref('x', null) === null && /listMade\(sql/.test(home) && /href: \(remix \? noPassageHref\(im\.versionId, im\.challengeCharacter\) : null\) \?\? `\/image\/\$\{im\.versionId\}`/.test(readFileSync(path.join(ROOT, 'src/lib/made.ts'), 'utf8')));
+        check('HOME. a remix picture links its challenge page; any other no-passage image its own /image page', NP.noPassageHref('x', 'bai') === '/challenge/p/x' && NP.noPassageHref('x', null) === null && /listMadeMix\(sql/.test(home) && /href: \(remix \? noPassageHref\(im\.versionId, im\.challengeCharacter\) : null\) \?\? `\/image\/\$\{im\.versionId\}`/.test(readFileSync(path.join(ROOT, 'src/lib/made.ts'), 'utf8')));
       }
       // "Published storyboards" (Nate, 2026-12-17): live published ones only, newest first, each with its first picture,
       // speech and maker, filterable by speech; public.
