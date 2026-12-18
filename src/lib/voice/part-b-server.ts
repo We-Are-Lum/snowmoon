@@ -194,6 +194,32 @@ export async function partBPerson(request: Request): Promise<{ fid: number } | N
 }
 
 /**
+ * Each Part B speech's take title while that take is live (not taken down, not hidden, of its own speech), in one query
+ * for every speech (2026-12-17: the list did a full partBSource per speech, several round trips each, which made the
+ * home page's "Just made" and /made slow). The local screenshots' stand-in take (VOICE_TEST_PART_B_LATEST) still goes
+ * through partBSource.
+ */
+export async function liveTakeTitles(sql: Sql): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  if (voiceTestOn() && process.env.VOICE_TEST_PART_B_LATEST === '1') {
+    for (const t of PART_B.takes) {
+      const title = (await partBSource(sql, t.speechId).catch(() => null))?.take.title;
+      if (title) out.set(t.speechId, title);
+    }
+    return out;
+  }
+  const ids = PART_B.takes.map((t) => t.publicationId).filter((id) => /^[0-9a-f-]{36}$/i.test(id));
+  if (!ids.length) return out;
+  const rows = await sql`select id::text, speech_id, recipe->'speech'->>'title' as title from studio.voice_publications
+    where id in ${sql(ids)} and kind = 'take' and taken_down_at is null and hidden_at is null`;
+  for (const t of PART_B.takes) {
+    const r = rows.find((x) => x.id === t.publicationId);
+    if (r && String(r.speech_id) === (t.speech ?? t.speechId)) out.set(t.speechId, (r.title as string | null) ?? t.speechId);
+  }
+  return out;
+}
+
+/**
  * "Published storyboards" (Nate, 2026-12-17): the live published Part B storyboards, newest first, each with its first
  * picture, its speech, its maker's name and its page; optionally one speech's only. Only what its own page would show:
  * published, not unpublished, on a take that is live. Public, as each storyboard's page is.
@@ -204,19 +230,21 @@ export async function listPublishedPartB(sql: Sql, opts: { speech?: string | nul
   const limit = Math.min(Math.max(opts.limit ?? 24, 1), 60);
   const speech = opts.speech && partBTake(opts.speech) ? opts.speech : null;
   const before = opts.before && !Number.isNaN(Date.parse(opts.before)) ? opts.before : null;
-  const rows = await sql`select p.id::text, p.speech_id, p.scene, p.name, p.published_at, b.shots from studio.part_b_publications p
+  // Only each board's first picked shot, not every shot (the list shows the first picture).
+  const rows = await sql`select p.id::text, p.speech_id, p.scene, p.name, p.published_at,
+      (select s->>'pick' from jsonb_array_elements(b.shots) s where coalesce(s->>'pick', '') <> '' limit 1) as first_pick
+    from studio.part_b_publications p
     join studio.voice_boards b on b.draft_id = p.draft_id and b.fid = p.fid and b.version = p.board_version
     where p.unpublished_at is null ${speech ? sql`and p.speech_id = ${speech}` : sql``} ${before ? sql`and p.published_at < ${before}` : sql``}
     order by p.published_at desc limit ${limit}`;
-  const live = new Map<string, string | null>();
+  const live = await liveTakeTitles(sql);
   const out: ListedStoryboard[] = [];
   for (const r of rows) {
     const sid = String(r.speech_id);
-    if (!live.has(sid)) live.set(sid, (await partBSource(sql, sid).catch(() => null))?.take.title ?? null);
     const title = live.get(sid);
     if (!title) continue;
-    const first = (r.shots as Placement[]).find((s) => s.pick);
-    const pic = first ? libraryOut(String(r.scene), sid).find((x) => x.id === first.pick) : undefined;
+    const pick = (r.first_pick as string | null) ?? null;
+    const pic = pick ? libraryOut(String(r.scene), sid).find((x) => x.id === pick) : undefined;
     out.push({ id: String(r.id), href: `/ephelion/storyboard/${r.id}`, speechId: sid, title, maker: (r.name as string | null) ?? null, publishedAt: new Date(r.published_at as string).toISOString(), picture: pic?.url ?? null, label: pic?.label ?? null });
   }
   return out;
