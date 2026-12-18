@@ -356,7 +356,7 @@ function Sheet({ initial, onClose }: { initial: AddImageDetail; onClose: () => v
       <div ref={sheet} className="recipe-sheet image-composer" role="dialog" aria-modal="true" aria-labelledby="composer-title">
         <div className="ic-head">
           <p id="composer-title" className="ic-title">
-            Add an image <span className="ic-tag">· {status?.label ?? 'Trial'}</span>
+            Add an image{status?.label ? <span className="ic-tag"> · {status.label}</span> : null}
           </p>
           <button type="button" className="sheet-x" aria-label="Close" onClick={onClose}>
             ×

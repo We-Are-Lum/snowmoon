@@ -53,6 +53,8 @@ export function navItems(last: number, adaptations: number, now: Date = new Date
   // Assistant. Read stays one tap away on the home page and in the reader.
   const items: NavItem[] = [
     challengeItem(now, opts.partB ?? PART_B.open),
+    // "Everything made" (the audit's redesign, Nate 2026-12-17): every kind of public work, newest first. DRAFT label.
+    { key: 'made', label: 'Everything made', href: '/made' },
     { key: 'adaptations', label: 'Adaptations', href: '/adaptations', meta: adaptations ? 'Watch · remix' : undefined },
     {
       key: 'book',
@@ -63,6 +65,8 @@ export function navItems(last: number, adaptations: number, now: Date = new Date
         { key: 'listen', label: 'Listen', href: `/chapter/${last}?view=listen` },
         // Opened from the reader, the link carries the reading place (?from=c3-b42) for "Back" (app-shell.tsx).
         { key: 'glossary', label: 'Glossary', href: '/glossary' },
+        // Quote cards under Book (the audit's redesign, Nate 2026-12-17; before, only /about linked them). DRAFT label.
+        { key: 'cards', label: 'Quote cards', href: '/cards' },
       ],
     },
     // References and, under it, "Remix a character" (owner, 2026-12-04): the challenge's remix screen as a standing tool.
@@ -71,7 +75,7 @@ export function navItems(last: number, adaptations: number, now: Date = new Date
       label: 'References',
       href: '/references',
       children: [
-        { key: 'references', label: 'Browse', href: '/references', meta: 'Trial' },
+        { key: 'references', label: 'Browse', href: '/references' },
         ...(CHARACTER_REMIX.open ? [{ key: 'remix-a-character', label: CHARACTER_REMIX.label, href: CHARACTER_REMIX.base }] : []),
       ],
     },

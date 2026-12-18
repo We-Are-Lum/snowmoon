@@ -27,7 +27,7 @@ export function HomeMakeImageRow() {
           <span className="home-do-name">Make an image</span>
           <span className="home-do-what">Choose a passage, then describe it</span>
         </span>
-        <span className="home-do-meta">Trial →</span>
+        <span className="home-do-meta">→</span>
       </Link>
     </li>
   );

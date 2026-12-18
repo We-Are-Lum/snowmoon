@@ -1,6 +1,5 @@
 import { InfoLabel } from '~/components/info-label';
 import Link from 'next/link';
-import { IMAGES } from '~/lib/config';
 import { db } from '~/lib/db';
 import { designByline } from '~/lib/images/byline';
 import { bookCharacters, listDesigns, sheetCounts, type DesignOrder } from '~/lib/images/designs';
@@ -33,7 +32,7 @@ export default async function Designs({ searchParams }: { searchParams: Promise<
   return (
     <div className="page prose pictures designs">
       <p className="label ip-crumb">
-        <Link href="/references">← References</Link> · {IMAGES.label}
+        <Link href="/references">← References</Link>
       </p>
       <h1>{tab === 'characters' ? W.index.tabCharacters : tab === 'places' ? W.index.tabPlaces : W.index.tabStyles}</h1>
       {/* Less text, details behind ⓘ (owner, 2026-10-29): the first sentence in view, the rest in the ⓘ. */}

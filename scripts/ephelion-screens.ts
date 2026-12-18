@@ -585,6 +585,66 @@ try {
         await page.locator('.pb-step', { hasText: 'Fine-tune' }).first().tap();
         await page.locator('[data-slot="part-b-publish"]').waitFor({ timeout: 30_000 }).catch(() => (log.backToPublish = 'no publish card'));
       }
+      // The audit's redesign (2026-12-17, branch home-made-redesign): signed out, by touch at 390, then at 1440 with the
+      // rail: the home page's "Now open" and "Just made", "Everything made" (/made) and its filter, the menu; and the small
+      // fixes' pages (/ephelion signed out, /challenges, /references?show=moments).
+      {
+        const sid = href.split('/').pop()!;
+        for (const [mw, mh, touch] of [[390, 844, true], [1440, 900, false]] as const) {
+          const mc = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: mw, height: mh }, hasTouch: touch });
+          await mc.addInitScript(() => localStorage.setItem('snowmoon.intro-seen', 'v2'));
+          const mp = await mc.newPage();
+          const mname = (x: string) => path.join(out, `${x}-${mw}.png`);
+          const snap = async (x: string, full = false) => { await mp.screenshot({ path: mname(x), fullPage: full }); shots.push(mname(x)); };
+          const tap = (l: import('playwright-core').Locator) => (touch ? l.tap() : l.click());
+          await mp.goto(`${url}/`);
+          const r: Record<string, unknown> = {};
+          r.nowOpen = await mp.locator('[data-slot="now-open"]').innerText().catch(() => 'none');
+          r.justMade = await mp.locator('[data-slot="just-made"] .made-item').evaluateAll((els) => els.map((e) => `${e.getAttribute('data-kind')}: ${(e.querySelector('.made-title') as HTMLElement | null)?.innerText ?? ''}`));
+          r.panelOpenAtLoad = await mp.locator('.panel').isVisible().catch(() => false);
+          r.doRows = await mp.locator('.home-do-list .home-do-name').allInnerTexts().catch(() => []);
+          await snap('md-01-home', true);
+          await mp.locator('[data-slot="now-open"]').scrollIntoViewIfNeeded().catch(() => {});
+          await snap('md-02-home-now-open');
+          await tap(mp.locator('[data-slot="everything-made"]'));
+          await mp.waitForURL(/\/made$/, { timeout: 30_000 }).catch(() => (r.toMade = 'Everything made did not open /made'));
+          r.chips = await mp.locator('.made-chip').allInnerTexts();
+          r.madeAll = await mp.locator('.made-grid .made-item').evaluateAll((els) => els.map((e) => e.getAttribute('data-kind')));
+          await snap('md-03-made', true);
+          await tap(mp.locator('.made-chip[data-kind="take"]'));
+          await mp.waitForURL(/kind=take/, { timeout: 30_000 }).catch(() => (r.takes = 'the Takes chip did not filter'));
+          r.madeTakes = await mp.locator('.made-grid .made-item').evaluateAll((els) => els.map((e) => `${e.getAttribute('data-kind')}: ${(e.querySelector('.made-title') as HTMLElement | null)?.innerText ?? ''} · ${(e.querySelector('.made-meta') as HTMLElement | null)?.innerText ?? ''}`));
+          await snap('md-04-made-takes');
+          await tap(mp.locator('.made-chip[data-kind="storyboard"]'));
+          await mp.waitForURL(/kind=storyboard/, { timeout: 30_000 }).catch(() => {});
+          r.madeStoryboards = await mp.locator(`.made-grid a[href="/ephelion/storyboard/${sid}"]`).count();
+          await snap('md-05-made-storyboards');
+          // The AI label's ⓘ, by focus (its tip), on the first tile.
+          await mp.locator('.made-item .ai-tag').first().focus().catch(() => {});
+          r.aiTip = await mp.locator('.made-item .ai-tag .sr-only').first().innerText().catch(() => '');
+          await snap('md-06-made-ai-tip');
+          if (touch) {
+            await tap(mp.locator('button.topbar-icon[aria-label="Menu"]'));
+            await mp.locator('.menu-sheet').waitFor({ timeout: 10_000 }).catch(() => (r.menu = 'no menu'));
+            r.menuItems = await mp.locator('.menu-sheet a').allInnerTexts().catch(() => []);
+            await snap('md-07-menu', false);
+            await mp.keyboard.press('Escape').catch(() => {});
+          } else {
+            r.railItems = await mp.locator('.rail a').allInnerTexts().catch(() => []);
+            await mp.goto(`${url}/made`);
+            await snap('md-07-rail-made');
+          }
+          for (const [x, pth] of [['md-08-ephelion-signed-out', '/ephelion'], ['md-09-challenges', '/challenges'], ['md-10-moments', '/references?show=moments'], ['md-11-challenge-rules', '/challenge/rules']] as const) {
+            await mp.goto(`${url}${pth}`);
+            await mp.waitForTimeout(1500);
+            await snap(x, true);
+          }
+          r.ephelionSignedOut = await (async () => { await mp.goto(`${url}/ephelion`); await mp.waitForTimeout(2000); return mp.locator('main').innerText().catch(() => ''); })();
+          r.challenges = await (async () => { await mp.goto(`${url}/challenges`); return mp.locator('.challenges-list').innerText().catch(() => ''); })();
+          log[`made${mw}`] = r;
+          await mc.close();
+        }
+      }
       // Its video (2026-12-15): made after publishing, downloaded on the phone.
       await videoCheck(page, '[data-slot="part-b-publish"]', log, 'partb');
       await shot('pb-16b-video-ready');

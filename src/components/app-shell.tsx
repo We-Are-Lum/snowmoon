@@ -27,7 +27,8 @@ import '../app/assistant/assistant.css';
  *   the Farcaster host has its own close control); ? is About, ☰ opens the menu sheet;
  * - 768–1199px: the rail collapsed to its expand control, opening over the page;
  * - 1200px and up: the rail open (wordmark, collapse, the destinations, the chapters with their
- *   state, theme, account) and the assistant beside the page, always there unless closed; on Minpentai's
+ *   state, theme, account) and the assistant beside the page, closed until the person opens it (remembered on this
+ *   device; the audit, Nate 2026-12-17); on Minpentai's
  *   pages it starts closed, and opening or closing it there isn't remembered; on the remix challenge's pages it starts
  *   closed unless the person opened it on a challenge page before on this device (challengePanelOpen).
  *   Under 1200px there is no panel (the assistant is its own page), so nothing changes there.
@@ -45,7 +46,8 @@ export function AppShell({ chapters, adaptations, intro, children }: { chapters:
   const [menu, setMenu] = useState(false);
   const [railOpen, setRailOpen] = useState(false); // tablet overlay
   const [collapsed, setCollapsed] = useState(false); // desktop, remembered
-  const [panel, setPanel] = useState(true);
+  // Starts closed on a wide screen (the audit, Nate 2026-12-17); opening it is remembered on this device.
+  const [panel, setPanel] = useState(false);
   // Minpentai pages start with the assistant closed (owner, 2026-10-20); opening it there lasts for this visit only.
   const [mpPanel, setMpPanel] = useState(false);
   // The remix challenge's pages start with the assistant closed (owner, 2026-11-10), unless the person opened it on a
@@ -67,7 +69,7 @@ export function AppShell({ chapters, adaptations, intro, children }: { chapters:
     });
     try {
       setCollapsed(localStorage.getItem('snowmoon.rail') === 'collapsed');
-      setPanel(localStorage.getItem('snowmoon.panel') !== 'closed');
+      setPanel(localStorage.getItem('snowmoon.panel') === 'open');
       setChPanel(challengePanelOpen(localStorage.getItem(CHALLENGE_PANEL_KEY)));
       setChRail(challengeRailOpen(localStorage.getItem(CHALLENGE_RAIL_KEY)));
       setFocus(localStorage.getItem(FOCUS_KEY) === 'on');
@@ -131,8 +133,8 @@ export function AppShell({ chapters, adaptations, intro, children }: { chapters:
       /* the browser has no full screen: the menus alone */
     }
   };
-  const openPanel = () => (onMp ? setMpPanel(true) : onChallenge ? (setChPanel(true), remember(CHALLENGE_PANEL_KEY, 'open')) : (setPanel(true), remember('snowmoon.panel', null)));
-  const closePanel = () => (onMp ? setMpPanel(false) : onChallenge ? (setChPanel(false), remember(CHALLENGE_PANEL_KEY, null)) : (setPanel(false), remember('snowmoon.panel', 'closed')));
+  const openPanel = () => (onMp ? setMpPanel(true) : onChallenge ? (setChPanel(true), remember(CHALLENGE_PANEL_KEY, 'open')) : (setPanel(true), remember('snowmoon.panel', 'open')));
+  const closePanel = () => (onMp ? setMpPanel(false) : onChallenge ? (setChPanel(false), remember(CHALLENGE_PANEL_KEY, null)) : (setPanel(false), remember('snowmoon.panel', null)));
 
   return (
     <div className={`shell${railCollapsed ? ' rail-collapsed' : ''}${showPanel ? ' with-panel' : ''}${onChallenge ? ' on-challenge' : ''}${bare ? ' shell-bare' : ''}${focus ? ' is-focus' : ''}`}>

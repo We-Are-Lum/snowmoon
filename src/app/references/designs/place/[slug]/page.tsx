@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { IMAGES } from '~/lib/config';
 import { db } from '~/lib/db';
 import { listDesigns, placeEntity, type DesignOrder } from '~/lib/images/designs';
 import { SheetList } from '~/components/sheet-list';
@@ -41,7 +40,7 @@ export default async function PlacePage({ params, searchParams }: Props) {
   return (
     <div className="page prose pictures designs">
       <p className="label ip-crumb">
-        <Link href="/references/designs?tab=places">← {W.index.tabPlaces}</Link> · {IMAGES.label}
+        <Link href="/references/designs?tab=places">← {W.index.tabPlaces}</Link>
       </p>
       <>
         <h1>{placeTitle(p.name)}</h1>

@@ -95,7 +95,13 @@ export interface CharacterView {
 const callName = callNameOf;
 
 /** Where tapping a picture goes: its remix screen (R2), with the moment kept only while the moments are on. */
-export const remixHref = (versionId: string, moment?: string | null) => `/challenge/make?from=${versionId}${CHALLENGE.moments && moment ? `&moment=${encodeURIComponent(moment)}` : ''}`;
+export const remixHref = (versionId: string, moment?: string | null) =>
+  // After the close, "Remix this" opens Remix a character (the audit, Nate 2026-12-17).
+  phase() === 'closed'
+    ? CHARACTER_REMIX.open
+      ? `${CHARACTER_REMIX.base}/make?from=${versionId}`
+      : CHARACTER_REMIX.base
+    : `/challenge/make?from=${versionId}${CHALLENGE.moments && moment ? `&moment=${encodeURIComponent(moment)}` : ''}`;
 
 /** A character's page. */
 export const characterHref = (slug: string) => `/challenge/${slug}`;
@@ -197,7 +203,7 @@ export async function characterView(sql: Sql | null, slug: string): Promise<Char
       learn: learnMoreView(slug, c.name),
       remixThis: P.remixThis,
       makeHead: P.makeHead(c.name),
-      makeLine: P.makeLine,
+      makeLine: phase() === 'closed' ? W.makeLineClosed() : P.makeLine,
       fromBaseHead: P.fromBaseHead,
       fromBaseLine: P.fromBaseLine(c.name),
       fromRemixHead: P.fromRemixHead,
