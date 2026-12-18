@@ -132,7 +132,7 @@ check('U9 the line is word for word: "a re-run gives a close match, not the same
 
 // --- The site, as studio_writer -----------------------------------------------------------------------------------
 const gate = gatePglite(pg);
-// The group's page and a Design's page read cards too (NEXT_group_cards.sql).
+// The group's page and a Design's page read cards too (0068_group_cards.sql).
 await pg.exec(groupCardsMigration(ROOT));
 const server = new PGLiteSocketServer({ db: pg, port: 0, host: '127.0.0.1' });
 await server.start();

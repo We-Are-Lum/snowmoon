@@ -107,7 +107,7 @@ const upB = await upload('ep1-design-pass-2/raw/X19-clothes-g2.png', NATE, { v: 
   anything_else: '(demo) traced over a printout of the street style' }, true, 'By hand: (demo) pencil and marker, scanned');
 // A second try that failed its check: recorded against the Run, which goes over its cap (marked, not refused).
 await pg.query(`select studio.group_record_call('ep1', $1, 0.067, '(demo) Pod, second try, failed the check', null, 'Claude')`, [r3]);
-// Cards (NEXT_group_cards.sql): the Pod's card by the agent ("Builds on the book"), then Garance's v2 keeping why it's
+// Cards (0068_group_cards.sql): the Pod's card by the agent ("Builds on the book"), then Garance's v2 keeping why it's
 // plausible; a note on her card; the Arena map's "Invented" card; the Study's own card. Words marked (demo).
 const cardV = async (itemId: number | null, boardId: number | null, basedOn: number | null, origin: string | null, passages: string[] | null, plausible: string | null, story: string | null, summary: string | null, person: number, agentAsked: string | null) =>
   (await one<{ id: number }>(`select id from studio.group_add_card_version('ep1', $1, $2, $3, $4, $5::text[], $6::text[], $7, $8, $9, null, $10, $11, $12, null, $13, $14, $15, null)`, [

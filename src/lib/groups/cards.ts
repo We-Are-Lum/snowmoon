@@ -8,7 +8,7 @@ import { GroupError } from './store';
 
 /**
  * A Design's or a Study's written card (Nate, 2026-12-15: "a written card for each Design, beside its picture … A Study
- * itself gets one card too"; supabase/migrations/NEXT_group_cards.sql). A Design's card says where it comes from ("From
+ * itself gets one card too"; supabase/migrations/0068_group_cards.sql). A Design's card says where it comes from ("From
  * the book" or "Builds on the book", with book passages, or "Invented"), why it's plausible and how the story uses it;
  * a Study's card is a summary. Each with an optional link to a longer doc.
  * - Book passages are references, never typed words: the card keeps block ids (c4-b113, or c4-b110–b114 for up to five

@@ -80,7 +80,7 @@ export const WORKING_GROUPS = {
   },
   /**
    * A Design's or a Study's written card (Nate, 2026-12-15: "Cards are short … Long research stays in linked docs").
-   * The database holds the same limits (supabase/migrations/NEXT_group_cards.sql); change both together.
+   * The database holds the same limits (supabase/migrations/0068_group_cards.sql); change both together.
    */
   cards: {
     passages: 6, rangeBlocks: 5, plausible: 500, story: 500, summary: 600, link: 500, agentModel: 80, agentAsked: 500,

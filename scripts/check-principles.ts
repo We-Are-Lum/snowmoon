@@ -1899,7 +1899,7 @@ add({
         insert into studio.group_upload_recipe_edits (upload_id, recipe, complete, edited_by)
           select id, '{"v": 1, "made_by": "someone", "kind": "hand", "made_with": "pencil"}', true, 42 from studio.group_uploads where uploaded_by = 42 limit 1;
       end if; end $$;
-      -- Cards (NEXT_group_cards.sql): a Design's card written by person 42.
+      -- Cards (0068_group_cards.sql): a Design's card written by person 42.
       do $$ begin if to_regclass('studio.group_card_versions') is not null then
         perform studio.group_add_card_version('ep1', (select id from studio.group_items where label = 'Pod' and created_by = 42 limit 1), null, null, 'invented', null, null,
           'A pod for one, as the arena needs.', null, null, null, null, null, 42, null, null, null, null, null);

@@ -1,12 +1,12 @@
 /**
- * A Design's or a Study's written card (Nate, 2026-12-15; supabase/migrations/NEXT_group_cards.sql,
+ * A Design's or a Study's written card (Nate, 2026-12-15; supabase/migrations/0068_group_cards.sql,
  * src/lib/groups/cards.ts). No network, no production database: an in-memory Postgres (PGlite) with every numbered
- * migration, then NEXT_group_cards.sql part by part, the site reading it as studio_writer. Fails (exit 1) on any problem;
+ * migration before it, then 0068_group_cards.sql part by part, the site reading it as studio_writer. Fails (exit 1) on any problem;
  * rules are proven on planted faults ("proof: …").
  *
  *   npm run test:group-cards
  *
- * - The migration: who runs it; unnumbered until merge; A is B word for word, then the check of every note, and shows
+ * - The migration: who runs it; numbered at merge and applied; A is B word for word, then the check of every note, and shows
  *   the count; B applies twice; C passes and keeps nothing; C and A's check fail on planted faults.
  * - Book passages: real block ids only, checked against the book; the quote shown is the book's committed text, word for
  *   word; typed book words (8 in a row) refused.
@@ -48,7 +48,7 @@ const throws = async (f: () => Promise<unknown>, re?: RegExp) => {
 const errorOf = async (f: () => Promise<unknown>) => { try { await f(); return ''; } catch (e) { await settle(); return String((e as Error).message); } };
 
 // --- The migration file -------------------------------------------------------------------------------------------
-const FILE = 'supabase/migrations/NEXT_group_cards.sql';
+const FILE = 'supabase/migrations/0068_group_cards.sql';
 const text = read(FILE);
 const at = (h: string) => text.indexOf(`\n-- ${h}`);
 const between = (a: string, b: string | null) => text.slice(text.indexOf('\n', at(a) + 1) + 1, b ? at(b) : text.length);
@@ -58,8 +58,8 @@ const mig = strip(between('B. MIGRATION', 'C. READ-BACK'));
 const readBack = strip(between('C. READ-BACK', null));
 const migTx = mig.slice(0, mig.indexOf('\ncommit;') + '\ncommit;'.length); // B's transaction, before its read-only row
 const body = migTx.slice('begin;'.length, -'commit;'.length).trim();
-check('M1 the file says who runs it (postgres, in the Supabase SQL Editor), that it is applied nowhere yet, and needs 0060', /MUST RUN AS postgres/.test(text) && /Supabase SQL Editor/.test(text) && /NOT APPLIED anywhere/.test(text) && /Requires 0060_working_groups\.sql/.test(text));
-check('M2 unnumbered until merge (NEXT_), and the only cards migration', path.basename(FILE).startsWith('NEXT_') && readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => /group_cards/.test(f)).length === 1);
+check('M1 the file says who runs it (postgres, in the Supabase SQL Editor), that the owner applied it, and needs 0060', /MUST RUN AS postgres/.test(text) && /Supabase SQL Editor/.test(text) && /APPLIED by the\s+-- owner in production on 2026-12-17/.test(text) && !/NOT APPLIED/.test(text) && /Requires 0060_working_groups\.sql/.test(text));
+check('M2 numbered at merge, 0068, after main\'s 0067, and the only 0068 and the only cards migration', path.basename(FILE) === '0068_group_cards.sql' && readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => f.startsWith('0068_')).length === 1 && readdirSync(path.join(ROOT, 'supabase/migrations')).includes('0067_part_b_publications.sql') && readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => /group_cards/.test(f)).length === 1 && /Numbered at merge,\s+-- 2026-12-17/.test(text));
 check('M3 A is B word for word, then the check of every note, then rollback, then one row: the notes checked', dry.startsWith(migTx.slice(0, -'commit;'.length).trimEnd()) && body.length > 5000 && /DRY RUN FAILED: % of % notes are not about exactly one thing/.test(dry)
   && /rollback;\s*select count\(\*\) as notes_checked_each_about_exactly_one_thing from studio\.group_notes;$/.test(dry));
 check('M4 B is one transaction ending in commit, then one read-only row; C is a rolled-back read-back, then one row READ-BACK PASSED; with a realistic insert and a delete, setting no role', mig.startsWith('begin;') && /\ncommit;\s*select \(select count\(\*\) from information_schema\.tables[\s\S]*as notes_about_one_thing;$/.test(mig) && !/\b(insert|update|delete)\b/i.test(mig.slice(migTx.length))
@@ -67,7 +67,7 @@ check('M4 B is one transaction ending in commit, then one read-only row; C is a 
 
 const pg = new PGlite();
 await pg.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;`);
-for (const f of readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort()) await pg.exec(read(`supabase/migrations/${f}`));
+for (const f of readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => /^\d{4}_.*\.sql$/.test(f) && f < path.basename(FILE)).sort()) await pg.exec(read(`supabase/migrations/${f}`));
 await pg.exec(`insert into studio.works values ('snowmoon','Snowmoon','GPL-3.0','x') on conflict do nothing`);
 // Notes already there before the migration, as in production: three on a picture.
 await pg.exec(`do $$ declare b bigint; i bigint; v record; begin

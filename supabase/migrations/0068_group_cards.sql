@@ -1,11 +1,15 @@
--- NEXT_group_cards.sql: a written card for each Design and each Study of a working group (Nate, 2026-12-15: "a written
+-- 0068_group_cards.sql: a written card for each Design and each Study of a working group (Nate, 2026-12-15: "a written
 -- card for each Design, beside its picture … A Study itself gets one card too"; his answers the same day: removal, the
--- three "Where it comes from" choices, 500 characters with a link for the two short parts). Unnumbered on its branch
--- (group-cards, on top of group-viewer); it takes the next free number at merge, checked against origin/main and
--- production. NOT APPLIED anywhere. Drafted by the coding agent (Claude, a closed model by Anthropic); tested in PGlite
--- by the agent (npm run test:group-cards: every migration before it, then A, B, B again, C, and C on planted faults), and
+-- three "Where it comes from" choices, 500 characters with a link for the two short parts). Numbered at merge,
+-- 2026-12-17 (branch group-cards): main's last was 0067_part_b_publications.sql and no branch holds 0068. APPLIED by the
+-- owner in production on 2026-12-17 (PT): A, B and C, one at a time. A showed 1 note checked; B showed card tables 2,
+-- card functions 6, notes 1, all about exactly one thing; C showed READ-BACK PASSED. The agent's read-only checks: after A,
+-- nothing there; after B, the tables with row-level security and the read policy, the rights (studio_writer reads, adds
+-- and removes only through the two functions, can't erase; nothing for anon or authenticated), the notes' new column and
+-- rule; after C, nothing kept. Drafted by the coding agent (Claude, a closed model by Anthropic); tested in PGlite by the
+-- agent (npm run test:group-cards: every migration before it, then A, B, B again, C, and C on planted faults), and
 -- on PostgreSQL 17.12 (production runs 17.6): main's migrations and production's three Discord migrations, then A, B and
--- C, then production's own code (main at c94c3db7) saving, reading, answering and deleting picture notes on the result.
+-- C, then production's own code (main at bc93a09c) saving, reading, answering and deleting picture notes on the result.
 -- Requires 0060_working_groups.sql. Independent of the group-review branch's migration (#303): either may run first.
 --
 -- MUST RUN AS postgres (the role that owns the `studio` schema), in the Supabase SQL Editor. Three parts, in order, one
