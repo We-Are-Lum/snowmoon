@@ -2378,7 +2378,11 @@ for (const [id, which, doc] of [['P6k', 'privacy', PRIVACY], ['P6l', 'terms', TE
       return [];
     },
     plant: (c) => {
-      c.ownerReread = { words: 'not-these-words', on: '2026-01-01', by: 'FID 6786' };
+      // A wording change the owner hasn't reread: a sentence added to the page's last section, the record left as it was.
+      const changed = structuredClone(doc);
+      const last = changed.sections[changed.sections.length - 1];
+      last.body = [...last.body, 'A sentence the owner has not reread.'];
+      c.words = legalKey(changed);
     },
   });
 }
