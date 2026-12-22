@@ -1,0 +1,73 @@
+{
+  "kind": "character",
+  "name": "Zei Leimin",
+  "slug": "zei",
+  "status": "starting point",
+  "about": "Zei Leimin is an eighteen-year-old Minpentai game champion from Pafogai Du in Dzego, and one of the book's three leads. The book gives his age and a healed arm injury but no looks, so this appearance is invented and contributors are welcome to replace it.",
+  "setting": "dzego",
+  "facts": [
+    {
+      "chapter": 19,
+      "idx": 61,
+      "quote": "the recipient 'is successful' and is 18 years old",
+      "fact": "18 years old (a message aimed at him)."
+    },
+    {
+      "chapter": 4,
+      "idx": 79,
+      "quote": "a high-school programming game",
+      "fact": "Plays Minpentai, a high-school programming game."
+    },
+    {
+      "chapter": 5,
+      "idx": 3,
+      "quote": "\"Come on, Mom!\", he shouted.",
+      "fact": "Lives with his mother, Min."
+    },
+    {
+      "chapter": 2,
+      "idx": 106,
+      "quote": "trying to figure out if his arm was injured enough to be worth complaining",
+      "fact": "Injured his arm in a bombing in chapter 2."
+    },
+    {
+      "chapter": 9,
+      "idx": 75,
+      "quote": "That arm had been broken and taken a month to heal",
+      "fact": "His left arm was broken and healed after a month."
+    },
+    {
+      "chapter": 4,
+      "idx": 82,
+      "quote": "offering glasses attached to a long cable",
+      "fact": "Wears cabled display glasses only at game consoles."
+    },
+    {
+      "chapter": 4,
+      "idx": 67,
+      "quote": "You're a math guy, not a diplomat.",
+      "fact": "A math guy."
+    },
+    {
+      "chapter": 29,
+      "idx": 2,
+      "quote": "jackets covered in a mixture of white and grey",
+      "fact": "Wears a white-and-grey jacket in the snow."
+    },
+    {
+      "chapter": 29,
+      "idx": 113,
+      "quote": "Zei whispered into his neck band",
+      "fact": "Uses a neck band and watch."
+    }
+  ],
+  "descriptor": "a young man of eighteen, slim and of medium height, light golden-tan skin, spiky jet-black hair with one electric-blue streak and quick dark eyes, wearing a cropped asymmetric orange shell jacket with one long sleeve and one short sleeve, angular reflective panels and a tall split collar, a black seamless high-neck bodysuit with thin glowing cyan seams, wide segmented grey trousers gathered into ankle cuffs, chunky white sneakers with glowing soles, a thin band around his throat and clear visor glasses pushed up on his head",
+  "wears_privacy_robe_in_public": false,
+  "sheet_prompt": "Character reference sheet on a plain flat off-white background with no scenery: three full-body views of the same person side by side, front view facing the viewer, three-quarter view, and back view, neutral standing pose, even lighting. The person is a young man of eighteen, slim and of medium height, light golden-tan skin, spiky jet-black hair with one electric-blue streak and quick dark eyes, wearing a cropped asymmetric orange shell jacket with one long sleeve and one short sleeve, angular reflective panels and a tall split collar, a black seamless high-neck bodysuit with thin glowing cyan seams, wide segmented grey trousers gathered into ankle cuffs, chunky white sneakers with glowing soles, a thin band around his throat and clear visor glasses pushed up on his head.",
+  "costume_notes": "A cropped asymmetric shell jacket with one long and one short sleeve, glowing seams and gathered trousers gives playful Dzego techwear, keeping his orange, black and grey palette, the neck band, and visor glasses echoing his game-console display glasses.",
+  "first_appearance": {
+    "chapter": 2,
+    "idx": 2,
+    "as": "Zei"
+  }
+}

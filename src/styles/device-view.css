@@ -1,0 +1,84 @@
+/* Adapted from the source edition's stylesheet: the <style> of each chapter page at https://vitalik.eth.limo/snowmoon/
+   (committed in content/snowmoon/source/), by Vitalik Buterin, GPL-3.0. Changed for this edition: sizes, spacing,
+   phone widths and theme colours. This file is GPL-3.0-only (LICENSE-GPL-3.0).
+
+   Loaded right after src/app/globals.css (src/app/layout.tsx), which sets the page, the label type and the colours
+   these rules use (--accent, --screen-base, --fig-min, --dv-ink). */
+
+/* ---------- datelines ---------- */
+
+.chapter .dateline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 0 0 8px;
+}
+/* .page has 24px above; the prototype's opening block starts 32px below the bar. */
+.chapter > .dateline:first-child { margin-top: 8px; }
+.chapter .dateline::before { content: ''; flex: 0 0 20px; height: 2px; background: var(--accent); }
+.chapter .dateline strong { font-weight: 400; }
+.chapter .break + .dateline { margin-top: -12px; }
+
+/* ---------- lyric cards ---------- */
+
+/* Dzegoban lyric cards, as the source drew them */
+.chapter .quote center { margin: 24px 0; }
+.dz-card {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 8px 20px;
+  background: #1b2233;
+  border-radius: 10px;
+  color: #e6f4ff;
+  text-align: left;
+}
+
+/* ---------- the hand-device screen ---------- */
+
+.device-view {
+  background-color: #0a0e27;
+  color: #7fbcff;
+  font-family: 'Courier New', Courier, ui-monospace, monospace;
+  padding: 16px;
+  border-radius: 15px;
+  font-size: var(--screen-base, 14px);
+  line-height: 1.45;
+  display: block;
+  margin: 0 auto;
+  text-align: center;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+.device-view.device-view-left { text-align: left; }
+.device-view table { width: 100%; border-collapse: collapse; margin: 0 auto; text-align: initial; }
+.device-view svg, .device-view img { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+.device-view-left svg, .device-view-left img { margin-left: 0; }
+/* Figures never shrink their smallest text below 12px; past that they scroll sideways. */
+figure.figure .device-view svg { min-width: var(--fig-min, 0); }
+.device-view th, .device-view td { overflow-wrap: break-word; }
+.device-view h3 { color: #7fbcff; border-bottom: 2px solid #3d70c3; padding-bottom: 10px; margin: 0 0 16px; }
+.device-view thead tr { background-color: #1a2a4a; border: 1px solid #3d70c3; }
+.device-view th { padding: 10px; text-align: left; border: 1px solid #3d70c3; color: #cef; font-weight: bold; }
+.device-view tbody tr:nth-child(odd) { background-color: #0f1a3a; border: 1px solid #2a4a7a; }
+.device-view tbody tr:nth-child(even) { background-color: #12204a; border: 1px solid #2a4a7a; }
+.device-view td { padding: 8px 10px; border: 1px solid #2a4a7a; color: #b8d8ff; font-weight: bold; }
+.device-view button {
+  background-color: #1a3a6a;
+  border: 1px solid #3d70c3;
+  padding: 8px 22px;
+  font-family: inherit;
+  font-size: 14px;
+  border-radius: 3px;
+  color: #cef;
+}
+.device-view input[type='range'] { accent-color: #7fbcff; }
+.device-view ul, .device-view ol { padding-left: 1.1em; margin: 0; color: var(--dv-ink, #9cc2ff); }
+.device-view p { color: var(--dv-ink, #7fbcff); }
+@media (min-width: 640px) {
+  .narrow-device-view { max-width: 70%; }
+}

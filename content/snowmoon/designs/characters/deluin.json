@@ -1,0 +1,64 @@
+{
+  "kind": "character",
+  "name": "Deluin",
+  "slug": "deluin",
+  "status": "starting point",
+  "about": "Deluin is Zei's friend and fellow Minpentai player from Redshire in the United Cities. The book calls him an older teenager, and the rest of this look is invented, so contributors are welcome to replace it.",
+  "setting": "united-cities",
+  "facts": [
+    {
+      "chapter": 12,
+      "idx": 70,
+      "quote": "An older teenage boy sat down beside Zei.",
+      "fact": "An older teenage boy when introduced."
+    },
+    {
+      "chapter": 12,
+      "idx": 75,
+      "quote": "Ah, I'm from Redshire.",
+      "fact": "From Redshire."
+    },
+    {
+      "chapter": 12,
+      "idx": 72,
+      "quote": "That's not a very Dzegojan name",
+      "fact": "A foreigner in Dzego."
+    },
+    {
+      "chapter": 14,
+      "idx": 118,
+      "quote": "Deluin replied in a lecturing tone",
+      "fact": "Can be earnest and lecturing."
+    },
+    {
+      "chapter": 14,
+      "idx": 120,
+      "quote": "I have to fly back for my mom and dad's birthdays",
+      "fact": "Has both parents in Redshire."
+    },
+    {
+      "chapter": 31,
+      "idx": 5,
+      "quote": "a young man wearing only a sweater and a light hood climbing up",
+      "fact": "Later seen as a young man in only a sweater and a light hood in the snow."
+    }
+  ],
+  "descriptor": "a young man of about eighteen, tall and long-limbed, pale skin, wavy shoulder-length light-brown hair, grey-green eyes and a calm, slightly serious face, wearing a thick cream cable-knit sweater cut as a long asymmetric tunic with a high folded collar and a light grey hood, dark green slim segmented trousers, a narrow dark sash and sturdy brown seamless boots",
+  "wears_privacy_robe_in_public": false,
+  "sheet_prompt": "Character reference sheet on a plain flat off-white background with no scenery: three full-body views of the same person side by side, front view facing the viewer, three-quarter view, and back view, neutral standing pose, even lighting. The person is a young man of about eighteen, tall and long-limbed, pale skin, wavy shoulder-length light-brown hair, grey-green eyes and a calm, slightly serious face, wearing a thick cream cable-knit sweater cut as a long asymmetric tunic with a high folded collar and a light grey hood, dark green slim segmented trousers, a narrow dark sash and sturdy brown seamless boots.",
+  "costume_notes": "Keeps the sweater and light hood he wears in the snow, recut as a long asymmetric high-collared knit tunic in cooler Redshire tones.",
+  "first_appearance": {
+    "chapter": 12,
+    "idx": 71,
+    "as": "Deluin"
+  },
+  "fixed_description": "a young man of eighteen with fair skin in warm, natural tones, grey-green eyes and light brown shoulder-length hair, wearing a long cream cable-knit wool tunic reaching mid-thigh, belted at the waist with a plain leather belt, its soft hood worn down, dark green wool trousers and brown leather boots, with no zips, drawstrings, pockets or logos",
+  "fixed_description_about": "Owner decision, Oct 5, 2026 (dog-dawn final pass): one Deluin. These exact words go into every panel he is in when a model renders from words alone (hosted models take no reference image). Revised the same day to match beat 10's outfit: a long cream cable-knit wool tunic to mid-thigh, belted with a plain leather belt, soft hood worn down; dark green wool trousers; brown leather boots; no zips, drawstrings, pockets or logos; warm, natural skin tones. A hand-only close-up uses the sweater words alone.",
+  "fixed_description_history": [
+    {
+      "until": "2026-10-05",
+      "text": "a young man of eighteen, pale skin, grey-green eyes, light brown shoulder-length hair, wearing a hooded cream cable-knit sweater with an open neckline and no turtleneck, green trousers and brown boots",
+      "replaced_because": "read as a modern hoodie and cargo trousers, and gave a blue-grey skin cast (owner's notes)"
+    }
+  ]
+}

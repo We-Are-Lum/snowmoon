@@ -1,0 +1,141 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "model_sent": "openai/gpt-image-2.5-sunburst",
+ "model_version": "openai/gpt-image-2.5-sunburst, as sent on 2026-12-11",
+ "response_model": null,
+ "seed": null,
+ "rerun": "a re-run gives a close match, not the same picture",
+ "seed_basis": "OpenAI API reference, Create image (images.generate): the request takes no seed parameter (https://developers.openai.com/api/reference/resources/images/methods/generate, read 2026-12-06)",
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-11T22:38:18.882Z",
+ "purpose": "Part B: a ready library per scene, so people set pictures to the words.",
+ "job": "world-glasscrown-warm",
+ "version": "v1",
+ "stage": "world reference",
+ "frame": null,
+ "prompt": "A wide establishing picture at street level, by day: a broad plaza among the crystal towers, the kilometre-tall tower rising behind.\nGlasscrown, the capital of the Arctic Empire, as a utopia for those who live in it: still clean, modern and crystalline, with sharp-edged buildings of frosted glass and brushed steel like a giant ice crystal, but warm and inviting: golden light glowing from inside the buildings, gardens and trees under glass, sunlit terraces. Its people are well-dressed, healthy and happy, living their lives in it. Nothing old, worn or shabby anywhere.\nMany people in the plaza: couples strolling, friends talking at a café terrace under glass, children playing, all in fine, clean winter clothes of this world's own design.\nThe first reference picture is Glasscrown's architecture: use its buildings, not its cold light, its emptiness or its framing. The second reference picture is the drawing style only.\nColours: white, ice and glacier blue outside, with warm gold and amber light from the windows and the gardens' greens; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D.",
+ "why": null,
+ "assist": null,
+ "references": [
+  {
+   "file": "images-out/part-b-libraries/raw/world-glasscrown-c-v1.png",
+   "sha256": "80cf48cd90789508cff69d65ad42c13c93a5d28b11e57f2ca655b1172936f15d",
+   "what": "Glasscrown C (picked 2026-12-11): its architecture only, not its cold light or its emptiness"
+  },
+  {
+   "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+   "sha256": "e88a11cd3b74084e39c9825c095c930c60376acf0acdf74399ce7f00ec384082",
+   "what": "the study's ready wide picture (ede704e0): its drawing style only"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-11T22:37:26.477Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M9KM2F2E9MP8FMV3A31Q845F",
+ "response_meta": {
+  "created": 1797028697,
+  "usage": {
+   "total_tokens": 4780,
+   "input_tokens": 3408,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 336,
+    "image_tokens": 3072
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 3072,
+      "textTokens": 336,
+      "created": 1797028696,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1797028658950,
+         "endTime": 1797028697296,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.067416",
+    "marketCost": "0.067416",
+    "surchargeCost": "0",
+    "gatewayCost": "0.067416",
+    "inferenceCost": "0.067416",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.067416",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M9KM2F2E9MP8FMV3A31Q845F"
+   }
+  }
+ },
+ "cost_usd": 0.067416,
+ "output": {
+  "file": "images-out/part-b-libraries/raw/world-glasscrown-warm-v1.png",
+  "sha256": "f8f75bfaf4e81bf75a9cdefd7663182cb81ec545f7037278381aa52afb438fae",
+  "bytes": 3989786
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [
+  "c31-b42"
+ ],
+ "notes": null,
+ "ms": 52672
+}

@@ -1,0 +1,139 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "model_sent": "openai/gpt-image-2.5-sunburst",
+ "model_version": "openai/gpt-image-2.5-sunburst, as sent on 2026-12-12",
+ "response_model": null,
+ "seed": null,
+ "rerun": "a re-run gives a close match, not the same picture",
+ "seed_basis": "OpenAI API reference, Create image (images.generate): the request takes no seed parameter (https://developers.openai.com/api/reference/resources/images/methods/generate, read 2026-12-06)",
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-12T20:15:44.811Z",
+ "purpose": "Part B: a ready library per scene, so people set pictures to the words.",
+ "job": "crowd-close",
+ "version": "v1",
+ "stage": "crowd",
+ "frame": null,
+ "prompt": "Camera, a new position, not the framing of the reference pictures: a close-up: his head and shoulders fill the frame, the top of the lectern at the bottom edge, the banners soft behind.\nClose-up: his head and shoulders at the lectern.\nThe first reference picture is the hall where he speaks: use it for the place, the lectern, the banners, the light, the crowd, his navy suit and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nThe man at the lectern is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture. Keep his face shape, eyes, glasses and build as in the reference, but make him a few years younger, and leave out its moustache, its stubble and its loose strands of hair. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. His suit is deep navy, over an ivory waistcoat, a white shirt and a navy tie, with a small lilac flower on the lapel.\nHe is in the middle of speaking.\nThe banners and the lectern carry the emblem. Tone the purple down: banners, drapes and fabrics in deep navy, slate blue and ivory with gold details, only a touch of lilac in the flowers; no purple or magenta light. Every emblem is @garance's mark from the first picture, drawn as he drew it: three tall, narrow gold spires like shards of ice, the middle one longest, rising through a flat elliptical gold ring, all inside a thin gold circle. Never a snowflake, a globe, a map, a flag of the real world, or a chart. No words, letters, numbers or logos anywhere in the picture.\nSame raw, scratchy ink graphic-novel style as the first reference picture: bold black ink outlines, dense cross-hatching in the shadows, flat colour washes.",
+ "why": null,
+ "assist": null,
+ "references": [
+  {
+   "file": "images-out/part-b-libraries/raw/crowd-wide-v1.png",
+   "sha256": "2aa71c2410807b78d65053bfeb69709f11c67a85ae3aad64343f0fba4ec85910",
+   "what": "the crowd scene's new wide picture (2026-12-12): the hall, the light, his navy suit and the drawing style"
+  },
+  {
+   "file": "images-out/part-b-commercial/refs/commercial-face-aa06fea3.png",
+   "sha256": "aa06fea3d402ad940e53252d2630460f9880a5133539073918c562b89d7ce071",
+   "what": "his face (the same younger Lord Ephelion): face, glasses and hair only"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-12T20:15:14.791Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M9NYAFZKBSAK811T7ZEK5XZW",
+ "response_meta": {
+  "created": 1797106544,
+  "usage": {
+   "total_tokens": 4145,
+   "input_tokens": 2773,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 537,
+    "image_tokens": 2236
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 2236,
+      "textTokens": 537,
+      "created": 1797106544,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1797106516332,
+         "endTime": 1797106544308,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.061733",
+    "marketCost": "0.061733",
+    "surchargeCost": "0",
+    "gatewayCost": "0.061733",
+    "inferenceCost": "0.061733",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.061733",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M9NYAFZKBSAK811T7ZEK5XZW"
+   }
+  }
+ },
+ "cost_usd": 0.061733,
+ "output": {
+  "file": "images-out/part-b-libraries/raw/crowd-close-v1.png",
+  "sha256": "1165f51d4837c297f81b6dafbe1ba08e8feafbbf03358aed849586573eb20a5f",
+  "bytes": 2417571
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": null,
+ "ms": 30131
+}

@@ -1,0 +1,32 @@
+# Folders and the symlinks worktrees use in their place.
+node_modules
+.next/
+out/
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+
+# secrets
+.env
+.env*.local
+
+# local-only working notes (never published)
+private/
+
+# narration (local speech model env and generated audio)
+.venv
+narration-out
+.venv-image
+.venv-voice
+images-out
+__pycache__/
+
+# scripts/make_channel_art.py
+art-out
+summary-out
+.voice-models
+scenes-out
+
+# The live editor's data, made at build time from committed files (scripts/editor-data.mjs)
+/public/editor/

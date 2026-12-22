@@ -1,0 +1,139 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "model_sent": "openai/gpt-image-2.5-sunburst",
+ "model_version": "openai/gpt-image-2.5-sunburst, as sent on 2026-12-11",
+ "response_model": null,
+ "seed": null,
+ "rerun": "a re-run gives a close match, not the same picture",
+ "seed_basis": "OpenAI API reference, Create image (images.generate): the request takes no seed parameter (https://developers.openai.com/api/reference/resources/images/methods/generate, read 2026-12-06)",
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-11T17:20:55.188Z",
+ "purpose": "Part B: a ready library per scene, so people set pictures to the words.",
+ "job": "commercial-34-right-close",
+ "version": "v1",
+ "stage": "commercial",
+ "frame": null,
+ "prompt": "Camera, a new position, not the framing of the reference pictures: a close-up from forty-five degrees to his right: his head and shoulders fill the frame, his face three-quarter on.\nThree-quarter from his right, close-up.\nThe first reference picture is his broadcast set: use it for the set, the light, his clothes and the drawing style only, not its framing, its camera position or his pose there. The second reference picture is his face: use it for his face, glasses and hair only, not its pose, its expression or its framing.\nHe is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the second reference picture, in a light solarpunk formal suit: a long ivory high-collared coat of natural linen and raw silk with soft curved lines and small warm gold details, over an ivory shirt with no tie, a small lilac flower at the collar. Keep his face shape, eyes, glasses and build as in the reference, but make him a few years younger, and leave out its moustache, its stubble and its loose strands of hair. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. He is on a bright staged set of curved pale architecture, soft daylight, hanging greenery and potted plants, light and airy. He is in the middle of speaking.\nNo crew, cameras, lights, microphones or screens anywhere in the picture.\nNo globes, maps, atlases or charts anywhere, and no flags or emblems. A muted, natural colour palette of warm neutrals, slate blues and lamp-lit ambers; no purple, violet or magenta in the light, the rim light or the shadows. No words, letters, numbers or logos anywhere in the picture. Same raw, scratchy ink graphic-novel style as the first reference: textured hatching and bold line work.",
+ "why": null,
+ "assist": null,
+ "references": [
+  {
+   "file": "images-out/part-b-commercial/refs/commercial-9b6aedcafaf9fbc8cd3a24c2e2864c83.jpg",
+   "sha256": "9b6aedcafaf9fbc8cd3a24c2e2864c8350582cfc6491ab17dba02dbd18c2091d",
+   "what": "the commercial's ready medium picture (0c840caa-c9ae-488d-aebd-f8b31624e027, @naaate): the set, light, clothes and style only"
+  },
+  {
+   "file": "images-out/part-b-commercial/refs/commercial-face-aa06fea3.png",
+   "sha256": "aa06fea3d402ad940e53252d2630460f9880a5133539073918c562b89d7ce071",
+   "what": "his face only: a crop of that picture (left 530 top 0 width 390 height 440 of 1536x1024), sha256 aa06fea3d402ad940e53252d2630460f9880a5133539073918c562b89d7ce071"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-11T17:20:22.281Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M9K1XHN2NV8328PZQP8J5QKE",
+ "response_meta": {
+  "created": 1797009653,
+  "usage": {
+   "total_tokens": 4104,
+   "input_tokens": 2732,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 496,
+    "image_tokens": 2236
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 2236,
+      "textTokens": 496,
+      "created": 1797009653,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1797009622997,
+         "endTime": 1797009653642,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.061528",
+    "marketCost": "0.061528",
+    "surchargeCost": "0",
+    "gatewayCost": "0.061528",
+    "inferenceCost": "0.061528",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.061528",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M9K1XHN2NV8328PZQP8J5QKE"
+   }
+  }
+ },
+ "cost_usd": 0.061528,
+ "output": {
+  "file": "images-out/part-b-libraries/raw/commercial-34-right-close-v1.png",
+  "sha256": "0de7c6946b0aafd6a25ccce7efafde12a235f375ce86a03256b8dfe1c540de3a",
+  "bytes": 2912827
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": null,
+ "ms": 32932
+}

@@ -1,0 +1,139 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "model_sent": "openai/gpt-image-2.5-sunburst",
+ "model_version": "openai/gpt-image-2.5-sunburst, as sent on 2026-12-11",
+ "response_model": null,
+ "seed": null,
+ "rerun": "a re-run gives a close match, not the same picture",
+ "seed_basis": "OpenAI API reference, Create image (images.generate): the request takes no seed parameter (https://developers.openai.com/api/reference/resources/images/methods/generate, read 2026-12-06)",
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-11T22:39:37.290Z",
+ "purpose": "Part B: a ready library per scene, so people set pictures to the words.",
+ "job": "cut-natural-way-clinic",
+ "version": "v4",
+ "stage": "cutaway natural-way-v2",
+ "frame": null,
+ "prompt": "Camera, a new position, not the framing of the reference pictures: a view inside a bright clinic room at eye level, a tall window on one wall looking straight out, level, at the crystal towers across the street.\nA bright clinic in the snowy north.\nGlasscrown, the capital of the Arctic Empire, as a utopia for those who live in it: still clean, modern and crystalline, with sharp-edged buildings of frosted glass and brushed steel like a giant ice crystal, but warm and inviting: golden light glowing from inside the buildings, gardens and trees under glass, sunlit terraces. Its people are well-dressed, healthy and happy, living their lives in it. Nothing old, worn or shabby anywhere.\nThe clinic is luminous and calm, with warm light: an attentive doctor and a nurse in clean white with a patient who looks well and smiles, an older visitor beside them, frosted-glass partitions, steel instruments, plants by the window; nothing old.\nThe first reference picture is the world: use it for its buildings, light and the look of its people, not its framing or camera position. The second reference picture is the drawing style only.\nColours: white, ice and glacier blue outside, with warm gold and amber light from the windows and the gardens' greens; no purple, violet or magenta.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems. No faces close up.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the style reference: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D.",
+ "why": "Nate, 2026-12-11: warm and inviting, with people in the clinic too.",
+ "assist": null,
+ "references": [
+  {
+   "file": "images-out/part-b-libraries/raw/world-glasscrown-warm-v1.png",
+   "sha256": "f8f75bfaf4e81bf75a9cdefd7663182cb81ec545f7037278381aa52afb438fae",
+   "what": "Glasscrown, warm and lived in (2026-12-11): the world's buildings, light and people"
+  },
+  {
+   "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+   "sha256": "e88a11cd3b74084e39c9825c095c930c60376acf0acdf74399ce7f00ec384082",
+   "what": "the study's ready wide picture (ede704e0): its drawing style only"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-11T22:38:20.407Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M9KM4ZD04PM2KC1V7XVSKF6M",
+ "response_meta": {
+  "created": 1797028776,
+  "usage": {
+   "total_tokens": 4830,
+   "input_tokens": 3458,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 386,
+    "image_tokens": 3072
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 3072,
+      "textTokens": 386,
+      "created": 1797028775,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1797028740904,
+         "endTime": 1797028776069,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.067666",
+    "marketCost": "0.067666",
+    "surchargeCost": "0",
+    "gatewayCost": "0.067666",
+    "inferenceCost": "0.067666",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.067666",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M9KM4ZD04PM2KC1V7XVSKF6M"
+   }
+  }
+ },
+ "cost_usd": 0.067666,
+ "output": {
+  "file": "images-out/part-b-libraries/raw/cut-natural-way-clinic-v4.png",
+  "sha256": "132cd2713c984c8be07428b6c02d774286be2804f6674d0396d3048a42548c1d",
+  "bytes": 3445372
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": null,
+ "ms": 77095
+}

@@ -1,0 +1,144 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "model_sent": "openai/gpt-image-2.5-sunburst",
+ "model_version": "openai/gpt-image-2.5-sunburst, as sent on 2026-12-12",
+ "response_model": null,
+ "seed": null,
+ "rerun": "a re-run gives a close match, not the same picture",
+ "seed_basis": "OpenAI API reference, Create image (images.generate): the request takes no seed parameter (https://developers.openai.com/api/reference/resources/images/methods/generate, read 2026-12-06)",
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-12T21:38:31.395Z",
+ "purpose": "Part B: a ready library per scene, so people set pictures to the words.",
+ "job": "crowd-wide",
+ "version": "v3",
+ "stage": "crowd",
+ "frame": null,
+ "prompt": "Draw the hall as a wide shot from the back of the floor, looking toward the stage: the crowd before the stage, the man speaking at the lectern.\nThe first reference picture gives the lectern, the banners, the emblem and the hall's materials and light, but lay the hall out as the plan below says, not as the first reference picture does (its windows are behind the lectern; here they are not). The second reference picture gives only the drawing style, not its room or its man; the third gives only the man's face, not its framing or expression.\nThe man at the lectern is a distinguished man in his late forties with warm tan skin, round gold-rimmed glasses, a kind face with only a few fine lines and sharp, intelligent eyes, as in the third reference picture. Keep his face shape, eyes, glasses and build as in the reference, but make him a few years younger, and leave out its moustache, its stubble and its loose strands of hair. He is perfectly groomed: a close, clean shave with no stubble at all, and a precise haircut, his dark hair combed back neatly and greying at the temples, with no loose strands on his forehead; the clean, self-confident look of a man always ready for the camera. He has no moustache and no beard: his upper lip and chin are clean-shaven. His suit is deep navy, over an ivory waistcoat, a white shirt and a navy tie, with a small lilac flower on the lapel.\nHe is in the middle of speaking, one hand raised toward the crowd.\nThe hall, the same in every picture: a raised stage with three broad steps down to the floor where the crowd stands. On the stage, the black-and-gold lectern with @garance's emblem. Directly behind the lectern: pale marble with tall navy banners carrying the emblem, never windows. To his left (the right of the frame when facing him): a wall of tall windows onto the pyramid city. To his right: more marble and banners, no windows. A guard in the dark Arctic uniform stands at each side of the stage.\nBehind him: marble and banners; windows only at the frame's right edge.\nThe crowd are Veridians in simple shirts of plain colours, as the book has them (c1-b46: \"The other attendees were mostly wearing simple shirts, either plain colored or featuring slogans of their favorite bands.\"), cut clean and a little otherworldly: soft collarless shirts and light jackets in plain, muted colours, with trousers or long skirts. Not present-day work clothes and not old Europe. No uniforms, hats or text on clothes, and no privacy robes. The guards stay in the dark Arctic uniform.\nThe banners and the lectern carry the emblem. Tone the purple down: banners, drapes and fabrics in deep navy, slate blue and ivory with gold details, only a touch of lilac in the flowers; no purple or magenta light. Every emblem is @garance's mark from the first picture, drawn as he drew it: three tall, narrow gold spires like shards of ice, the middle one longest, rising through a flat elliptical gold ring, all inside a thin gold circle. Never a snowflake, a globe, a map, a flag of the real world, or a chart. No words, letters, numbers or logos anywhere in the picture.\nDrawn entirely in the raw, scratchy ink graphic-novel style of the second reference picture: bold black ink outlines on everything, dense cross-hatching in the shadows, flat colour washes; not a painting, not a photograph, not 3D.",
+ "why": "Nate, 2026-12-12: one room plan for every picture (banners and marble behind the lectern, windows to his left and never behind him, guards either side, a raised stage with steps), and Veridians in simple plain-coloured shirts (c1-b46).",
+ "assist": null,
+ "references": [
+  {
+   "file": "images-out/part-b-crowd/refs/crowd-9a62a37330b1b5ed3942d1a570d4a564.jpg",
+   "sha256": "9a62a37330b1b5ed3942d1a570d4a56476c9fa73684abdd2fcfd1106004b42df",
+   "what": "the crowd scene's ready wide picture (published version b403ac5f-9572-4bb7-abc0-136cf2e5735f, @naaate from @garance's picture): its setting, lectern, banners, emblem and crowd"
+  },
+  {
+   "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+   "sha256": "e88a11cd3b74084e39c9825c095c930c60376acf0acdf74399ce7f00ec384082",
+   "what": "the study's ready wide picture (ede704e0): its drawing style only"
+  },
+  {
+   "file": "images-out/part-b-commercial/refs/commercial-face-aa06fea3.png",
+   "sha256": "aa06fea3d402ad940e53252d2630460f9880a5133539073918c562b89d7ce071",
+   "what": "his face (the same younger Lord Ephelion as the study and the commercial): face, glasses and hair only"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-12T21:38:00.063Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M9P3201GHACBVJCDA9ABJMT5",
+ "response_meta": {
+  "created": 1797111510,
+  "usage": {
+   "total_tokens": 5937,
+   "input_tokens": 4565,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 793,
+    "image_tokens": 3772
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 3772,
+      "textTokens": 793,
+      "created": 1797111510,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1797111480897,
+         "endTime": 1797111510825,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.075301",
+    "marketCost": "0.075301",
+    "surchargeCost": "0",
+    "gatewayCost": "0.075301",
+    "inferenceCost": "0.075301",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.075301",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M9P3201GHACBVJCDA9ABJMT5"
+   }
+  }
+ },
+ "cost_usd": 0.075301,
+ "output": {
+  "file": "images-out/part-b-libraries/raw/crowd-wide-v3.png",
+  "sha256": "5d78c2f8ddbd741245b2fdd67666869cb2363092cfd611ec928210537763999e",
+  "bytes": 2920276
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": null,
+ "ms": 31832
+}

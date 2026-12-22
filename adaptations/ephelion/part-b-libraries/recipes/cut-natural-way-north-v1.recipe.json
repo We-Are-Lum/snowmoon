@@ -1,0 +1,139 @@
+{
+ "draft": true,
+ "label": "DRAFT · closed model",
+ "closed_model": true,
+ "model": {
+  "id": "gpt-image-2.5-sunburst",
+  "maker": "OpenAI",
+  "endpoint": "openai/gpt-image-2.5-sunburst",
+  "weights": "not published"
+ },
+ "model_sent": "openai/gpt-image-2.5-sunburst",
+ "model_version": "openai/gpt-image-2.5-sunburst, as sent on 2026-12-11",
+ "response_model": null,
+ "seed": null,
+ "rerun": "a re-run gives a close match, not the same picture",
+ "seed_basis": "OpenAI API reference, Create image (images.generate): the request takes no seed parameter (https://developers.openai.com/api/reference/resources/images/methods/generate, read 2026-12-06)",
+ "route": "Vercel AI Gateway through scripts/lib/batch-model.ts (AI_GATEWAY_API_KEY)",
+ "date": "2026-12-11T17:18:54.489Z",
+ "purpose": "Part B: a ready library per scene, so people set pictures to the words.",
+ "job": "cut-natural-way-north",
+ "version": "v1",
+ "stage": "cutaway natural-way-v2",
+ "frame": null,
+ "prompt": "Camera, a new position, not the framing of the reference pictures: a traveller's view from the road arriving at the city, the buildings ahead and the snowfields on either side.\nThe north, a bright city in the snow.\nThe first reference picture is the place: use it for its buildings, landscape and light, not its framing or camera position. The second reference picture is the drawing style only.\nNo Lord Ephelion and no faces close up.\nA muted, natural colour palette of warm neutrals, slate blues and soft daylight; no purple, violet or magenta in the light, the rim light or the shadows.\nNo words, letters, numbers or logos anywhere in the picture. No globes, maps, atlases or charts anywhere, and no flags or emblems.\nSame raw, scratchy ink graphic-novel style as the style reference: textured hatching and bold line work.",
+ "why": null,
+ "assist": null,
+ "references": [
+  {
+   "file": "images-out/part-b-libraries/raw/world-north-v2.png",
+   "sha256": "cb0d3c369bdae7e4fa06960fa435b2192f62630e08c72c63053ac0e4d2b36141",
+   "what": "W2, the north (the world reference v2, same pass)"
+  },
+  {
+   "file": "images-out/part-b-study/refs/study-e88a11cd3b74084e39c9825c095c930c.jpg",
+   "sha256": "e88a11cd3b74084e39c9825c095c930c60376acf0acdf74399ce7f00ec384082",
+   "what": "the study's ready wide picture (ede704e0): its drawing style only"
+  }
+ ],
+ "settings": {
+  "size": "1536x1024",
+  "quality": "high",
+  "n": 1,
+  "output_format": "png",
+  "gateway": {
+   "only": [
+    "openai"
+   ],
+   "disallowPromptTraining": true
+  },
+  "retention": {
+   "provider": "openai",
+   "zero_data_retention": false,
+   "no_training": true,
+   "endpoint_list_read_at": "2026-12-11T17:18:18.666Z",
+   "kept": {
+    "quote": "By default, abuse monitoring logs are generated for all API feature usage and retained for up to 30 days, unless longer retention is required by law, or is reasonably necessary to protect our services or any third party from harm.",
+    "images_row": "/v1/images/edits: abuse monitoring retention 30 days, application state retention none",
+    "source": "https://developers.openai.com/api/docs/guides/your-data",
+    "read": "2026-11-03"
+   }
+  }
+ },
+ "request_id": "gen_01M9K1ST4KHJEMZCEXP4SDVQT0",
+ "response_meta": {
+  "created": 1797009533,
+  "usage": {
+   "total_tokens": 4653,
+   "input_tokens": 3281,
+   "output_tokens": 1372,
+   "input_tokens_details": {
+    "text_tokens": 209,
+    "image_tokens": 3072
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "images": [
+     {
+      "imageTokens": 3072,
+      "textTokens": 209,
+      "created": 1797009532,
+      "size": "1536x1024",
+      "quality": "high",
+      "background": "opaque",
+      "outputFormat": "png"
+     }
+    ]
+   },
+   "gateway": {
+    "routing": {
+     "originalModelId": "openai/gpt-image-2.5-sunburst",
+     "resolvedProvider": "openai",
+     "fallbacksAvailable": [],
+     "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+     "finalProvider": "openai",
+     "modelAttemptCount": 1,
+     "modelAttempts": [
+      {
+       "canonicalSlug": "openai/gpt-image-2.5-sunburst",
+       "success": true,
+       "providerAttemptCount": 1,
+       "providerAttempts": [
+        {
+         "provider": "openai",
+         "credentialType": "system",
+         "success": true,
+         "startTime": 1797009500731,
+         "endTime": 1797009533162,
+         "statusCode": 200
+        }
+       ]
+      }
+     ],
+     "totalProviderAttemptCount": 1
+    },
+    "cost": "0.066781",
+    "marketCost": "0.066781",
+    "surchargeCost": "0",
+    "gatewayCost": "0.066781",
+    "inferenceCost": "0.066781",
+    "inputInferenceCost": "0",
+    "outputInferenceCost": "0.066781",
+    "enabledDisallowPromptTraining": true,
+    "generationId": "gen_01M9K1ST4KHJEMZCEXP4SDVQT0"
+   }
+  }
+ },
+ "cost_usd": 0.066781,
+ "output": {
+  "file": "images-out/part-b-libraries/raw/cut-natural-way-north-v1.png",
+  "sha256": "b7546d556f9e7b5bc3815eb973fee63a46ce72cd664fc016ede73c99f1bf57ec",
+  "bytes": 3744164
+ },
+ "frame_file": null,
+ "lettering": null,
+ "book": [],
+ "notes": null,
+ "ms": 36066
+}
